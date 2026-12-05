@@ -1,0 +1,189 @@
+# Routine validation: format/lint/type, unit (multi-OS/multi-Python), integration,
+# MCP compliance, security, build (wheel/sdist) and container smoke tests.
+# Deterministic fixtures only - no live network dependencies (see live-integration.yml).
+name: ci
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_FROZEN: "1"
+  PYTHONUTF8: "1"
+  DRE_CACHE_ENABLED: "0"
+
+jobs:
+  lint:
+    name: format / lint / types
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+          save-cache: ${{ github.event_name != 'pull_request' }}
+      - run: uv sync --group dev
+      - run: uv run ruff format --check src tests benchmarks scripts
+      - run: uv run ruff check src tests benchmarks scripts
+      - run: uv run mypy
+
+  unit:
+    name: unit (${{ matrix.os }}, py${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04]
+        python: ["3.11", "3.12", "3.13"]
+        include:
+          - { os: macos-15, python: "3.13" }
+          - { os: windows-2025, python: "3.13" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+          save-cache: ${{ github.event_name != 'pull_request' }}
+      - run: uv sync --group dev
+      - name: Record runner
+        shell: bash
+        run: |
+          uv run python -c "import platform,sys;print(platform.platform(), sys.version)"
+      - run: uv run pytest -m "not slow and not live" tests/unit tests/security tests/regression --junitxml=reports/unit.xml
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unit-report-${{ matrix.os }}-py${{ matrix.python }}
+          path: reports/
+          retention-days: 14
+
+  integration:
+    name: integration (fixtures, CLI, REST, load)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+          save-cache: ${{ github.event_name != 'pull_request' }}
+      - run: uv sync --group dev
+      - run: uv run pytest -m "not live" tests/integration tests/load tests/regression --junitxml=reports/integration.xml
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: integration-report, path: reports/, retention-days: 14 }
+
+  mcp-compliance:
+    name: mcp compliance (in-process, stdio, streamable-http)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+          save-cache: ${{ github.event_name != 'pull_request' }}
+      - run: uv sync --group dev
+      - run: uv run pytest -m "not live" tests/mcp_compliance --junitxml=reports/mcp.xml
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: mcp-compliance-report, path: reports/, retention-days: 14 }
+
+  security:
+    name: security (audit, static analysis, regression)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+          save-cache: ${{ github.event_name != 'pull_request' }}
+      - run: uv sync --group dev --group security
+      - name: Dependency audit (locked runtime dependencies)
+        run: |
+          uv export --no-dev --no-hashes --no-emit-project --format requirements-txt > reports-reqs.txt
+          uv run pip-audit --strict --requirement reports-reqs.txt --disable-pip
+      - name: Static analysis (bandit)
+        run: uv run bandit -q -r src -f txt
+      - name: Security regression tests
+        run: uv run pytest -m "not live" tests/security --junitxml=reports/security.xml
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: security-report, path: reports/, retention-days: 14 }
+
+  build:
+    name: build wheel/sdist + install smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { python-version: "3.13" }
+      - run: uv build
+      - name: Install wheel into a clean environment and smoke test
+        run: |
+          uv venv /tmp/wheel-env
+          VIRTUAL_ENV=/tmp/wheel-env uv pip install dist/*.whl
+          cd /tmp
+          /tmp/wheel-env/bin/dre --version
+          /tmp/wheel-env/bin/dre-mcp --version
+          /tmp/wheel-env/bin/dre schema > /tmp/schema.json
+          /tmp/wheel-env/bin/dre research "When was Quillon 4.2 released?" --fact "Quillon 4.2 release date" \
+            --backend fixture --fixture-dir "$GITHUB_WORKSPACE/tests/fixtures/corpus" > /tmp/packet.json
+          python3 -c "import json;p=json.load(open('/tmp/packet.json'));assert p['status']=='COMPLETE',p['status'];print(p['status'],len(p['evidence']),'evidence')"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: dist, path: dist/, retention-days: 14 }
+
+  container:
+    name: container build + smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          push: false
+          tags: dre-mcp:ci
+      - name: Smoke - CLI, non-root, fixture research
+        run: |
+          docker run --rm dre-mcp:ci --version
+          test "$(docker run --rm --entrypoint id dre-mcp:ci -u)" = "10001"
+          docker run --rm --read-only -v "$PWD/tests/fixtures/corpus:/corpus:ro" --entrypoint dre dre-mcp:ci \
+            research "When was Quillon 4.2 released?" --backend fixture --fixture-dir /corpus --no-cache > packet.json
+          python3 -c "import json;p=json.load(open('packet.json'));assert p['evidence'];print(p['status'])"
+      - name: Smoke - remote bind without token is refused
+        run: |
+          if docker run --rm dre-mcp:ci --transport streamable-http --host 0.0.0.0 2> err.txt; then exit 1; fi
+          grep -q "refusing to bind" err.txt

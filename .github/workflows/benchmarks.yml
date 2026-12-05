@@ -1,0 +1,35 @@
+# Benchmarks are explicitly triggered (never on routine PRs). The fixture benchmark measures
+# backend behaviour on recorded fixtures; it does not measure live web latency or host
+# inference savings (see docs/benchmarks/README.md).
+name: benchmarks
+
+on:
+  workflow_dispatch:
+    inputs:
+      repetitions:
+        description: "Warm repetitions per case"
+        default: "5"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmarks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fixture-benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { python-version: "3.13", enable-cache: true, cache-dependency-glob: uv.lock, save-cache: false }
+      - run: uv sync --frozen
+      - name: Run
+        env:
+          REPS: ${{ inputs.repetitions }}
+        run: uv run python benchmarks/run_benchmarks.py --repetitions "$REPS" --out benchmarks/reports/ci
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: benchmark-report, path: benchmarks/reports/ci/, retention-days: 90 }

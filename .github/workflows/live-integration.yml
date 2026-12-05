@@ -1,0 +1,41 @@
+# Live provider verification (manual only). Starts a private SearXNG container on the runner
+# and runs research requests against the live web. Never part of routine PR checks.
+name: live-integration
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  searxng-live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { python-version: "3.13", enable-cache: true, cache-dependency-glob: uv.lock, save-cache: false }
+      - run: uv sync --frozen --group dev
+      - name: Start SearXNG (pinned digest, JSON format enabled)
+        run: |
+          docker run -d --name searxng -p 127.0.0.1:8888:8080 \
+            -e SEARXNG_SECRET="$(openssl rand -hex 32)" \
+            -v "$PWD/deploy/searxng/settings.yml:/etc/searxng/settings.yml:ro" \
+            searxng/searxng:2026.12.4-e734a72f5@sha256:a20a461d9fc6b6ac3715291d8aa2b180ba0ce479a0663cbe068a5ee95e77f7b9
+          for i in $(seq 1 60); do curl -fsS "http://127.0.0.1:8888/search?q=test&format=json" -o /dev/null && break; sleep 2; done
+      - name: Live tests
+        env:
+          DRE_SEARXNG_URL: http://127.0.0.1:8888
+          DRE_CACHE_ENABLED: "0"
+        run: uv run pytest -m live tests/live -v --junitxml=reports/live.xml
+      - if: always()
+        run: docker logs searxng 2>&1 | tail -50
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: live-report, path: reports/, retention-days: 30 }

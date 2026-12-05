@@ -1,0 +1,35 @@
+# Local/self-hosted deployment: DRE-MCP (streamable HTTP) + private SearXNG.
+# Usage:
+#   export DRE_AUTH_TOKEN="$(python -c 'import secrets;print(secrets.token_urlsafe(32))')"
+#   export SEARXNG_SECRET="$(python -c 'import secrets;print(secrets.token_hex(32))')"
+#   docker compose up --build
+# MCP endpoint: http://127.0.0.1:8765/mcp  (Authorization: Bearer $DRE_AUTH_TOKEN)
+# Published on loopback only. Put a TLS-terminating reverse proxy in front for any remote use.
+services:
+  searxng:
+    image: searxng/searxng:2026.12.4-e734a72f5@sha256:a20a461d9fc6b6ac3715291d8aa2b180ba0ce479a0663cbe068a5ee95e77f7b9
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET:?set SEARXNG_SECRET}
+    volumes:
+      - ./deploy/searxng/settings.yml:/etc/searxng/settings.yml:ro
+    restart: unless-stopped
+    # not published: reachable only by the dre service on the compose network
+
+  dre:
+    build: .
+    command: ["--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8765"]
+    environment:
+      DRE_AUTH_TOKEN: ${DRE_AUTH_TOKEN:?set DRE_AUTH_TOKEN (>= 24 chars)}
+      DRE_PROVIDER: searxng
+      DRE_SEARXNG_URL: http://searxng:8080
+    ports:
+      - "127.0.0.1:8765:8765"
+    depends_on:
+      - searxng
+    read_only: true
+    tmpfs:
+      - /home/dre/.cache
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    restart: unless-stopped
