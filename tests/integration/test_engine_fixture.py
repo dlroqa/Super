@@ -88,9 +88,9 @@ async def test_warm_cache_serves_without_refetch(make_engine: Callable[..., Rese
     cold = await e.research(RELEASE_REQ)
     warm = await e.research(RELEASE_REQ)
     assert cold.metrics.cache_hits == 0 and warm.metrics.cache_hits > 0
-    # cached documents and cached (negative) failures are not re-fetched; any budget they
-    # free may legitimately be spent on further candidates
-    assert warm.metrics.pages_fetched < cold.metrics.pages_fetched
+    # cached documents and cached (negative) failures are not re-fetched, and they cost the
+    # budget their original attempts cost, so the warm repeat replays the cold plan (ADR-0009)
+    assert warm.metrics.pages_fetched == 0
     assert warm.evidence[0].passage == cold.evidence[0].passage
     third = await e.research(RELEASE_REQ)
     assert third.metrics.pages_fetched == 0  # fully warm

@@ -122,6 +122,11 @@ class CacheConfig(_Strict):
     sqlite_path: str | None = None
     l1_max_entries: int = Field(2048, ge=0)
     negative_ttl_s: float = Field(60, ge=0)
+    # failure-specific TTLs for cached fetch failures (ADR-0009); unknown kinds use negative_ttl_s
+    negative_ttl_by_kind: dict[str, float] = Field(default_factory=dict)
+    negative_ttl_max_s: float = Field(3600, ge=0)
+    # a cached outcome costs the page-fetch budget its original attempts cost (ADR-0009)
+    replay_cached_attempt_cost: bool = True
     search_ttl_s: dict[str, float]
     document_ttl_s: dict[str, float]
     document_max_age_s: dict[str, float | None] = Field(default_factory=dict)

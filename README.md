@@ -224,8 +224,10 @@ kill %1
 
 ### Live research (SearXNG)
 
-Requires a running SearXNG instance ([SEARXNG.md](docs/integration/SEARXNG.md)). Live operation has
-**not yet been verified in CI**.
+Requires a running SearXNG instance ([SEARXNG.md](docs/integration/SEARXNG.md)). Live operation is
+verified by the label-gated `live-integration` workflow
+([run 47550525641](https://github.com/dlroqa/Super/actions/runs/47550525641) on `882a92d`: live 7/7,
+provider recovery, Compose 2/2). Routine CI uses recorded fixtures only.
 
 ```bash
 export DRE_SEARXNG_URL=http://127.0.0.1:8888
@@ -272,7 +274,12 @@ historical 7 d, static 14 d, default 6 h. Independently, every request has a **m
 age**: by requested freshness (`day` 1 h, `week` 1 d, `month` 7 d, `year` 30 d) and 15 min for
 volatile objectives (prices, "today", "live", "latest", "current"). An older cached entry is
 revalidated with ETag/Last-Modified or refetched, never served. All values are in `config/cache.yaml`.
-Failures are negatively cached for 60 s. Identical concurrent work is coalesced.
+Failed fetches are cached with failure-specific TTLs: timeouts and network errors 60 s, HTTP
+429/5xx 30 s, other 4xx 10 min, unusable content 30 min, SSRF refusals 5 min. Each is capped at 1 h
+and by the request's maximum age. Fetches cut short by the request deadline are never cached. A cached
+outcome costs the fetch budget its original attempts cost, so a warm repeat replays the cold request
+instead of fetching new pages ([ADR-0009](docs/decisions/ADR-0009-warm-cache-replay-and-negative-ttls.md)).
+Identical concurrent work is coalesced.
 
 ## Security
 
@@ -306,8 +313,9 @@ Results below are from [benchmarks run 47550525481](https://github.com/dlroqa/Su
 | Token estimate ÷ tiktoken `o200k_base` | 1.067 (estimate is conservative) ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) | 1.213 ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) |
 | Evidence text vs fetched document text | 30.5% removed ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) | 93.4% removed ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) |
 
-The live warm p50 ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) misses the <500 ms warm-backend target. Fully cached requests meet it; the slow
-ones re-attempt pages that timed out (see [KNOWN_LIMITATIONS](docs/specifications/KNOWN_LIMITATIONS.md)).
+The live warm p50 ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) misses the <500 ms warm-backend target. Fully cached requests meet it. The slow ones fetched pages
+that the cold request never attempted, using fetch budget freed by the cache (REG-014). The fix
+([ADR-0009](docs/decisions/ADR-0009-warm-cache-replay-and-negative-ttls.md)) awaits a live re-measurement.
 No extractive compression was needed at the default allowances, so the compression ratio is not
 reported.
 
@@ -349,7 +357,8 @@ requirement verified. Details: [IMPLEMENTATION_PLAN.md](docs/specifications/IMPL
 Summary (full list: [KNOWN_LIMITATIONS.md](docs/specifications/KNOWN_LIMITATIONS.md)): live provider
 access and Compose verified only by the label-gated live workflow; no LICENSE yet; heuristic coverage; estimated token counts; static HTML/text
 extraction only (no JavaScript, PDF); no semantic ranking; foundational auth only — do not expose
-publicly; benchmarks cover fixtures only.
+publicly; benchmarks measure backend behaviour only (10-case fixture suite and 8-objective live suite);
+host inference savings are not measured.
 
 ## Contributing
 

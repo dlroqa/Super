@@ -31,6 +31,19 @@ All notable changes. Versions follow semantic versioning once released.
 - Out-of-band `diagnostics` argument to `ResearchEngine.research()`; never part of the packet.
 - Apache-2.0 dependency-license assessment (no license selected).
 
+### Changed (warm cache, 2026-12-05; ADR-0009)
+
+- REG-014: warm repeats fetched pages the cold request never attempted, because cached outcomes
+  did not charge the page-fetch budget. Cached outcomes now cost the attempts they originally
+  cost (`cache.replay_cached_attempt_cost`), so a warm repeat replays the cold plan.
+- Failure-specific negative TTLs (`cache.negative_ttl_by_kind`, cap `negative_ttl_max_s`).
+  Pages with no extractable text are now negatively cached. Cached failures obey the request's
+  max age. Fetches cut by the deadline are never cached.
+- Diagnostics: `negative_cache_hits`, `fetch_failed_<kind>`, `fetches_cut_by_deadline`. The live
+  benchmark records warm fetches and runs a no-replay A/B variant in the same job.
+- `scripts/check_docs.py` rejects statements that say live or benchmark evidence is missing when
+  a run is recorded.
+
 ### Fixed (integrity audit, 2026-12-05; regression tests in `tests/regression/test_integrity_audit.py`)
 
 - REG-004: syndication origin was chosen by earliest timestamp alone; now canonical links and

@@ -38,8 +38,8 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   untyped cached data (covered by `tests/load`); minimum allowance (256 tokens) exceeded by metadata.
 - Local runs (provisional, not verification): 150 tests passed; ruff and mypy --strict clean.
 - CI: green on `43bb87f` ([ci](https://github.com/dlroqa/Super/actions/runs/47539232122), [documentation](https://github.com/dlroqa/Super/actions/runs/47539232171)); 104 requirements promoted to VERIFIED.
-- Blocked: `benchmarks` and `live-integration` are `workflow_dispatch` workflows; GitHub only dispatches
-  workflows present on the default branch, so they cannot run until PR #1 is merged by the owner.
+- Blocked (superseded by ADR-0007, which added the `run-live` / `run-benchmarks` PR labels; both
+  workflows have since run on PR #1): `benchmarks` and `live-integration` were `workflow_dispatch` only.
 
 ### CI runs
 

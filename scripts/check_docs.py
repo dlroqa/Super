@@ -139,6 +139,38 @@ def section(text: str, title: str) -> str:
     return m.group(1) if m else ""
 
 
+# Claims that contradict recorded evidence. Keyed by the ci_runs entry that makes them stale.
+STALE_CLAIMS: dict[str, list[str]] = {
+    "live-integration": [
+        r"not (yet )?(been )?verified in CI",
+        r"live (access|operation) (is )?unverified",
+        r"live access unverified",
+    ],
+    "benchmarks": [r"benchmarks cover fixtures only", r"measured on fixtures only"],
+    "lint": [r"CI evidence pending first run", r"Nothing is marked VERIFIED until CI runs are recorded"],
+}
+STALE_SCOPE = [
+    "README.md",
+    "docs/specifications/IMPLEMENTATION_PLAN.md",
+    "docs/specifications/KNOWN_LIMITATIONS.md",
+    "docs/benchmarks/README.md",
+]
+
+
+def stale_claims(texts: dict[str, str], ci_runs: dict[str, str]) -> list[str]:
+    """Report statements that say evidence is missing when a CI run for it is recorded."""
+    errs = []
+    for job, patterns in STALE_CLAIMS.items():
+        if not ci_runs.get(job):
+            continue
+        for name, body in texts.items():
+            flat = " ".join(body.split())
+            for pat in patterns:
+                if re.search(pat, flat, re.I):
+                    errs.append(f"{name}: stale claim /{pat}/ although a {job} run is recorded")
+    return errs
+
+
 def check(write: bool) -> list[str]:
     errs: list[str] = []
     text = README.read_text(encoding="utf-8")
@@ -167,6 +199,10 @@ def check(write: bool) -> list[str]:
 
     trace = yaml.safe_load((ROOT / "docs/specifications/traceability.yaml").read_text(encoding="utf-8"))
     has_runs = bool(trace.get("ci_runs"))
+    errs += stale_claims(
+        {n: (ROOT / n).read_text(encoding="utf-8") for n in STALE_SCOPE if (ROOT / n).exists()},
+        trace.get("ci_runs") or {},
+    )
     status_tbl = text[text.index("<!-- STATUS-TABLE:START -->") : text.index("<!-- STATUS-TABLE:END -->")]
     for row in status_tbl.splitlines()[3:]:
         cells = [c.strip() for c in row.strip("|").split("|")]

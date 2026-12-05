@@ -2,7 +2,20 @@
 enabled: true
 sqlite_path: null          # null -> platform cache dir (~/.cache/dre-mcp/cache.sqlite3); override DRE_CACHE_PATH
 l1_max_entries: 2048
-negative_ttl_s: 60
+negative_ttl_s: 60         # cached fetch/search failure, when no kind-specific TTL applies
+negative_ttl_by_kind:      # failure-specific TTLs (ADR-0009); each is also capped by the request's max age
+  timeout: 60
+  network: 60
+  http_429: 30             # rate limited / overloaded: retry soon
+  http_5xx: 30
+  http_4xx: 600            # 403/404/410...: unlikely to change within minutes
+  content_type: 1800       # not HTML/text
+  too_large: 1800
+  redirects: 1800
+  no_extractable_text: 1800
+  blocked: 300             # SSRF policy refusal; re-resolved after expiry
+negative_ttl_max_s: 3600   # hard cap on any cached failure
+replay_cached_attempt_cost: true   # warm repeats replay the cold plan instead of fetching more
 search_ttl_s:              # keyed by requested freshness
   day: 300
   week: 1800

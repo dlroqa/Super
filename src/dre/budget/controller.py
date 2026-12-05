@@ -99,6 +99,13 @@ class BudgetController:
         self.used[resource] += granted
         return granted
 
+    def charge_replayed(self, resource: str, amount: int) -> int:
+        """Consume up to ``amount`` units for work replayed from cache (no deadline check,
+        no exhaustion flag). Returns the units consumed."""
+        granted = max(0, min(amount, self.remaining(resource)))
+        self.used[resource] += granted
+        return granted
+
     def charge_bytes(self, n: int) -> bool:
         """Charge downloaded bytes after the fact; False when the byte budget is now exceeded."""
         self.used["bytes"] += n

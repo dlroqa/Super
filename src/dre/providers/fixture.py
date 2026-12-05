@@ -151,11 +151,11 @@ class FixtureFetcher:
         await anyio.lowlevel.checkpoint()
         doc = self.corpus.by_url.get(url)
         if doc is None:
-            raise FetchError("http", "status 404")
+            raise FetchError("http", "status 404", status=404)
         if doc.fail == "timeout":
             raise FetchError("timeout", "fixture timeout")
         if doc.fail == "http_500":
-            raise FetchError("http", "status 500")
+            raise FetchError("http", "status 500", status=500)
         if doc.fail == "blocked":
             raise FetchError("blocked", "fixture blocked destination")
         text = doc.path.read_text(encoding="utf-8")

@@ -22,9 +22,10 @@ USER_AGENT = "DRE-MCP/0.1 (+deterministic research engine; read-only)"
 
 
 class FetchError(Exception):
-    def __init__(self, kind: str, detail: str = "") -> None:
+    def __init__(self, kind: str, detail: str = "", *, status: int | None = None) -> None:
         super().__init__(f"{kind}: {detail}" if detail else kind)
         self.kind = kind
+        self.status = status
 
 
 @dataclass(frozen=True)
@@ -123,7 +124,7 @@ class HttpFetcher:
                             url, current, 304, "", "", 0, etag, last_modified, not_modified=True
                         )
                     if resp.status_code >= 400:
-                        raise FetchError("http", f"status {resp.status_code}")
+                        raise FetchError("http", f"status {resp.status_code}", status=resp.status_code)
                     ctype = resp.headers.get("content-type", "").split(";", 1)[0].strip().casefold()
                     if ctype not in self._limits.allowed_content_types:
                         raise FetchError("content_type", ctype or "(missing)")

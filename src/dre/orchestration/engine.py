@@ -508,9 +508,16 @@ class ResearchEngine:
             run.attempted.add(c.canonical_url)
             key = document_key(c.canonical_url, s.defaults.pipeline_version)
             entry = await self.cache.get_entry("doc", key)
-            if entry is not None and entry.fresh and (entry.negative or self._age_ok(run, entry)):
+            # cached successes and cached failures are both bounded by the request's max age
+            if entry is not None and entry.fresh and self._age_ok(run, entry):
+                if s.cache.replay_cached_attempt_cost:
+                    # A cached outcome costs the page-fetch budget its original attempts cost, so
+                    # a warm repeat replays the cold plan instead of spending budget freed by the
+                    # cache on fetches the cold request never made (ADR-0009).
+                    run.budget.charge_replayed("page_fetches", int(entry.value.get("attempts", 1)))
                 if entry.negative:
                     run.failed_fetches[c.canonical_url] = str(entry.value.get("error", "cached_failure"))
+                    self._bump(run, "negative_cache_hits")
                 else:
                     run.budget.record_cache_hit()
                     docs[c.canonical_url] = _Doc(c, self._doc_from_cache(c.url, entry.value), from_cache=True)
@@ -530,10 +537,19 @@ class ResearchEngine:
             async def one(
                 item: tuple[Candidate, str, CacheEntry | None],
                 last: bool,
+                n_attempts: int,
                 retry_out: dict[str, tuple[Candidate, str, CacheEntry | None]],
             ) -> None:
                 c, key, entry = item
-                outcome = await self._attempt_fetch(run, c, key, entry, final_attempt=last)
+                try:
+                    outcome = await self._attempt_fetch(
+                        run, c, key, entry, final_attempt=last, attempts=n_attempts
+                    )
+                except anyio.get_cancelled_exc_class():
+                    # cut by the request deadline or cancellation: the page did not fail, so
+                    # nothing is cached (ADR-0009); counted for diagnostics only
+                    self._bump(run, "fetches_cut_by_deadline")
+                    raise
                 if isinstance(outcome, _Doc):
                     docs[c.canonical_url] = outcome
                 elif outcome == "retry":
@@ -541,14 +557,21 @@ class ResearchEngine:
 
             async with anyio.create_task_group() as tg:
                 for item in reserved:
-                    tg.start_soon(one, item, attempt == sch.retries, retry)
+                    tg.start_soon(one, item, attempt == sch.retries, attempt + 1, retry)
             pending = [it for it in reserved if it[0].canonical_url in retry]
         for c in batch:  # stable insertion order, independent of completion order
             if c.canonical_url in docs:
                 run.docs[c.canonical_url] = docs[c.canonical_url]
 
     async def _attempt_fetch(
-        self, run: _RunState, c: Candidate, key: str, entry: CacheEntry | None, *, final_attempt: bool
+        self,
+        run: _RunState,
+        c: Candidate,
+        key: str,
+        entry: CacheEntry | None,
+        *,
+        final_attempt: bool,
+        attempts: int = 1,
     ) -> _Doc | str | None:
         """One already-reserved fetch attempt. Returns a document, "retry", or None."""
         s = self.settings
@@ -568,8 +591,8 @@ class ResearchEngine:
             kind = exc.kind if isinstance(exc, FetchError) else "timeout"
             if kind in ("timeout", "network") and not final_attempt:
                 return "retry"
-            run.failed_fetches[c.canonical_url] = kind
-            await self.cache.set("doc", key, {"error": kind}, s.cache.negative_ttl_s, negative=True)
+            status = exc.status if isinstance(exc, FetchError) else None
+            await self._cache_failure(run, c, key, kind, attempts, status)
             return None
         if result is None:
             return None
@@ -591,7 +614,7 @@ class ResearchEngine:
             max_passage_chars=s.defaults.max_passage_chars,
         )
         if extracted is None:
-            run.failed_fetches[c.canonical_url] = "no_extractable_text"
+            await self._cache_failure(run, c, key, "no_extractable_text", attempts, None)
             return None
         cls = classify_document(c.url, extracted.title, extracted.text, extracted.published_at)
         ttl = content_ttl(cls, s.cache.document_ttl_s)
@@ -605,12 +628,34 @@ class ResearchEngine:
                 "content_hash": extracted.content_hash,
                 "declared_canonical": extracted.declared_canonical,
                 "content_class": cls,
+                "attempts": attempts,
             },
             ttl,
             etag=result.etag,
             last_modified=result.last_modified,
         )
         return _Doc(c, extracted, from_cache=False)
+
+    @staticmethod
+    def _bump(run: _RunState, name: str) -> None:
+        run.diag[name] = run.diag.get(name, 0) + 1
+
+    def negative_ttl(self, kind: str, status: int | None) -> float:
+        """Failure-specific TTL for a cached fetch failure (ADR-0009)."""
+        c = self.settings.cache
+        if kind == "http" and status is not None:
+            kind = "http_429" if status == 429 else "http_5xx" if status >= 500 else "http_4xx"
+        ttl = c.negative_ttl_by_kind.get(kind, c.negative_ttl_s)
+        return max(0.0, min(ttl, c.negative_ttl_max_s))
+
+    async def _cache_failure(
+        self, run: _RunState, c: Candidate, key: str, kind: str, attempts: int, status: int | None
+    ) -> None:
+        run.failed_fetches[c.canonical_url] = kind
+        self._bump(run, f"fetch_failed_{kind}")
+        ttl = self.negative_ttl(kind, status)
+        if ttl > 0:
+            await self.cache.set("doc", key, {"error": kind, "attempts": attempts}, ttl, negative=True)
 
     def _max_age(self, run: _RunState) -> float | None:
         c = self.settings.cache

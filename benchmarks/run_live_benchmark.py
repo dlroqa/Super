@@ -52,8 +52,12 @@ WORKLOAD: list[tuple[str, list[str]]] = [
 ]
 
 
-async def run(warm_reps: int, mode: str) -> dict[str, Any]:
-    settings = load_settings(REPO / "config", cache__enabled=True)
+WARM_DIAG = ("negative_cache_hits", "fetch_failed_", "fetches_cut_by_deadline")
+
+
+async def run(warm_reps: int, mode: str, replay: bool = True) -> dict[str, Any]:
+    # replay=False reproduces the pre-ADR-0009 warm behaviour for an A/B comparison in one job
+    settings = load_settings(REPO / "config", cache__enabled=True, cache__replay_cached_attempt_cost=replay)
     rows: list[dict[str, Any]] = []
     with tempfile.TemporaryDirectory() as tmp:
         cache = Cache(sqlite_path=Path(tmp) / "live.sqlite3")
@@ -66,11 +70,16 @@ async def run(warm_reps: int, mode: str) -> dict[str, Any]:
             cold_ms, cold_cpu = (time.perf_counter() - t0) * 1000, (time.process_time() - c0) * 1000
             warm_ms: list[float] = []
             warm_hits: list[int] = []
+            warm_fetched: list[int] = []
+            warm_diag: list[dict[str, int]] = []
             for _ in range(warm_reps):
+                wd: dict[str, int] = {}
                 t1 = time.perf_counter()
-                w = await engine.research(req)
+                w = await engine.research(req, diagnostics=wd)
                 warm_ms.append((time.perf_counter() - t1) * 1000)
                 warm_hits.append(w.metrics.cache_hits)
+                warm_fetched.append(w.metrics.pages_fetched)
+                warm_diag.append({k: v for k, v in wd.items() if k.startswith(WARM_DIAG)})
             text = cold.to_compact_json()
             passages = " ".join(e.passage for e in cold.evidence).casefold()
             cb, ca = diag.get("compressed_chars_before", 0), diag.get("compressed_chars_after", 0)
@@ -82,6 +91,9 @@ async def run(warm_reps: int, mode: str) -> dict[str, Any]:
                     "cpu_ms_cold": round(cold_cpu, 1),
                     "warm_ms": [round(x, 1) for x in warm_ms],
                     "warm_cache_hits": warm_hits,
+                    "warm_pages_fetched": warm_fetched,
+                    "warm_diagnostics": warm_diag,
+                    "cold_fetch_outcomes": {k: v for k, v in diag.items() if k.startswith(WARM_DIAG)},
                     "searches": diag.get("search_attempts", 0),
                     "search_failures": diag.get("search_failures", 0),
                     "pages_fetched": cold.metrics.pages_fetched,
@@ -123,6 +135,7 @@ async def run(warm_reps: int, mode: str) -> dict[str, Any]:
         "dre_version": __version__,
         "config_fingerprint": settings.fingerprint(),
         "mode": mode,
+        "replay_cached_attempt_cost": replay,
         "runner": {
             "platform": platform.platform(),
             "python": sys.version.split()[0],
@@ -135,6 +148,8 @@ async def run(warm_reps: int, mode: str) -> dict[str, Any]:
             "cold_ms_p95": round(pct(cold_all, 0.95), 1),
             "warm_ms_p50": round(pct(warm_all, 0.5), 1),
             "warm_ms_p95": round(pct(warm_all, 0.95), 1),
+            "warm_pages_fetched_total": sum(sum(r["warm_pages_fetched"]) for r in rows),
+            "warm_runs_without_network_fetch": sum(x == 0 for r in rows for x in r["warm_pages_fetched"]),
             "cpu_ms_cold_p50": round(pct([r["cpu_ms_cold"] for r in rows], 0.5), 1),
             "process_max_rss_mb": max_rss_mb(),
             "searches_total": sum(r["searches"] for r in rows),
@@ -170,7 +185,8 @@ def to_markdown(rep: dict[str, Any]) -> str:
         "",
         f"- Date: {rep['date']}  ",
         f"- Commit: `{rep['commit']}`  ",
-        f"- Config fingerprint: `{rep['config_fingerprint']}`; mode `{rep['mode']}`  ",
+        f"- Config fingerprint: `{rep['config_fingerprint']}`; mode `{rep['mode']}`; "
+        f"replay_cached_attempt_cost `{rep['replay_cached_attempt_cost']}`  ",
         f"- Runner: {rep['runner']['platform']}, Python {rep['runner']['python']}, "
         f"{rep['runner']['cpus']} CPUs  ",
         f"- Baseline: {rep['baseline']}. Live web: not reproducible; describes this run only.",
@@ -188,10 +204,11 @@ def main() -> None:
     ap.add_argument("--warm", type=int, default=2)
     ap.add_argument("--mode", default="standard", choices=["quick", "standard", "deep"])
     ap.add_argument("--out", default="benchmarks/reports/live")
+    ap.add_argument("--no-replay", action="store_true", help="disable cached-attempt replay (ADR-0009)")
     args = ap.parse_args()
     if not os.environ.get("DRE_SEARXNG_URL"):
         raise SystemExit("DRE_SEARXNG_URL is required")
-    rep = anyio.run(run, args.warm, args.mode)
+    rep = anyio.run(run, args.warm, args.mode, not args.no_replay)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "report.json").write_text(json.dumps(rep, indent=2))
