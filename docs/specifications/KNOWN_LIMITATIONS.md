@@ -41,13 +41,11 @@ Current as of this branch. Each item links to a requirement ID.
 - **NAT64 over-blocking** - addresses in `64:ff9b::/96` are treated as non-public even when the embedded
   IPv4 address is public, so IPv6-only networks that rely on DNS64/NAT64 cannot fetch IPv4-only sites
   (conservative SSRF policy, REQ-SEC-001).
-- **Warm latency** - live warm p50 was 1719 ms
-  ([run 47550525481](https://github.com/dlroqa/Super/actions/runs/47550525481)), above the <500 ms
-  target. Fully cached requests took 72-158 ms. The slow warm requests spent fetch budget freed by the
-  cache on pages the cold request never attempted (REG-014). Since ADR-0009, cached outcomes cost
-  their original budget, so warm repeats replay the cold plan. Live re-measurement is pending. As a
-  consequence, an incomplete cold result improves only after its cached failures expire (30 s to
-  1 h) (REQ-TST-006).
+- **Warm replay trade-off** - a warm repeat replays the cold request's fetch plan (ADR-0009). Live
+  warm p50 is 90.4 ms ([run 47566012958](https://github.com/dlroqa/Super/actions/runs/47566012958); it was 1719 ms before). An incomplete (`PARTIAL`) cold
+  result therefore stays the same on warm repeats until its cached failures expire (30 s to 1 h, and
+  sooner when the request's max age is shorter). Set `cache.replay_cached_attempt_cost: false` to let
+  warm requests try further sources instead (REQ-CACHE-003).
 - **CPU work is not interruptible** - extraction runs in worker threads and ranking/dedup run on the event
   loop; a deadline or cancellation takes effect at the next await. Dedup is bounded (REG-013) but the
   pipeline has no CPU-time budget (REQ-BUD-004).

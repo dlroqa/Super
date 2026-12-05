@@ -64,7 +64,11 @@ This ADR corrects it.
 
 ## Measurement
 
-| Run | What it measures | Result |
-|---|---|---|
-| Fixture | Warm repeats that fetch | 0 of 10 after the change, against 6 of 10 before (REG-014 tests) |
-| Live | Warm latency | Labelled `benchmarks` run, with the pre-ADR variant in the same job; cited in [docs/benchmarks/README.md](../benchmarks/README.md) |
+| | Warm p50 | Warm p95 | Warm runs with network fetches | Expected-fact recall |
+|---|---|---|---|---|
+| Before ([run 47550525481](https://github.com/dlroqa/Super/actions/runs/47550525481), `882a92d`) | 1719 ms | 4698 ms | not recorded | 1.0 |
+| After ([run 47566012958](https://github.com/dlroqa/Super/actions/runs/47566012958), `40cb308`) | 90.4 ms | 170.4 ms | 0 / 16 | 1.0 |
+| Replay disabled, same job ([run 47566012958](https://github.com/dlroqa/Super/actions/runs/47566012958)) | 176.2 ms | 1085.2 ms | 4 / 16 (10 pages) | 1.0 |
+
+On fixtures, 0 of 10 warm repeats fetch, against 6 of 10 before (REG-014 tests). Live figures
+come from live pages and vary between runs.

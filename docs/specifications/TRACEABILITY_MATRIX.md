@@ -19,18 +19,18 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | CI job | Passing run |
 |---|---|
-| benchmarks | [47550525481](https://github.com/dlroqa/Super/actions/runs/47550525481) (882a92d) |
-| build | [47550525448](https://github.com/dlroqa/Super/actions/runs/47550525448) (882a92d) |
-| consistency | [47549879981](https://github.com/dlroqa/Super/actions/runs/47549879981) (4605c40) |
-| container | [47550525448](https://github.com/dlroqa/Super/actions/runs/47550525448) (882a92d) |
-| integration | [47550525448](https://github.com/dlroqa/Super/actions/runs/47550525448) (882a92d) |
-| lint | [47550525448](https://github.com/dlroqa/Super/actions/runs/47550525448) (882a92d) |
-| live-integration | [47550525641](https://github.com/dlroqa/Super/actions/runs/47550525641) (882a92d) |
-| markdown | [47549879981](https://github.com/dlroqa/Super/actions/runs/47549879981) (4605c40) |
-| mcp-compliance | [47550525448](https://github.com/dlroqa/Super/actions/runs/47550525448) (882a92d) |
-| mermaid | [47549879981](https://github.com/dlroqa/Super/actions/runs/47549879981) (4605c40) |
-| security | [47550525448](https://github.com/dlroqa/Super/actions/runs/47550525448) (882a92d) |
-| unit | [47550525448](https://github.com/dlroqa/Super/actions/runs/47550525448) (882a92d) |
+| benchmarks | [47566012958](https://github.com/dlroqa/Super/actions/runs/47566012958) (40cb308) |
+| build | [47566008865](https://github.com/dlroqa/Super/actions/runs/47566008865) (40cb308) |
+| consistency | [47566008945](https://github.com/dlroqa/Super/actions/runs/47566008945) (40cb308) |
+| container | [47566008865](https://github.com/dlroqa/Super/actions/runs/47566008865) (40cb308) |
+| integration | [47566008865](https://github.com/dlroqa/Super/actions/runs/47566008865) (40cb308) |
+| lint | [47566008865](https://github.com/dlroqa/Super/actions/runs/47566008865) (40cb308) |
+| live-integration | [47566012936](https://github.com/dlroqa/Super/actions/runs/47566012936) (40cb308) |
+| markdown | [47566008945](https://github.com/dlroqa/Super/actions/runs/47566008945) (40cb308) |
+| mcp-compliance | [47566008865](https://github.com/dlroqa/Super/actions/runs/47566008865) (40cb308) |
+| mermaid | [47566008945](https://github.com/dlroqa/Super/actions/runs/47566008945) (40cb308) |
+| security | [47566008865](https://github.com/dlroqa/Super/actions/runs/47566008865) (40cb308) |
+| unit | [47566008865](https://github.com/dlroqa/Super/actions/runs/47566008865) (40cb308) |
 
 ## Matrix
 

@@ -5,18 +5,18 @@
 # Status: NOT_STARTED | IN_PROGRESS | IMPLEMENTED | VERIFIED | BLOCKED | DEFERRED_WITH_APPROVAL
 # VERIFIED requires a passing GitHub Actions run recorded in `ci_run`.
 ci_runs:
-  lint: https://github.com/dlroqa/Super/actions/runs/47550525448 (882a92d)
-  unit: https://github.com/dlroqa/Super/actions/runs/47550525448 (882a92d)
-  integration: https://github.com/dlroqa/Super/actions/runs/47550525448 (882a92d)
-  mcp-compliance: https://github.com/dlroqa/Super/actions/runs/47550525448 (882a92d)
-  security: https://github.com/dlroqa/Super/actions/runs/47550525448 (882a92d)
-  build: https://github.com/dlroqa/Super/actions/runs/47550525448 (882a92d)
-  container: https://github.com/dlroqa/Super/actions/runs/47550525448 (882a92d)
-  markdown: https://github.com/dlroqa/Super/actions/runs/47549879981 (4605c40)
-  consistency: https://github.com/dlroqa/Super/actions/runs/47549879981 (4605c40)
-  mermaid: https://github.com/dlroqa/Super/actions/runs/47549879981 (4605c40)
-  live-integration: https://github.com/dlroqa/Super/actions/runs/47550525641 (882a92d)
-  benchmarks: https://github.com/dlroqa/Super/actions/runs/47550525481 (882a92d)
+  lint: https://github.com/dlroqa/Super/actions/runs/47566008865 (40cb308)
+  unit: https://github.com/dlroqa/Super/actions/runs/47566008865 (40cb308)
+  integration: https://github.com/dlroqa/Super/actions/runs/47566008865 (40cb308)
+  mcp-compliance: https://github.com/dlroqa/Super/actions/runs/47566008865 (40cb308)
+  security: https://github.com/dlroqa/Super/actions/runs/47566008865 (40cb308)
+  build: https://github.com/dlroqa/Super/actions/runs/47566008865 (40cb308)
+  container: https://github.com/dlroqa/Super/actions/runs/47566008865 (40cb308)
+  markdown: https://github.com/dlroqa/Super/actions/runs/47566008945 (40cb308)
+  consistency: https://github.com/dlroqa/Super/actions/runs/47566008945 (40cb308)
+  mermaid: https://github.com/dlroqa/Super/actions/runs/47566008945 (40cb308)
+  live-integration: https://github.com/dlroqa/Super/actions/runs/47566012936 (40cb308)
+  benchmarks: https://github.com/dlroqa/Super/actions/runs/47566012958 (40cb308)
 requirements:
   # ------------------------------------------------------------------ invariants
   - {id: INV-001, src: MASTER/Invariants, text: Research execution independent of primary LLM, status: VERIFIED, impl: src/dre/orchestration/engine.py, tests: tests/integration/test_engine_fixture.py, ci: [integration]}

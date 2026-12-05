@@ -31,7 +31,7 @@ job passes and the run is recorded in the
 | Linux / macOS / Windows (Python 3.13); Linux Python 3.11–3.12 | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47550525448): unit matrix (unit/security/regression suites) |
 | Docker image | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47550525448): `container` (build, non-root, fixture research, insecure-bind refusal) |
 | `compose.yaml` stack (dre + SearXNG, bearer token) | VERIFIED | [live run](https://github.com/dlroqa/Super/actions/runs/47550525641): `compose-live` (unauthenticated requests rejected; MCP research through the stack) |
-| Fixture and live backend benchmarks | VERIFIED | [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47550525481): reports as artifacts; see Benchmarks |
+| Fixture and live backend benchmarks | VERIFIED | [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47566012958): reports as artifacts; see Benchmarks |
 | Browser fallback (Crawl4AI), semantic ranking/dedup, LLMLingua-2 | PLANNED | Phase 5, optional |
 | Multi-tenant auth, rate limiting, audit, OpenTelemetry | PLANNED | Phase 6 |
 | Release publishing | BLOCKED | Needs owner-approved LICENSE and authorization |
@@ -297,27 +297,29 @@ Identical concurrent work is coalesced.
 
 ## Benchmarks
 
-Backend only (Baseline B). Host inference savings are **NOT MEASURED**: no primary-LLM baseline exists,
-so no saving is claimed. Method and metric definitions: [docs/benchmarks](docs/benchmarks/README.md).
-Results below are from [benchmarks run 47550525481](https://github.com/dlroqa/Super/actions/runs/47550525481) on `882a92d` (GitHub-hosted `ubuntu-24.04`,
-4 CPUs, Python 3.13; reports in the run's artifacts).
+Backend measurements (Baseline B) are below. Host inference savings are **NOT MEASURED**. A simulated
+host comparison (Baseline A versus B, no model inference) is described in
+[docs/benchmarks](docs/benchmarks/README.md); its token figures are computed, not measured. Method and
+metric definitions are in the same place. Results below are from
+[benchmarks run 47566012958](https://github.com/dlroqa/Super/actions/runs/47566012958) on `40cb308`, on GitHub-hosted `ubuntu-24.04` (4 CPUs, Python 3.13).
+Reports are in the run's artifacts.
 
 | Measured | Fixture suite (10 cases, reproducible) | Live suite (8 objectives, live web, this run only) |
 |---|---|---|
-| Cold latency p50 / p95 | 23.7 / 224.5 ms ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) | 3165 / 3477 ms ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) |
-| Warm latency p50 / p95 | 7.3 / 10.8 ms ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) | 1719 / 4698 ms; fully cached cases 72–158 ms ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) |
-| CPU per cold request (p50) | 27.9 ms ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) | 585.8 ms ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) |
-| Process max RSS | 187.0 MB ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) | 244.8 MB ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) |
-| Evidence recall / expected-fact recall | 1.0 ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) | 1.0 (8/8 known answers present) ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) |
-| Citation correctness / numeric integrity | 1.0 / 1.0 ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) | pipeline integrity failures: 0 ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) |
-| Token estimate ÷ tiktoken `o200k_base` | 1.067 (estimate is conservative) ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) | 1.213 ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) |
-| Evidence text vs fetched document text | 30.5% removed ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) | 93.4% removed ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) |
+| Cold latency p50 / p95 | 24.4 / 230.8 ms ([run](https://github.com/dlroqa/Super/actions/runs/47566012958)) | 3271 / 5243 ms ([run](https://github.com/dlroqa/Super/actions/runs/47566012958)) |
+| Warm latency p50 / p95 | 6.7 / 10.2 ms ([run](https://github.com/dlroqa/Super/actions/runs/47566012958)) | 90.4 / 170.4 ms; no network fetch in 16/16 warm runs ([run](https://github.com/dlroqa/Super/actions/runs/47566012958)) |
+| CPU per cold request (p50) | 28.8 ms ([run](https://github.com/dlroqa/Super/actions/runs/47566012958)) | 434.2 ms ([run](https://github.com/dlroqa/Super/actions/runs/47566012958)) |
+| Process max RSS | 187.2 MB ([run](https://github.com/dlroqa/Super/actions/runs/47566012958)) | 245.5 MB ([run](https://github.com/dlroqa/Super/actions/runs/47566012958)) |
+| Evidence recall / expected-fact recall | 1.0 ([run](https://github.com/dlroqa/Super/actions/runs/47566012958)) | 1.0 (8/8 known answers present) ([run](https://github.com/dlroqa/Super/actions/runs/47566012958)) |
+| Citation correctness / numeric integrity | 1.0 / 1.0 ([run](https://github.com/dlroqa/Super/actions/runs/47566012958)) | pipeline integrity failures: 0 ([run](https://github.com/dlroqa/Super/actions/runs/47566012958)) |
+| Token estimate ÷ tiktoken `o200k_base` | 1.064 (estimate is conservative) ([run](https://github.com/dlroqa/Super/actions/runs/47566012958)) | 1.214 ([run](https://github.com/dlroqa/Super/actions/runs/47566012958)) |
+| Evidence text vs fetched document text | 30.5% removed ([run](https://github.com/dlroqa/Super/actions/runs/47566012958)) | 75.3% removed ([run](https://github.com/dlroqa/Super/actions/runs/47566012958)) |
 
-The live warm p50 ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) misses the <500 ms warm-backend target. Fully cached requests meet it. The slow ones fetched pages
-that the cold request never attempted, using fetch budget freed by the cache (REG-014). The fix
-([ADR-0009](docs/decisions/ADR-0009-warm-cache-replay-and-negative-ttls.md)) awaits a live re-measurement.
-No extractive compression was needed at the default allowances, so the compression ratio is not
-reported.
+Live warm latency meets the <500 ms warm-backend target in this run (p95 170.4 ms, [run](https://github.com/dlroqa/Super/actions/runs/47566012958)).
+Warm p50 was 1719 ms before [ADR-0009](docs/decisions/ADR-0009-warm-cache-replay-and-negative-ttls.md) ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)).
+The same job also ran the earlier behaviour as an A/B variant: warm p50 176.2 ms, p95 1085.2 ms ([run](https://github.com/dlroqa/Super/actions/runs/47566012958)).
+Live figures vary between runs, because pages and failures differ. No extractive compression was needed at
+the default allowances, so the compression ratio is not reported.
 
 ## GitHub Actions
 
