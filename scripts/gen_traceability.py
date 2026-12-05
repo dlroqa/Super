@@ -125,7 +125,9 @@ def render_matrix(data: dict[str, Any]) -> str:
     lines += ["", "## Recorded CI evidence", ""]
     if runs:
         lines += ["| CI job | Passing run |", "|---|---|"]
-        lines += [f"| {job} | {esc(url)} |" for job, url in sorted(runs.items())]
+        for job, ref in sorted(runs.items()):
+            url, _, rest = str(ref).partition(" ")
+            lines.append(f"| {job} | [{url.rsplit('/', 1)[-1]}]({url}) {esc(rest) if rest else ''} |")
     else:
         lines.append("No CI runs recorded yet; nothing is VERIFIED.")
     lines += [

@@ -8,7 +8,7 @@ and a CLI. No generative model runs inside the pipeline.
 
 ## Development status
 
-**Pre-release (0.1.0.dev0), Phases 0–4 implemented on branch `feature/dre-mcp-mvp`.** Nothing in this
+**Pre-release (0.1.0.dev0), Phases 0–4 implemented and CI-verified on branch `feature/dre-mcp-mvp` (PR #1, not merged).** Nothing in this
 README is production-ready. A capability is marked VERIFIED only after the applicable GitHub Actions
 job passes and the run is recorded in the
 [traceability matrix](docs/specifications/TRACEABILITY_MATRIX.md).
@@ -16,15 +16,16 @@ job passes and the run is recorded in the
 <!-- STATUS-TABLE:START -->
 | Capability | Status | Evidence / notes |
 |---|---|---|
-| Core engine (state machine, budgets, query planning, ranking, extraction, dedup, coverage, compression) | IMPLEMENTED | CI pending; `tests/unit`, `tests/integration` |
-| Deterministic fixture backend | IMPLEMENTED | CI pending |
-| SearXNG provider | IMPLEMENTED | Recorded-response tests only; live access NOT VERIFIED (manual `live-integration` workflow) |
-| SSRF-guarded fetching, size limits, untrusted-content handling | IMPLEMENTED | CI pending; `tests/security` |
-| L1 + SQLite cache, single-flight, conditional requests | IMPLEMENTED | CI pending |
-| MCP stdio / Streamable HTTP (`dre-mcp`) | IMPLEMENTED | CI pending; `tests/mcp_compliance` |
-| REST `POST /api/v1/research` | IMPLEMENTED | CI pending |
-| CLI `dre research` and Python SDK | IMPLEMENTED | CI pending |
-| Docker image / compose | IMPLEMENTED | CI pending (`ci / container`) |
+| Core engine (state machine, budgets, query planning, ranking, extraction, dedup, coverage, compression) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122) on `43bb87f`: unit + integration |
+| Deterministic fixture backend | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122) |
+| SearXNG provider | IMPLEMENTED | Recorded-response tests pass; live access NOT VERIFIED (manual `live-integration` workflow not yet run) |
+| SSRF-guarded fetching, size limits, untrusted-content handling | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122): `security` (tests, pip-audit: no known vulnerabilities, bandit) |
+| L1 + SQLite cache, single-flight, conditional requests | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122) |
+| MCP stdio / Streamable HTTP (`dre-mcp`) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122): `mcp-compliance` with the official SDK client |
+| REST `POST /api/v1/research` | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122): `integration` |
+| CLI `dre research` and Python SDK | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122): `integration`, `build`; README examples in [docs run](https://github.com/dlroqa/Super/actions/runs/47539232171) |
+| Linux / macOS / Windows (Python 3.13); Linux Python 3.11–3.12 | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122): unit matrix (unit/security/regression suites) |
+| Docker image | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122): `container` (build, non-root, fixture research, insecure-bind refusal). `compose.yaml` is NOT exercised in CI |
 | Browser fallback (Crawl4AI), semantic ranking/dedup, LLMLingua-2 | PLANNED | Phase 5, optional |
 | Multi-tenant auth, rate limiting, audit, OpenTelemetry | PLANNED | Phase 6 |
 | Release publishing | BLOCKED | Needs owner-approved LICENSE and authorization |
@@ -105,7 +106,7 @@ The size of the difference is **NOT MEASURED** yet (Baseline A is not implemente
 
 ## Capabilities and interfaces
 
-Supported (tested in CI once green): MCP stdio, MCP Streamable HTTP, REST, CLI, Python SDK.
+Supported and tested in CI: MCP stdio, MCP Streamable HTTP, REST, CLI, Python SDK. Specific desktop/IDE MCP hosts are not yet tested.
 Planned capabilities are tracked in the [traceability matrix](docs/specifications/TRACEABILITY_MATRIX.md).
 
 ### Tool `dre_web_research` input
@@ -276,7 +277,7 @@ Identical concurrent work is coalesced. Expired entries are never served as fres
 ## Benchmarks
 
 No benchmark result is cited yet: the fixture benchmark (`benchmarks` workflow, manual) has not been run
-in CI. Live latency, host inference savings, CPU and memory are **NOT MEASURED**. Method:
+in CI (manual workflows can only be dispatched once they exist on the default branch). Live latency, host inference savings, CPU and memory are **NOT MEASURED**. Method:
 [docs/benchmarks](docs/benchmarks/README.md).
 
 ## GitHub Actions

@@ -15,7 +15,9 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   origin; REG-003 wrong-version passage tied with the answer; single-flight followers received
   untyped cached data (covered by `tests/load`); minimum allowance (256 tokens) exceeded by metadata.
 - Local runs (provisional, not verification): 150 tests passed; ruff and mypy --strict clean.
-- CI: see the table below once runs complete.
+- CI: green on `43bb87f` ([ci](https://github.com/dlroqa/Super/actions/runs/47539232122), [documentation](https://github.com/dlroqa/Super/actions/runs/47539232171)); 104 requirements promoted to VERIFIED.
+- Blocked: `benchmarks` and `live-integration` are `workflow_dispatch` workflows; GitHub only dispatches
+  workflows present on the default branch, so they cannot run until PR #1 is merged by the owner.
 
 ### CI runs
 
@@ -23,3 +25,7 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 |---|---|---|---|
 | 2026-12-05 | ci | [47538953647](https://github.com/dlroqa/Super/actions/runs/47538953647) | failure: 10/11 jobs passed (lint/types, unit x5 incl. macOS+Windows, integration, mcp-compliance, build, container); `security` failed on a pip-audit flag misconfiguration (`--disable-pip` needs `--no-deps`), fixed |
 | 2026-12-05 | documentation | [47538953606](https://github.com/dlroqa/Super/actions/runs/47538953606) | failure: consistency passed; markdownlint (blank lines in CLAUDE.md/AGENTS.md) and Mermaid (`;` in a sequence-diagram message) failed, both fixed |
+| 2026-12-05 | ci | [47539085560](https://github.com/dlroqa/Super/actions/runs/47539085560) | failure: only `security` failed. pip-audit: **no known vulnerabilities**; bandit B311 on retry-jitter RNG (false positive, annotated inline) |
+| 2026-12-05 | documentation | [47539085564](https://github.com/dlroqa/Super/actions/runs/47539085564) | failure: Mermaid rendered all 7 diagrams; markdownlint MD012 (double blank line) fixed |
+| 2026-12-05 | ci | [47539232122](https://github.com/dlroqa/Super/actions/runs/47539232122) | **success**, 11/11 jobs on `43bb87f` |
+| 2026-12-05 | documentation | [47539232171](https://github.com/dlroqa/Super/actions/runs/47539232171) | **success** (markdown, offline links, Mermaid, consistency, README examples) on `43bb87f` |

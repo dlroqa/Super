@@ -8,8 +8,8 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | Status | Count |
 |---|---|
-| VERIFIED | 0 |
-| IMPLEMENTED | 110 |
+| VERIFIED | 104 |
+| IMPLEMENTED | 6 |
 | IN_PROGRESS | 8 |
 | NOT_STARTED | 13 |
 | BLOCKED | 1 |
@@ -17,141 +17,152 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 ## Recorded CI evidence
 
-No CI runs recorded yet; nothing is VERIFIED.
+| CI job | Passing run |
+|---|---|
+| build | [47539232122](https://github.com/dlroqa/Super/actions/runs/47539232122) (43bb87f) |
+| consistency | [47539232171](https://github.com/dlroqa/Super/actions/runs/47539232171) (43bb87f) |
+| container | [47539232122](https://github.com/dlroqa/Super/actions/runs/47539232122) (43bb87f) |
+| integration | [47539232122](https://github.com/dlroqa/Super/actions/runs/47539232122) (43bb87f) |
+| lint | [47539232122](https://github.com/dlroqa/Super/actions/runs/47539232122) (43bb87f) |
+| markdown | [47539232171](https://github.com/dlroqa/Super/actions/runs/47539232171) (43bb87f) |
+| mcp-compliance | [47539232122](https://github.com/dlroqa/Super/actions/runs/47539232122) (43bb87f) |
+| mermaid | [47539232171](https://github.com/dlroqa/Super/actions/runs/47539232171) (43bb87f) |
+| security | [47539232122](https://github.com/dlroqa/Super/actions/runs/47539232122) (43bb87f) |
+| unit | [47539232122](https://github.com/dlroqa/Super/actions/runs/47539232122) (43bb87f) |
 
 ## Matrix
 
 | ID | Status | Implementation | Tests | CI jobs | Notes |
 |---|---|---|---|---|---|
-| INV-001 | IMPLEMENTED | src/dre/orchestration/engine.py | tests/integration/test_engine_fixture.py | integration | - |
-| INV-002 | IMPLEMENTED | src/dre/transports/mcp_server.py | tests/mcp_compliance/test_mcp_inprocess.py | mcp-compliance | - |
-| INV-003 | IMPLEMENTED | src/dre (no model dependencies; pyproject.toml) | tests/unit/test_query.py | unit | Enforced by dependency set; no model client is installed |
-| INV-004 | IMPLEMENTED | src/dre/orchestration; transports/ only imports core | tests/integration/test_engine_fixture.py | integration | check_docs.py asserts no core module imports dre.transports or mcp |
-| INV-005 | IMPLEMENTED | src/dre/providers/base.py | tests/integration/test_searxng_provider.py | integration | - |
-| INV-006 | IMPLEMENTED | src/dre/budget/controller.py | tests/unit/test_budget.py | unit | - |
-| INV-007 | IMPLEMENTED | src/dre/security/content.py | tests/security/test_untrusted_content.py | security | - |
-| INV-008 | IMPLEMENTED | src/dre/orchestration/engine.py (_finalize) | tests/integration/test_engine_fixture.py | integration | - |
-| INV-009 | IMPLEMENTED | src/dre/compression/extractive.py | tests/unit/test_evidence.py | unit | - |
-| INV-010 | IMPLEMENTED | src/dre/cache/store.py (scoped search keys) | tests/integration/test_engine_fixture.py::test_cache_scope_isolation | integration | Full multi-tenant isolation is Phase 6 (REQ-SEC-012) |
-| INV-011 | IMPLEMENTED | .github/workflows | - | all | - |
-| INV-012 | IMPLEMENTED | scripts/check_docs.py (status consistency) | - | consistency | - |
-| INV-013 | IMPLEMENTED | pyproject.toml (no model deps) | - | build | No auxiliary models exist yet (Phase 5) |
-| INV-014 | IMPLEMENTED | src/dre/transports | - | consistency | - |
-| INV-015 | IMPLEMENTED | src/dre/orchestration/engine.py | tests/integration/test_engine_fixture.py::test_cancellation_preserves_partial_and_reports | integration | - |
-| INV-016 | IMPLEMENTED | docs/specifications/DEVIATIONS.md | - | consistency | - |
-| INV-017 | IMPLEMENTED | fixed pipeline; no code execution paths | - | security | - |
-| INV-018 | IMPLEMENTED | src/dre/orchestration/engine.py (_status) | tests/integration/test_engine_fixture.py::test_provider_failure_is_explicit | integration | - |
-| INV-019 | IMPLEMENTED | Dockerfile; pyproject.toml | - | container | - |
-| INV-020 | IMPLEMENTED | GET-only fetcher; readOnlyHint | tests/mcp_compliance/test_mcp_inprocess.py | mcp-compliance | - |
-| DOC-001 | IMPLEMENTED | README.md | scripts/check_docs.py | consistency | - |
-| DOC-002 | IMPLEMENTED | .github/pull_request_template.md; CLAUDE.md | - | consistency | - |
-| DOC-003 | IMPLEMENTED | README.md capability table | scripts/check_docs.py | consistency | - |
-| DOC-004 | IMPLEMENTED | README.md Benchmarks; docs/benchmarks | scripts/check_docs.py | consistency | - |
-| DOC-005 | IMPLEMENTED | scripts/run_readme_examples.py; ci build job | - | consistency, build | - |
-| DOC-006 | IMPLEMENTED | .github/workflows/documentation.yml | - | markdown, consistency, mermaid | - |
-| DOC-007 | IMPLEMENTED | generated schema block in README.md | scripts/check_docs.py | consistency | - |
-| DOC-008 | IMPLEMENTED | docs/architecture/diagrams | - | mermaid | - |
-| DOC-009 | IMPLEMENTED | README.md; KNOWN_LIMITATIONS.md | scripts/check_docs.py | consistency | - |
-| DOC-010 | IMPLEMENTED | scripts/check_docs.py (status rules) | - | consistency | - |
-| REQ-GOV-001 | IMPLEMENTED | .github/workflows | - | all | ci.yml consolidates ci/integration/mcp-compliance/security/build/container jobs |
-| REQ-GOV-002 | IMPLEMENTED | .github/workflows | - | all | - |
+| INV-001 | VERIFIED | src/dre/orchestration/engine.py | tests/integration/test_engine_fixture.py | integration | - |
+| INV-002 | VERIFIED | src/dre/transports/mcp_server.py | tests/mcp_compliance/test_mcp_inprocess.py | mcp-compliance | - |
+| INV-003 | VERIFIED | src/dre (no model dependencies; pyproject.toml) | tests/unit/test_query.py | unit | Enforced by dependency set; no model client is installed |
+| INV-004 | VERIFIED | src/dre/orchestration; transports/ only imports core | tests/integration/test_engine_fixture.py | integration | check_docs.py asserts no core module imports dre.transports or mcp |
+| INV-005 | VERIFIED | src/dre/providers/base.py | tests/integration/test_searxng_provider.py | integration | - |
+| INV-006 | VERIFIED | src/dre/budget/controller.py | tests/unit/test_budget.py | unit | - |
+| INV-007 | VERIFIED | src/dre/security/content.py | tests/security/test_untrusted_content.py | security | - |
+| INV-008 | VERIFIED | src/dre/orchestration/engine.py (_finalize) | tests/integration/test_engine_fixture.py | integration | - |
+| INV-009 | VERIFIED | src/dre/compression/extractive.py | tests/unit/test_evidence.py | unit | - |
+| INV-010 | VERIFIED | src/dre/cache/store.py (scoped search keys) | tests/integration/test_engine_fixture.py::test_cache_scope_isolation | integration | Full multi-tenant isolation is Phase 6 (REQ-SEC-012) |
+| INV-011 | VERIFIED | .github/workflows | - | all | - |
+| INV-012 | VERIFIED | scripts/check_docs.py (status consistency) | - | consistency | - |
+| INV-013 | VERIFIED | pyproject.toml (no model deps) | - | build | No auxiliary models exist yet (Phase 5) |
+| INV-014 | VERIFIED | src/dre/transports | - | consistency | - |
+| INV-015 | VERIFIED | src/dre/orchestration/engine.py | tests/integration/test_engine_fixture.py::test_cancellation_preserves_partial_and_reports | integration | - |
+| INV-016 | VERIFIED | docs/specifications/DEVIATIONS.md | - | consistency | - |
+| INV-017 | VERIFIED | fixed pipeline; no code execution paths | - | security | - |
+| INV-018 | VERIFIED | src/dre/orchestration/engine.py (_status) | tests/integration/test_engine_fixture.py::test_provider_failure_is_explicit | integration | - |
+| INV-019 | VERIFIED | Dockerfile; pyproject.toml | - | container | - |
+| INV-020 | VERIFIED | GET-only fetcher; readOnlyHint | tests/mcp_compliance/test_mcp_inprocess.py | mcp-compliance | - |
+| DOC-001 | VERIFIED | README.md | scripts/check_docs.py | consistency | - |
+| DOC-002 | VERIFIED | .github/pull_request_template.md; CLAUDE.md | - | consistency | - |
+| DOC-003 | VERIFIED | README.md capability table | scripts/check_docs.py | consistency | - |
+| DOC-004 | VERIFIED | README.md Benchmarks; docs/benchmarks | scripts/check_docs.py | consistency | - |
+| DOC-005 | VERIFIED | scripts/run_readme_examples.py; ci build job | - | consistency, build | - |
+| DOC-006 | VERIFIED | .github/workflows/documentation.yml | - | markdown, consistency, mermaid | - |
+| DOC-007 | VERIFIED | generated schema block in README.md | scripts/check_docs.py | consistency | - |
+| DOC-008 | VERIFIED | docs/architecture/diagrams | - | mermaid | - |
+| DOC-009 | VERIFIED | README.md; KNOWN_LIMITATIONS.md | scripts/check_docs.py | consistency | - |
+| DOC-010 | VERIFIED | scripts/check_docs.py (status rules) | - | consistency | - |
+| REQ-GOV-001 | IMPLEMENTED | .github/workflows | - | lint, unit, integration, mcp-compliance, security, build, container, markdown, consistency, mermaid, benchmarks, live-integration | benchmarks/live/release workflows not yet run (dispatch requires the workflows on the default branch); ci.yml consolidates ci/integration/mcp-compliance/security/build/container jobs |
+| REQ-GOV-002 | VERIFIED | .github/workflows | - | all | - |
 | REQ-GOV-003 | IMPLEMENTED | .github/dependabot.yml; .github/pull_request_template.md | - | - | - |
 | REQ-GOV-004 | IMPLEMENTED | live-integration.yml; benchmarks.yml (workflow_dispatch) | tests/live | - | - |
-| REQ-GOV-005 | IMPLEMENTED | pyproject.toml; uv.lock | - | lint | - |
-| REQ-GOV-006 | IMPLEMENTED | repository root; config/ | - | container | - |
+| REQ-GOV-005 | VERIFIED | pyproject.toml; uv.lock | - | lint | - |
+| REQ-GOV-006 | VERIFIED | repository root; config/ | - | container | - |
 | REQ-GOV-007 | BLOCKED | - | - | - | Awaiting owner license decision; no license chosen by the agent |
 | REQ-GOV-008 | IN_PROGRESS | .github/workflows/release.yml | - | - | Builds artifacts; publishing not implemented pending authorization + license |
-| REQ-GOV-009 | IMPLEMENTED | docs/specifications; docs/architecture; docs/decisions | - | markdown | - |
-| REQ-GOV-010 | IMPLEMENTED | CLAUDE.md; AGENTS.md | scripts/check_docs.py | consistency | - |
+| REQ-GOV-009 | VERIFIED | docs/specifications; docs/architecture; docs/decisions | - | markdown | - |
+| REQ-GOV-010 | VERIFIED | CLAUDE.md; AGENTS.md | scripts/check_docs.py | consistency | - |
 | REQ-GOV-011 | IMPLEMENTED | docs/decisions/ADR-0003-dependencies.md | - | - | - |
-| REQ-IF-001 | IMPLEMENTED | src/dre/__init__.py; orchestration/engine.py | tests/integration/test_engine_fixture.py | integration | - |
-| REQ-IF-002 | IMPLEMENTED | src/dre/transports/rest.py | tests/integration/test_rest.py | integration | - |
-| REQ-IF-003 | IMPLEMENTED | src/dre/cli/main.py | tests/integration/test_cli.py | integration, build | - |
-| REQ-IF-004 | IMPLEMENTED | src/dre/transports/mcp_server.py | tests/mcp_compliance/test_mcp_transports.py::test_stdio_end_to_end | mcp-compliance | - |
-| REQ-IF-005 | IMPLEMENTED | src/dre/transports/mcp_server.py | tests/mcp_compliance/test_mcp_transports.py::test_streamable_http_end_to_end | mcp-compliance | - |
-| REQ-IF-006 | IMPLEMENTED | src/dre/transports/mcp_server.py | tests/mcp_compliance | mcp-compliance | - |
+| REQ-IF-001 | VERIFIED | src/dre/__init__.py; orchestration/engine.py | tests/integration/test_engine_fixture.py | integration | - |
+| REQ-IF-002 | VERIFIED | src/dre/transports/rest.py | tests/integration/test_rest.py | integration | - |
+| REQ-IF-003 | VERIFIED | src/dre/cli/main.py | tests/integration/test_cli.py | integration, build | - |
+| REQ-IF-004 | VERIFIED | src/dre/transports/mcp_server.py | tests/mcp_compliance/test_mcp_transports.py::test_stdio_end_to_end | mcp-compliance | - |
+| REQ-IF-005 | VERIFIED | src/dre/transports/mcp_server.py | tests/mcp_compliance/test_mcp_transports.py::test_streamable_http_end_to_end | mcp-compliance | - |
+| REQ-IF-006 | VERIFIED | src/dre/transports/mcp_server.py | tests/mcp_compliance | mcp-compliance | - |
 | REQ-IF-007 | IN_PROGRESS | SDK-handled; engine cancel scope | tests/integration/test_engine_fixture.py (engine cancel) | integration | Protocol-level notifications/cancelled test not yet written |
-| REQ-IF-008 | IMPLEMENTED | src/dre/transports/mcp_server.py | tests/mcp_compliance/test_mcp_inprocess.py | mcp-compliance | - |
-| REQ-IF-009 | IMPLEMENTED | src/dre/telemetry/__init__.py | tests/mcp_compliance/test_mcp_transports.py::test_stdio_end_to_end | mcp-compliance | - |
+| REQ-IF-008 | VERIFIED | src/dre/transports/mcp_server.py | tests/mcp_compliance/test_mcp_inprocess.py | mcp-compliance | - |
+| REQ-IF-009 | VERIFIED | src/dre/telemetry/__init__.py | tests/mcp_compliance/test_mcp_transports.py::test_stdio_end_to_end | mcp-compliance | - |
 | REQ-IF-010 | IN_PROGRESS | src/dre/transports/http_security.py; docs/integration/DEPLOYMENT.md | tests/security/test_http_transport_security.py | security | Static bearer token + loopback default; OAuth/multi-tenant authz is Phase 6 |
-| REQ-IF-011 | IMPLEMENTED | DRE_MCP_TEXT_CONTENT; docs/integration/MCP_HOSTS.md | tests/mcp_compliance/test_mcp_inprocess.py::test_summary_text_mode_avoids_duplication | mcp-compliance | - |
-| REQ-IF-012 | IMPLEMENTED | README.md supported interfaces | - | consistency | - |
-| REQ-IF-013 | IMPLEMENTED | src/dre/contracts/models.py | tests/unit/test_contracts.py | unit | - |
-| REQ-IF-014 | IMPLEMENTED | contracts/models.py; engine._allocate | tests/unit/test_contracts.py; tests/mcp_compliance/test_mcp_inprocess.py | unit, mcp-compliance | - |
-| REQ-IF-015 | IMPLEMENTED | contracts shared by all adapters | tests/integration/test_rest.py; tests/mcp_compliance | integration, mcp-compliance | - |
-| REQ-PIPE-001 | IMPLEMENTED | src/dre/orchestration/state.py | tests/unit/test_state.py | unit | - |
-| REQ-PIPE-002 | IMPLEMENTED | src/dre/orchestration/state.py; engine._status | tests/unit/test_state.py; tests/integration/test_engine_fixture.py | unit, integration | - |
-| REQ-PIPE-003 | IMPLEMENTED | engine._retrieve (round budget) | tests/unit/test_state.py::test_only_cycle_is_expansion_to_cache | unit | - |
-| REQ-QRY-001 | IMPLEMENTED | src/dre/query/planner.py | tests/unit/test_query.py | unit | - |
-| REQ-QRY-002 | IMPLEMENTED | src/dre/query/planner.py | tests/unit/test_query.py | unit | - |
-| REQ-QRY-003 | IMPLEMENTED | planner.protected_entities | tests/unit/test_query.py::test_protected_entities_block_merge | unit | Region protection relies on capitalised-name heuristic |
-| REQ-QRY-004 | IMPLEMENTED | engine._retrieve; planner.expansion_queries | tests/integration/test_engine_fixture.py::test_unresolvable_fact_reported_and_expansion_bounded | integration | - |
+| REQ-IF-011 | VERIFIED | DRE_MCP_TEXT_CONTENT; docs/integration/MCP_HOSTS.md | tests/mcp_compliance/test_mcp_inprocess.py::test_summary_text_mode_avoids_duplication | mcp-compliance | - |
+| REQ-IF-012 | VERIFIED | README.md supported interfaces | - | consistency | - |
+| REQ-IF-013 | VERIFIED | src/dre/contracts/models.py | tests/unit/test_contracts.py | unit | - |
+| REQ-IF-014 | VERIFIED | contracts/models.py; engine._allocate | tests/unit/test_contracts.py; tests/mcp_compliance/test_mcp_inprocess.py | unit, mcp-compliance | - |
+| REQ-IF-015 | VERIFIED | contracts shared by all adapters | tests/integration/test_rest.py; tests/mcp_compliance | integration, mcp-compliance | - |
+| REQ-PIPE-001 | VERIFIED | src/dre/orchestration/state.py | tests/unit/test_state.py | unit | - |
+| REQ-PIPE-002 | VERIFIED | src/dre/orchestration/state.py; engine._status | tests/unit/test_state.py; tests/integration/test_engine_fixture.py | unit, integration | - |
+| REQ-PIPE-003 | VERIFIED | engine._retrieve (round budget) | tests/unit/test_state.py::test_only_cycle_is_expansion_to_cache | unit | - |
+| REQ-QRY-001 | VERIFIED | src/dre/query/planner.py | tests/unit/test_query.py | unit | - |
+| REQ-QRY-002 | VERIFIED | src/dre/query/planner.py | tests/unit/test_query.py | unit | - |
+| REQ-QRY-003 | VERIFIED | planner.protected_entities | tests/unit/test_query.py::test_protected_entities_block_merge | unit | Region protection relies on capitalised-name heuristic |
+| REQ-QRY-004 | VERIFIED | engine._retrieve; planner.expansion_queries | tests/integration/test_engine_fixture.py::test_unresolvable_fact_reported_and_expansion_bounded | integration | - |
 | REQ-QRY-005 | NOT_STARTED | - | - | - | Phase 5 |
-| REQ-PRV-001 | IMPLEMENTED | src/dre/providers/searxng.py | tests/integration/test_searxng_provider.py; tests/live | integration | Live access verified only via manual live-integration workflow |
+| REQ-PRV-001 | IMPLEMENTED | src/dre/providers/searxng.py | tests/integration/test_searxng_provider.py; tests/live | integration, live-integration | Live access verified only via manual live-integration workflow |
 | REQ-PRV-002 | NOT_STARTED | - | - | - | Registry exists (providers/base.py) |
-| REQ-PRV-003 | IMPLEMENTED | src/dre/contracts/models.py | tests/integration/test_searxng_provider.py | integration | - |
-| REQ-PRV-004 | IMPLEMENTED | src/dre/retrieval/scheduler.py; providers/ | tests/integration/test_searxng_provider.py | integration | - |
-| REQ-PRV-005 | IMPLEMENTED | config/defaults.yaml | - | unit | Browser timeout configured but browser fallback not implemented |
-| REQ-PRV-006 | IMPLEMENTED | engine; scheduler.py; budget/controller.py | tests/unit/test_budget.py; tests/load | unit, integration | Global limits are per-process |
-| REQ-PRV-007 | IMPLEMENTED | engine.research (cancel scopes) | tests/integration/test_engine_fixture.py | integration | - |
-| REQ-PRV-008 | IMPLEMENTED | SearxngProvider (engines metadata); docs | tests/integration/test_searxng_provider.py | integration | - |
-| REQ-CACHE-001 | IMPLEMENTED | src/dre/cache/store.py | tests/unit/test_cache.py | unit | - |
-| REQ-CACHE-002 | IMPLEMENTED | cache/store.py search_key | tests/unit/test_cache.py | unit | - |
-| REQ-CACHE-003 | IMPLEMENTED | cache/store.py | tests/unit/test_cache.py | unit | - |
-| REQ-CACHE-004 | IMPLEMENTED | retrieval/http.py; engine._get_document | tests/security/test_ssrf.py::test_conditional_request_headers_and_304 | security | - |
-| REQ-CACHE-005 | IMPLEMENTED | cache/store.py | tests/unit/test_cache.py; tests/integration/test_engine_fixture.py | unit, integration | - |
+| REQ-PRV-003 | VERIFIED | src/dre/contracts/models.py | tests/integration/test_searxng_provider.py | integration | - |
+| REQ-PRV-004 | VERIFIED | src/dre/retrieval/scheduler.py; providers/ | tests/integration/test_searxng_provider.py | integration | - |
+| REQ-PRV-005 | VERIFIED | config/defaults.yaml | - | unit | Browser timeout configured but browser fallback not implemented |
+| REQ-PRV-006 | VERIFIED | engine; scheduler.py; budget/controller.py | tests/unit/test_budget.py; tests/load | unit, integration | Global limits are per-process |
+| REQ-PRV-007 | VERIFIED | engine.research (cancel scopes) | tests/integration/test_engine_fixture.py | integration | - |
+| REQ-PRV-008 | VERIFIED | SearxngProvider (engines metadata); docs | tests/integration/test_searxng_provider.py | integration | - |
+| REQ-CACHE-001 | VERIFIED | src/dre/cache/store.py | tests/unit/test_cache.py | unit | - |
+| REQ-CACHE-002 | VERIFIED | cache/store.py search_key | tests/unit/test_cache.py | unit | - |
+| REQ-CACHE-003 | VERIFIED | cache/store.py | tests/unit/test_cache.py | unit | - |
+| REQ-CACHE-004 | VERIFIED | retrieval/http.py; engine._get_document | tests/security/test_ssrf.py::test_conditional_request_headers_and_304 | security | - |
+| REQ-CACHE-005 | VERIFIED | cache/store.py | tests/unit/test_cache.py; tests/integration/test_engine_fixture.py | unit, integration | - |
 | REQ-CACHE-006 | IN_PROGRESS | config/cache.yaml | - | - | TTL keyed by requested freshness; automatic content-class detection not implemented |
 | REQ-CACHE-007 | NOT_STARTED | - | - | - | - |
-| REQ-RANK-001 | IMPLEMENTED | ranking/scoring.py | tests/unit/test_ranking.py | unit | - |
-| REQ-RANK-002 | IMPLEMENTED | ranking/ | tests/unit/test_ranking.py | unit | - |
-| REQ-RANK-003 | IMPLEMENTED | config/ranking.yaml; scoring.effective_weights | tests/unit/test_ranking.py | unit | - |
-| REQ-RANK-004 | IMPLEMENTED | engine._deduplicate_evidence | tests/regression/test_regressions.py | integration | Contradiction detection is not explicit; conflicting passages are retained (not merged) |
+| REQ-RANK-001 | VERIFIED | ranking/scoring.py | tests/unit/test_ranking.py | unit | - |
+| REQ-RANK-002 | VERIFIED | ranking/ | tests/unit/test_ranking.py | unit | - |
+| REQ-RANK-003 | VERIFIED | config/ranking.yaml; scoring.effective_weights | tests/unit/test_ranking.py | unit | - |
+| REQ-RANK-004 | VERIFIED | engine._deduplicate_evidence | tests/regression/test_regressions.py | integration | Contradiction detection is not explicit; conflicting passages are retained (not merged) |
 | REQ-RANK-005 | NOT_STARTED | - | - | - | Requires labelled benchmark data (Phase 5) |
 | REQ-RANK-006 | NOT_STARTED | - | - | - | - |
-| REQ-EXT-001 | IMPLEMENTED | engine._extract_evidence | tests/integration/test_engine_fixture.py | integration | - |
-| REQ-EXT-002 | IMPLEMENTED | retrieval/http.py; evidence/extraction.py | tests/unit/test_evidence.py | unit | - |
-| REQ-EXT-003 | IMPLEMENTED | retrieval/http.py; extraction.py | tests/security/test_ssrf.py | security | - |
-| REQ-EXT-004 | IMPLEMENTED | evidence/extraction.py | tests/unit/test_evidence.py | unit | - |
+| REQ-EXT-001 | VERIFIED | engine._extract_evidence | tests/integration/test_engine_fixture.py | integration | - |
+| REQ-EXT-002 | VERIFIED | retrieval/http.py; evidence/extraction.py | tests/unit/test_evidence.py | unit | - |
+| REQ-EXT-003 | VERIFIED | retrieval/http.py; extraction.py | tests/security/test_ssrf.py | security | - |
+| REQ-EXT-004 | VERIFIED | evidence/extraction.py | tests/unit/test_evidence.py | unit | - |
 | REQ-EXT-005 | NOT_STARTED | - | - | - | Phase 5 |
 | REQ-EXT-006 | NOT_STARTED | - | - | - | Only HTML/XHTML/plain text accepted |
-| REQ-EVD-001 | IMPLEMENTED | evidence/dedup.py; engine._deduplicate_evidence | tests/unit/test_evidence.py; tests/integration/test_engine_fixture.py | unit, integration | - |
-| REQ-EVD-002 | IMPLEMENTED | engine._finalize | tests/integration/test_engine_fixture.py | integration | - |
+| REQ-EVD-001 | VERIFIED | evidence/dedup.py; engine._deduplicate_evidence | tests/unit/test_evidence.py; tests/integration/test_engine_fixture.py | unit, integration | - |
+| REQ-EVD-002 | VERIFIED | engine._finalize | tests/integration/test_engine_fixture.py | integration | - |
 | REQ-EVD-003 | NOT_STARTED | - | - | - | Not installed (Phase 5) |
-| REQ-EVD-004 | IMPLEMENTED | compression/extractive.py (verbatim sentences only) | tests/unit/test_evidence.py | unit | - |
-| REQ-EVD-005 | IMPLEMENTED | engine._finalize; verify_integrity | tests/unit/test_evidence.py | unit | - |
-| REQ-EVD-006 | IMPLEMENTED | compression/extractive.py; engine._finalize | tests/integration/test_engine_fixture.py::test_whole_result_within_token_budget | integration | - |
+| REQ-EVD-004 | VERIFIED | compression/extractive.py (verbatim sentences only) | tests/unit/test_evidence.py | unit | - |
+| REQ-EVD-005 | VERIFIED | engine._finalize; verify_integrity | tests/unit/test_evidence.py | unit | - |
+| REQ-EVD-006 | VERIFIED | compression/extractive.py; engine._finalize | tests/integration/test_engine_fixture.py::test_whole_result_within_token_budget | integration | - |
 | REQ-EVD-007 | NOT_STARTED | - | - | - | - |
-| REQ-BUD-001 | IMPLEMENTED | config/budgets.yaml | tests/integration/test_engine_fixture.py::test_quick_profile_limits | integration | - |
-| REQ-BUD-002 | IMPLEMENTED | planner.select_profile | tests/unit/test_query.py | unit | - |
-| REQ-BUD-003 | IMPLEMENTED | budget/controller.py | tests/unit/test_budget.py | unit | - |
+| REQ-BUD-001 | VERIFIED | config/budgets.yaml | tests/integration/test_engine_fixture.py::test_quick_profile_limits | integration | - |
+| REQ-BUD-002 | VERIFIED | planner.select_profile | tests/unit/test_query.py | unit | - |
+| REQ-BUD-003 | VERIFIED | budget/controller.py | tests/unit/test_budget.py | unit | - |
 | REQ-BUD-004 | NOT_STARTED | - | - | - | No paid providers yet; CPU/memory limits are Phase 6 |
-| REQ-BUD-005 | IMPLEMENTED | engine._allocate | tests/integration/test_engine_fixture.py | integration | - |
-| REQ-BUD-006 | IMPLEMENTED | engine._retrieve | tests/integration/test_engine_fixture.py | integration | - |
-| REQ-BUD-007 | IMPLEMENTED | evidence/coverage.py | tests/unit/test_evidence.py | unit | Independence/freshness not part of coverage score yet |
-| REQ-CON-001 | IMPLEMENTED | contracts/models.py | tests/unit/test_contracts.py | unit | - |
-| REQ-CON-002 | IMPLEMENTED | engine._finalize | tests/integration/test_engine_fixture.py | integration | - |
-| REQ-SEC-001 | IMPLEMENTED | security/ssrf.py | tests/security/test_ssrf.py | security | - |
-| REQ-SEC-002 | IMPLEMENTED | GuardedNetworkBackend; HttpFetcher | tests/security/test_ssrf.py | security | - |
-| REQ-SEC-003 | IMPLEMENTED | SearxngProvider; NetworkPolicy.trusted_endpoints | tests/security/test_ssrf.py::test_trusted_endpoint_is_narrow | security | - |
-| REQ-SEC-004 | IMPLEMENTED | retrieval/http.py; extraction.py | tests/security/test_ssrf.py | security | - |
+| REQ-BUD-005 | VERIFIED | engine._allocate | tests/integration/test_engine_fixture.py | integration | - |
+| REQ-BUD-006 | VERIFIED | engine._retrieve | tests/integration/test_engine_fixture.py | integration | - |
+| REQ-BUD-007 | VERIFIED | evidence/coverage.py | tests/unit/test_evidence.py | unit | Independence/freshness not part of coverage score yet |
+| REQ-CON-001 | VERIFIED | contracts/models.py | tests/unit/test_contracts.py | unit | - |
+| REQ-CON-002 | VERIFIED | engine._finalize | tests/integration/test_engine_fixture.py | integration | - |
+| REQ-SEC-001 | VERIFIED | security/ssrf.py | tests/security/test_ssrf.py | security | - |
+| REQ-SEC-002 | VERIFIED | GuardedNetworkBackend; HttpFetcher | tests/security/test_ssrf.py | security | - |
+| REQ-SEC-003 | VERIFIED | SearxngProvider; NetworkPolicy.trusted_endpoints | tests/security/test_ssrf.py::test_trusted_endpoint_is_narrow | security | - |
+| REQ-SEC-004 | VERIFIED | retrieval/http.py; extraction.py | tests/security/test_ssrf.py | security | - |
 | REQ-SEC-005 | NOT_STARTED | - | - | - | No browser in baseline (Phase 5) |
-| REQ-SEC-006 | IMPLEMENTED | no such code paths; unix sockets refused | tests/security/test_ssrf.py | security | - |
-| REQ-SEC-007 | IMPLEMENTED | security/content.py | tests/security/test_untrusted_content.py | security | - |
-| REQ-SEC-008 | IMPLEMENTED | transports/http_security.py | tests/security/test_http_transport_security.py; tests/mcp_compliance/test_mcp_transports.py | security, mcp-compliance | - |
+| REQ-SEC-006 | VERIFIED | no such code paths; unix sockets refused | tests/security/test_ssrf.py | security | - |
+| REQ-SEC-007 | VERIFIED | security/content.py | tests/security/test_untrusted_content.py | security | - |
+| REQ-SEC-008 | VERIFIED | transports/http_security.py | tests/security/test_http_transport_security.py; tests/mcp_compliance/test_mcp_transports.py | security, mcp-compliance | - |
 | REQ-SEC-009 | IN_PROGRESS | REST concurrency cap; redacted logging; safe validation errors | tests/security | security | Per-client rate limiting is Phase 6 |
-| REQ-SEC-010 | IMPLEMENTED | HostCheckMiddleware; SDK TransportSecuritySettings | tests/security/test_http_transport_security.py | security | - |
-| REQ-SEC-011 | IMPLEMENTED | docs/architecture/THREAT_MODEL.md | - | markdown | - |
+| REQ-SEC-010 | VERIFIED | HostCheckMiddleware; SDK TransportSecuritySettings | tests/security/test_http_transport_security.py | security | - |
+| REQ-SEC-011 | VERIFIED | docs/architecture/THREAT_MODEL.md | - | markdown | - |
 | REQ-SEC-012 | NOT_STARTED | - | - | - | Phase 6; no public deployment until security gates pass |
 | REQ-TEL-001 | IN_PROGRESS | telemetry/; StateMachine history | tests/unit/test_state.py | unit | OpenTelemetry export and retention config not implemented |
-| REQ-TST-001 | IMPLEMENTED | tests/fixtures; providers/fixture.py | tests/ | unit, integration | - |
-| REQ-TST-002 | IMPLEMENTED | tests/ | tests/ | unit, integration, mcp-compliance, security | - |
-| REQ-TST-003 | IMPLEMENTED | tests/regression | tests/regression | integration | - |
-| REQ-TST-004 | IMPLEMENTED | ci.yml unit matrix | - | unit | - |
+| REQ-TST-001 | VERIFIED | tests/fixtures; providers/fixture.py | tests/ | unit, integration | - |
+| REQ-TST-002 | VERIFIED | tests/ | tests/ | unit, integration, mcp-compliance, security | - |
+| REQ-TST-003 | VERIFIED | tests/regression | tests/regression | integration | - |
+| REQ-TST-004 | VERIFIED | ci.yml unit matrix | - | unit | - |
 | REQ-TST-005 | IMPLEMENTED | benchmarks/run_benchmarks.py | - | benchmarks | - |
 | REQ-TST-006 | NOT_STARTED | - | - | - | 10-case fixture suite only |
 | REQ-TST-007 | IN_PROGRESS | tests/load | tests/load | integration | Small concurrency test only |
-| REQ-PKG-001 | IMPLEMENTED | pyproject.toml | ci build job | build | - |
-| REQ-PKG-002 | IMPLEMENTED | Dockerfile; compose.yaml | ci container job | container | - |
-| REQ-PKG-003 | IMPLEMENTED | README.md; docs/integration | scripts/run_readme_examples.py | consistency | - |
-| REQ-MVP-001 | IMPLEMENTED | transports/mcp_server.py | tests/mcp_compliance/test_mcp_transports.py | mcp-compliance | - |
+| REQ-PKG-001 | VERIFIED | pyproject.toml | ci build job | build | - |
+| REQ-PKG-002 | VERIFIED | Dockerfile; compose.yaml | ci container job | container | - |
+| REQ-PKG-003 | VERIFIED | README.md; docs/integration | scripts/run_readme_examples.py | consistency | - |
+| REQ-MVP-001 | VERIFIED | transports/mcp_server.py | tests/mcp_compliance/test_mcp_transports.py | mcp-compliance | - |
 | REQ-MVP-002 | IN_PROGRESS | .github/workflows/live-integration.yml | tests/live | live-integration | Requires a manual workflow run |

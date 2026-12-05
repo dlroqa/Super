@@ -3,7 +3,11 @@
 Current as of this branch. Each item links to a requirement ID.
 
 - **Live provider access not yet verified in CI** - SearXNG integration is tested against recorded
-  responses; live behaviour needs a manual `live-integration` run (REQ-MVP-002).
+  responses; live behaviour needs a manual `live-integration` run (REQ-MVP-002), which GitHub will only
+  dispatch after the workflow exists on the default branch (PR #1 merge, owner decision). The same applies
+  to the `benchmarks` workflow.
+- **`compose.yaml` not exercised in CI** - the image is built and smoke-tested; the two-service compose
+  stack has not been run in CI.
 - **No LICENSE** - awaiting owner decision; the project must not be redistributed or published until one
   is chosen (REQ-GOV-007). Publishing is not implemented (REQ-GOV-008).
 - **Coverage is heuristic** - lexical/stemmed matching plus value "slots" (dates, prices, numbers); it is
