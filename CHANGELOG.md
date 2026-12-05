@@ -15,6 +15,44 @@ All notable changes. Versions follow semantic versioning once released.
   Python SDK.
 - Docker image and compose deployment; GitHub Actions workflows; traceability and ADRs.
 
+### Added (MVP verification and integrity audit, 2026-12-05)
+
+- Content-aware cache freshness: TTL by content class (live, prices, products, news, docs,
+  publications, historical, static) plus a per-request max age by freshness and for volatile
+  objectives (`src/dre/cache/freshness.py`, `config/cache.yaml`).
+- Pre-merge live validation: `live-integration` and `benchmarks` also run on PRs from this
+  repository carrying the `run-live` / `run-benchmarks` label (ADR-0007). The live suite now
+  covers connectivity, retrieval, grounded evidence, deadlines, cache cold/warm/max-age,
+  serialized size, MCP over Streamable HTTP incl. cancellation, provider outage and recovery,
+  and the Docker Compose stack.
+- Live benchmark (`benchmarks/run_live_benchmark.py`); the fixture benchmark now also records CPU
+  time, peak heap, max RSS, search/fetch counts, dedup and compression statistics, and BPE
+  token counts (optional `bench` dependency group: tiktoken).
+- Out-of-band `diagnostics` argument to `ResearchEngine.research()`; never part of the packet.
+- Apache-2.0 dependency-license assessment (no license selected).
+
+### Fixed (integrity audit, 2026-12-05; regression tests in `tests/regression/test_integrity_audit.py`)
+
+- REG-004: syndication origin was chosen by earliest timestamp alone; now canonical links and
+  self-declared syndication come first, dates only when every copy is dated.
+- REG-005: the prompt-injection filter dropped legitimate technical text ("system prompt",
+  quoted attack strings, "act as an assistant ... should").
+- REG-006: extractive compression could drop a sentence that negated or conditioned a kept
+  sentence; tables could lose their header row.
+- REG-007: near-duplicate passage dedup merged passages that disagreed on numbers or negation;
+  both are now kept and flagged as a possible conflict.
+- REG-008: a cached document could be served to a request needing fresher evidence (TTL fixed
+  at write time by the first request; no age check at read time).
+- REG-009: SSRF syntactic checks accepted trailing-dot and percent-encoded hosts and `fec0::/10`
+  (the connect-time check already blocked the resolved addresses).
+- REG-010: over Streamable HTTP an abandoned MCP tool call kept running until its deadline
+  (SDK JSON-response mode does not watch for disconnects); SSE responses are now used.
+- REG-011: which candidate received the last page-fetch budget depended on network completion
+  order, so identical requests could return different packets.
+- Benchmark: the metric reported as "numeric integrity" measured recall of listed numbers; it is
+  now `numeric_recall`, and `numeric_integrity` checks that every number in every passage occurs
+  in its cited source.
+
 ### Fixed (during initial implementation; regression tests added)
 
 - REG-001: extraction failed with trafilatura 2.x (`max_tree_size` keyword removed).

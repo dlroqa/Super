@@ -8,8 +8,11 @@ and a CLI. No generative model runs inside the pipeline.
 
 ## Development status
 
-**Pre-release (0.1.0.dev0), Phases 0–4 implemented and CI-verified on branch `feature/dre-mcp-mvp` (PR #1, not merged).** Nothing in this
-README is production-ready. A capability is marked VERIFIED only after the applicable GitHub Actions
+**Pre-release (0.1.0.dev0), Phases 0–4 implemented on branch `feature/dre-mcp-mvp` (PR #1, not merged).**
+Fixture-based behaviour is CI-verified. Live web operation and the Compose deployment are verified
+only by the label-gated `live-integration` workflow (see the table). Nothing in this README is
+production-ready, and remote HTTP authentication is a foundational single bearer token, not
+production security. A capability is marked VERIFIED only after the applicable GitHub Actions
 job passes and the run is recorded in the
 [traceability matrix](docs/specifications/TRACEABILITY_MATRIX.md).
 
@@ -18,14 +21,18 @@ job passes and the run is recorded in the
 |---|---|---|
 | Core engine (state machine, budgets, query planning, ranking, extraction, dedup, coverage, compression) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122) on `43bb87f`: unit + integration |
 | Deterministic fixture backend | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122) |
-| SearXNG provider | IMPLEMENTED | Recorded-response tests pass; live access NOT VERIFIED (manual `live-integration` workflow not yet run) |
+| SearXNG provider | IMPLEMENTED | Recorded-response tests pass; live access verified only by `live-integration` (`run-live` PR label or manual dispatch) |
+| Integrity-audit fixes (syndication origin, contradiction-preserving dedup, qualifier-preserving compression, injection-filter scope, SSRF host parsing, deterministic fetch budgeting) | IMPLEMENTED | Regression tests REG-004–REG-011; re-verification pending the next `ci` run |
+| Content-aware cache freshness (content-class TTL + per-request max age) | IMPLEMENTED | `tests/unit/test_freshness.py`, REG-008; pending `ci` run |
+| MCP protocol-level cancellation (in-process and Streamable HTTP) | IMPLEMENTED | `mcp-compliance` tests added; pending `ci` run |
 | SSRF-guarded fetching, size limits, untrusted-content handling | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122): `security` (tests, pip-audit: no known vulnerabilities, bandit) |
 | L1 + SQLite cache, single-flight, conditional requests | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122) |
 | MCP stdio / Streamable HTTP (`dre-mcp`) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122): `mcp-compliance` with the official SDK client |
 | REST `POST /api/v1/research` | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122): `integration` |
 | CLI `dre research` and Python SDK | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122): `integration`, `build`; README examples in [docs run](https://github.com/dlroqa/Super/actions/runs/47539232171) |
 | Linux / macOS / Windows (Python 3.13); Linux Python 3.11–3.12 | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122): unit matrix (unit/security/regression suites) |
-| Docker image | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122): `container` (build, non-root, fixture research, insecure-bind refusal). `compose.yaml` is NOT exercised in CI |
+| Docker image | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122): `container` (build, non-root, fixture research, insecure-bind refusal) |
+| `compose.yaml` stack (dre + SearXNG, bearer token) | IMPLEMENTED | Exercised only by the `compose-live` job of `live-integration` |
 | Browser fallback (Crawl4AI), semantic ranking/dedup, LLMLingua-2 | PLANNED | Phase 5, optional |
 | Multi-tenant auth, rate limiting, audit, OpenTelemetry | PLANNED | Phase 6 |
 | Release publishing | BLOCKED | Needs owner-approved LICENSE and authorization |
@@ -259,9 +266,14 @@ UTF-8 bytes / 3). Concurrency: 4 searches, 6 fetches, 2 per domain; timeouts: se
 L1 memory LRU + persistent SQLite (`~/.cache/dre-mcp/cache.sqlite3` on Linux; override `DRE_CACHE_PATH`;
 disable with `--no-cache` or `DRE_CACHE_ENABLED=0`). Search entries are keyed by normalized query,
 language, region, freshness, provider configuration, tenant scope and pipeline version, with TTLs by
-requested freshness (day 5 min … any 24 h). Public documents are cached separately (6 h default, 30 min
-for day/week freshness) and revalidated with ETag/Last-Modified. Failures are negatively cached for 60 s.
-Identical concurrent work is coalesced. Expired entries are never served as fresh.
+requested freshness (day 5 min … any 24 h). Public documents are cached separately with a TTL chosen
+by **content class**, which is derived from the document itself (URL shape, publication date, text):
+prices 60 s, live 2 min, products 15 min, news 30 min, software docs 6 h, publications 24 h,
+historical 7 d, static 14 d, default 6 h. Independently, every request has a **maximum acceptable
+age**: by requested freshness (`day` 1 h, `week` 1 d, `month` 7 d, `year` 30 d) and 15 min for
+volatile objectives (prices, "today", "live", "latest", "current"). An older cached entry is
+revalidated with ETag/Last-Modified or refetched, never served. All values are in `config/cache.yaml`.
+Failures are negatively cached for 60 s. Identical concurrent work is coalesced.
 
 ## Security
 
@@ -272,13 +284,18 @@ Identical concurrent work is coalesced. Expired entries are never served as fres
 - Web content is untrusted: it cannot change configuration, budgets or credentials; instruction-like
   passages are dropped (defence in depth only).
 - HTTP transports bind to loopback; remote binding requires `DRE_AUTH_TOKEN`; Host-header validation.
+  **This is foundational protection, not production security**: one static shared bearer token, no
+  OAuth/OIDC, per-client identity, rate limiting, quotas, audit log or TLS termination (use a reverse
+  proxy). Do not expose DRE publicly (Phase 6, REQ-SEC-012).
 - Details: [THREAT_MODEL.md](docs/architecture/THREAT_MODEL.md), [SECURITY.md](SECURITY.md).
 
 ## Benchmarks
 
-No benchmark result is cited yet: the fixture benchmark (`benchmarks` workflow, manual) has not been run
-in CI (manual workflows can only be dispatched once they exist on the default branch). Live latency, host inference savings, CPU and memory are **NOT MEASURED**. Method:
-[docs/benchmarks](docs/benchmarks/README.md).
+No benchmark result is cited yet. Two bounded backend benchmarks exist (`benchmarks` workflow;
+`run-benchmarks` PR label or manual dispatch): a reproducible fixture suite and a live SearXNG suite.
+They measure latency (cold and warm), CPU, memory, searches and fetches, deduplication, compression,
+evidence size and tokenizer calibration. Host inference savings are **NOT MEASURED**: no primary LLM
+baseline exists, so no saving is claimed. Method: [docs/benchmarks](docs/benchmarks/README.md).
 
 ## GitHub Actions
 
@@ -286,8 +303,8 @@ in CI (manual workflows can only be dispatched once they exist on the default br
 |---|---|---|
 | `ci` | push, PR | format/lint/types; unit (Linux py3.11–3.13, macOS, Windows); integration; mcp-compliance; security (pip-audit, bandit, tests); build (wheel/sdist + clean install smoke); container (build + smoke) |
 | `documentation` | push, PR, weekly | markdown lint, offline links, Mermaid render, contract/status consistency, README examples; external links weekly |
-| `benchmarks` | manual | fixture benchmark report artifact |
-| `live-integration` | manual | private SearXNG container + live research tests |
+| `benchmarks` | manual; PR label `run-benchmarks` (same-repo PRs only) | fixture benchmark + live SearXNG benchmark report artifacts |
+| `live-integration` | manual; PR label `run-live` (same-repo PRs only) | private SearXNG container: search, grounded evidence, deadlines, cache freshness, serialized size, MCP over HTTP incl. cancellation, provider outage/recovery; `docker compose` stack with bearer auth |
 | `release` | tag / manual | build artifacts + checksums (no publishing) |
 
 ## Repository structure
@@ -308,15 +325,15 @@ scripts/                documentation and traceability tooling
 
 ## Roadmap
 
-v0.1: verify CI, live SearXNG run, fixture benchmark report. v0.2: Phase 5 optional capabilities with
-measured benefit (browser fallback, semantic ranking/dedup, LLMLingua-2), content-class TTLs, Baseline A
-comparison. v1.0: Phase 6 production security/reliability and Phase 7 release with every mandatory
+v0.1: verify CI, live SearXNG run, fixture and live benchmark reports. v0.2: Phase 5 optional
+capabilities with measured benefit (browser fallback, semantic ranking/dedup, LLMLingua-2), Baseline A
+comparison. Content-class TTLs are implemented. v1.0: Phase 6 production security/reliability and Phase 7 release with every mandatory
 requirement verified. Details: [IMPLEMENTATION_PLAN.md](docs/specifications/IMPLEMENTATION_PLAN.md).
 
 ## Known limitations
 
 Summary (full list: [KNOWN_LIMITATIONS.md](docs/specifications/KNOWN_LIMITATIONS.md)): live provider
-access unverified in CI; no LICENSE yet; heuristic coverage; estimated token counts; static HTML/text
+access and Compose verified only by the label-gated live workflow; no LICENSE yet; heuristic coverage; estimated token counts; static HTML/text
 extraction only (no JavaScript, PDF); no semantic ranking; foundational auth only — do not expose
 publicly; benchmarks cover fixtures only.
 

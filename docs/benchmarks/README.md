@@ -1,14 +1,48 @@
 # Benchmarks
 
-`benchmarks/run_benchmarks.py` runs the fixture suite (`benchmarks/datasets/fixture_v1.jsonl`, 10
-cases) against Baseline B (deterministic DRE) on the recorded fixture corpus. It is triggered manually
-via the `benchmarks` workflow; reports are uploaded as the `benchmark-report` artifact and summarized in
-the README only after a run exists.
+Two bounded backend benchmarks, both for Baseline B (deterministic DRE). They run in the
+`benchmarks` workflow, which is triggered manually (`workflow_dispatch`, after merge) or by the
+`run-benchmarks` label on a PR from this repository
+([ADR-0007](../decisions/ADR-0007-pre-merge-live-validation.md)). Reports are uploaded as artifacts
+and written to the job summary. The README cites a figure only from a recorded run.
 
-Measured: backend latency cold/warm (fixture backend, no network), serialized-result token estimate,
-evidence recall vs expected substrings, citation correctness, numeric integrity, duplicate-query
-elimination, injection exclusion.
+## Fixture benchmark (`benchmarks/run_benchmarks.py`, artifact `benchmark-report`)
 
-NOT MEASURED: live web latency, Baseline A (host-controlled agentic loop), Baseline C (auxiliary
-models), host inference rounds/tokens/cost, CPU and peak memory. Any inference-saving figure would be an
-estimate until a real host integration is measured.
+10 cases (`benchmarks/datasets/fixture_v1.jsonl`) on the recorded fixture corpus; reproducible.
+
+| Metric | How it is measured |
+|---|---|
+| cold / warm latency (p50, p95) | wall time of `engine.research()`; cold = empty SQLite cache, warm = same engine, populated cache |
+| CPU time | `time.process_time()` delta per cold request and warm p50 |
+| peak heap | `tracemalloc` peak of one cold request, in a separate run so it does not distort latency |
+| process max RSS | `resource.getrusage` (Linux/macOS) for the whole benchmark process |
+| searches, pages fetched | engine diagnostics (out of band, not in the packet) |
+| duplicate elimination | duplicate documents (syndication) and passages removed by dedup; conflicts kept |
+| compression ratio | compressed chars / original chars over passages that were compressed |
+| evidence-text reduction | 1 - evidence passage chars / extracted document chars (excludes packet metadata) |
+| result tokens | conservative estimate (UTF-8 bytes / 3) of the whole serialized result; with `--group bench`, also tiktoken `o200k_base` and `cl100k_base` counts and the estimate/actual ratio |
+| evidence recall | expected substrings present in returned passages |
+| citation correctness | every passage verbatim in its cited source document; every `source_id` resolves |
+| numeric integrity | every number in every passage occurs in its cited source |
+| numeric recall | numbers listed for a case appear in the passages (the `rel-date` case lists "2 GB", which is not about release dates; see CHANGELOG) |
+| duplicate-query elimination | executed queries equal the expected count |
+
+## Live benchmark (`benchmarks/run_live_benchmark.py`, artifact `live-benchmark-report`)
+
+8 fixed objectives with well-known answers, `standard` profile, one cold and two warm runs
+each, against a private SearXNG container and the live web. It reports the same backend
+metrics as the fixture benchmark, plus `expected_fact_recall` (a known answer appears in the
+passages) and pipeline integrity failures. Live results are **not reproducible** and describe
+the recorded run only.
+
+## Not measured
+
+* Baseline A (host-controlled agentic loop) and Baseline C (auxiliary models).
+* Host inference rounds, host input/output tokens and cost. No primary LLM is part of these
+  benchmarks, so **no inference saving is claimed or verified**. Any such figure would be an
+  estimate until a real host integration is measured.
+* Claude and Gemini tokenizer counts: no offline tokenizer is available. Counting through a
+  vendor API would need credentials and would send evidence text to a third party, which
+  requires owner authorization.
+* Citation correctness against ground truth on live pages, because pages change between fetch
+  and check. The pipeline's own integrity validation is reported instead.

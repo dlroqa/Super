@@ -21,3 +21,9 @@ Kind: architecture decision. Status: accepted (2026-12-05). Versions verified on
 
 Transitive cost: the runtime lock resolves 85 packages (including dev/security groups); trafilatura
 brings lxml, htmldate, justext, courlan and urllib3. No GPU or model weights are installed.
+
+Addendum 2026-12-05: optional dependency group `bench` = `tiktoken>=0.12` (MIT, OpenAI). It is used only
+by benchmarks and live measurements, to calibrate the bytes/3 token estimate against real BPE
+counts. It is never imported by `src/dre`, never shipped in the wheel or image, and downloads its
+BPE files from a public URL on first use. The lock now resolves 86 packages. Runtime license
+compatibility is assessed in [LICENSE_ASSESSMENT_APACHE-2.0.md](LICENSE_ASSESSMENT_APACHE-2.0.md).

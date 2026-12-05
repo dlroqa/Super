@@ -12,3 +12,8 @@ also listed in [DEVIATIONS.md](../specifications/DEVIATIONS.md).
 | [0004](ADR-0004-extractive-compression-and-token-estimates.md) | Extractive-only compression and conservative token estimates | implementation detail | accepted |
 | [0005](ADR-0005-contract-and-disclosures.md) | Evidence contract kept exact; lineage and objective echo in limitations | implementation detail | accepted |
 | [0006](ADR-0006-http-transport-protections.md) | Loopback default, bearer token required for remote binding | security-critical change | accepted |
+| [0007](ADR-0007-pre-merge-live-validation.md) | Label-gated `pull_request` trigger for pre-merge live/benchmark runs | implementation detail | accepted |
+| [0008](ADR-0008-integrity-audit-decisions.md) | Integrity-audit decisions: syndication origin, contradictions, qualifiers, freshness, determinism | implementation detail | accepted |
+
+Assessments (no decision taken): [Apache-2.0 dependency-license compatibility](LICENSE_ASSESSMENT_APACHE-2.0.md)
+(license choice is the owner's, REQ-GOV-007).

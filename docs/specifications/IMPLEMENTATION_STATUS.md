@@ -2,6 +2,24 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-05 - MVP verification, integrity audit, pre-merge live validation (branch `feature/dre-mcp-mvp`)
+
+- PR #1 checks before this work: all green on `c02116c` (ci 47539412718, documentation 47539412865).
+- Status reconciliation: REQ-PKG-002 corrected VERIFIED -> IMPLEMENTED (compose never ran in CI).
+  INV-009, REQ-EVD-001, REQ-EVD-004, REQ-RANK-004, REQ-CACHE-005, REQ-PRV-006, REQ-SEC-001 and
+  REQ-SEC-007 were set back to IMPLEMENTED because the audit found defects in them; they return to
+  VERIFIED only after the next passing `ci` run.
+- Audit defects fixed with regression tests REG-004 to REG-011 (see CHANGELOG, ADR-0008).
+  REG-011 (completion-order-dependent fetch budgeting) was found while measuring benchmark
+  variance; REG-010 (HTTP cancellation ignored) was found by the new cancellation test.
+- Pre-merge validation: label-gated `pull_request` triggers for `live-integration` and
+  `benchmarks` (ADR-0007). The live suite was expanded, a live benchmark was added, and the fixture
+  benchmark now records CPU, memory, dedup, compression and tokenizer calibration.
+- Content-aware cache freshness implemented (REQ-CACHE-006).
+- Apache-2.0 dependency-license assessment written; no license applied.
+- Local runs (provisional, not verification): 194 tests passed; ruff, mypy --strict and
+  `check_docs.py` clean.
+
 ## 2026-12-05 - Phase 0 through Phase 4 implementation (branch `feature/dre-mcp-mvp`)
 
 - Phase 0: handoff ZIP verified (6/6 files byte-identical) and removed; specifications committed;
