@@ -30,13 +30,13 @@ runs only when:
 
 Security properties:
 
-* `permissions: contents: read`; checkout with `persist-credentials: false`.
-* No repository secrets are referenced. SearXNG secrets and the compose bearer token are
+- `permissions: contents: read`; checkout with `persist-credentials: false`.
+- No repository secrets are referenced. SearXNG secrets and the compose bearer token are
   generated per run with `openssl rand`, masked, and discarded with the runner.
-* SearXNG is bound to `127.0.0.1` on the runner (or to the private compose network).
-* Applying a label needs triage/write access, so only maintainers can start a live run;
+- SearXNG is bound to `127.0.0.1` on the runner (or to the private compose network).
+- Applying a label needs triage/write access, so only maintainers can start a live run;
   removing the label stops further runs on new pushes.
-* Workloads are bounded (fixed objectives, quick/standard profiles, job timeouts 20-25 min),
+- Workloads are bounded (fixed objectives, quick/standard profiles, job timeouts 20-25 min),
   and job-level concurrency cancels superseded runs per PR (job-level so that a run whose jobs are
   skipped for lack of a label cannot cancel a labelled run).
 
@@ -44,8 +44,8 @@ Security properties:
 
 ## Consequences
 
-* Live and benchmark evidence can be produced for a feature branch before the owner decides
+- Live and benchmark evidence can be produced for a feature branch before the owner decides
   to merge.
-* A maintainer must add the label deliberately; routine PR checks remain fixture-only.
-* If GitHub ever runs `pull_request` workflows with secrets for same-repo PRs, this design
+- A maintainer must add the label deliberately; routine PR checks remain fixture-only.
+- If GitHub ever runs `pull_request` workflows with secrets for same-repo PRs, this design
   remains safe because no secret is referenced.

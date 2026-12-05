@@ -50,12 +50,12 @@ Three items need attention before a release, none of which blocks Apache-2.0:
 
 Notes:
 
-* **Trafilatura** is Apache-2.0 from 1.8.0 onwards (earlier releases were GPL-3.0+); the lock
+- **Trafilatura** is Apache-2.0 from 1.8.0 onwards (earlier releases were GPL-3.0+); the lock
   pins 2.4.0. Keep the lower bound `>=2.0` so a GPL release can never be resolved.
-* **lxml** bundles libxml2/libxslt (MIT) in its wheels.
-* **MPL-2.0 (certifi)**: compatible with Apache-2.0 distribution when unmodified; modifications
+- **lxml** bundles libxml2/libxslt (MIT) in its wheels.
+- **MPL-2.0 (certifi)**: compatible with Apache-2.0 distribution when unmodified; modifications
   to its files would have to stay under MPL-2.0.
-* **CNRI-Python (regex)**: permissive; requires retaining its notice.
+- **CNRI-Python (regex)**: permissive; requires retaining its notice.
 
 ## Optional / non-runtime groups
 

@@ -37,12 +37,12 @@ the recorded run only.
 
 ## Not measured
 
-* Baseline A (host-controlled agentic loop) and Baseline C (auxiliary models).
-* Host inference rounds, host input/output tokens and cost. No primary LLM is part of these
+- Baseline A (host-controlled agentic loop) and Baseline C (auxiliary models).
+- Host inference rounds, host input/output tokens and cost. No primary LLM is part of these
   benchmarks, so **no inference saving is claimed or verified**. Any such figure would be an
   estimate until a real host integration is measured.
-* Claude and Gemini tokenizer counts: no offline tokenizer is available. Counting through a
+- Claude and Gemini tokenizer counts: no offline tokenizer is available. Counting through a
   vendor API would need credentials and would send evidence text to a third party, which
   requires owner authorization.
-* Citation correctness against ground truth on live pages, because pages change between fetch
+- Citation correctness against ground truth on live pages, because pages change between fetch
   and check. The pipeline's own integrity validation is reported instead.
