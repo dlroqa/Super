@@ -46,3 +46,15 @@ the recorded run only.
   requires owner authorization.
 - Citation correctness against ground truth on live pages, because pages change between fetch
   and check. The pipeline's own integrity validation is reported instead.
+
+## Recorded runs
+
+| Run | Commit | Notes |
+|---|---|---|
+| [47549353442](https://github.com/dlroqa/Super/actions/runs/47549353442) | `b1b8a3e` | First reports. Live warm p50 1853 ms; profiling found quadratic passage dedup (REG-013) |
+| [47549879934](https://github.com/dlroqa/Super/actions/runs/47549879934) | `4605c40` | Before REG-013 |
+| [47550525481](https://github.com/dlroqa/Super/actions/runs/47550525481) | `882a92d` | After REG-013: fully cached live requests 72-158 ms; cold CPU p50 586 ms (was 1017 ms). Cited in README |
+
+PR-triggered runs check out the PR merge commit, so the report's `commit` field shows that merge SHA
+(for example `34e4640` for `882a92d`, `bd799de` for `b1b8a3e`).
+

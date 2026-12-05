@@ -17,8 +17,12 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   benchmark now records CPU, memory, dedup, compression and tokenizer calibration.
 - Content-aware cache freshness implemented (REQ-CACHE-006).
 - Apache-2.0 dependency-license assessment written; no license applied.
-- Local runs (provisional, not verification): 194 tests passed; ruff, mypy --strict and
-  `check_docs.py` clean.
+- Found during CI verification: REG-012 (token count depended on elapsed-time digits; Windows
+  runner) and REG-013 (quadratic passage dedup; live benchmark CPU). Both are fixed with regression tests.
+- CI: `ci`, `live-integration` and `benchmarks` green on `882a92d`; `documentation` green on
+  `4605c40` (on `882a92d` it failed only on a markdownlint blank line, fixed in the evidence commit).
+  110 of 132 requirements are VERIFIED. REQ-GOV-001 is held at IMPLEMENTED (release workflow never run).
+- Measured: see README "Benchmarks" (fixture and live backend; no inference savings claimed).
 
 ## 2026-12-05 - Phase 0 through Phase 4 implementation (branch `feature/dre-mcp-mvp`)
 
@@ -47,3 +51,16 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 | 2026-12-05 | documentation | [47539085564](https://github.com/dlroqa/Super/actions/runs/47539085564) | failure: Mermaid rendered all 7 diagrams; markdownlint MD012 (double blank line) fixed |
 | 2026-12-05 | ci | [47539232122](https://github.com/dlroqa/Super/actions/runs/47539232122) | **success**, 11/11 jobs on `43bb87f` |
 | 2026-12-05 | documentation | [47539232171](https://github.com/dlroqa/Super/actions/runs/47539232171) | **success** (markdown, offline links, Mermaid, consistency, README examples) on `43bb87f` |
+| 2026-12-05 | ci | [47549227669](https://github.com/dlroqa/Super/actions/runs/47549227669) | **success** on `c3f1d2e` (audit fixes) |
+| 2026-12-05 | documentation | [47549227743](https://github.com/dlroqa/Super/actions/runs/47549227743) | failure: markdownlint MD004 (asterisk bullets), fixed |
+| 2026-12-05 | ci | [47549353339](https://github.com/dlroqa/Super/actions/runs/47549353339) | failure: 10/11; Windows unit failed REG-011 determinism test -> found REG-012, fixed |
+| 2026-12-05 | live-integration | [47549353427](https://github.com/dlroqa/Super/actions/runs/47549353427) | failure: compose 2/2, recovery 1/1, live 6/7; cache test reused a closed cache (test bug), fixed |
+| 2026-12-05 | benchmarks | [47549353442](https://github.com/dlroqa/Super/actions/runs/47549353442) | **success**: first fixture + live benchmark reports; live warm p50 1853 ms -> found REG-013 |
+| 2026-12-05 | ci | [47549879933](https://github.com/dlroqa/Super/actions/runs/47549879933) | **success** on `4605c40` |
+| 2026-12-05 | documentation | [47549879981](https://github.com/dlroqa/Super/actions/runs/47549879981) | **success** on `4605c40` |
+| 2026-12-05 | live-integration | [47549879978](https://github.com/dlroqa/Super/actions/runs/47549879978) | **success** on `4605c40` (live 7/7, recovery, compose 2/2) |
+| 2026-12-05 | benchmarks | [47549879934](https://github.com/dlroqa/Super/actions/runs/47549879934) | **success** on `4605c40` |
+| 2026-12-05 | ci | [47550525448](https://github.com/dlroqa/Super/actions/runs/47550525448) | **success**, 11/11 jobs on `882a92d` |
+| 2026-12-05 | live-integration | [47550525641](https://github.com/dlroqa/Super/actions/runs/47550525641) | **success** on `882a92d` |
+| 2026-12-05 | benchmarks | [47550525481](https://github.com/dlroqa/Super/actions/runs/47550525481) | **success** on `882a92d`; figures cited in README |
+| 2026-12-05 | documentation | [47550525463](https://github.com/dlroqa/Super/actions/runs/47550525463) | failure: MD012 double blank line in KNOWN_LIMITATIONS.md, fixed |

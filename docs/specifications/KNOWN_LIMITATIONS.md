@@ -2,11 +2,11 @@
 
 Current as of this branch. Each item links to a requirement ID.
 
-- **Live verification is label-gated.** SearXNG live access, live web retrieval, the Compose stack,
-  provider outage/recovery, MCP cancellation over a live HTTP server and real serialized evidence
-  sizes are checked only by the `live-integration` workflow. It runs on manual dispatch (after
-  merge) or when a maintainer adds the `run-live` label to a same-repository PR (ADR-0007).
-  Routine CI uses recorded fixtures only (REQ-MVP-002, REQ-PRV-001, REQ-PKG-002).
+- **Live verification is label-gated.** Live SearXNG/web behaviour and the Compose stack are verified
+  by `live-integration` ([run 47550525641](https://github.com/dlroqa/Super/actions/runs/47550525641) on
+  `882a92d`). It runs on manual dispatch or when a maintainer adds the `run-live` label to a
+  same-repository PR (ADR-0007). Routine CI uses recorded fixtures only, so a live regression is caught
+  only when the workflow is run (REQ-MVP-002, REQ-PRV-001, REQ-PKG-002).
 - **No LICENSE** - awaiting owner decision; the project must not be redistributed or published until one
   is chosen (REQ-GOV-007). Publishing is not implemented (REQ-GOV-008). An Apache-2.0 compatibility
   assessment exists ([docs/decisions/LICENSE_ASSESSMENT_APACHE-2.0.md](../decisions/LICENSE_ASSESSMENT_APACHE-2.0.md)).
@@ -41,14 +41,13 @@ Current as of this branch. Each item links to a requirement ID.
 - **NAT64 over-blocking** - addresses in `64:ff9b::/96` are treated as non-public even when the embedded
   IPv4 address is public, so IPv6-only networks that rely on DNS64/NAT64 cannot fetch IPv4-only sites
   (conservative SSRF policy, REQ-SEC-001).
-- **Warm-cache latency on large live pages** - the first live benchmarks
-  ([47549353442](https://github.com/dlroqa/Super/actions/runs/47549353442),
-  [47549879934](https://github.com/dlroqa/Super/actions/runs/47549879934)) measured warm p50 of 1.9-2.5 s
-  against the <500 ms target. Two causes were identified: CPU-bound processing of large cached documents
-  (re-segmentation, SimHash, quadratic passage dedup; the dedup part is fixed as REG-013), and fetches
-  cut off by the request deadline are not negatively cached, so warm runs wait on the same slow pages
-  again. Caching extracted passages and a deadline-aware negative cache are open work (REQ-TST-006).
+- **Warm latency when pages timed out** - live warm p50 is 1719 ms
+  ([run 47550525481](https://github.com/dlroqa/Super/actions/runs/47550525481)), above the <500 ms
+  target. Fully cached requests take 72-158 ms after REG-013 (previously 750-3050 ms in
+  [run 47549353442](https://github.com/dlroqa/Super/actions/runs/47549353442)). The slow warm requests
+  re-attempt pages whose fetch was cut off by the request deadline. Such fetches are not negatively
+  cached, because the page did not fail, our deadline did. A deadline-aware negative cache is open
+  work (REQ-TST-006).
 - **CPU work is not interruptible** - extraction runs in worker threads and ranking/dedup run on the event
   loop; a deadline or cancellation takes effect at the next await. Dedup is bounded (REG-013) but the
   pipeline has no CPU-time budget (REQ-BUD-004).
-

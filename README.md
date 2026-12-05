@@ -9,30 +9,29 @@ and a CLI. No generative model runs inside the pipeline.
 ## Development status
 
 **Pre-release (0.1.0.dev0), Phases 0–4 implemented on branch `feature/dre-mcp-mvp` (PR #1, not merged).**
-Fixture-based behaviour is CI-verified. Live web operation and the Compose deployment are verified
-only by the label-gated `live-integration` workflow (see the table). Nothing in this README is
-production-ready, and remote HTTP authentication is a foundational single bearer token, not
-production security. A capability is marked VERIFIED only after the applicable GitHub Actions
+Fixture behaviour and, through the label-gated `live-integration` workflow, live SearXNG/web operation
+and the Compose deployment are CI-verified. Nothing in this README is production-ready, and remote
+HTTP authentication is a foundational single bearer token, not production security.
+A capability is marked VERIFIED only after the applicable GitHub Actions
 job passes and the run is recorded in the
 [traceability matrix](docs/specifications/TRACEABILITY_MATRIX.md).
 
 <!-- STATUS-TABLE:START -->
 | Capability | Status | Evidence / notes |
 |---|---|---|
-| Core engine (state machine, budgets, query planning, ranking, extraction, dedup, coverage, compression) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122) on `43bb87f`: unit + integration |
-| Deterministic fixture backend | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122) |
-| SearXNG provider | IMPLEMENTED | Recorded-response tests pass; live access verified only by `live-integration` (`run-live` PR label or manual dispatch) |
-| Integrity-audit fixes (syndication origin, contradiction-preserving dedup, qualifier-preserving compression, injection-filter scope, SSRF host parsing, deterministic fetch budgeting) | IMPLEMENTED | Regression tests REG-004–REG-011; re-verification pending the next `ci` run |
-| Content-aware cache freshness (content-class TTL + per-request max age) | IMPLEMENTED | `tests/unit/test_freshness.py`, REG-008; pending `ci` run |
-| MCP protocol-level cancellation (in-process and Streamable HTTP) | IMPLEMENTED | `mcp-compliance` tests added; pending `ci` run |
-| SSRF-guarded fetching, size limits, untrusted-content handling | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122): `security` (tests, pip-audit: no known vulnerabilities, bandit) |
-| L1 + SQLite cache, single-flight, conditional requests | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122) |
-| MCP stdio / Streamable HTTP (`dre-mcp`) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122): `mcp-compliance` with the official SDK client |
-| REST `POST /api/v1/research` | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122): `integration` |
-| CLI `dre research` and Python SDK | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122): `integration`, `build`; README examples in [docs run](https://github.com/dlroqa/Super/actions/runs/47539232171) |
-| Linux / macOS / Windows (Python 3.13); Linux Python 3.11–3.12 | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122): unit matrix (unit/security/regression suites) |
-| Docker image | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47539232122): `container` (build, non-root, fixture research, insecure-bind refusal) |
-| `compose.yaml` stack (dre + SearXNG, bearer token) | IMPLEMENTED | Exercised only by the `compose-live` job of `live-integration` |
+| Core engine (state machine, budgets, query planning, ranking, extraction, dedup, coverage, compression) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47550525448) on `882a92d`: unit + integration, incl. audit regressions REG-004–REG-013 |
+| Deterministic fixture backend | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47550525448) |
+| SearXNG provider and live web retrieval | VERIFIED | [live-integration run](https://github.com/dlroqa/Super/actions/runs/47550525641) on `882a92d`: private SearXNG container, live search, fetch, grounded evidence |
+| SSRF-guarded fetching, size limits, untrusted-content handling | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47550525448): `security` (tests, pip-audit, bandit); live refusal of metadata/loopback/trailing-dot/IPv4-mapped targets in [live run](https://github.com/dlroqa/Super/actions/runs/47550525641) |
+| L1 + SQLite cache, single-flight, conditional requests, content-aware freshness | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47550525448); cold/warm/max-age behaviour against live pages in [live run](https://github.com/dlroqa/Super/actions/runs/47550525641) |
+| Deadline enforcement, provider outage reporting and recovery | VERIFIED | [live run](https://github.com/dlroqa/Super/actions/runs/47550525641): quick-profile deadlines, SearXNG stopped/started, circuit breaker |
+| MCP stdio / Streamable HTTP (`dre-mcp`) incl. protocol-level cancellation | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47550525448): `mcp-compliance` with the official SDK client; live HTTP call + cancellation in [live run](https://github.com/dlroqa/Super/actions/runs/47550525641) |
+| REST `POST /api/v1/research` | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47550525448): `integration` |
+| CLI `dre research` and Python SDK | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47550525448): `integration`, `build`; README examples in [docs run](https://github.com/dlroqa/Super/actions/runs/47549879981) |
+| Linux / macOS / Windows (Python 3.13); Linux Python 3.11–3.12 | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47550525448): unit matrix (unit/security/regression suites) |
+| Docker image | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47550525448): `container` (build, non-root, fixture research, insecure-bind refusal) |
+| `compose.yaml` stack (dre + SearXNG, bearer token) | VERIFIED | [live run](https://github.com/dlroqa/Super/actions/runs/47550525641): `compose-live` (unauthenticated requests rejected; MCP research through the stack) |
+| Fixture and live backend benchmarks | VERIFIED | [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47550525481): reports as artifacts; see Benchmarks |
 | Browser fallback (Crawl4AI), semantic ranking/dedup, LLMLingua-2 | PLANNED | Phase 5, optional |
 | Multi-tenant auth, rate limiting, audit, OpenTelemetry | PLANNED | Phase 6 |
 | Release publishing | BLOCKED | Needs owner-approved LICENSE and authorization |
@@ -291,11 +290,26 @@ Failures are negatively cached for 60 s. Identical concurrent work is coalesced.
 
 ## Benchmarks
 
-No benchmark result is cited yet. Two bounded backend benchmarks exist (`benchmarks` workflow;
-`run-benchmarks` PR label or manual dispatch): a reproducible fixture suite and a live SearXNG suite.
-They measure latency (cold and warm), CPU, memory, searches and fetches, deduplication, compression,
-evidence size and tokenizer calibration. Host inference savings are **NOT MEASURED**: no primary LLM
-baseline exists, so no saving is claimed. Method: [docs/benchmarks](docs/benchmarks/README.md).
+Backend only (Baseline B). Host inference savings are **NOT MEASURED**: no primary-LLM baseline exists,
+so no saving is claimed. Method and metric definitions: [docs/benchmarks](docs/benchmarks/README.md).
+Results below are from [benchmarks run 47550525481](https://github.com/dlroqa/Super/actions/runs/47550525481) on `882a92d` (GitHub-hosted `ubuntu-24.04`,
+4 CPUs, Python 3.13; reports in the run's artifacts).
+
+| Measured | Fixture suite (10 cases, reproducible) | Live suite (8 objectives, live web, this run only) |
+|---|---|---|
+| Cold latency p50 / p95 | 23.7 / 224.5 ms ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) | 3165 / 3477 ms ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) |
+| Warm latency p50 / p95 | 7.3 / 10.8 ms ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) | 1719 / 4698 ms; fully cached cases 72–158 ms ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) |
+| CPU per cold request (p50) | 27.9 ms ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) | 585.8 ms ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) |
+| Process max RSS | 187.0 MB ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) | 244.8 MB ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) |
+| Evidence recall / expected-fact recall | 1.0 ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) | 1.0 (8/8 known answers present) ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) |
+| Citation correctness / numeric integrity | 1.0 / 1.0 ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) | pipeline integrity failures: 0 ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) |
+| Token estimate ÷ tiktoken `o200k_base` | 1.067 (estimate is conservative) ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) | 1.213 ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) |
+| Evidence text vs fetched document text | 30.5% removed ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) | 93.4% removed ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) |
+
+The live warm p50 ([run](https://github.com/dlroqa/Super/actions/runs/47550525481)) misses the <500 ms warm-backend target. Fully cached requests meet it; the slow
+ones re-attempt pages that timed out (see [KNOWN_LIMITATIONS](docs/specifications/KNOWN_LIMITATIONS.md)).
+No extractive compression was needed at the default allowances, so the compression ratio is not
+reported.
 
 ## GitHub Actions
 

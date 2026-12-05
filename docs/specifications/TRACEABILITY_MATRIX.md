@@ -8,9 +8,9 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | Status | Count |
 |---|---|
-| VERIFIED | 95 |
-| IMPLEMENTED | 17 |
-| IN_PROGRESS | 8 |
+| VERIFIED | 110 |
+| IMPLEMENTED | 3 |
+| IN_PROGRESS | 7 |
 | NOT_STARTED | 11 |
 | BLOCKED | 1 |
 | DEFERRED_WITH_APPROVAL | 0 |
@@ -19,16 +19,18 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | CI job | Passing run |
 |---|---|
-| build | [47539232122](https://github.com/dlroqa/Super/actions/runs/47539232122) (43bb87f) |
-| consistency | [47539232171](https://github.com/dlroqa/Super/actions/runs/47539232171) (43bb87f) |
-| container | [47539232122](https://github.com/dlroqa/Super/actions/runs/47539232122) (43bb87f) |
-| integration | [47539232122](https://github.com/dlroqa/Super/actions/runs/47539232122) (43bb87f) |
-| lint | [47539232122](https://github.com/dlroqa/Super/actions/runs/47539232122) (43bb87f) |
-| markdown | [47539232171](https://github.com/dlroqa/Super/actions/runs/47539232171) (43bb87f) |
-| mcp-compliance | [47539232122](https://github.com/dlroqa/Super/actions/runs/47539232122) (43bb87f) |
-| mermaid | [47539232171](https://github.com/dlroqa/Super/actions/runs/47539232171) (43bb87f) |
-| security | [47539232122](https://github.com/dlroqa/Super/actions/runs/47539232122) (43bb87f) |
-| unit | [47539232122](https://github.com/dlroqa/Super/actions/runs/47539232122) (43bb87f) |
+| benchmarks | [47550525481](https://github.com/dlroqa/Super/actions/runs/47550525481) (882a92d) |
+| build | [47550525448](https://github.com/dlroqa/Super/actions/runs/47550525448) (882a92d) |
+| consistency | [47549879981](https://github.com/dlroqa/Super/actions/runs/47549879981) (4605c40) |
+| container | [47550525448](https://github.com/dlroqa/Super/actions/runs/47550525448) (882a92d) |
+| integration | [47550525448](https://github.com/dlroqa/Super/actions/runs/47550525448) (882a92d) |
+| lint | [47550525448](https://github.com/dlroqa/Super/actions/runs/47550525448) (882a92d) |
+| live-integration | [47550525641](https://github.com/dlroqa/Super/actions/runs/47550525641) (882a92d) |
+| markdown | [47549879981](https://github.com/dlroqa/Super/actions/runs/47549879981) (4605c40) |
+| mcp-compliance | [47550525448](https://github.com/dlroqa/Super/actions/runs/47550525448) (882a92d) |
+| mermaid | [47549879981](https://github.com/dlroqa/Super/actions/runs/47549879981) (4605c40) |
+| security | [47550525448](https://github.com/dlroqa/Super/actions/runs/47550525448) (882a92d) |
+| unit | [47550525448](https://github.com/dlroqa/Super/actions/runs/47550525448) (882a92d) |
 
 ## Matrix
 
@@ -42,7 +44,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | INV-006 | VERIFIED | src/dre/budget/controller.py | tests/unit/test_budget.py | unit | - |
 | INV-007 | VERIFIED | src/dre/security/content.py | tests/security/test_untrusted_content.py | security | - |
 | INV-008 | VERIFIED | src/dre/orchestration/engine.py (_finalize) | tests/integration/test_engine_fixture.py | integration | - |
-| INV-009 | IMPLEMENTED | src/dre/compression/extractive.py | tests/unit/test_evidence.py; tests/regression/test_integrity_audit.py (REG-006) | unit | Audit 2026-12-05 found qualifier/negation sentences could be dropped (REG-006, fixed); re-verification pending CI |
+| INV-009 | VERIFIED | src/dre/compression/extractive.py | tests/unit/test_evidence.py; tests/regression/test_integrity_audit.py (REG-006) | unit | Audit 2026-12-05 found qualifier/negation sentences could be dropped (REG-006, fixed); re-verified in CI on 882a92d |
 | INV-010 | VERIFIED | src/dre/cache/store.py (scoped search keys) | tests/integration/test_engine_fixture.py::test_cache_scope_isolation | integration | Full multi-tenant isolation is Phase 6 (REQ-SEC-012) |
 | INV-011 | VERIFIED | .github/workflows | - | all | - |
 | INV-012 | VERIFIED | scripts/check_docs.py (status consistency) | - | consistency | - |
@@ -64,10 +66,10 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | DOC-008 | VERIFIED | docs/architecture/diagrams | - | mermaid | - |
 | DOC-009 | VERIFIED | README.md; KNOWN_LIMITATIONS.md | scripts/check_docs.py | consistency | - |
 | DOC-010 | VERIFIED | scripts/check_docs.py (status rules) | - | consistency | - |
-| REQ-GOV-001 | IMPLEMENTED | .github/workflows | - | lint, unit, integration, mcp-compliance, security, build, container, markdown, consistency, mermaid, benchmarks, live-integration | benchmarks/live/release workflows not yet run (dispatch requires the workflows on the default branch); ci.yml consolidates ci/integration/mcp-compliance/security/build/container jobs |
+| REQ-GOV-001 | IMPLEMENTED | .github/workflows | - | lint, unit, integration, mcp-compliance, security, build, container, markdown, consistency, mermaid, benchmarks, live-integration | benchmarks and live-integration passed on 882a92d (label-gated |
 | REQ-GOV-002 | VERIFIED | .github/workflows | - | all | - |
 | REQ-GOV-003 | IMPLEMENTED | .github/dependabot.yml; .github/pull_request_template.md | - | - | - |
-| REQ-GOV-004 | IMPLEMENTED | live-integration.yml; benchmarks.yml (workflow_dispatch + label-gated same-repo pull_request | tests/live | live-integration, benchmarks | - |
+| REQ-GOV-004 | VERIFIED | live-integration.yml; benchmarks.yml (workflow_dispatch + label-gated same-repo pull_request | tests/live | live-integration, benchmarks | - |
 | REQ-GOV-005 | VERIFIED | pyproject.toml; uv.lock | - | lint | - |
 | REQ-GOV-006 | VERIFIED | repository root; config/ | - | container | - |
 | REQ-GOV-007 | BLOCKED | - | - | - | Awaiting owner license decision; no license chosen by the agent |
@@ -81,7 +83,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-IF-004 | VERIFIED | src/dre/transports/mcp_server.py | tests/mcp_compliance/test_mcp_transports.py::test_stdio_end_to_end | mcp-compliance | - |
 | REQ-IF-005 | VERIFIED | src/dre/transports/mcp_server.py | tests/mcp_compliance/test_mcp_transports.py::test_streamable_http_end_to_end | mcp-compliance | - |
 | REQ-IF-006 | VERIFIED | src/dre/transports/mcp_server.py | tests/mcp_compliance | mcp-compliance | - |
-| REQ-IF-007 | IMPLEMENTED | transports/mcp_server.py (cancellation handling; SSE responses) | tests/mcp_compliance/test_mcp_inprocess.py::test_protocol_level_cancellation_stops_engine_work; tests/mcp_compliance/test_mcp_transports.py::test_streamable_http_client_cancellation_stops_server_work; tests/mcp_compliance/test_mcp_inprocess.py::test_capability_negotiation_advertises_tools_only | mcp-compliance | REG-010: HTTP JSON-response mode ignored client disconnects (fixed); live check in tests/live |
+| REQ-IF-007 | VERIFIED | transports/mcp_server.py (cancellation handling; SSE responses) | tests/mcp_compliance/test_mcp_inprocess.py::test_protocol_level_cancellation_stops_engine_work; tests/mcp_compliance/test_mcp_transports.py::test_streamable_http_client_cancellation_stops_server_work; tests/mcp_compliance/test_mcp_inprocess.py::test_capability_negotiation_advertises_tools_only | mcp-compliance | REG-010: HTTP JSON-response mode ignored client disconnects (fixed); live check in tests/live |
 | REQ-IF-008 | VERIFIED | src/dre/transports/mcp_server.py | tests/mcp_compliance/test_mcp_inprocess.py | mcp-compliance | - |
 | REQ-IF-009 | VERIFIED | src/dre/telemetry/__init__.py | tests/mcp_compliance/test_mcp_transports.py::test_stdio_end_to_end | mcp-compliance | - |
 | REQ-IF-010 | IN_PROGRESS | src/dre/transports/http_security.py; docs/integration/DEPLOYMENT.md | tests/security/test_http_transport_security.py | security | Static bearer token + loopback default; OAuth/multi-tenant authz is Phase 6 |
@@ -98,25 +100,25 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-QRY-003 | VERIFIED | planner.protected_entities | tests/unit/test_query.py::test_protected_entities_block_merge | unit | Region protection relies on capitalised-name heuristic |
 | REQ-QRY-004 | VERIFIED | engine._retrieve; planner.expansion_queries | tests/integration/test_engine_fixture.py::test_unresolvable_fact_reported_and_expansion_bounded | integration | - |
 | REQ-QRY-005 | NOT_STARTED | - | - | - | Phase 5 |
-| REQ-PRV-001 | IMPLEMENTED | src/dre/providers/searxng.py | tests/integration/test_searxng_provider.py; tests/live | integration, live-integration | Live access verified only via the live-integration workflow (dispatch or run-live label) |
+| REQ-PRV-001 | VERIFIED | src/dre/providers/searxng.py | tests/integration/test_searxng_provider.py; tests/live | integration, live-integration | Live access verified only via the live-integration workflow (dispatch or run-live label) |
 | REQ-PRV-002 | NOT_STARTED | - | - | - | Registry exists (providers/base.py) |
 | REQ-PRV-003 | VERIFIED | src/dre/contracts/models.py | tests/integration/test_searxng_provider.py | integration | - |
 | REQ-PRV-004 | VERIFIED | src/dre/retrieval/scheduler.py; providers/ | tests/integration/test_searxng_provider.py | integration | - |
 | REQ-PRV-005 | VERIFIED | config/defaults.yaml | - | unit | Browser timeout configured but browser fallback not implemented |
-| REQ-PRV-006 | IMPLEMENTED | engine._fetch_batch (rank-ordered reservation phases); scheduler.py; budget/controller.py | tests/unit/test_budget.py; tests/regression/test_integrity_audit.py (REG-011) | unit, integration | Audit found completion-order-dependent budget allocation (REG-011, fixed) |
+| REQ-PRV-006 | VERIFIED | engine._fetch_batch (rank-ordered reservation phases); scheduler.py; budget/controller.py | tests/unit/test_budget.py; tests/regression/test_integrity_audit.py (REG-011) | unit, integration | Audit found completion-order-dependent budget allocation (REG-011, fixed) |
 | REQ-PRV-007 | VERIFIED | engine.research (cancel scopes) | tests/integration/test_engine_fixture.py | integration | - |
 | REQ-PRV-008 | VERIFIED | SearxngProvider (engines metadata); docs | tests/integration/test_searxng_provider.py | integration | - |
 | REQ-CACHE-001 | VERIFIED | src/dre/cache/store.py | tests/unit/test_cache.py | unit | - |
 | REQ-CACHE-002 | VERIFIED | cache/store.py search_key | tests/unit/test_cache.py | unit | - |
 | REQ-CACHE-003 | VERIFIED | cache/store.py | tests/unit/test_cache.py | unit | - |
 | REQ-CACHE-004 | VERIFIED | retrieval/http.py; engine._get_document | tests/security/test_ssrf.py::test_conditional_request_headers_and_304 | security | - |
-| REQ-CACHE-005 | IMPLEMENTED | cache/store.py (stored_at); cache/freshness.py; engine._age_ok | tests/unit/test_cache.py; tests/regression/test_integrity_audit.py (REG-008); tests/live/test_live_searxng.py::test_live_cache_cold_warm_and_freshness | unit, integration, live-integration | Audit found no read-time age check (REG-008, fixed) |
-| REQ-CACHE-006 | IMPLEMENTED | src/dre/cache/freshness.py; config/cache.yaml | tests/unit/test_freshness.py; tests/regression/test_integrity_audit.py | unit | Heuristic classifier (URL shape |
+| REQ-CACHE-005 | VERIFIED | cache/store.py (stored_at); cache/freshness.py; engine._age_ok | tests/unit/test_cache.py; tests/regression/test_integrity_audit.py (REG-008); tests/live/test_live_searxng.py::test_live_cache_cold_warm_and_freshness | unit, integration, live-integration | Audit found no read-time age check (REG-008, fixed) |
+| REQ-CACHE-006 | VERIFIED | src/dre/cache/freshness.py; config/cache.yaml | tests/unit/test_freshness.py; tests/regression/test_integrity_audit.py | unit | Heuristic classifier (URL shape |
 | REQ-CACHE-007 | NOT_STARTED | - | - | - | - |
 | REQ-RANK-001 | VERIFIED | ranking/scoring.py | tests/unit/test_ranking.py | unit | - |
 | REQ-RANK-002 | VERIFIED | ranking/ | tests/unit/test_ranking.py | unit | - |
 | REQ-RANK-003 | VERIFIED | config/ranking.yaml; scoring.effective_weights | tests/unit/test_ranking.py | unit | - |
-| REQ-RANK-004 | IMPLEMENTED | engine._deduplicate_evidence; evidence/dedup.py (origin_order; conflicting) | tests/regression/test_regressions.py; tests/regression/test_integrity_audit.py (REG-004 | integration, unit | Audit found timestamp-only origin choice and merged contradictions (fixed); conflicts now kept and flagged |
+| REQ-RANK-004 | VERIFIED | engine._deduplicate_evidence; evidence/dedup.py (origin_order; conflicting) | tests/regression/test_regressions.py; tests/regression/test_integrity_audit.py (REG-004 | integration, unit | Audit found timestamp-only origin choice and merged contradictions (fixed); conflicts now kept and flagged |
 | REQ-RANK-005 | NOT_STARTED | - | - | - | Requires labelled benchmark data (Phase 5) |
 | REQ-RANK-006 | NOT_STARTED | - | - | - | - |
 | REQ-EXT-001 | VERIFIED | engine._extract_evidence | tests/integration/test_engine_fixture.py | integration | - |
@@ -125,10 +127,10 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-EXT-004 | VERIFIED | evidence/extraction.py | tests/unit/test_evidence.py | unit | - |
 | REQ-EXT-005 | NOT_STARTED | - | - | - | Phase 5 |
 | REQ-EXT-006 | NOT_STARTED | - | - | - | Only HTML/XHTML/plain text accepted |
-| REQ-EVD-001 | IMPLEMENTED | evidence/dedup.py; engine._deduplicate_evidence (clustered) | tests/unit/test_evidence.py; tests/regression/test_integrity_audit.py | unit, integration | Re-verification pending CI after REG-004/REG-007 |
+| REQ-EVD-001 | VERIFIED | evidence/dedup.py; engine._deduplicate_evidence (clustered) | tests/unit/test_evidence.py; tests/regression/test_integrity_audit.py | unit, integration | Re-verified in CI on 882a92d after REG-004/REG-007/REG-013 |
 | REQ-EVD-002 | VERIFIED | engine._finalize | tests/integration/test_engine_fixture.py | integration | - |
 | REQ-EVD-003 | NOT_STARTED | - | - | - | Not installed (Phase 5) |
-| REQ-EVD-004 | IMPLEMENTED | compression/extractive.py (verbatim sentences; qualifier attachment; tables intact) | tests/unit/test_evidence.py; tests/regression/test_integrity_audit.py (REG-006) | unit | Re-verification pending CI after REG-006 fix |
+| REQ-EVD-004 | VERIFIED | compression/extractive.py (verbatim sentences; qualifier attachment; tables intact) | tests/unit/test_evidence.py; tests/regression/test_integrity_audit.py (REG-006) | unit | Re-verified in CI on 882a92d after REG-006 fix |
 | REQ-EVD-005 | VERIFIED | engine._finalize; verify_integrity | tests/unit/test_evidence.py | unit | - |
 | REQ-EVD-006 | VERIFIED | compression/extractive.py; engine._finalize | tests/integration/test_engine_fixture.py::test_whole_result_within_token_budget | integration | - |
 | REQ-EVD-007 | IN_PROGRESS | benchmarks (tiktoken calibration | benchmarks/run_benchmarks.py; tests/live/test_live_searxng.py::test_live_serialized_evidence_size_within_allowance | benchmarks, live-integration | Estimate calibrated against OpenAI BPE in benchmarks; runtime still uses bytes/3; no offline Claude/Gemini tokenizer |
@@ -141,13 +143,13 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-BUD-007 | VERIFIED | evidence/coverage.py | tests/unit/test_evidence.py | unit | Independence/freshness not part of coverage score yet |
 | REQ-CON-001 | VERIFIED | contracts/models.py | tests/unit/test_contracts.py | unit | - |
 | REQ-CON-002 | VERIFIED | engine._finalize | tests/integration/test_engine_fixture.py | integration | - |
-| REQ-SEC-001 | IMPLEMENTED | security/ssrf.py | tests/security/test_ssrf.py; tests/regression/test_integrity_audit.py (REG-009) | security, unit | fec0::/10 |
+| REQ-SEC-001 | VERIFIED | security/ssrf.py | tests/security/test_ssrf.py; tests/regression/test_integrity_audit.py (REG-009) | security, unit | fec0::/10 |
 | REQ-SEC-002 | VERIFIED | GuardedNetworkBackend; HttpFetcher | tests/security/test_ssrf.py | security | - |
 | REQ-SEC-003 | VERIFIED | SearxngProvider; NetworkPolicy.trusted_endpoints | tests/security/test_ssrf.py::test_trusted_endpoint_is_narrow | security | - |
 | REQ-SEC-004 | VERIFIED | retrieval/http.py; extraction.py | tests/security/test_ssrf.py | security | - |
 | REQ-SEC-005 | NOT_STARTED | - | - | - | No browser in baseline (Phase 5) |
 | REQ-SEC-006 | VERIFIED | no such code paths; unix sockets refused | tests/security/test_ssrf.py | security | - |
-| REQ-SEC-007 | IMPLEMENTED | security/content.py | tests/security/test_untrusted_content.py; tests/regression/test_integrity_audit.py (REG-005) | security, unit | Filter narrowed to imperatives aimed at an AI (REG-005); re-verification pending CI |
+| REQ-SEC-007 | VERIFIED | security/content.py | tests/security/test_untrusted_content.py; tests/regression/test_integrity_audit.py (REG-005) | security, unit | Filter narrowed to imperatives aimed at an AI (REG-005); re-verified in CI on 882a92d |
 | REQ-SEC-008 | VERIFIED | transports/http_security.py | tests/security/test_http_transport_security.py; tests/mcp_compliance/test_mcp_transports.py | security, mcp-compliance | - |
 | REQ-SEC-009 | IN_PROGRESS | REST concurrency cap; redacted logging; safe validation errors | tests/security | security | Per-client rate limiting is Phase 6 |
 | REQ-SEC-010 | VERIFIED | HostCheckMiddleware; SDK TransportSecuritySettings | tests/security/test_http_transport_security.py | security | - |
@@ -158,11 +160,11 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-TST-002 | VERIFIED | tests/ | tests/ | unit, integration, mcp-compliance, security | - |
 | REQ-TST-003 | VERIFIED | tests/regression (REG-001..011) | tests/regression | integration | - |
 | REQ-TST-004 | VERIFIED | ci.yml unit matrix | - | unit | - |
-| REQ-TST-005 | IMPLEMENTED | benchmarks/run_benchmarks.py; benchmarks/run_live_benchmark.py | - | benchmarks | Label-gated pre-merge run (ADR-0007) |
+| REQ-TST-005 | VERIFIED | benchmarks/run_benchmarks.py; benchmarks/run_live_benchmark.py | - | benchmarks | Label-gated pre-merge run (ADR-0007) |
 | REQ-TST-006 | IN_PROGRESS | benchmarks/run_benchmarks.py (CPU | - | benchmarks | CPU/memory now measured for Baseline B; Baselines A/C |
 | REQ-TST-007 | IN_PROGRESS | tests/load | tests/load | integration | Small concurrency test only |
 | REQ-PKG-001 | VERIFIED | pyproject.toml | ci build job | build | - |
-| REQ-PKG-002 | IMPLEMENTED | Dockerfile; compose.yaml | ci container job; tests/live/test_live_compose.py | container, live-integration | Corrected 2026-12-05: was VERIFIED although compose.yaml had never run in CI; image verified by container job, compose by live-integration compose-live job (pending) |
+| REQ-PKG-002 | VERIFIED | Dockerfile; compose.yaml | ci container job; tests/live/test_live_compose.py | container, live-integration | Corrected 2026-12-05: was VERIFIED although compose.yaml had never run in CI; image verified by container job, compose by live-integration compose-live job (passed on 882a92d) |
 | REQ-PKG-003 | VERIFIED | README.md; docs/integration | scripts/run_readme_examples.py | consistency | - |
 | REQ-MVP-001 | VERIFIED | transports/mcp_server.py | tests/mcp_compliance/test_mcp_transports.py | mcp-compliance | - |
-| REQ-MVP-002 | IN_PROGRESS | .github/workflows/live-integration.yml | tests/live | live-integration | Requires a live-integration run (run-live label pre-merge |
+| REQ-MVP-002 | VERIFIED | .github/workflows/live-integration.yml | tests/live | live-integration | Live SearXNG + live web verified pre-merge via run-live label (ADR-0007) |
