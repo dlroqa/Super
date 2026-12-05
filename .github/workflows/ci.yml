@@ -112,6 +112,30 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: mcp-compliance-report, path: reports/, retention-days: 14 }
 
+  host-interop:
+    name: host interop (MCP Inspector CLI, stdio + streamable-http)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+          save-cache: ${{ github.event_name != 'pull_request' }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "24" }
+      - run: uv sync --group dev
+      # pinned by package-lock.json (integrity hashes); install scripts disabled
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+        working-directory: tests/host_interop
+      - run: uv run pytest tests/host_interop --junitxml=reports/host-interop.xml
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: host-interop-report, path: reports/, retention-days: 14 }
+
   security:
     name: security (audit, static analysis, regression)
     runs-on: ubuntu-24.04

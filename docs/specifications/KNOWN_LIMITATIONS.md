@@ -35,9 +35,14 @@ Current as of this branch. Each item links to a requirement ID.
   production security. Do not expose publicly (REQ-SEC-009, REQ-SEC-012, REQ-IF-010).
 - **Process-local limits** - concurrency limits, single-flight and circuit breakers are per process.
 - **Telemetry** - stderr logs only; no OpenTelemetry export (REQ-TEL-001).
-- **Benchmarks** - 10-case fixture suite and an 8-objective live suite measuring backend behaviour only;
-  Baselines A/C and host inference savings are NOT MEASURED (REQ-TST-006). Live results are not
-  reproducible.
+- **Benchmarks** - 10-case fixture suite and 8-objective live suite measuring backend behaviour.
+  Baseline A is a scripted *simulation* of a host loop, whose rounds and tokens are computed, not
+  measured from a model. Real-model inference savings, Baseline C and the 850-case suite are NOT
+  MEASURED (REQ-TST-006). Live results are not reproducible: expected-fact recall was 8/8 in one run
+  and 7/8 in the next.
+- **Model-driven MCP hosts unverified** - interoperability is tested with the Python SDK client and the
+  MCP Inspector CLI. Claude Desktop, Claude Code and IDE hosts are PENDING manual verification
+  ([MCP_HOSTS.md](../integration/MCP_HOSTS.md)).
 - **NAT64 over-blocking** - addresses in `64:ff9b::/96` are treated as non-public even when the embedded
   IPv4 address is public, so IPv6-only networks that rely on DNS64/NAT64 cannot fetch IPv4-only sites
   (conservative SSRF policy, REQ-SEC-001).

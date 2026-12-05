@@ -96,6 +96,7 @@ quantities and must not be combined.
 | [47549879934](https://github.com/dlroqa/Super/actions/runs/47549879934) | `4605c40` | Before REG-013 |
 | [47550525481](https://github.com/dlroqa/Super/actions/runs/47550525481) | `882a92d` | After REG-013: fully cached live requests 72-158 ms; cold CPU p50 586 ms (was 1017 ms) |
 | [47566012958](https://github.com/dlroqa/Super/actions/runs/47566012958) | `40cb308` | After ADR-0009 (REG-014): live warm p50 90.4 ms, p95 170.4 ms, no warm fetches; same-job no-replay variant 176.2 / 1085.2 ms. Cited in README |
+| [47566421027](https://github.com/dlroqa/Super/actions/runs/47566421027) | `a20bf09` | First simulated Baseline A/B reports (artifacts `benchmark-report/baseline`, `live-benchmark-report/baseline`). Live warm p50 223.2 ms; expected-fact recall 7/8 (MCP creator objective; all pages fetched fresh) |
 
 PR-triggered runs check out the PR merge commit, so the report's `commit` field shows that merge SHA
 (for example `34e4640` for `882a92d`, `bd799de` for `b1b8a3e`).

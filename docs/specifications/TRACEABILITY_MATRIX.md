@@ -19,7 +19,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | CI job | Passing run |
 |---|---|
-| benchmarks | [47566012958](https://github.com/dlroqa/Super/actions/runs/47566012958) (40cb308) |
+| benchmarks | [47566421027](https://github.com/dlroqa/Super/actions/runs/47566421027) (a20bf09) |
 | build | [47566008865](https://github.com/dlroqa/Super/actions/runs/47566008865) (40cb308) |
 | consistency | [47566008945](https://github.com/dlroqa/Super/actions/runs/47566008945) (40cb308) |
 | container | [47566008865](https://github.com/dlroqa/Super/actions/runs/47566008865) (40cb308) |
@@ -161,7 +161,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-TST-003 | VERIFIED | tests/regression (REG-001..011) | tests/regression | integration | - |
 | REQ-TST-004 | VERIFIED | ci.yml unit matrix | - | unit | - |
 | REQ-TST-005 | VERIFIED | benchmarks/run_benchmarks.py; benchmarks/run_live_benchmark.py | - | benchmarks | Label-gated pre-merge run (ADR-0007) |
-| REQ-TST-006 | IN_PROGRESS | benchmarks/run_benchmarks.py (CPU | - | benchmarks | CPU/memory now measured for Baseline B; Baselines A/C |
+| REQ-TST-006 | IN_PROGRESS | benchmarks/run_benchmarks.py (CPU | tests/integration/test_baseline_simulation.py | benchmarks, integration | CPU/memory measured for Baseline B; Baseline A as a labelled simulation (computed tokens, no model inference); real-model Baseline A, Baseline C and 850-case suite NOT STARTED |
 | REQ-TST-007 | IN_PROGRESS | tests/load | tests/load | integration | Small concurrency test only |
 | REQ-PKG-001 | VERIFIED | pyproject.toml | ci build job | build | - |
 | REQ-PKG-002 | VERIFIED | Dockerfile; compose.yaml | ci container job; tests/live/test_live_compose.py | container, live-integration | Corrected 2026-12-05: was VERIFIED although compose.yaml had never run in CI; image verified by container job, compose by live-integration compose-live job (passed on 882a92d) |

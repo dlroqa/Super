@@ -108,11 +108,16 @@ flowchart LR
 | Context cost | Grows with every page | Whole result capped at `max_evidence_tokens` |
 | Provenance | Ad hoc | Every passage has a source id, URL, content hash |
 
-The size of the difference is **NOT MEASURED** yet (Baseline A is not implemented; see Benchmarks).
+The difference with a real model is **NOT MEASURED**. A deterministic *simulation* of a host loop
+(Baseline A, no model inference) gives computed transcript sizes under stated assumptions; see
+[Simulated host comparison](#simulated-host-comparison-baseline-a-vs-b). These are not measured
+inference savings.
 
 ## Capabilities and interfaces
 
-Supported and tested in CI: MCP stdio, MCP Streamable HTTP, REST, CLI, Python SDK. Specific desktop/IDE MCP hosts are not yet tested.
+Supported and tested in CI: MCP stdio, MCP Streamable HTTP, REST, CLI, Python SDK. MCP clients tested in CI
+are the Python SDK client and the MCP Inspector CLI. Model-driven desktop and IDE hosts are not verified
+(PENDING; manual procedure in [MCP_HOSTS.md](docs/integration/MCP_HOSTS.md)).
 Planned capabilities are tracked in the [traceability matrix](docs/specifications/TRACEABILITY_MATRIX.md).
 
 ### Tool `dre_web_research` input
@@ -321,11 +326,37 @@ The same job also ran the earlier behaviour as an A/B variant: warm p50 176.2 ms
 Live figures vary between runs, because pages and failures differ. No extractive compression was needed at
 the default allowances, so the compression ratio is not reported.
 
+A later run ([run 47566421027](https://github.com/dlroqa/Super/actions/runs/47566421027), `a20bf09`) measured live warm p50 223.2 ms and p95 299.4 ms
+([run](https://github.com/dlroqa/Super/actions/runs/47566421027)), again with no warm network fetch. Expected-fact recall was 7/8 in that run ([run](https://github.com/dlroqa/Super/actions/runs/47566421027)):
+the cold result for "Who created the Model Context Protocol?" omitted the answer. That miss came from
+live search and selection variation, not from the cache: all 6 pages were fetched fresh.
+
+### Simulated host comparison (Baseline A vs B)
+
+**This is a simulation. No model was called.** A scripted host loop drives `web_search` and
+`web_fetch` against the same objectives, provider, fetcher and limits as one `dre_web_research` call.
+Rounds and input tokens are *computed* over the serialized transcript (tiktoken `o200k_base`), with
+the whole history re-sent every round and no prompt caching. A real model may behave differently, and
+output tokens, answer quality and cost are NOT MEASURED. Method:
+[docs/benchmarks](docs/benchmarks/README.md#simulated-baseline-a-vs-b-benchmarksrun_baseline_comparisonpy).
+
+| Computed per objective (p50) | A-seq-5k (one call per round, 5000-char pages) | A-par-full (parallel fetches, full pages) | B (DRE) |
+|---|---|---|---|
+| Live (8 objectives): rounds / tool calls | 10 / 9 ([run](https://github.com/dlroqa/Super/actions/runs/47566421027)) | 3 / 9 ([run](https://github.com/dlroqa/Super/actions/runs/47566421027)) | 2 / 1 ([run](https://github.com/dlroqa/Super/actions/runs/47566421027)) |
+| Live: cumulative input tokens (o200k) | 28903 ([run](https://github.com/dlroqa/Super/actions/runs/47566421027)) | 10544 ([run](https://github.com/dlroqa/Super/actions/runs/47566421027)) | 3285 ([run](https://github.com/dlroqa/Super/actions/runs/47566421027)) |
+| Fixture (9 cases): cumulative input tokens (o200k) | 10375 ([run](https://github.com/dlroqa/Super/actions/runs/47566421027)) | 2373 ([run](https://github.com/dlroqa/Super/actions/runs/47566421027)) | 2958 ([run](https://github.com/dlroqa/Super/actions/runs/47566421027)) |
+| Expected answer visible to the host | live 8/8, fixture 9/9 ([run](https://github.com/dlroqa/Super/actions/runs/47566421027)) | live 8/8, fixture 9/9 ([run](https://github.com/dlroqa/Super/actions/runs/47566421027)) | live 8/8, fixture 9/9 ([run](https://github.com/dlroqa/Super/actions/runs/47566421027)) |
+
+On the small fixture pages, A-par-full is computed to use fewer input tokens than B
+([run](https://github.com/dlroqa/Super/actions/runs/47566421027)). The advantage of B grows with page size and with the number of rounds. These figures
+are the host-side context, which is a different quantity from the backend evidence reduction in the
+table above.
+
 ## GitHub Actions
 
 | Workflow | Trigger | Jobs |
 |---|---|---|
-| `ci` | push, PR | format/lint/types; unit (Linux py3.11–3.13, macOS, Windows); integration; mcp-compliance; security (pip-audit, bandit, tests); build (wheel/sdist + clean install smoke); container (build + smoke) |
+| `ci` | push, PR | format/lint/types; unit (Linux py3.11–3.13, macOS, Windows); integration; mcp-compliance; host-interop (MCP Inspector CLI); security (pip-audit, bandit, tests); build (wheel/sdist + clean install smoke); container (build + smoke) |
 | `documentation` | push, PR, weekly | markdown lint, offline links, Mermaid render, contract/status consistency, README examples; external links weekly |
 | `benchmarks` | manual; PR label `run-benchmarks` (same-repo PRs only) | fixture benchmark + live SearXNG benchmark report artifacts |
 | `live-integration` | manual; PR label `run-live` (same-repo PRs only) | private SearXNG container: search, grounded evidence, deadlines, cache freshness, serialized size, MCP over HTTP incl. cancellation, provider outage/recovery; `docker compose` stack with bearer auth |

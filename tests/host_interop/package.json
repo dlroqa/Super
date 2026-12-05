@@ -1,0 +1,8 @@
+{
+  "name": "dre-host-interop",
+  "private": true,
+  "description": "Pinned MCP Inspector CLI used as an independent (non-Python-SDK) MCP client in CI",
+  "dependencies": {
+    "@modelcontextprotocol/inspector": "2.18.0"
+  }
+}

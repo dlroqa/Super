@@ -41,6 +41,9 @@ All notable changes. Versions follow semantic versioning once released.
   max age. Fetches cut by the deadline are never cached.
 - Diagnostics: `negative_cache_hits`, `fetch_failed_<kind>`, `fetches_cut_by_deadline`. The live
   benchmark records warm fetches and runs a no-replay A/B variant in the same job.
+- Host interoperability job `ci / host-interop`: the MCP Inspector CLI (Node.js, pinned by
+  lockfile) as an independent MCP client over stdio and Streamable HTTP (discovery, invocation,
+  structured result, citations, duplicate-injection control, context budget, errors, bearer token).
 - Simulated Baseline A vs B comparison (`benchmarks/run_baseline_comparison.py`): a scripted
   host loop over conventional search/fetch tools against one DRE call, same objectives and
   access. Labelled simulation; computed token figures, no model inference, no paid API.

@@ -69,3 +69,6 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 | 2026-12-05 | documentation | [47566008945](https://github.com/dlroqa/Super/actions/runs/47566008945) | **success** on `40cb308` |
 | 2026-12-05 | live-integration | [47566012936](https://github.com/dlroqa/Super/actions/runs/47566012936) | **success** on `40cb308` |
 | 2026-12-05 | benchmarks | [47566012958](https://github.com/dlroqa/Super/actions/runs/47566012958) | **success** on `40cb308`: live warm p50 90.4 ms (was 1719 ms); A/B no-replay variant in same job |
+| 2026-12-05 | ci | [47566420978](https://github.com/dlroqa/Super/actions/runs/47566420978) | **success** on `a20bf09` |
+| 2026-12-05 | documentation | [47566421118](https://github.com/dlroqa/Super/actions/runs/47566421118) | **success** on `a20bf09` |
+| 2026-12-05 | benchmarks | [47566421027](https://github.com/dlroqa/Super/actions/runs/47566421027) | **success** on `a20bf09`: first simulated Baseline A/B reports (fixture, live); live warm p50 223.2 ms; expected-fact recall 7/8 (live variation, no cache involvement) |

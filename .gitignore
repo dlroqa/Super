@@ -15,3 +15,4 @@ benchmarks/reports/ci/
 *.sqlite3-*
 rendered/
 *.zip
+tests/host_interop/node_modules/
