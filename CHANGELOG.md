@@ -52,7 +52,9 @@ All notable changes. Versions follow semantic versioning once released.
   profile. Now tokenized once, size-prefiltered, signatures cached, bounded to the top 600
   passages (3.5 s on the same adversarial input, including extraction).
 - REG-012: the final token count serialized the real `elapsed_ms`, so its digit count could change
-  which passages fit (found on Windows CI by the REG-011 test).
+  which passages fit (found on Windows CI by the REG-011 test). The reported `evidence_tokens` is
+  now an upper bound (at most 3 tokens above the actual estimate); the integration test that allowed
+  only +/-2 became flaky and now asserts the bound.
 - REG-011: which candidate received the last page-fetch budget depended on network completion
   order, so identical requests could return different packets.
 - Benchmark: the metric reported as "numeric integrity" measured recall of listed numbers; it is

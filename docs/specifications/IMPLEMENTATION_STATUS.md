@@ -64,3 +64,4 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 | 2026-12-05 | live-integration | [47550525641](https://github.com/dlroqa/Super/actions/runs/47550525641) | **success** on `882a92d` |
 | 2026-12-05 | benchmarks | [47550525481](https://github.com/dlroqa/Super/actions/runs/47550525481) | **success** on `882a92d`; figures cited in README |
 | 2026-12-05 | documentation | [47550525463](https://github.com/dlroqa/Super/actions/runs/47550525463) | failure: MD012 double blank line in KNOWN_LIMITATIONS.md, fixed |
+| 2026-12-05 | ci (push) | [47550972582](https://github.com/dlroqa/Super/actions/runs/47550972582) | failure on `cd98206`: `test_whole_result_within_token_budget` flaky after REG-012 (+3 vs +/-2 tolerance, depends on elapsed digits); PR run [47550978747](https://github.com/dlroqa/Super/actions/runs/47550978747) on the same commit passed. Test now asserts the documented upper bound |

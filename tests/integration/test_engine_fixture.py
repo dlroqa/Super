@@ -52,7 +52,12 @@ async def test_whole_result_within_token_budget(engine: ResearchEngine) -> None:
         p = await engine.research({**RELEASE_REQ, "max_evidence_tokens": budget})
         actual = estimate_tokens(p.to_compact_json())
         assert actual <= budget, (budget, actual)
-        assert p.metrics.evidence_tokens == actual or abs(p.metrics.evidence_tokens - actual) <= 2
+        # Reported count is an upper bound computed with elapsed_ms / evidence_tokens at their
+        # maximum width (REG-012), so it never undercounts; the width slack is at most
+        # 5 + 2 bytes, i.e. <= 3 tokens. (A +/-2 tolerance here was flaky: it depended on the
+        # number of digits in elapsed_ms.)
+        assert 0 <= p.metrics.evidence_tokens - actual <= 3, (p.metrics.evidence_tokens, actual)
+        assert p.metrics.evidence_tokens <= budget
 
 
 @pytest.mark.anyio
