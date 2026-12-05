@@ -21,4 +21,5 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 
 | Date | Workflow | Run | Result |
 |---|---|---|---|
-| 2026-12-05 | ci, documentation | pending first push | NOT RUN |
+| 2026-12-05 | ci | [47538953647](https://github.com/dlroqa/Super/actions/runs/47538953647) | failure: 10/11 jobs passed (lint/types, unit x5 incl. macOS+Windows, integration, mcp-compliance, build, container); `security` failed on a pip-audit flag misconfiguration (`--disable-pip` needs `--no-deps`), fixed |
+| 2026-12-05 | documentation | [47538953606](https://github.com/dlroqa/Super/actions/runs/47538953606) | failure: consistency passed; markdownlint (blank lines in CLAUDE.md/AGENTS.md) and Mermaid (`;` in a sequence-diagram message) failed, both fixed |

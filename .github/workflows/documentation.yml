@@ -76,10 +76,14 @@ jobs:
         run: |
           echo '{"args":["--no-sandbox"]}' > /tmp/puppeteer.json
           mkdir -p rendered
+          failed=0
           for f in docs/architecture/diagrams/*.mmd; do
-            npx --yes @mermaid-js/mermaid-cli@12.2.0 -p /tmp/puppeteer.json -i "$f" -o "rendered/$(basename "$f" .mmd).svg"
+            if ! npx --yes @mermaid-js/mermaid-cli@12.2.0 -p /tmp/puppeteer.json -i "$f" -o "rendered/$(basename "$f" .mmd).svg"; then
+              echo "::error file=$f::Mermaid render failed"; failed=1
+            fi
           done
           ls -la rendered
+          exit $failed
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: rendered-diagrams, path: rendered/, retention-days: 30 }
 
