@@ -1,0 +1,24 @@
+# DRE-MCP runtime defaults. All values are provisional and configurable
+# (MASTER_SPECIFICATION "Provider and scheduling", "Budgets").
+pipeline_version: "0.1.0"
+schema_version: "1.0"
+default_mode: auto
+default_max_evidence_tokens: 3000   # conservative default when host passes no allowance
+answer_reserve_tokens: 0            # applied only when host passes an allowance
+safety_margin_ratio: 0.05
+max_passages_per_source: 4
+min_passage_chars: 40
+max_passage_chars: 1200
+scheduling:
+  max_concurrent_queries: 4
+  max_concurrent_fetches: 6
+  max_fetches_per_domain: 2
+  search_timeout_s: 4.0
+  static_fetch_timeout_s: 5.0
+  browser_timeout_s: 10.0           # browser fallback not implemented (Phase 5)
+  retries: 1
+  backoff_base_s: 0.2
+  backoff_max_s: 1.5
+telemetry:
+  redact_queries: true
+  log_level: INFO

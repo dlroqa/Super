@@ -1,0 +1,16 @@
+# Search provider configuration. "fixture" is the deterministic offline backend
+# used by tests and the MVP gate; "searxng" is the initial live provider.
+default: searxng
+searxng:
+  # Trusted, administrator-configured endpoint. This is the ONLY kind of
+  # SSRF exception permitted, and it applies to provider calls only, never to
+  # page fetching. Override with DRE_SEARXNG_URL.
+  base_url: "http://127.0.0.1:8888"
+  categories: general
+  safesearch: 1
+  rate_limit_per_s: 5
+  circuit_breaker:
+    failure_threshold: 5
+    reset_after_s: 30
+fixture:
+  corpus_dir: null   # null -> bundled tests/fixtures corpus path must be given explicitly

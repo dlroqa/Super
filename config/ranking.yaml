@@ -1,0 +1,16 @@
+# Initial ranking weights (MASTER_SPECIFICATION "Ranking"). Semantic rerank is
+# optional and OFF in the baseline; its weight is redistributed proportionally
+# across the remaining signals (explicit, see dre.ranking.scoring).
+weights:
+  lexical: 0.30
+  semantic: 0.25
+  authority: 0.20
+  freshness: 0.15
+  coverage: 0.10
+semantic_enabled: false
+rrf_k: 60
+bm25:
+  k1: 1.2
+  b: 0.75
+# Administrator-curated authority hints (0..1). Domain popularity is NOT authority.
+authority_overrides: {}

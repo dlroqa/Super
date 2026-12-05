@@ -1,0 +1,15 @@
+# Cache policy (MASTER_SPECIFICATION "Cache"). L1 memory + persistent SQLite.
+enabled: true
+sqlite_path: null          # null -> platform cache dir (~/.cache/dre-mcp/cache.sqlite3); override DRE_CACHE_PATH
+l1_max_entries: 2048
+negative_ttl_s: 60
+search_ttl_s:              # keyed by requested freshness
+  day: 300
+  week: 1800
+  month: 21600
+  year: 86400
+  any: 86400
+document_ttl_s:
+  default: 21600           # software docs class default (6h)
+  news: 1800
+  static: 604800

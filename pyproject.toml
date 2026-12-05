@@ -1,0 +1,98 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dre-mcp"
+version = "0.1.0.dev0"
+description = "Deterministic Research Engine: a provider-neutral, deterministic web research coprocessor exposed through one MCP tool, REST, a Python SDK and a CLI."
+readme = "README.md"
+requires-python = ">=3.11"
+# License intentionally omitted: MASTER_SPECIFICATION requires an owner-approved
+# LICENSE. Tracked as REQ-GOV-LICENSE (BLOCKED) in docs/specifications/TRACEABILITY_MATRIX.md.
+authors = [{ name = "DRE-MCP contributors" }]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Operating System :: OS Independent",
+  "Development Status :: 2 - Pre-Alpha",
+]
+dependencies = [
+  "mcp>=2.3.0,<3",
+  "httpx>=0.28.1,<0.30",
+  "httpcore>=1.0.9,<2",
+  "anyio>=4.9,<5",
+  "pydantic>=2.11,<3",
+  "trafilatura>=2.0,<3",
+  "pyyaml>=6.0.2,<7",
+  "starlette>=0.47",
+  "uvicorn>=0.35",
+]
+
+[project.scripts]
+dre = "dre.cli.main:main"
+dre-mcp = "dre.transports.mcp_server:main"
+
+[dependency-groups]
+dev = [
+  "pytest>=8.4",
+  "pytest-timeout>=2.4",
+  "ruff>=0.12",
+  "mypy>=1.17",
+  "types-PyYAML>=6.0",
+]
+security = [
+  "pip-audit>=2.9",
+  "bandit>=1.8",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dre"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"config" = "dre/_config"
+
+[tool.hatch.build.targets.sdist]
+include = ["src/dre", "config", "tests", "README.md", "pyproject.toml", "uv.lock"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "RUF", "SIM"]
+ignore = ["S101", "RUF001", "RUF002", "RUF003", "SIM905"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "B011", "ASYNC109"]
+"benchmarks/**" = ["S"]
+"scripts/**" = ["S"]
+# httpcore AsyncNetworkBackend interface mandates a `timeout` parameter
+"src/dre/security/ssrf.py" = ["ASYNC109"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+packages = ["dre"]
+mypy_path = "src"
+warn_unused_ignores = false
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["trafilatura", "trafilatura.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+timeout = 120
+markers = [
+  "live: requires live network access (never run in routine PR checks)",
+  "slow: spawns subprocesses or servers",
+]
+
+[tool.coverage.run]
+source = ["dre"]

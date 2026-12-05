@@ -1,0 +1,14 @@
+# Foundational network security (MASTER_SPECIFICATION "Security").
+allowed_schemes: [http, https]
+allowed_ports: [80, 443, 8080, 8443]
+max_redirects: 5
+max_download_bytes: 3000000
+max_decompressed_bytes: 6000000
+max_parse_chars: 2000000
+allowed_content_types: [text/html, application/xhtml+xml, text/plain]
+block_private_networks: true
+# HTTP transports (REST / MCP streamable-http): non-loopback binding is refused
+# unless a bearer token is configured (DRE_AUTH_TOKEN).
+http:
+  max_request_body_bytes: 65536
+  require_token_for_remote_bind: true
