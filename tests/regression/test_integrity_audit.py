@@ -304,3 +304,36 @@ async def test_reg012_token_accounting_independent_of_elapsed_time(engine) -> No
         counts.add(ResearchEngine._count_tokens(p))
     assert len(counts) == 1
     assert p.metrics.evidence_tokens == counts.pop()  # reported value is that same upper bound
+
+
+# ---------------------------------------------------------------- REG-013 dedup cost
+@pytest.mark.slow
+@pytest.mark.anyio
+async def test_reg013_large_pages_do_not_blow_the_deadline(tmp_path: Path, settings: Settings) -> None:
+    """Passage dedup re-tokenized both passages for every pair over the whole pool, on the
+    event loop where the deadline cannot interrupt it: three long pages took > 100 s in a
+    5 s quick profile. Dedup now tokenizes once, prefilters by set size, caches signatures
+    and is bounded to the best-scored passages."""
+    import random
+
+    rng = random.Random(7)
+    vocab = "light speed vacuum metre second constant defined exactly value relativity wave".split()
+    docs = []
+    for i in range(3):
+        paras = "".join(
+            "<p>" + " ".join(rng.choice(vocab) for _ in range(60)) + f" measured {rng.randint(1, 10**6)}.</p>"
+            for _ in range(300)
+        )
+        docs.append(
+            {"url": f"https://site{i}.example/light", "title": f"Speed of light {i}",
+             "html": _page(f"Speed of light {i}", paras), "snippet": "speed of light in vacuum"}
+        )  # fmt: skip
+    corpus = _corpus(tmp_path, docs)
+    eng = create_engine(settings, backend="fixture", fixture_dir=corpus, cache=Cache(sqlite_path=None))
+    deadline = settings.budgets.profiles["quick"].deadline_s
+    t0 = time.perf_counter()
+    p = await eng.research({"objective": "speed of light in vacuum metres per second", "mode": "quick"})
+    wall = time.perf_counter() - t0
+    await eng.aclose()
+    assert p.evidence
+    assert wall <= deadline + 3, f"{wall:.1f}s for a {deadline}s profile"

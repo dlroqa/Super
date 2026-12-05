@@ -47,6 +47,10 @@ All notable changes. Versions follow semantic versioning once released.
   (the connect-time check already blocked the resolved addresses).
 - REG-010: over Streamable HTTP an abandoned MCP tool call kept running until its deadline
   (SDK JSON-response mode does not watch for disconnects); SSE responses are now used.
+- REG-013: passage dedup was quadratic in the whole pool and re-tokenized both passages per pair,
+  synchronously (the deadline could not interrupt it): three long pages took > 100 s in a 5 s
+  profile. Now tokenized once, size-prefiltered, signatures cached, bounded to the top 600
+  passages (3.5 s on the same adversarial input, including extraction).
 - REG-012: the final token count serialized the real `elapsed_ms`, so its digit count could change
   which passages fit (found on Windows CI by the REG-011 test).
 - REG-011: which candidate received the last page-fetch budget depended on network completion

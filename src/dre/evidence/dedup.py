@@ -54,8 +54,23 @@ def near_duplicate(a: int, b: int, threshold: int = NEAR_DUP_HAMMING) -> bool:
 
 
 def passage_jaccard(a: str, b: str) -> float:
-    sa, sb = set(tokens(a)), set(tokens(b))
+    return set_jaccard(frozenset(tokens(a)), frozenset(tokens(b)))
+
+
+def token_set(text: str) -> frozenset[str]:
+    return frozenset(tokens(text))
+
+
+def set_jaccard(sa: frozenset[str], sb: frozenset[str], *, at_least: float = 0.0) -> float:
+    """Jaccard similarity of precomputed token sets.
+
+    With ``at_least`` > 0, pairs whose sizes alone make that similarity impossible
+    (``min/max < at_least``) return 0.0 without computing the intersection.
+    """
     if not sa or not sb:
+        return 0.0
+    small, big = sorted((len(sa), len(sb)))
+    if small < at_least * big:
         return 0.0
     return len(sa & sb) / len(sa | sb)
 

@@ -41,3 +41,14 @@ Current as of this branch. Each item links to a requirement ID.
 - **NAT64 over-blocking** - addresses in `64:ff9b::/96` are treated as non-public even when the embedded
   IPv4 address is public, so IPv6-only networks that rely on DNS64/NAT64 cannot fetch IPv4-only sites
   (conservative SSRF policy, REQ-SEC-001).
+- **Warm-cache latency on large live pages** - the first live benchmarks
+  ([47549353442](https://github.com/dlroqa/Super/actions/runs/47549353442),
+  [47549879934](https://github.com/dlroqa/Super/actions/runs/47549879934)) measured warm p50 of 1.9-2.5 s
+  against the <500 ms target. Two causes were identified: CPU-bound processing of large cached documents
+  (re-segmentation, SimHash, quadratic passage dedup; the dedup part is fixed as REG-013), and fetches
+  cut off by the request deadline are not negatively cached, so warm runs wait on the same slow pages
+  again. Caching extracted passages and a deadline-aware negative cache are open work (REQ-TST-006).
+- **CPU work is not interruptible** - extraction runs in worker threads and ranking/dedup run on the event
+  loop; a deadline or cancellation takes effect at the next await. Dedup is bounded (REG-013) but the
+  pipeline has no CPU-time budget (REQ-BUD-004).
+
