@@ -96,3 +96,6 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 | 2026-12-05 | benchmarks | [47566421027](https://github.com/dlroqa/Super/actions/runs/47566421027) | **success** on `a20bf09`: first simulated Baseline A/B reports (fixture, live); live warm p50 223.2 ms; expected-fact recall 7/8 (live variation, no cache involvement) |
 | 2026-12-05 | ci | [47566869497](https://github.com/dlroqa/Super/actions/runs/47566869497) | **success** on `ea54474`, 12/12 jobs incl. new `host-interop` (7/7 Inspector tests ran, 0 skipped) |
 | 2026-12-05 | documentation | [47566869484](https://github.com/dlroqa/Super/actions/runs/47566869484) | **success** on `ea54474` |
+| 2026-12-05 | ci | [47567391892](https://github.com/dlroqa/Super/actions/runs/47567391892) | **success** on `fc39c8b`, 12/12 jobs (per-client access control, ADR-0010) |
+| 2026-12-05 | documentation | [47567391891](https://github.com/dlroqa/Super/actions/runs/47567391891) | **success** on `fc39c8b` |
+| 2026-12-05 | live-integration | [47567403669](https://github.com/dlroqa/Super/actions/runs/47567403669) | **success** on `fc39c8b`: live suite and Compose stack (shared token through the new client middleware) |
