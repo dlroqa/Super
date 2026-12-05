@@ -55,7 +55,16 @@ _EXTRA_BLOCKED_V4 = [
 ]
 _EXTRA_BLOCKED_V6 = [
     ipaddress.ip_network(n)
-    for n in ("fc00::/7", "fe80::/10", "ff00::/8", "::/128", "::1/128", "64:ff9b:1::/48", "2001:db8::/32")
+    for n in (
+        "fc00::/7",
+        "fe80::/10",
+        "fec0::/10",
+        "ff00::/8",
+        "::/128",
+        "::1/128",
+        "64:ff9b:1::/48",
+        "2001:db8::/32",
+    )
 ]
 
 
@@ -83,8 +92,12 @@ def is_public_ip(ip: IPAddress) -> bool:
     )
 
 
+def _looks_like_ipv6(host: str) -> bool:
+    return ":" in host
+
+
 def _parse_ip_literal(host: str) -> IPAddress | None:
-    h = host.strip("[]")
+    h = host.strip("[]").rstrip(".")
     try:
         return ipaddress.ip_address(h)
     except ValueError:
@@ -129,6 +142,11 @@ def validate_url(url: str, policy: NetworkPolicy) -> tuple[str, str, int]:
     if parts.username or parts.password:
         raise BlockedDestinationError("credentials in url not allowed")
     host = (parts.hostname or "").casefold()
+    # percent-encoded hostnames ("%31%32%37.0.0.1") are decoded differently by different
+    # layers; refuse them rather than guess (IPv6 zone ids "fe80::1%eth0" are IP literals)
+    if "%" in host and not _looks_like_ipv6(host):
+        raise BlockedDestinationError("percent-encoded host")
+    host = host.rstrip(".")  # "localhost." / "127.0.0.1." are the same destinations
     if not host:
         raise BlockedDestinationError("missing host")
     port = port or default_port(scheme)

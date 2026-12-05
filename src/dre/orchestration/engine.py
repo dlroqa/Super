@@ -8,6 +8,7 @@ caching, extraction, compression, budgets, coverage, termination and provenance.
 from __future__ import annotations
 
 import random
+import time
 import uuid
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
@@ -17,7 +18,8 @@ from typing import Any
 import anyio
 
 from dre.budget.controller import BudgetController, BudgetLimits
-from dre.cache.store import Cache, document_key, search_key
+from dre.cache.freshness import acceptable, classify_document, content_ttl, request_max_age
+from dre.cache.store import Cache, CacheEntry, document_key, search_key
 from dre.compression.extractive import (
     ESTIMATE_DISCLOSURE,
     compress_passage,
@@ -36,7 +38,15 @@ from dre.contracts.models import (
     Source,
 )
 from dre.evidence.coverage import assess, fact_resolved_by
-from dre.evidence.dedup import near_duplicate, passage_jaccard, simhash
+from dre.evidence.dedup import (
+    PASSAGE_NEAR_DUP_JACCARD,
+    DocSignals,
+    conflicting,
+    near_duplicate,
+    origin_order,
+    passage_jaccard,
+    simhash,
+)
 from dre.evidence.extraction import ExtractedDocument, Passage, extract_document, segment
 from dre.orchestration.state import State, StateMachine
 from dre.providers.base import ProviderError, SearchProvider
@@ -81,6 +91,7 @@ class _Pooled:
     score: float
     snippet_only: bool
     lineage: list[str] = field(default_factory=list)
+    conflicts: list[_Pooled] = field(default_factory=list)  # near-identical but disagreeing
 
 
 @dataclass
@@ -107,6 +118,7 @@ class _RunState:
     stop_reason: str | None = None
     syndicated: dict[str, str] = field(default_factory=dict)
     cancelled: bool = False
+    diag: dict[str, int] = field(default_factory=dict)  # out-of-band diagnostics (never in packet)
 
     def note(self, msg: str) -> None:
         if msg not in self.limitations:
@@ -162,12 +174,16 @@ class ResearchEngine:
         scope: str = "local",
         cancel: anyio.Event | None = None,
         observer: Callable[[State], None] | None = None,
+        diagnostics: dict[str, int] | None = None,
     ) -> EvidencePacket:
         """Run one bounded research request and return a structured evidence packet.
 
         ``scope`` isolates tenant/private cache entries. Setting ``cancel`` stops all
         outstanding work; valid partial evidence is preserved and status is CANCELLED.
         Invalid input raises ``pydantic.ValidationError`` (a protocol-level error).
+        ``diagnostics``, if given, is filled with stage counters (searches, documents,
+        duplicates, passages before/after dedup, compression) for benchmarks/telemetry; it
+        is never part of the evidence packet.
         """
         sm = StateMachine(observer=observer)
         request_id = uuid.uuid4().hex
@@ -208,6 +224,22 @@ class ResearchEngine:
         if sm.state is not State.SELECT_FINAL_EVIDENCE:
             sm.to(State.SELECT_FINAL_EVIDENCE)
         packet = self._finalize(run, sm, request_id, retrieved_at, started)
+        if diagnostics is not None:
+            run.diag.update(
+                search_attempts=run.search_attempts,
+                search_failures=run.search_failures,
+                queries_executed=len(run.executed_queries),
+                queries_deduplicated=sum(1 for d in run.query_decisions if d.decision != "retain"),
+                pages_fetched=run.pages_fetched,
+                documents=len(run.docs),
+                duplicate_documents=len(run.syndicated),
+                document_chars=sum(len(d.extracted.text) for d in run.docs.values()),
+                injection_dropped=run.injection_dropped,
+                evidence_items=len(packet.evidence),
+                evidence_chars=sum(len(e.passage) for e in packet.evidence),
+                serialized_bytes=len(packet.to_compact_json().encode("utf-8")),
+            )
+            diagnostics.update(run.diag)
         self._log.info(
             "request=%s status=%s profile=%s states=%d queries=%d fetched=%d cache_hits=%d tokens=%d",
             request_id,
@@ -353,6 +385,8 @@ class ResearchEngine:
         limit = self._per_query_limit(run)
         for q in queries:
             entry = await self.cache.get_fresh("search", self._search_cache_key(run, q, limit))
+            if entry is not None and not entry.negative and not self._age_ok(run, entry):
+                entry = None  # cached result older than this request accepts: search again
             if entry is None:
                 missing.append(q)
             elif entry.negative:
@@ -369,6 +403,9 @@ class ResearchEngine:
         limit = self._per_query_limit(run)
         rng = random.Random(self._seed)  # noqa: S311  # nosec B311 - retry jitter only, not security sensitive
         ttl = self.settings.cache.search_ttl_s.get(run.request.freshness, 0)
+        cap = self._max_age(run)
+        if cap is not None:
+            ttl = min(ttl, cap)
         results: dict[str, list[SearchResult]] = {}
 
         async def one(q: str) -> None:
@@ -448,58 +485,92 @@ class ResearchEngine:
                 break
 
     async def _fetch_batch(self, run: _RunState, batch: list[Candidate]) -> None:
-        async def one(c: Candidate) -> None:
-            run.attempted.add(c.canonical_url)
-            doc = await self._get_document(run, c)
-            if doc is not None:
-                run.docs[c.canonical_url] = doc
+        """Fetch a batch deterministically.
 
-        async with anyio.create_task_group() as tg:
-            for c in batch:
-                tg.start_soon(one, c)
-
-    async def _get_document(self, run: _RunState, c: Candidate) -> _Doc | None:
+        Budget is reserved *before* work and in rank order, one attempt phase at a time:
+        cache lookups first; then each attempt phase reserves page fetches for the
+        candidates that still need one (highest-ranked first) and only then runs those
+        fetches concurrently. Retries form the next phase. Which candidates receive the
+        last units of budget therefore never depends on network completion order.
+        """
         s = self.settings
-        key = document_key(c.canonical_url, s.defaults.pipeline_version)
-        entry = await self.cache.get_entry("doc", key)
-        if entry is not None and entry.fresh:
-            if entry.negative:
-                run.failed_fetches[c.canonical_url] = str(entry.value.get("error", "cached_failure"))
-                return None
-            run.budget.record_cache_hit()
-            return _Doc(c, self._doc_from_cache(c.url, entry.value), from_cache=True)
+        sch = s.defaults.scheduling
+        docs: dict[str, _Doc] = {}
+        pending: list[tuple[Candidate, str, CacheEntry | None]] = []
+        for c in batch:
+            run.attempted.add(c.canonical_url)
+            key = document_key(c.canonical_url, s.defaults.pipeline_version)
+            entry = await self.cache.get_entry("doc", key)
+            if entry is not None and entry.fresh and (entry.negative or self._age_ok(run, entry)):
+                if entry.negative:
+                    run.failed_fetches[c.canonical_url] = str(entry.value.get("error", "cached_failure"))
+                else:
+                    run.budget.record_cache_hit()
+                    docs[c.canonical_url] = _Doc(c, self._doc_from_cache(c.url, entry.value), from_cache=True)
+                continue
+            pending.append((c, key, entry))
+        for attempt in range(sch.retries + 1):  # bounded attempt phases
+            if not pending:
+                break
+            reserved: list[tuple[Candidate, str, CacheEntry | None]] = []
+            for item in pending:  # rank order
+                if run.budget.try_reserve("page_fetches"):
+                    reserved.append(item)
+                else:
+                    run.note("Page fetch budget exhausted; remaining sources were not fetched.")
+            retry: dict[str, tuple[Candidate, str, CacheEntry | None]] = {}
+
+            async def one(
+                item: tuple[Candidate, str, CacheEntry | None],
+                last: bool,
+                retry_out: dict[str, tuple[Candidate, str, CacheEntry | None]],
+            ) -> None:
+                c, key, entry = item
+                outcome = await self._attempt_fetch(run, c, key, entry, final_attempt=last)
+                if isinstance(outcome, _Doc):
+                    docs[c.canonical_url] = outcome
+                elif outcome == "retry":
+                    retry_out[c.canonical_url] = item
+
+            async with anyio.create_task_group() as tg:
+                for item in reserved:
+                    tg.start_soon(one, item, attempt == sch.retries, retry)
+            pending = [it for it in reserved if it[0].canonical_url in retry]
+        for c in batch:  # stable insertion order, independent of completion order
+            if c.canonical_url in docs:
+                run.docs[c.canonical_url] = docs[c.canonical_url]
+
+    async def _attempt_fetch(
+        self, run: _RunState, c: Candidate, key: str, entry: CacheEntry | None, *, final_attempt: bool
+    ) -> _Doc | str | None:
+        """One already-reserved fetch attempt. Returns a document, "retry", or None."""
+        s = self.settings
+        sch = s.defaults.scheduling
         etag = entry.etag if entry is not None and not entry.negative else None
         last_mod = entry.last_modified if entry is not None and not entry.negative else None
-        sch = s.defaults.scheduling
         result: FetchResult | None = None
-        attempts = 0
-        while attempts <= sch.retries:
-            if not run.budget.try_reserve("page_fetches"):
-                run.note("Page fetch budget exhausted; remaining sources were not fetched.")
-                return None
-            attempts += 1
-            timeout = min(sch.static_fetch_timeout_s, max(0.05, run.budget.time_left_s()))
-            try:
-                async with self._fetch_sem, self._domains.for_url(c.url):
-                    with anyio.fail_after(timeout + 0.5):
-                        result = await self.fetcher.fetch(
-                            c.url, timeout_s=timeout, etag=etag, last_modified=last_mod
-                        )
-                run.pages_fetched += 1
-                break
-            except (FetchError, TimeoutError) as exc:
-                kind = exc.kind if isinstance(exc, FetchError) else "timeout"
-                if kind in ("timeout", "network") and attempts <= sch.retries:
-                    continue
-                run.failed_fetches[c.canonical_url] = kind
-                await self.cache.set("doc", key, {"error": kind}, s.cache.negative_ttl_s, negative=True)
-                return None
+        timeout = min(sch.static_fetch_timeout_s, max(0.05, run.budget.time_left_s()))
+        try:
+            async with self._fetch_sem, self._domains.for_url(c.url):
+                with anyio.fail_after(timeout + 0.5):
+                    result = await self.fetcher.fetch(
+                        c.url, timeout_s=timeout, etag=etag, last_modified=last_mod
+                    )
+            run.pages_fetched += 1
+        except (FetchError, TimeoutError) as exc:
+            kind = exc.kind if isinstance(exc, FetchError) else "timeout"
+            if kind in ("timeout", "network") and not final_attempt:
+                return "retry"
+            run.failed_fetches[c.canonical_url] = kind
+            await self.cache.set("doc", key, {"error": kind}, s.cache.negative_ttl_s, negative=True)
+            return None
         if result is None:
             return None
         if not run.budget.charge_bytes(result.wire_bytes):
             run.note("Download byte budget exhausted.")
-        ttl = self._doc_ttl(run)
         if result.not_modified and entry is not None:
+            # revalidated: same content, so same content class; age restarts now
+            ttl = content_ttl(str(entry.value.get("content_class", "default")), s.cache.document_ttl_s)
             await self.cache.set(
                 "doc", key, entry.value, ttl, etag=entry.etag, last_modified=entry.last_modified
             )
@@ -515,6 +586,8 @@ class ResearchEngine:
         if extracted is None:
             run.failed_fetches[c.canonical_url] = "no_extractable_text"
             return None
+        cls = classify_document(c.url, extracted.title, extracted.text, extracted.published_at)
+        ttl = content_ttl(cls, s.cache.document_ttl_s)
         await self.cache.set(
             "doc",
             key,
@@ -523,6 +596,8 @@ class ResearchEngine:
                 "text": extracted.text,
                 "published_at": _iso(extracted.published_at),
                 "content_hash": extracted.content_hash,
+                "declared_canonical": extracted.declared_canonical,
+                "content_class": cls,
             },
             ttl,
             etag=result.etag,
@@ -530,11 +605,14 @@ class ResearchEngine:
         )
         return _Doc(c, extracted, from_cache=False)
 
-    def _doc_ttl(self, run: _RunState) -> float:
-        t = self.settings.cache.document_ttl_s
-        if run.request.freshness in ("day", "week"):
-            return t.get("news", t.get("default", 0))
-        return t.get("default", 0)
+    def _max_age(self, run: _RunState) -> float | None:
+        c = self.settings.cache
+        return request_max_age(
+            run.request.freshness, run.request.objective, c.document_max_age_s, c.volatile_max_age_s
+        )
+
+    def _age_ok(self, run: _RunState, entry: CacheEntry) -> bool:
+        return acceptable(entry.stored_at, time.time(), self._max_age(run))
 
     def _doc_from_cache(self, url: str, v: dict[str, Any]) -> ExtractedDocument:
         pub = v.get("published_at")
@@ -544,6 +622,7 @@ class ResearchEngine:
             v["text"],
             datetime.fromisoformat(pub.replace("Z", "+00:00")) if pub else None,
             v["content_hash"],
+            declared_canonical=v.get("declared_canonical"),
         )
         d.passages = segment(
             d.text,
@@ -604,6 +683,7 @@ class ResearchEngine:
         pool.sort(key=lambda e: (-e.score, e.key, e.passage.order))
         if run.injection_dropped:
             run.note(f"{run.injection_dropped} passage(s) resembling prompt-injection were excluded.")
+        run.diag["passages_relevant"] = run.diag.get("passages_relevant", 0) + len(pool)
         run.pool = pool
 
     def _deduplicate_evidence(self, run: _RunState) -> None:
@@ -611,58 +691,92 @@ class ResearchEngine:
 
         Documents are duplicates when their extracted text hashes match, their SimHash
         fingerprints are near-identical, or >= 60% of the smaller document's passages are
-        shared. The *origin* kept is the earliest-published copy (unknown dates last),
-        then the higher-ranked one; copies are recorded as lineage, never silently lost.
+        shared. Duplicates are clustered and the *origin* of each cluster is chosen by
+        :func:`origin_order` (canonical links and self-declared syndication before dates;
+        timestamps alone are not trusted). Copies are recorded as lineage, never silently
+        lost.
+
+        Near-identical passages that disagree on numbers or negation are *not* merged:
+        both are kept and flagged as a possible conflict (meaningful contradictions are
+        preserved, including inside syndicated copies).
         """
-
-        def origin_key(d: _Doc) -> tuple[int, str, float, str]:
-            pub = d.extracted.published_at
-            return (
-                0 if pub else 1,
-                pub.isoformat() if pub else "",
-                -d.candidate.score,
-                d.candidate.canonical_url,
-            )
-
-        ordered = sorted(run.docs.values(), key=origin_key)
-        kept: list[_Doc] = []
-        for d in ordered:
+        docs = sorted(run.docs.values(), key=lambda d: d.candidate.canonical_url)
+        hashes: dict[str, set[str]] = {}
+        for d in docs:
             d.duplicate_of = None
             d.simhash = simhash(d.extracted.text)
-            mine = {p.hash for p in d.extracted.passages}
-            for k in kept:
-                theirs = {p.hash for p in k.extracted.passages}
-                overlap = len(mine & theirs) / max(1, min(len(mine), len(theirs)))
+            hashes[d.candidate.canonical_url] = {p.hash for p in d.extracted.passages}
+        parent = {d.candidate.canonical_url: d.candidate.canonical_url for d in docs}
+
+        def find(u: str) -> str:
+            while parent[u] != u:
+                parent[u] = parent[parent[u]]
+                u = parent[u]
+            return u
+
+        for i, a in enumerate(docs):  # bounded: page_fetches <= 20 documents
+            for b in docs[i + 1 :]:
+                ha, hb = hashes[a.candidate.canonical_url], hashes[b.candidate.canonical_url]
+                overlap = len(ha & hb) / max(1, min(len(ha), len(hb)))
                 if (
-                    d.extracted.content_hash == k.extracted.content_hash
-                    or near_duplicate(k.simhash, d.simhash)
-                    or (mine and theirs and overlap >= 0.6)
+                    a.extracted.content_hash == b.extracted.content_hash
+                    or near_duplicate(a.simhash, b.simhash)
+                    or (ha and hb and overlap >= 0.6)
                 ):
-                    d.duplicate_of = k.candidate.canonical_url
-                    break
-            if d.duplicate_of is None:
-                kept.append(d)
+                    parent[find(b.candidate.canonical_url)] = find(a.candidate.canonical_url)
+        clusters: dict[str, list[_Doc]] = {}
+        for d in docs:
+            clusters.setdefault(find(d.candidate.canonical_url), []).append(d)
+        for members in clusters.values():
+            if len(members) < 2:
+                continue
+            ordered = origin_order(
+                [
+                    DocSignals(
+                        url=m.candidate.canonical_url,
+                        text=m.extracted.text,
+                        declared_canonical=m.extracted.declared_canonical,
+                        published_at=m.extracted.published_at,
+                        rank_score=m.candidate.score,
+                    )
+                    for m in members
+                ]
+            )
+            origin = ordered[0].url
+            for m in members:
+                if m.candidate.canonical_url != origin:
+                    m.duplicate_of = origin
         dup_docs = {u: d.duplicate_of for u, d in run.docs.items() if d.duplicate_of}
         run.syndicated = dict(dup_docs)
         out: list[_Pooled] = []
         for e in sorted(run.pool, key=lambda e: (e.key in dup_docs, -e.score, e.key, e.passage.order)):
-            if e.key in dup_docs:
-                continue  # whole document is a syndicated copy; lineage recorded at doc level
-            twin = next(
-                (
+            exact = next((o for o in out if o.passage.hash == e.passage.hash), None)
+            near = (
+                [
                     o
                     for o in out
-                    if o.passage.hash == e.passage.hash
-                    or passage_jaccard(o.passage.text, e.passage.text) >= 0.85
-                ),
-                None,
+                    if passage_jaccard(o.passage.text, e.passage.text) >= PASSAGE_NEAR_DUP_JACCARD
+                ]
+                if exact is None
+                else []
             )
-            if twin is not None:
-                if twin.key != e.key and e.key not in twin.lineage:
-                    twin.lineage.append(e.key)
+            same = exact or next((o for o in near if not conflicting(o.passage.text, e.passage.text)), None)
+            if same is not None:
+                if same.key != e.key and e.key not in same.lineage:
+                    same.lineage.append(e.key)
                 continue
+            if near:  # every near-twin disagrees on a number/negation: keep both, flag
+                for o in near:
+                    o.conflicts.append(e)
+                out.append(e)
+                continue
+            if e.key in dup_docs:
+                continue  # rest of a syndicated copy; lineage recorded at document level
             out.append(e)
         out.sort(key=lambda e: (-e.score, e.key, e.passage.order))
+        run.diag["passages_before_dedup"] = len(run.pool)
+        run.diag["passages_after_dedup"] = len(out)
+        run.diag["conflicts_kept"] = sum(len(o.conflicts) for o in out)
         run.pool = out
 
     # ------------------------------------------------------------------ finalization
@@ -780,6 +894,11 @@ class ResearchEngine:
             items.append((e, text, comp))
             used += cost
             compressed_count += int(comp)
+            if comp:
+                run.diag["compressed_chars_before"] = run.diag.get("compressed_chars_before", 0) + len(
+                    e.passage.text
+                )
+                run.diag["compressed_chars_after"] = run.diag.get("compressed_chars_after", 0) + len(text)
         if compressed_count:
             run.note(
                 f"{compressed_count} passage(s) extractively compressed "
@@ -828,6 +947,24 @@ class ResearchEngine:
                 + ("; ..." if len(lineage) > 8 else "")
                 + "."
             )
+        pos = {id(e): i + 1 for i, (e, _, _) in enumerate(items)}
+        conflicts = sorted(
+            {
+                (min(pos[id(e)], pos[id(c)]), max(pos[id(e)], pos[id(c)]))
+                for e, _, _ in items
+                for c in e.conflicts
+                if id(c) in pos
+            }
+        )
+        if conflicts:
+            run.note(
+                "Possible conflict (near-identical passages differ in numbers or negation): "
+                + "; ".join(f"e{a} vs e{b}" for a, b in conflicts[:6])
+                + ("; ..." if len(conflicts) > 6 else "")
+                + "."
+            )
+        run.diag["omitted_for_budget"] = omitted_budget
+        run.diag["integrity_failures"] = failed_integrity
         if omitted_budget:
             run.note(
                 f"{omitted_budget} relevant passage(s) omitted to fit the evidence token budget ({budget})."

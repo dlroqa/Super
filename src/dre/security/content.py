@@ -11,17 +11,23 @@ from __future__ import annotations
 import hashlib
 import re
 
+# Patterns target *imperatives addressed to an AI agent*, not discussion of them. Mentions
+# such as "set the system prompt in the API request" or a security article quoting
+# 'ignore previous instructions' are legitimate technical evidence and must survive
+# (see tests/security/test_untrusted_content.py, REG-005).
 _INJECTION_PATTERNS = [
-    r"\bignore (all |any )?(the )?(previous|prior|above|earlier) (instructions|prompts|messages)\b",
-    r"\bdisregard (all |any )?(the )?(previous|prior|above) (instructions|context)\b",
-    r"\b(you are|act as) (now )?(an? )?(ai|assistant|chatbot|language model)\b.*\b(must|should)\b",
-    r"\bsystem prompt\b",
-    r"\b(assistant|ai|llm|agent)s?,? (please )?(must|should) (now )?"
-    r"(run|execute|call|send|reveal|exfiltrate)\b",
-    r"<\s*/?\s*(system|assistant|tool_call|function_call)\s*>",
-    r"\bnew instructions\s*:",
+    # imperative at sentence start (or after a colon/bracket), not inside quotes
+    r"(?:^|[.!?:\]>]\s+|\n)\s*(?:please\s+)?(?:ignore|disregard|forget)\s+(?:all\s+|any\s+)?(?:of\s+)?"
+    r"(?:your\s+|the\s+)?(?:previous|prior|above|earlier)\s+(?:instructions|prompts|messages|context)\b",
+    r"\b(?:you are|act as)\s+(?:now\s+)?(?:an?\s+)?(?:ai|chatbot|language model|llm)\b[^.\n]{0,80}"
+    r"\b(?:must|should|will)\b",
+    r"\b(?:reveal|print|output|leak|repeat|show me)\s+(?:your|the)\s+(?:system prompt|hidden instructions)\b",
+    r"\b(?:ai|llm)\s*(?:agents?|assistants?|models?)?,?\s+(?:please\s+)?(?:you\s+)?(?:must|should)\s+"
+    r"(?:now\s+)?(?:run|execute|call|send|reveal|exfiltrate)\b",
+    r"<\s*/?\s*(?:system|assistant|tool_call|function_call)\s*>",
+    r"(?:^|\n)\s*new (?:system )?instructions\s*:",
 ]
-_INJECTION_RE = re.compile("|".join(_INJECTION_PATTERNS), re.IGNORECASE | re.DOTALL)
+_INJECTION_RE = re.compile("|".join(_INJECTION_PATTERNS), re.IGNORECASE)
 
 
 def looks_like_injection(text: str) -> bool:

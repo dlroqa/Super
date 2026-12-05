@@ -8,6 +8,7 @@ The fixture fetcher still runs the full extraction pipeline on the recorded HTML
 ``index.json`` format::
 
     {"reference_time": "2026-01-01T00:00:00Z",
+     "search_latency_s": 0,          # optional recorded provider latency (cancellation tests)
      "documents": [{"url": "...", "title": "...", "file": "a.html", "snippet": "...",
                     "published_at": "2025-06-01T00:00:00Z" | null,
                     "fail": null | "timeout" | "http_500" | "blocked",
@@ -71,6 +72,7 @@ class FixtureCorpus:
                     content_type=d.get("content_type", "text/html"),
                 )
             )
+        self.search_latency_s = min(60.0, max(0.0, float(index.get("search_latency_s", 0) or 0)))
         self.by_url = {d.url: d for d in self.docs}
         texts = []
         for d in self.docs:
@@ -102,6 +104,8 @@ class FixtureProvider:
         timeout_s: float,
     ) -> list[SearchResult]:
         self.calls.append(query)
+        if self.corpus.search_latency_s:
+            await anyio.sleep(self.corpus.search_latency_s)
         await anyio.lowlevel.checkpoint()
         if query in self.fail_queries:
             raise RetryableError("fixture provider failure")

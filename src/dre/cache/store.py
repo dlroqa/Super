@@ -72,6 +72,7 @@ class CacheEntry:
     etag: str | None = None
     last_modified: str | None = None
     negative: bool = False
+    stored_at: float | None = None  # when the value was obtained/revalidated (age checks)
 
     @property
     def fresh(self) -> bool:
@@ -95,12 +96,13 @@ class _Sqlite:
     def get(self, ns: str, key: str) -> CacheEntry | None:
         with self._lock:
             row = self._conn.execute(
-                "SELECT value, expires_at, etag, last_modified, negative FROM cache WHERE ns=? AND key=?",
+                "SELECT value, expires_at, etag, last_modified, negative, created_at FROM cache"
+                " WHERE ns=? AND key=?",
                 (ns, key),
             ).fetchone()
         if row is None:
             return None
-        return CacheEntry(json.loads(row[0]), row[1], row[2], row[3], bool(row[4]))
+        return CacheEntry(json.loads(row[0]), row[1], row[2], row[3], bool(row[4]), row[5])
 
     def set(self, ns: str, key: str, e: CacheEntry) -> None:
         with self._lock:
@@ -111,7 +113,7 @@ class _Sqlite:
                     key,
                     json.dumps(e.value),
                     e.expires_at,
-                    time.time(),
+                    e.stored_at if e.stored_at is not None else time.time(),
                     e.etag,
                     e.last_modified,
                     int(e.negative),
@@ -187,12 +189,14 @@ class Cache:
     async def set(self, ns: str, key: str, value: Any, ttl_s: float, **meta: Any) -> None:
         if not self.enabled or ttl_s <= 0:
             return
+        now = time.time()
         e = CacheEntry(
             value,
-            time.time() + ttl_s,
+            now + ttl_s,
             meta.get("etag"),
             meta.get("last_modified"),
             meta.get("negative", False),
+            now,
         )
         self._l1_put((ns, key), e)
         if self._db is not None:

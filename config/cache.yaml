@@ -9,7 +9,20 @@ search_ttl_s:              # keyed by requested freshness
   month: 21600
   year: 86400
   any: 86400
-document_ttl_s:
-  default: 21600           # software docs class default (6h)
-  news: 1800
-  static: 604800
+document_ttl_s:            # keyed by content class (src/dre/cache/freshness.py), not by request
+  default: 21600           # unclassified (6h)
+  live: 120                # live blogs / live updates (1-5 min)
+  prices: 60               # pricing pages (15-60 s)
+  products: 900            # product pages (15 min)
+  news: 1800               # news / dated articles (30 min)
+  software_docs: 21600     # documentation, release notes (6h)
+  publications: 86400      # papers / DOIs (24h)
+  historical: 604800       # dated more than 2 years ago (7d)
+  static: 1209600          # static documents, RFCs (14d)
+document_max_age_s:        # by requested freshness: oldest cached document a request accepts
+  day: 3600
+  week: 86400
+  month: 604800
+  year: 2592000
+  any: null                # no request cap; content TTL applies
+volatile_max_age_s: 900    # objectives about prices/today/live/latest/current accept <= 15 min

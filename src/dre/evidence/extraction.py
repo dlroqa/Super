@@ -18,6 +18,7 @@ from typing import Any
 
 import anyio
 
+from dre.ranking.scoring import canonical_url
 from dre.security.content import strip_control_chars
 
 _SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[\"'(\[]?[A-Z0-9])")
@@ -44,6 +45,9 @@ class ExtractedDocument:
     published_at: datetime | None
     content_hash: str
     passages: list[Passage] = field(default_factory=list)
+    # <link rel="canonical"> / og:url when it names a *different* URL than the one fetched:
+    # the page declares another document as the original (syndication lineage signal).
+    declared_canonical: str | None = None
 
 
 def passage_hash(text: str) -> str:
@@ -80,6 +84,11 @@ def _trafilatura_config(max_tree_size: int) -> Any:
 
 
 def _extract_sync(html: str, url: str, max_tree_size: int) -> tuple[str, str, str | None]:
+    text, title, date, _ = _extract_sync_meta(html, url, max_tree_size)
+    return text, title, date
+
+
+def _extract_sync_meta(html: str, url: str, max_tree_size: int) -> tuple[str, str, str | None, str | None]:
     import trafilatura  # imported lazily: heavy import, only needed on extraction
 
     text = trafilatura.extract(
@@ -95,14 +104,18 @@ def _extract_sync(html: str, url: str, max_tree_size: int) -> tuple[str, str, st
     )
     title = ""
     date: str | None = None
+    canonical: str | None = None
     try:
         meta = trafilatura.extract_metadata(html, default_url=url, extensive=False)
         if meta is not None:
             title = meta.title or ""
             date = meta.date
+            declared = (meta.url or "").strip()
+            if declared.startswith(("http://", "https://")) and len(declared) <= 2048:
+                canonical = declared
     except Exception as exc:
         logging.getLogger("dre").debug("metadata extraction failed: %s", type(exc).__name__)
-    return text or "", title, date
+    return text or "", title, date, canonical
 
 
 def split_sentences(text: str) -> list[str]:
@@ -187,14 +200,17 @@ async def extract_document(
     if len(raw) > max_parse_chars:
         raw = raw[:max_parse_chars]
     raw = strip_control_chars(raw)
+    canonical: str | None = None
     if content_type == "text/plain":
         text, title, date = raw, "", None
     else:
-        text, title, date = await anyio.to_thread.run_sync(_extract_sync, raw, url, 50_000)
+        text, title, date, canonical = await anyio.to_thread.run_sync(_extract_sync_meta, raw, url, 50_000)
     text = "\n".join(_WS.sub(" ", ln).strip() for ln in text.splitlines())
     if not text.strip():
         return None
     content_hash = hashlib.sha256(text.encode("utf-8")).hexdigest()
     doc = ExtractedDocument(url, title.strip()[:512], text, _parse_meta_date(date), content_hash)
+    if canonical is not None and canonical_url(canonical) != canonical_url(url):
+        doc.declared_canonical = canonical_url(canonical)
     doc.passages = segment(text, min_chars=min_passage_chars, max_chars=max_passage_chars)
     return doc

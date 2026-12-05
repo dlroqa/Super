@@ -124,6 +124,8 @@ class CacheConfig(_Strict):
     negative_ttl_s: float = Field(60, ge=0)
     search_ttl_s: dict[str, float]
     document_ttl_s: dict[str, float]
+    document_max_age_s: dict[str, float | None] = Field(default_factory=dict)
+    volatile_max_age_s: float = Field(900, ge=0)
 
 
 class HttpSecurityConfig(_Strict):

@@ -114,3 +114,48 @@ def test_remote_bind_without_token_refused() -> None:
         env={k: v for k, v in os.environ.items() if k != "DRE_AUTH_TOKEN"},
     )
     assert r.returncode != 0 and "refusing to bind" in r.stderr
+
+
+@pytest.mark.anyio
+async def test_streamable_http_client_cancellation_stops_server_work(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    """Over Streamable HTTP, abandoning a tools/call (the SDK aborts the request stream or
+    sends `notifications/cancelled`, depending on protocol version) must stop the server's
+    research instead of letting it run to completion."""
+    import json
+    import shutil
+
+    corpus = tmp_path / "corpus"
+    shutil.copytree(CORPUS, corpus)
+    index = json.loads((corpus / "index.json").read_text())
+    index["search_latency_s"] = 20
+    (corpus / "index.json").write_text(json.dumps(index))
+    port = free_port()
+    args = [a if a != str(CORPUS) else str(corpus) for a in SERVER_ARGS]
+    proc = subprocess.Popen(
+        [sys.executable, *args, "--transport", "streamable-http", "--port", str(port)],
+        cwd=REPO,
+        env={**os.environ, "DRE_CACHE_ENABLED": "0", "DRE_LOG_LEVEL": "INFO"},
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+    )
+    try:
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            try:
+                with socket.create_connection(("127.0.0.1", port), timeout=0.5):
+                    break
+            except OSError:
+                time.sleep(0.2)
+        t0 = time.monotonic()
+        async with Client(f"http://127.0.0.1:{port}/mcp") as c:
+            with anyio.move_on_after(2):
+                await c.call_tool("dre_web_research", {"objective": "Quillon 4.2 memory", "mode": "quick"})
+            assert time.monotonic() - t0 < 15
+            assert (await c.list_tools()).tools  # session still healthy after the cancel
+    finally:
+        await anyio.sleep(1.5)
+        proc.terminate()
+        _, err = proc.communicate(timeout=10)
+    log = err.decode(errors="replace")
+    assert "tool call cancelled by client" in log, log[-2000:]
+    assert "status=COMPLETE" not in log  # the research did not run to completion

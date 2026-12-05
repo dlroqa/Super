@@ -87,6 +87,8 @@ def build_server(
         ),
     )
 
+    stats = {"completed": 0, "cancelled": 0}
+
     async def list_tools(ctx: Any, params: Any) -> types.ListToolsResult:
         return types.ListToolsResult(tools=[tool])
 
@@ -99,7 +101,16 @@ def build_server(
             return types.CallToolResult(
                 content=[types.TextContent(type="text", text=format_validation_error(exc))], is_error=True
             )
-        packet = await engine.research(req, scope=scope)
+        try:
+            packet = await engine.research(req, scope=scope)
+        except anyio.get_cancelled_exc_class():
+            # Protocol-level cancellation (`notifications/cancelled`, or the request's
+            # HTTP stream closing): the SDK cancels this handler, which cancels all of the
+            # engine's outstanding searches/fetches. No response is sent (MCP spec).
+            stats["cancelled"] += 1
+            get_logger().info("tool call cancelled by client; outstanding work stopped")
+            raise
+        stats["completed"] += 1
         data = packet.model_dump(mode="json")
         if text_mode == "json":
             text = packet.to_compact_json()
@@ -114,7 +125,7 @@ def build_server(
             is_error=False,
         )
 
-    return Server(
+    server: Server[Any] = Server(
         "dre-mcp",
         version=__version__,
         title="DRE-MCP deterministic research engine",
@@ -123,6 +134,8 @@ def build_server(
         on_list_tools=list_tools,
         on_call_tool=call_tool,
     )
+    server.dre_stats = stats  # type: ignore[attr-defined]  # observable in tests
+    return server
 
 
 async def _run_stdio(server: Server[Any]) -> None:
@@ -140,7 +153,11 @@ def build_http_app(server: Server[Any], *, host: str, token: str | None, max_bod
     app = server.streamable_http_app(
         streamable_http_path="/mcp",
         stateless_http=True,
-        json_response=True,
+        # SSE responses, not JSON: in the SDK's JSON-response mode the handler is awaited
+        # without watching for client disconnect, so an abandoned tools/call kept running
+        # until its deadline. The SSE path cancels the handler when the request stream
+        # closes (protocol-level cancellation, REG-010).
+        json_response=False,
         max_request_body_size=max_body,
         transport_security=TransportSecuritySettings(
             enable_dns_rebinding_protection=True, allowed_hosts=hosts, allowed_origins=origins
