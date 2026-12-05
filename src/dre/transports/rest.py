@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 from typing import Any
 
 import anyio
@@ -15,7 +16,18 @@ from starlette.routing import Route
 from dre import __version__
 from dre.contracts.models import ResearchRequest, tool_input_schema, tool_output_schema
 from dre.orchestration.engine import ResearchEngine
-from dre.transports.http_security import BearerAuthMiddleware, HostCheckMiddleware, default_allowed_hosts
+from dre.transports.access import (
+    LOCAL,
+    AccessController,
+    Client,
+    ClientAuthMiddleware,
+    ClientRegistry,
+    Limits,
+    audit,
+    objective_fingerprint,
+    token_digest,
+)
+from dre.transports.http_security import HostCheckMiddleware, default_allowed_hosts
 
 DEFAULT_MAX_CONCURRENT = 8
 
@@ -28,8 +40,13 @@ def build_rest_app(
     scope: str = "local",
     max_body: int = 65536,
     max_concurrent: int = DEFAULT_MAX_CONCURRENT,
+    registry: ClientRegistry | None = None,
+    access: AccessController | None = None,
 ) -> Any:
-    limiter = anyio.Semaphore(max_concurrent)
+    limiter = anyio.Semaphore(max_concurrent)  # global, across clients
+    if registry is None:
+        registry = ClientRegistry([Client("shared", token_digest(token), Limits())] if token else [])
+    access = access or AccessController()
 
     async def research(request: Request) -> Response:
         ctype = request.headers.get("content-type", "").split(";", 1)[0].strip().casefold()
@@ -54,10 +71,33 @@ def build_rest_app(
                 for e in exc.errors()[:20]
             ]
             return JSONResponse({"error": "validation_error", "details": errors}, status_code=422)
+        client: Client = request.scope.get("dre.client", LOCAL)
         if limiter.value == 0:
+            audit("denied", client=client.id, transport="rest", reason="server busy")
             return JSONResponse({"error": "server busy"}, status_code=429, headers={"retry-after": "1"})
-        async with limiter:
-            packet = await engine.research(req, scope=scope)
+        decision = access.acquire(client)
+        if not decision.ok:
+            audit("denied", client=client.id, transport="rest", reason=decision.reason)
+            return JSONResponse(
+                {"error": decision.reason},
+                status_code=429,
+                headers={"retry-after": str(decision.retry_after_s)},
+            )
+        t0 = time.monotonic()
+        try:
+            async with limiter:
+                packet = await engine.research(req, scope=scope if client is LOCAL else client.scope)
+        finally:
+            access.release(client)
+        audit(
+            "research",
+            client=client.id,
+            transport="rest",
+            request_id=packet.request_id,
+            status=packet.status.value,
+            duration_ms=round((time.monotonic() - t0) * 1000),
+            objective_sha256=objective_fingerprint(req.objective),
+        )
         return Response(packet.to_compact_json(), media_type="application/json")
 
     async def health(_: Request) -> Response:
@@ -74,5 +114,6 @@ def build_rest_app(
         ]
     )
     return HostCheckMiddleware(
-        BearerAuthMiddleware(app, token, exempt_paths=frozenset({"/healthz"})), default_allowed_hosts(host)
+        ClientAuthMiddleware(app, registry, transport="rest", exempt_paths=frozenset({"/healthz"})),
+        default_allowed_hosts(host),
     )

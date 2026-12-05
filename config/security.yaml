@@ -12,3 +12,8 @@ block_private_networks: true
 http:
   max_request_body_bytes: 65536
   require_token_for_remote_bind: true
+  client_limits:            # defaults per client (DRE_CLIENTS_FILE may override per client); process-local
+    rate_per_minute: 60     # token bucket refill
+    burst: 10
+    max_concurrent: 4
+    daily_quota: 2000       # research calls per UTC day

@@ -19,6 +19,7 @@ import argparse
 import contextlib
 import os
 import sys
+import time
 from collections.abc import AsyncIterator
 from typing import Any
 
@@ -34,13 +35,18 @@ from dre.contracts.models import ResearchRequest, tool_input_schema, tool_output
 from dre.orchestration.engine import ResearchEngine
 from dre.orchestration.factory import BACKENDS, create_engine
 from dre.telemetry import configure_logging, get_logger
-from dre.transports.http_security import (
-    BearerAuthMiddleware,
-    auth_token,
-    check_bind,
-    default_allowed_hosts,
-    tenant_scope,
+from dre.transports.access import (
+    LOCAL,
+    AccessController,
+    Client,
+    ClientAuthMiddleware,
+    ClientRegistry,
+    Limits,
+    audit,
+    configure_audit,
+    objective_fingerprint,
 )
+from dre.transports.http_security import check_bind, default_allowed_hosts
 
 TOOL_NAME = "dre_web_research"
 TOOL_DESCRIPTION = (
@@ -65,8 +71,13 @@ def format_validation_error(exc: ValidationError) -> str:
 
 
 def build_server(
-    engine: ResearchEngine, *, scope: str = "local", text_mode: str | None = None
+    engine: ResearchEngine,
+    *,
+    scope: str = "local",
+    text_mode: str | None = None,
+    access: AccessController | None = None,
 ) -> Server[Any]:
+    access = access or AccessController()
     text_mode = text_mode or os.environ.get("DRE_MCP_TEXT_CONTENT", "json")
     if text_mode not in ("json", "summary"):
         raise ValueError("DRE_MCP_TEXT_CONTENT must be 'json' or 'summary'")
@@ -101,15 +112,37 @@ def build_server(
             return types.CallToolResult(
                 content=[types.TextContent(type="text", text=format_validation_error(exc))], is_error=True
             )
+        # HTTP: the client authenticated by ClientAuthMiddleware; stdio: the local user
+        http_request = getattr(ctx, "request", None)
+        client: Client = getattr(http_request, "scope", {}).get("dre.client", LOCAL)
+        transport = "mcp-stdio" if http_request is None else "mcp-http"
+        decision = access.acquire(client)
+        if not decision.ok:
+            audit("denied", client=client.id, transport=transport, reason=decision.reason)
+            msg = f"{decision.reason}; retry after {decision.retry_after_s} s"
+            return types.CallToolResult(content=[types.TextContent(type="text", text=msg)], is_error=True)
+        t0 = time.monotonic()
         try:
-            packet = await engine.research(req, scope=scope)
+            packet = await engine.research(req, scope=scope if client is LOCAL else client.scope)
         except anyio.get_cancelled_exc_class():
+            audit("cancelled", client=client.id, transport=transport)
             # Protocol-level cancellation (`notifications/cancelled`, or the request's
             # HTTP stream closing): the SDK cancels this handler, which cancels all of the
             # engine's outstanding searches/fetches. No response is sent (MCP spec).
             stats["cancelled"] += 1
             get_logger().info("tool call cancelled by client; outstanding work stopped")
             raise
+        finally:
+            access.release(client)
+        audit(
+            "research",
+            client=client.id,
+            transport=transport,
+            request_id=packet.request_id,
+            status=packet.status.value,
+            duration_ms=round((time.monotonic() - t0) * 1000),
+            objective_sha256=objective_fingerprint(req.objective),
+        )
         stats["completed"] += 1
         data = packet.model_dump(mode="json")
         if text_mode == "json":
@@ -145,7 +178,18 @@ async def _run_stdio(server: Server[Any]) -> None:
         await server.run(read_stream, write_stream, server.create_initialization_options())
 
 
-def build_http_app(server: Server[Any], *, host: str, token: str | None, max_body: int) -> Any:
+def build_http_app(
+    server: Server[Any],
+    *,
+    host: str,
+    token: str | None = None,
+    max_body: int,
+    registry: ClientRegistry | None = None,
+) -> Any:
+    if registry is None:
+        from dre.transports.access import token_digest
+
+        registry = ClientRegistry([Client("shared", token_digest(token), Limits())] if token else [])
     from mcp.server.transport_security import TransportSecuritySettings
 
     hosts = default_allowed_hosts(host)
@@ -164,7 +208,7 @@ def build_http_app(server: Server[Any], *, host: str, token: str | None, max_bod
         ),
         host=host,
     )
-    return BearerAuthMiddleware(app, token)
+    return ClientAuthMiddleware(app, registry, transport="mcp-http")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -183,13 +227,13 @@ def main(argv: list[str] | None = None) -> None:
     settings = load_settings()
     configure_logging(settings.defaults.telemetry.log_level)
     log = get_logger()
-    token = auth_token()
+    configure_audit()
+    http = settings.security.http
+    registry = ClientRegistry.from_env(Limits(**http.client_limits.model_dump()))
     if args.transport == "streamable-http":
-        check_bind(
-            args.host, token, require_token_for_remote=settings.security.http.require_token_for_remote_bind
-        )
+        check_bind(args.host, registry, require_token_for_remote=http.require_token_for_remote_bind)
     engine = create_engine(settings, backend=args.backend, fixture_dir=args.fixture_dir)
-    server = build_server(engine, scope=tenant_scope(token))
+    server = build_server(engine)
 
     async def run() -> None:
         async with _closing(engine):
@@ -202,8 +246,8 @@ def main(argv: list[str] | None = None) -> None:
                 app = build_http_app(
                     server,
                     host=args.host,
-                    token=token,
-                    max_body=settings.security.http.max_request_body_bytes,
+                    registry=registry,
+                    max_body=http.max_request_body_bytes,
                 )
                 log.info("dre-mcp %s on http://%s:%d/mcp", __version__, args.host, args.port)
                 config = uvicorn.Config(

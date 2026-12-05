@@ -133,9 +133,17 @@ class CacheConfig(_Strict):
     volatile_max_age_s: float = Field(900, ge=0)
 
 
+class ClientLimitsConfig(_Strict):
+    rate_per_minute: float = Field(60, gt=0)
+    burst: int = Field(10, ge=1)
+    max_concurrent: int = Field(4, ge=1)
+    daily_quota: int = Field(2000, ge=1)
+
+
 class HttpSecurityConfig(_Strict):
     max_request_body_bytes: int = Field(65536, ge=1024, le=1_048_576)
     require_token_for_remote_bind: bool = True
+    client_limits: ClientLimitsConfig = Field(default_factory=ClientLimitsConfig)
 
 
 class SecurityConfig(_Strict):

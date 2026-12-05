@@ -30,9 +30,11 @@ Current as of this branch. Each item links to a requirement ID.
   misclassified page gets the wrong TTL, bounded by the request's max age (REQ-CACHE-006).
 - **Prompt-injection filter is defence in depth** - it targets imperatives addressed to an AI and can
   miss paraphrased attacks; it is not a security boundary (REQ-SEC-007).
-- **Foundational auth only** - single static bearer token; no OAuth/OIDC, per-client identity, per-tenant
-  quotas, audit log or per-client rate limiting; TLS must be terminated by a reverse proxy. This is not
-  production security. Do not expose publicly (REQ-SEC-009, REQ-SEC-012, REQ-IF-010).
+- **Access control is basic** - per-client static tokens (SHA-256 in `DRE_CLIENTS_FILE`) with rate limits,
+  quotas and an audit log. There is no OAuth/OIDC, token expiry or role-based authorization; rotation
+  requires a restart; limits are in memory per process; the audit log has no retention or tamper
+  evidence; TLS must be terminated by a reverse proxy. This is not production multi-tenant security.
+  Do not expose publicly (REQ-SEC-009, REQ-SEC-012, REQ-IF-010).
 - **Process-local limits** - concurrency limits, single-flight and circuit breakers are per process.
 - **Telemetry** - stderr logs only; no OpenTelemetry export (REQ-TEL-001).
 - **Benchmarks** - 10-case fixture suite and 8-objective live suite measuring backend behaviour.

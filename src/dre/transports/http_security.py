@@ -6,7 +6,7 @@
 * Host-header validation (DNS-rebinding protection) is enabled by the MCP SDK for the
   MCP transport and by :class:`HostCheckMiddleware` for REST.
 * TLS must be terminated by a reverse proxy for remote deployments (see docs).
-Full multi-tenant authn/z and per-tenant rate limiting are Phase 6 (see traceability).
+Per-client identity, limits, quotas and audit logging: :mod:`dre.transports.access`.
 """
 
 from __future__ import annotations
@@ -46,13 +46,22 @@ def auth_token() -> str | None:
     return tok or None
 
 
-def check_bind(host: str, token: str | None, *, require_token_for_remote: bool = True) -> None:
+def check_bind(host: str, credentials: Any, *, require_token_for_remote: bool = True) -> None:
+    """Refuse non-loopback binding without credentials.
+
+    ``credentials`` is a bearer token (str), a ``ClientRegistry`` or None."""
     if is_loopback(host):
         return
-    if require_token_for_remote and not token:
+    if isinstance(credentials, str) or credentials is None:
+        token = credentials
+        configured = bool(token)
+    else:
+        configured = bool(credentials.enabled)
+        token = None if os.environ.get("DRE_CLIENTS_FILE", "").strip() else auth_token()
+    if require_token_for_remote and not configured:
         raise InsecureBindError(
-            f"refusing to bind to non-loopback address {host!r} without DRE_AUTH_TOKEN; "
-            "configure a token and terminate TLS at a reverse proxy"
+            f"refusing to bind to non-loopback address {host!r} without DRE_AUTH_TOKEN or "
+            "DRE_CLIENTS_FILE; configure credentials and terminate TLS at a reverse proxy"
         )
     if token and len(token) < 24:
         raise InsecureBindError("DRE_AUTH_TOKEN must be at least 24 characters")

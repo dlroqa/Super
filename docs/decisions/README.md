@@ -15,6 +15,8 @@ also listed in [DEVIATIONS.md](../specifications/DEVIATIONS.md).
 | [0007](ADR-0007-pre-merge-live-validation.md) | Label-gated `pull_request` trigger for pre-merge live/benchmark runs | implementation detail | accepted |
 | [0008](ADR-0008-integrity-audit-decisions.md) | Integrity-audit decisions: syndication origin, contradictions, qualifiers, freshness, determinism | implementation detail | accepted |
 | [0009](ADR-0009-warm-cache-replay-and-negative-ttls.md) | Warm-cache replay and failure-specific negative TTLs | implementation detail | accepted |
+| [0010](ADR-0010-per-client-access-control.md) | Per-client identity, limits, quotas and audit logging | security-critical change | accepted |
+| [0011](ADR-0011-optional-capability-policy.md) | Optional capability policy (Crawl4AI, semantic rankers, LLMLingua) | architecture decision | accepted |
 
 Assessments (no decision taken): [Apache-2.0 dependency-license compatibility](LICENSE_ASSESSMENT_APACHE-2.0.md)
 (license choice is the owner's, REQ-GOV-007).

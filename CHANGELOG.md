@@ -31,6 +31,15 @@ All notable changes. Versions follow semantic versioning once released.
 - Out-of-band `diagnostics` argument to `ResearchEngine.research()`; never part of the packet.
 - Apache-2.0 dependency-license assessment (no license selected).
 
+### Added (security, 2026-12-05; ADR-0010)
+
+- Per-client access control for REST and MCP Streamable HTTP. Covers client tokens registered by
+  SHA-256 in `DRE_CLIENTS_FILE`, a per-client cache scope, rate limit, concurrency limit and daily
+  quota, and a JSON audit log (`dre.audit`, `DRE_AUDIT_LOG`) without tokens or objective text.
+  Process-local; not OAuth/OIDC.
+- Optional capability policy (ADR-0011): Crawl4AI, semantic rankers and LLMLingua stay disabled
+  until each meets its own configuration, budget, test and benchmark criteria.
+
 ### Changed (warm cache, 2026-12-05; ADR-0009)
 
 - REG-014: warm repeats fetched pages the cold request never attempted, because cached outcomes

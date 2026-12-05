@@ -10,8 +10,8 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 |---|---|
 | VERIFIED | 110 |
 | IMPLEMENTED | 3 |
-| IN_PROGRESS | 7 |
-| NOT_STARTED | 11 |
+| IN_PROGRESS | 8 |
+| NOT_STARTED | 10 |
 | BLOCKED | 1 |
 | DEFERRED_WITH_APPROVAL | 0 |
 
@@ -23,6 +23,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | build | [47566008865](https://github.com/dlroqa/Super/actions/runs/47566008865) (40cb308) |
 | consistency | [47566008945](https://github.com/dlroqa/Super/actions/runs/47566008945) (40cb308) |
 | container | [47566008865](https://github.com/dlroqa/Super/actions/runs/47566008865) (40cb308) |
+| host-interop | [47566869497](https://github.com/dlroqa/Super/actions/runs/47566869497) (ea54474) |
 | integration | [47566008865](https://github.com/dlroqa/Super/actions/runs/47566008865) (40cb308) |
 | lint | [47566008865](https://github.com/dlroqa/Super/actions/runs/47566008865) (40cb308) |
 | live-integration | [47566012936](https://github.com/dlroqa/Super/actions/runs/47566012936) (40cb308) |
@@ -45,7 +46,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | INV-007 | VERIFIED | src/dre/security/content.py | tests/security/test_untrusted_content.py | security | - |
 | INV-008 | VERIFIED | src/dre/orchestration/engine.py (_finalize) | tests/integration/test_engine_fixture.py | integration | - |
 | INV-009 | VERIFIED | src/dre/compression/extractive.py | tests/unit/test_evidence.py; tests/regression/test_integrity_audit.py (REG-006) | unit | Audit 2026-12-05 found qualifier/negation sentences could be dropped (REG-006, fixed); re-verified in CI on 882a92d |
-| INV-010 | VERIFIED | src/dre/cache/store.py (scoped search keys) | tests/integration/test_engine_fixture.py::test_cache_scope_isolation | integration | Full multi-tenant isolation is Phase 6 (REQ-SEC-012) |
+| INV-010 | VERIFIED | src/dre/cache/store.py (scoped search keys) | tests/integration/test_engine_fixture.py::test_cache_scope_isolation | integration | Per-client cache scope since ADR-0010; single process for all clients (REQ-SEC-012) |
 | INV-011 | VERIFIED | .github/workflows | - | all | - |
 | INV-012 | VERIFIED | scripts/check_docs.py (status consistency) | - | consistency | - |
 | INV-013 | VERIFIED | pyproject.toml (no model deps) | - | build | No auxiliary models exist yet (Phase 5) |
@@ -86,8 +87,8 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-IF-007 | VERIFIED | transports/mcp_server.py (cancellation handling; SSE responses) | tests/mcp_compliance/test_mcp_inprocess.py::test_protocol_level_cancellation_stops_engine_work; tests/mcp_compliance/test_mcp_transports.py::test_streamable_http_client_cancellation_stops_server_work; tests/mcp_compliance/test_mcp_inprocess.py::test_capability_negotiation_advertises_tools_only | mcp-compliance | REG-010: HTTP JSON-response mode ignored client disconnects (fixed); live check in tests/live |
 | REQ-IF-008 | VERIFIED | src/dre/transports/mcp_server.py | tests/mcp_compliance/test_mcp_inprocess.py | mcp-compliance | - |
 | REQ-IF-009 | VERIFIED | src/dre/telemetry/__init__.py | tests/mcp_compliance/test_mcp_transports.py::test_stdio_end_to_end | mcp-compliance | - |
-| REQ-IF-010 | IN_PROGRESS | src/dre/transports/http_security.py; docs/integration/DEPLOYMENT.md | tests/security/test_http_transport_security.py | security | Static bearer token + loopback default; OAuth/multi-tenant authz is Phase 6 |
-| REQ-IF-011 | VERIFIED | DRE_MCP_TEXT_CONTENT; docs/integration/MCP_HOSTS.md | tests/mcp_compliance/test_mcp_inprocess.py::test_summary_text_mode_avoids_duplication | mcp-compliance | - |
+| REQ-IF-010 | IN_PROGRESS | src/dre/transports/http_security.py; docs/integration/DEPLOYMENT.md | tests/security/test_http_transport_security.py | security | Per-client tokens (DRE_CLIENTS_FILE) or one shared token; loopback default; OAuth/OIDC not implemented (ADR-0010) |
+| REQ-IF-011 | VERIFIED | DRE_MCP_TEXT_CONTENT; docs/integration/MCP_HOSTS.md | tests/mcp_compliance/test_mcp_inprocess.py::test_summary_text_mode_avoids_duplication; tests/host_interop/test_inspector_host.py | mcp-compliance, host-interop | - |
 | REQ-IF-012 | VERIFIED | README.md supported interfaces | - | consistency | - |
 | REQ-IF-013 | VERIFIED | src/dre/contracts/models.py | tests/unit/test_contracts.py | unit | - |
 | REQ-IF-014 | VERIFIED | contracts/models.py; engine._allocate | tests/unit/test_contracts.py; tests/mcp_compliance/test_mcp_inprocess.py | unit, mcp-compliance | - |
@@ -151,10 +152,10 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-SEC-006 | VERIFIED | no such code paths; unix sockets refused | tests/security/test_ssrf.py | security | - |
 | REQ-SEC-007 | VERIFIED | security/content.py | tests/security/test_untrusted_content.py; tests/regression/test_integrity_audit.py (REG-005) | security, unit | Filter narrowed to imperatives aimed at an AI (REG-005); re-verified in CI on 882a92d |
 | REQ-SEC-008 | VERIFIED | transports/http_security.py | tests/security/test_http_transport_security.py; tests/mcp_compliance/test_mcp_transports.py | security, mcp-compliance | - |
-| REQ-SEC-009 | IN_PROGRESS | REST concurrency cap; redacted logging; safe validation errors | tests/security | security | Per-client rate limiting is Phase 6 |
+| REQ-SEC-009 | IN_PROGRESS | REST concurrency cap; transports/access.py (per-client token bucket | tests/security; tests/security/test_access_control.py | security | Per-client limits are process-local (ADR-0010) |
 | REQ-SEC-010 | VERIFIED | HostCheckMiddleware; SDK TransportSecuritySettings | tests/security/test_http_transport_security.py | security | - |
 | REQ-SEC-011 | VERIFIED | docs/architecture/THREAT_MODEL.md | - | markdown | - |
-| REQ-SEC-012 | NOT_STARTED | - | - | - | Phase 6; no public deployment until security gates pass |
+| REQ-SEC-012 | IN_PROGRESS | transports/access.py (per-client identity | tests/security/test_access_control.py | security | Static per-client tokens, process-local limits; no OAuth/OIDC, RBAC, distributed limits or audit retention (ADR-0010). No public deployment until security gates pass |
 | REQ-TEL-001 | IN_PROGRESS | telemetry/; StateMachine history | tests/unit/test_state.py | unit | OpenTelemetry export and retention config not implemented |
 | REQ-TST-001 | VERIFIED | tests/fixtures; providers/fixture.py | tests/ | unit, integration | - |
 | REQ-TST-002 | VERIFIED | tests/ | tests/ | unit, integration, mcp-compliance, security | - |

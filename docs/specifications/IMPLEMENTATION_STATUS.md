@@ -2,6 +2,28 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-05 - MVP acceptance and optimization (branch `feature/dre-mcp-mvp`)
+
+- Documentation: stale statements corrected. These were "live not verified in CI", "benchmarks cover
+  fixtures only", "CI evidence pending" in the plan, and the pre-ADR-0007 "blocked" note.
+  `scripts/check_docs.py` now rejects such statements while a matching CI run is recorded
+  (`tests/unit/test_doc_checks.py`).
+- Warm cache (REG-014, ADR-0009):
+  - Cached outcomes charge their original fetch budget, so warm repeats replay the cold plan.
+  - Failure-specific negative TTLs, bounded by the request's max age.
+  - Live warm p50 1719 ms -> 90.4 ms (run 47566012958) and 223.2 ms (run 47566421027), with no warm
+    fetches in either run.
+- Baseline A: deterministic *simulation* of a host loop (`benchmarks/run_baseline_comparison.py`), run
+  in both benchmark jobs (run 47566421027). Token figures are computed, not measured inference.
+- Host interoperability: `ci / host-interop` runs the MCP Inspector CLI, an independent client, over
+  stdio and HTTP. Model-driven hosts are PENDING (manual procedure in MCP_HOSTS.md).
+- Phase 6 security (ADR-0010): per-client tokens stored as hashes, per-client cache scope, rate limit,
+  concurrency limit, daily quota and a JSON audit log, for REST and MCP HTTP. Not OAuth/OIDC; limits
+  are process-local.
+- Optional capabilities: policy in ADR-0011. Nothing is enabled and the baseline is unchanged.
+- Blockers: the LICENSE (owner decision); merge (owner authorization); model-driven host and
+  real-model baselines (need inference authorization).
+
 ## 2026-12-05 - MVP verification, integrity audit, pre-merge live validation (branch `feature/dre-mcp-mvp`)
 
 - PR #1 checks before this work: all green on `c02116c` (ci 47539412718, documentation 47539412865).
@@ -72,3 +94,5 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 | 2026-12-05 | ci | [47566420978](https://github.com/dlroqa/Super/actions/runs/47566420978) | **success** on `a20bf09` |
 | 2026-12-05 | documentation | [47566421118](https://github.com/dlroqa/Super/actions/runs/47566421118) | **success** on `a20bf09` |
 | 2026-12-05 | benchmarks | [47566421027](https://github.com/dlroqa/Super/actions/runs/47566421027) | **success** on `a20bf09`: first simulated Baseline A/B reports (fixture, live); live warm p50 223.2 ms; expected-fact recall 7/8 (live variation, no cache involvement) |
+| 2026-12-05 | ci | [47566869497](https://github.com/dlroqa/Super/actions/runs/47566869497) | **success** on `ea54474`, 12/12 jobs incl. new `host-interop` (7/7 Inspector tests ran, 0 skipped) |
+| 2026-12-05 | documentation | [47566869484](https://github.com/dlroqa/Super/actions/runs/47566869484) | **success** on `ea54474` |

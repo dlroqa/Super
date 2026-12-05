@@ -33,7 +33,9 @@ job passes and the run is recorded in the
 | `compose.yaml` stack (dre + SearXNG, bearer token) | VERIFIED | [live run](https://github.com/dlroqa/Super/actions/runs/47550525641): `compose-live` (unauthenticated requests rejected; MCP research through the stack) |
 | Fixture and live backend benchmarks | VERIFIED | [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47566012958): reports as artifacts; see Benchmarks |
 | Browser fallback (Crawl4AI), semantic ranking/dedup, LLMLingua-2 | PLANNED | Phase 5, optional |
-| Multi-tenant auth, rate limiting, audit, OpenTelemetry | PLANNED | Phase 6 |
+| MCP interoperability with an independent client (MCP Inspector CLI, stdio + HTTP) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47566869497): `host-interop`; model-driven hosts PENDING |
+| Per-client tokens, rate limits, quotas, audit log (process-local; not OAuth) | IMPLEMENTED | `tests/security/test_access_control.py`; CI evidence pending |
+| OAuth/OIDC, distributed limits, OpenTelemetry | PLANNED | Phase 6 |
 | Release publishing | BLOCKED | Needs owner-approved LICENSE and authorization |
 <!-- STATUS-TABLE:END -->
 
@@ -294,10 +296,14 @@ Identical concurrent work is coalesced.
 - Limits: download, decompressed and parser sizes; content-type allow-list; timeouts; budgets.
 - Web content is untrusted: it cannot change configuration, budgets or credentials; instruction-like
   passages are dropped (defence in depth only).
-- HTTP transports bind to loopback; remote binding requires `DRE_AUTH_TOKEN`; Host-header validation.
-  **This is foundational protection, not production security**: one static shared bearer token, no
-  OAuth/OIDC, per-client identity, rate limiting, quotas, audit log or TLS termination (use a reverse
-  proxy). Do not expose DRE publicly (Phase 6, REQ-SEC-012).
+- HTTP transports bind to loopback. Remote binding requires credentials: per-client tokens registered
+  by SHA-256 hash (`DRE_CLIENTS_FILE`) or one shared `DRE_AUTH_TOKEN`. Host headers are validated.
+- Per client: identity, separate cache scope, rate limit, concurrent-call limit and daily quota. A JSON
+  audit log (`DRE_AUDIT_LOG`) records authentication failures, denials and research outcomes, without
+  tokens or objective text ([DEPLOYMENT.md](docs/integration/DEPLOYMENT.md)).
+- **This is not production multi-tenant security.** There is no OAuth/OIDC and no token expiry. There
+  is no role-based authorization. Limits are in memory per process, and TLS must be terminated by a
+  reverse proxy. Do not expose DRE publicly (REQ-SEC-012, [ADR-0010](docs/decisions/ADR-0010-per-client-access-control.md)).
 - Details: [THREAT_MODEL.md](docs/architecture/THREAT_MODEL.md), [SECURITY.md](SECURITY.md).
 
 ## Benchmarks

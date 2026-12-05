@@ -11,14 +11,14 @@ Status per requirement: [TRACEABILITY_MATRIX.md](TRACEABILITY_MATRIX.md). Progre
 | 2 | SearXNG, secure HTTP/SSRF, scheduler, fusion, lexical ranking, static extraction, provenance | Secure bounded source-grounded retrieval | Implemented; live access verified by label-gated `live-integration` (run 47550525641) |
 | 3 | Cache/coalescing/freshness/dedup/selection/extractive compression/token budget/coverage | Bounded measurable reduction | Implemented; measured on fixture and live benchmarks (run 47550525481) |
 | 4 | MCP stdio/HTTP, REST, SDK, CLI, contract tests, examples | Shared core through multiple transports | Implemented |
-| 5 | Optional Crawl4AI, semantic ranking/dedup, LLMLingua, comparative benchmarks | Measured benefit or experimental label | Not started (optional; policy in ADR-0010) |
-| 6 | Remote auth, tenant/global limits, security/load/telemetry/recovery/audit | Production security/reliability | Not started (foundational controls only) |
+| 5 | Optional Crawl4AI, semantic ranking/dedup, LLMLingua, comparative benchmarks | Measured benefit or experimental label | Not started (optional, disabled; policy in ADR-0011) |
+| 6 | Remote auth, tenant/global limits, security/load/telemetry/recovery/audit | Production security/reliability | In progress: per-client tokens, limits, quotas, audit log (ADR-0010); no OAuth/OIDC or distributed limits |
 | 7 | Release artifacts, docs, benchmark report, release notes, traceability audit | All mandatory requirements verified | Not started (blocked on LICENSE and authorization) |
 
 ## Next milestones
 
-1. Deadline-aware negative cache for warm latency (REQ-TST-006); benchmark before/after.
-2. Simulated Baseline A (deterministic host loop; no generative inference) for backend comparison.
-3. Real MCP host interoperability check (REQ-IF-010).
-4. Phase 6 security: per-client identity, quotas, rate limits, audit log (REQ-SEC-009, REQ-SEC-012).
+1. Real-model Baseline A and Baseline C (REQ-TST-006) once inference is authorized.
+2. Load tests beyond the small concurrency test (REQ-TST-007).
+3. Model-driven MCP host verification (manual procedure in MCP_HOSTS.md; needs owner authorization).
+4. Phase 6 security: OAuth/OIDC, distributed limits, audit retention, telemetry export (REQ-SEC-012, REQ-TEL-001).
 5. Phase 7 is blocked on the owner's LICENSE decision and release authorization (REQ-GOV-007).

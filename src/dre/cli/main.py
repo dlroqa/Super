@@ -112,22 +112,22 @@ def _cmd_research(args: argparse.Namespace) -> int:
 def _cmd_serve(args: argparse.Namespace) -> int:
     import uvicorn
 
-    from dre.transports.http_security import auth_token, check_bind, tenant_scope
+    from dre.transports.access import ClientRegistry, Limits, configure_audit
+    from dre.transports.http_security import check_bind
     from dre.transports.rest import build_rest_app
 
     settings = load_settings()
     configure_logging(settings.defaults.telemetry.log_level)
-    token = auth_token()
-    check_bind(
-        args.host, token, require_token_for_remote=settings.security.http.require_token_for_remote_bind
-    )
+    configure_audit()
+    http = settings.security.http
+    registry = ClientRegistry.from_env(Limits(**http.client_limits.model_dump()))
+    check_bind(args.host, registry, require_token_for_remote=http.require_token_for_remote_bind)
     engine = create_engine(settings, backend=args.backend, fixture_dir=args.fixture_dir)
     app = build_rest_app(
         engine,
         host=args.host,
-        token=token,
-        scope=tenant_scope(token),
-        max_body=settings.security.http.max_request_body_bytes,
+        registry=registry,
+        max_body=http.max_request_body_bytes,
     )
 
     async def run() -> None:
