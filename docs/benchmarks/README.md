@@ -57,4 +57,3 @@ the recorded run only.
 
 PR-triggered runs check out the PR merge commit, so the report's `commit` field shows that merge SHA
 (for example `34e4640` for `882a92d`, `bd799de` for `b1b8a3e`).
-
