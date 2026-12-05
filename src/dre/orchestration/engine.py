@@ -367,7 +367,7 @@ class ResearchEngine:
     async def _parallel_search(self, run: _RunState, queries: list[str]) -> None:
         sch = self.settings.defaults.scheduling
         limit = self._per_query_limit(run)
-        rng = random.Random(self._seed)  # noqa: S311 - jitter only, not security sensitive
+        rng = random.Random(self._seed)  # noqa: S311  # nosec B311 - retry jitter only, not security sensitive
         ttl = self.settings.cache.search_ttl_s.get(run.request.freshness, 0)
         results: dict[str, list[SearchResult]] = {}
 
