@@ -47,6 +47,8 @@ All notable changes. Versions follow semantic versioning once released.
   (the connect-time check already blocked the resolved addresses).
 - REG-010: over Streamable HTTP an abandoned MCP tool call kept running until its deadline
   (SDK JSON-response mode does not watch for disconnects); SSE responses are now used.
+- REG-012: the final token count serialized the real `elapsed_ms`, so its digit count could change
+  which passages fit (found on Windows CI by the REG-011 test).
 - REG-011: which candidate received the last page-fetch budget depended on network completion
   order, so identical requests could return different packets.
 - Benchmark: the metric reported as "numeric integrity" measured recall of listed numbers; it is

@@ -136,10 +136,11 @@ async def test_live_cache_cold_warm_and_freshness(tmp_path: Path, monkeypatch: p
     )
     later = time.time() + 2 * 3600
     monkeypatch.setattr("dre.orchestration.engine.time.time", lambda: later)
-    engine2 = create_engine(strict, backend="searxng", cache=cache)
+    # engine.aclose() closed `cache`; reopen the same SQLite file (also checks persistence)
+    cache2 = Cache(sqlite_path=tmp_path / "live.sqlite3")
+    engine2 = create_engine(strict, backend="searxng", cache=cache2)
     aged = await engine2.research(req)
     await engine2.aclose()
-    cache.close()
     record(
         "cache",
         {

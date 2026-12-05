@@ -288,3 +288,19 @@ async def test_reg011_same_packet_regardless_of_fetch_completion_order(
         packets.append(comparable(await eng.research(req)))
         await eng.aclose()
     assert all(p == packets[0] for p in packets[1:])
+
+
+@pytest.mark.anyio
+async def test_reg012_token_accounting_independent_of_elapsed_time(engine) -> None:  # type: ignore[no-untyped-def]
+    """The final token count serialized the packet with the real elapsed_ms, so a request
+    taking 100 ms instead of 99 ms could change which passages fit (seen on Windows CI)."""
+    from dre.orchestration.engine import ResearchEngine
+    from tests.conftest import RELEASE_REQ
+
+    p = await engine.research(RELEASE_REQ)
+    counts = set()
+    for elapsed in (0, 9, 99, 100, 45_000):
+        p.metrics.elapsed_ms = elapsed
+        counts.add(ResearchEngine._count_tokens(p))
+    assert len(counts) == 1
+    assert p.metrics.evidence_tokens == counts.pop()  # reported value is that same upper bound
