@@ -37,7 +37,8 @@ Security properties:
 * Applying a label needs triage/write access, so only maintainers can start a live run;
   removing the label stops further runs on new pushes.
 * Workloads are bounded (fixed objectives, quick/standard profiles, job timeouts 20-25 min),
-  and concurrency cancels superseded runs per PR.
+  and job-level concurrency cancels superseded runs per PR (job-level so that a run whose jobs are
+  skipped for lack of a label cannot cancel a labelled run).
 
 `workflow_dispatch` is kept for use after merge.
 
