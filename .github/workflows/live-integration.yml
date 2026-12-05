@@ -1,41 +1,115 @@
-# Live provider verification (manual only). Starts a private SearXNG container on the runner
-# and runs research requests against the live web. Never part of routine PR checks.
+# Live verification against the real web. Never part of routine PR checks.
+#
+# Triggers (docs/decisions/ADR-0007-pre-merge-live-validation.md):
+#   * workflow_dispatch - manual; GitHub only offers it once this file is on the default branch.
+#   * pull_request with the `run-live` label - pre-merge validation of a feature branch. Runs
+#     only for branches of THIS repository (never forks), only while the label is present, with
+#     a read-only token and no secrets. Applying a label requires triage/write access, so an
+#     outside contributor cannot start live network runs. `pull_request` (not
+#     `pull_request_target`) executes the PR's own code without elevated permissions.
 name: live-integration
 
 on:
   workflow_dispatch:
+  pull_request:
+    types: [labeled, synchronize, reopened]
 
 permissions:
   contents: read
 
 concurrency:
-  group: live-${{ github.ref }}
+  group: live-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
+
+env:
+  UV_FROZEN: "1"
+  PYTHONUTF8: "1"
+  SEARXNG_IMAGE: searxng/searxng:2026.12.4-e734a72f5@sha256:a20a461d9fc6b6ac3715291d8aa2b180ba0ce479a0663cbe068a5ee95e77f7b9
 
 jobs:
   searxng-live:
+    name: live SearXNG (search, evidence, deadline, cache, size, MCP cancel, recovery)
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.pull_request.labels.*.name, 'run-live') &&
+       github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with: { python-version: "3.13", enable-cache: true, cache-dependency-glob: uv.lock, save-cache: false }
-      - run: uv sync --frozen --group dev
-      - name: Start SearXNG (pinned digest, JSON format enabled)
+      - run: uv sync --group dev --group bench
+      - name: Record runner
+        run: uv run python -c "import platform,sys;print(platform.platform(), sys.version)"; nproc; free -m
+      - name: Start SearXNG (pinned digest, JSON format enabled, loopback only)
         run: |
           docker run -d --name searxng -p 127.0.0.1:8888:8080 \
             -e SEARXNG_SECRET="$(openssl rand -hex 32)" \
             -v "$PWD/deploy/searxng/settings.yml:/etc/searxng/settings.yml:ro" \
-            searxng/searxng:2026.12.4-e734a72f5@sha256:a20a461d9fc6b6ac3715291d8aa2b180ba0ce479a0663cbe068a5ee95e77f7b9
+            "$SEARXNG_IMAGE"
           for i in $(seq 1 60); do curl -fsS "http://127.0.0.1:8888/search?q=test&format=json" -o /dev/null && break; sleep 2; done
-      - name: Live tests
+      - name: Live tests (bounded workloads)
         env:
           DRE_SEARXNG_URL: http://127.0.0.1:8888
           DRE_CACHE_ENABLED: "0"
-        run: uv run pytest -m live tests/live -v --junitxml=reports/live.xml
+          DRE_LIVE_REPORT_DIR: reports/live
+        run: uv run pytest -m live tests/live/test_live_searxng.py -v --junitxml=reports/live.xml
+      - name: Provider outage and recovery (stops/starts the SearXNG container)
+        if: always()
+        env:
+          DRE_SEARXNG_URL: http://127.0.0.1:8888
+          DRE_LIVE_SEARXNG_CONTAINER: searxng
+          DRE_CACHE_ENABLED: "0"
+          DRE_LIVE_REPORT_DIR: reports/live
+        run: uv run pytest -m live tests/live/test_live_recovery.py -v --junitxml=reports/live-recovery.xml
       - if: always()
         run: docker logs searxng 2>&1 | tail -50
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: live-report, path: reports/, retention-days: 30 }
+
+  compose-live:
+    name: docker compose stack (dre + searxng, auth, MCP over HTTP)
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.pull_request.labels.*.name, 'run-live') &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { python-version: "3.13", enable-cache: true, cache-dependency-glob: uv.lock, save-cache: false }
+      - run: uv sync --group dev
+      - name: Generate ephemeral credentials (masked, never stored)
+        run: |
+          tok="$(openssl rand -hex 32)"; sec="$(openssl rand -hex 32)"
+          echo "::add-mask::$tok"; echo "::add-mask::$sec"
+          { echo "DRE_AUTH_TOKEN=$tok"; echo "SEARXNG_SECRET=$sec"; } >> "$GITHUB_ENV"
+      - name: docker compose up
+        run: |
+          docker compose up --build -d
+          for i in $(seq 1 90); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8765/mcp || true)
+            [ "$code" = "401" ] && break; sleep 2
+          done
+          for i in $(seq 1 60); do
+            docker compose exec -T searxng wget -qO /dev/null 'http://127.0.0.1:8080/search?q=test&format=json' && break
+            sleep 2
+          done
+          docker compose ps
+      - name: Compose tests
+        env:
+          DRE_COMPOSE_URL: http://127.0.0.1:8765/mcp
+          DRE_LIVE_REPORT_DIR: reports/live
+        run: uv run pytest -m live tests/live/test_live_compose.py -v --junitxml=reports/compose.xml
+      - if: always()
+        run: docker compose logs --no-color 2>&1 | tail -100
+      - if: always()
+        run: docker compose down -v
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: compose-report, path: reports/, retention-days: 30 }

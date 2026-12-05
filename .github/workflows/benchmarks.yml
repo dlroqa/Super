@@ -1,24 +1,38 @@
-# Benchmarks are explicitly triggered (never on routine PRs). The fixture benchmark measures
-# backend behaviour on recorded fixtures; it does not measure live web latency or host
-# inference savings (see docs/benchmarks/README.md).
+# Benchmarks are explicitly triggered (never on routine PR pushes):
+#   * workflow_dispatch (available once this file is on the default branch), or
+#   * the `run-benchmarks` label on a pull request from a branch of THIS repository
+#     (read-only token, no secrets; see docs/decisions/ADR-0007-pre-merge-live-validation.md).
+# fixture-benchmark: backend behaviour on recorded fixtures (reproducible).
+# live-benchmark: backend behaviour against live SearXNG + live web (bounded, not reproducible).
+# Neither measures host inference savings (see docs/benchmarks/README.md).
 name: benchmarks
 
 on:
   workflow_dispatch:
     inputs:
       repetitions:
-        description: "Warm repetitions per case"
+        description: "Warm repetitions per fixture case"
         default: "5"
+  pull_request:
+    types: [labeled, synchronize, reopened]
 
 permissions:
   contents: read
 
 concurrency:
-  group: benchmarks-${{ github.ref }}
+  group: benchmarks-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
+
+env:
+  UV_FROZEN: "1"
+  PYTHONUTF8: "1"
 
 jobs:
   fixture-benchmark:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.pull_request.labels.*.name, 'run-benchmarks') &&
+       github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -26,10 +40,42 @@ jobs:
         with: { persist-credentials: false }
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with: { python-version: "3.13", enable-cache: true, cache-dependency-glob: uv.lock, save-cache: false }
-      - run: uv sync --frozen
+      - run: uv sync --group bench
+      - name: Record runner
+        run: uv run python -c "import platform,sys;print(platform.platform(), sys.version)"; nproc; free -m
       - name: Run
         env:
-          REPS: ${{ inputs.repetitions }}
+          REPS: ${{ inputs.repetitions || '5' }}
         run: uv run python benchmarks/run_benchmarks.py --repetitions "$REPS" --out benchmarks/reports/ci
+      - run: cat benchmarks/reports/ci/report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: benchmark-report, path: benchmarks/reports/ci/, retention-days: 90 }
+
+  live-benchmark:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.pull_request.labels.*.name, 'run-benchmarks') &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { python-version: "3.13", enable-cache: true, cache-dependency-glob: uv.lock, save-cache: false }
+      - run: uv sync --group bench
+      - name: Start SearXNG (pinned digest, loopback only)
+        run: |
+          docker run -d --name searxng -p 127.0.0.1:8888:8080 \
+            -e SEARXNG_SECRET="$(openssl rand -hex 32)" \
+            -v "$PWD/deploy/searxng/settings.yml:/etc/searxng/settings.yml:ro" \
+            searxng/searxng:2026.12.4-e734a72f5@sha256:a20a461d9fc6b6ac3715291d8aa2b180ba0ce479a0663cbe068a5ee95e77f7b9
+          for i in $(seq 1 60); do curl -fsS "http://127.0.0.1:8888/search?q=test&format=json" -o /dev/null && break; sleep 2; done
+      - name: Run (8 objectives, standard profile, 1 cold + 2 warm each)
+        env:
+          DRE_SEARXNG_URL: http://127.0.0.1:8888
+        run: uv run python benchmarks/run_live_benchmark.py --warm 2 --out benchmarks/reports/live
+      - run: cat benchmarks/reports/live/report.md >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: live-benchmark-report, path: benchmarks/reports/live/, retention-days: 90 }

@@ -47,6 +47,11 @@ security = [
   "pip-audit>=2.9",
   "bandit>=1.8",
 ]
+# Benchmark/live-measurement extras only (never imported by the package): OpenAI BPE
+# tokenizers to calibrate the conservative bytes/3 token estimate (REQ-EVD-007).
+bench = [
+  "tiktoken>=0.12",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/dre"]
@@ -67,7 +72,7 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "RUF", "SIM"]
 ignore = ["S101", "RUF001", "RUF002", "RUF003", "SIM905"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S", "B011", "ASYNC109"]
+"tests/**" = ["S", "B011", "ASYNC109", "ASYNC110", "ASYNC220", "ASYNC251"]
 "benchmarks/**" = ["S"]
 "scripts/**" = ["S"]
 # httpcore AsyncNetworkBackend interface mandates a `timeout` parameter
