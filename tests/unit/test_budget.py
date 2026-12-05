@@ -1,0 +1,58 @@
+import anyio
+import anyio.lowlevel
+import pytest
+
+from dre.budget.controller import BudgetController, BudgetExceeded, BudgetLimits
+
+
+def limits(**kw: float) -> BudgetLimits:
+    base = dict(
+        queries=3,
+        candidates=30,
+        page_fetches=5,
+        provider_requests=4,
+        bytes=1000,
+        browser_calls=0,
+        evidence_tokens=1000,
+        rounds=2,
+        deadline_s=10.0,
+        target_sources_min=1,
+        target_sources_max=3,
+    )
+    base.update(kw)
+    return BudgetLimits(**base)  # type: ignore[arg-type]
+
+
+@pytest.mark.anyio
+async def test_parallel_reservations_never_exceed_limit() -> None:
+    b = BudgetController(limits(page_fetches=5))
+    granted = []
+
+    async def worker() -> None:
+        await anyio.lowlevel.checkpoint()
+        granted.append(b.try_reserve("page_fetches"))
+
+    async with anyio.create_task_group() as tg:
+        for _ in range(50):
+            tg.start_soon(worker)
+    assert sum(granted) == 5 and b.used["page_fetches"] == 5
+    assert "page_fetches" in b.exhausted
+
+
+def test_reserve_raises_and_reserve_up_to_partial() -> None:
+    b = BudgetController(limits(queries=3))
+    assert b.reserve_up_to("queries", 5) == 3
+    with pytest.raises(BudgetExceeded):
+        b.reserve("queries")
+
+
+def test_deadline_blocks_reservations() -> None:
+    b = BudgetController(limits(deadline_s=0.0))
+    assert not b.try_reserve("queries") and "deadline" in b.exhausted
+
+
+def test_bytes_and_cache_hits_accounted_separately() -> None:
+    b = BudgetController(limits(bytes=100))
+    assert b.charge_bytes(60) and not b.charge_bytes(60)
+    b.record_cache_hit()
+    assert b.cache_hits == 1 and b.used["provider_requests"] == 0
