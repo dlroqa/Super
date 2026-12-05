@@ -1,0 +1,12 @@
+flowchart TD
+  U["candidate URL (from untrusted search results)"] --> V["validate_url: http/https, allowed ports,<br/>no credentials, no local names, no non-public / obfuscated IP literals"]
+  V --> C["GuardedNetworkBackend.connect_tcp"]
+  C --> DNS["resolve host once"]
+  DNS --> ALL{"all addresses public?"}
+  ALL -- no --> BLOCK["blocked (never dialed)"]
+  ALL -- yes --> DIAL["dial the validated IP; TLS verifies original hostname"]
+  DIAL --> RESP["response: content-type allow-list, size caps,<br/>decompression cap"]
+  RESP --> RED{"redirect?"}
+  RED -- yes --> V
+  RED -- no --> DATA["text treated as data only"]
+  TP["trusted provider endpoint (admin config only)"] -.->|"narrow host:port exception,<br/>provider client only"| C

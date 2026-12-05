@@ -1,0 +1,14 @@
+# Handoff specifications are preserved verbatim and excluded from style linting.
+ignores:
+  - docs/specifications/MASTER_SPECIFICATION.md
+  - docs/specifications/DAY_ONE_DIRECTIVE.md
+  - docs/specifications/README_GOVERNANCE.md
+  - START_HERE.md
+  - .venv/**
+config:
+  default: true
+  MD013: false          # long lines (tables, URLs)
+  MD024:
+    siblings_only: true
+  MD033: false          # HTML comments used as generated-section markers
+  MD060: false          # compact table pipes

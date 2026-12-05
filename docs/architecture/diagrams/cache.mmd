@@ -1,0 +1,17 @@
+flowchart TD
+  classDef planned fill:#fff,stroke:#888,stroke-dasharray:5 5,color:#555
+  Q["search(query)"] --> K["key = sha256(fingerprint, language, region,<br/>freshness, provider+config fp, tenant scope, pipeline version)"]
+  K --> L1{"L1 memory LRU fresh?"}
+  L1 -- yes --> HIT["cache hit (not charged to provider budget)"]
+  L1 -- no --> SQ{"SQLite fresh?"}
+  SQ -- yes --> HIT
+  SQ -- negative --> SKIP["skip: recent failure (negative TTL)"]
+  SQ -- no --> SF["single-flight: coalesce identical work"]
+  SF --> LIVE["live provider search"] --> STORE["store with TTL by freshness"]
+  D["fetch(url)"] --> DK["doc key = sha256(canonical url, pipeline version)<br/>public namespace, never tenant data"]
+  DK --> DF{"fresh?"}
+  DF -- yes --> DHIT["reuse extracted text"]
+  DF -- stale with ETag/Last-Modified --> COND["conditional GET"] --> R304{"304?"}
+  R304 -- yes --> DHIT
+  R304 -- no --> EXT["extract + store"]
+  L2["Redis/Valkey L2 (optional, planned)"]:::planned

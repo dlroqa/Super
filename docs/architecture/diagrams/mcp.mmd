@@ -1,0 +1,17 @@
+sequenceDiagram
+  participant H as Host (MCP client)
+  participant A as dre-mcp adapter
+  participant E as ResearchEngine (core)
+  H->>A: initialize (capabilities: tools)
+  H->>A: tools/list
+  A-->>H: [dre_web_research] readOnlyHint, inputSchema (additionalProperties=false), outputSchema
+  H->>A: tools/call dre_web_research {objective, ...}
+  A->>A: strict Pydantic validation (unknown fields rejected)
+  alt invalid arguments
+    A-->>H: CallToolResult isError=true, safe message
+  else valid
+    A->>E: research(request, scope)
+    E-->>A: EvidencePacket
+    A-->>H: structuredContent = packet; text = JSON or one-line summary
+  end
+  Note over H,A: unknown tool name -> JSON-RPC error (INVALID_PARAMS)
