@@ -31,8 +31,14 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   - Defect found: **REG-021**. `dre serve` and `dre-mcp --transport streamable-http` died from
     SIGTERM before closing the engine, because uvicorn re-raises the captured signal. Fixed by
     `serve_http`; a regression test covers both transports.
-  - Local run (4 CPUs, provisional; CI pending): 11/11 checks, 0 errors in 160 calls, memory
-    growth 1.7 MB over 160 cold calls.
+  - CI on `a509617` (PR #10), all passed: ci 47656700966 (REG-021 on Linux and macOS; skipped on
+    Windows), documentation 47656700913, benchmarks 47656700932 (all 11 reports
+    VALID_PASS).
+  - Load test in CI (4 CPUs, Python 3.13): 11/11 checks. 160 calls, 0 errors, 86.1 rps, p50
+    49 ms, p95 241 ms, p99 284 ms; server CPU 1.9 s; RSS 77.0 -> 79.2 MB over 160 cold calls
+    (+1.7 MB). Shutdown: 8/8 in-flight calls completed, exit 0 after 316 ms. Admission cap 2:
+    2 accepted, 10 refused "server busy", no 5xx. These describe this workload only.
+  - REQ-TST-007 promoted to VERIFIED.
 - CPU budget (`feature/v03-cpu-budget`, stacked on evaluation quality, ADR-0017, REQ-BUD-004 CPU
   part):
   - `cpu_ms` per profile. CPU time is measured per thread (`time.thread_time`) in extraction

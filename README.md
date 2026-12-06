@@ -46,6 +46,7 @@ job passes and the run is recorded in the
 | v0.2 (merged, `e977c54`): adaptive evidence sizing, primary-source signal, access-control review fixes, REG-015–REG-018 | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47600513509) on `8469cf6`; live and benchmarks in [run](https://github.com/dlroqa/Super/actions/runs/47600433340) and [run](https://github.com/dlroqa/Super/actions/runs/47600433361) on `a7a0e0b` |
 | Model-driven host: Claude Code CLI over stdio | IMPLEMENTED | Local owner-authorized pilot only, not CI ([HOST_PILOT.md](docs/benchmarks/HOST_PILOT.md)); other hosts PENDING |
 | Per-client tokens, rate limits, quotas, audit log (process-local; not OAuth) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47567391892): `security` (REST and MCP HTTP end to end); Compose with shared token in [live run](https://github.com/dlroqa/Super/actions/runs/47567403669) |
+| REST load and reliability test (fixture backend, loopback; REG-021 graceful shutdown) | VERIFIED | [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47656700932) on `a509617`: `load-test` 11/11 checks VALID_PASS; [ci run](https://github.com/dlroqa/Super/actions/runs/47656700966). Bounded workload, not a capacity estimate |
 | OAuth/OIDC, distributed limits, OpenTelemetry | PLANNED | Phase 6 |
 | Release publishing | BLOCKED | Needs owner-approved LICENSE and authorization |
 <!-- STATUS-TABLE:END -->
@@ -531,7 +532,11 @@ It runs 11 checks:
 
 It runs in the label-gated `load-test` job of the `benchmarks` workflow. A missing or failed
 check fails the validity gate. It is a bounded workload on one runner, **not a production
-capacity estimate**. CI results are recorded in IMPLEMENTATION_STATUS once available.
+capacity estimate**.
+
+CI run on `a509617` (4 CPUs): 11/11 checks passed, 160 calls, 0 errors, 86 rps, p50 49 ms, p95 241 ms ([benchmarks run](https://github.com/dlroqa/Super/actions/runs/47656700932)).
+- Memory: +1.7 MB RSS over 160 cold calls.
+- Shutdown: 8/8 in-flight calls completed, exit 0.
 
 ## GitHub Actions
 
