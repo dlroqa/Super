@@ -28,6 +28,12 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
       VALID_PASS;
     - recorded run 47600433361: VALID_PASS for all 8 reports.
   - Local: 282 tests passed (provisional, not CI).
+  - CI on `0fa7359` (PR #6), all passed:
+    - ci 47651804804 (and push run 47651785453), including REG-019 on Linux, macOS and Windows;
+    - documentation 47651804697;
+    - benchmarks 47651806208. The probe returned 20 results and all 8 reports were VALID_PASS:
+      live recall 8/8, primary source 2/6, cold p50 1649.9 ms, warm p50 103.1 ms.
+  - REQ-BENCH-001 promoted to VERIFIED, and `ci_runs` updated.
 
 ## 2026-12-06 - v0.1 merged; v0.2 started (branch `feature/dre-mcp-v02-efficiency`)
 
