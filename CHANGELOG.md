@@ -16,8 +16,15 @@ All notable changes. Versions follow semantic versioning once released.
   recall and status. `benchmarks/eval_adaptive_sizing.py` uses separate calibration and held-out
   sets. The benchmark workflows run sizing-off A/B variants.
 
+- Primary-source preference (ADR-0013): a candidate on the subject's own domain gets full
+  authority, a reserved fetch slot and an early passage position, and contradicting claims are
+  kept. The live benchmark records `primary_source_in_packet` against evaluation-only labels and
+  runs a cold A/B variant with the signal off.
+
 ### Fixed
 
+- REG-016: the product's own documentation lost to secondary pages that repeat the question's
+  words, so an outdated figure was returned as COMPLETE (offline fixture `corpus_primary`).
 - REG-015: creator questions answered only by an acronym sentence lost the answer and were still
   reported COMPLETE. Added acronym aliasing, an answer-type signal and an honest PARTIAL verdict.
 

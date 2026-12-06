@@ -100,3 +100,55 @@ def states_creator(passage: str, objective: str) -> bool:
             continue  # the subject itself ("Model Context Protocol introduced ...")
         return True
     return False
+
+
+# --------------------------------------------------------------------------- primary sources
+# A page on a domain named after the subject of the question ("python.org" for Python,
+# "modelcontextprotocol.io" for the Model Context Protocol, "docs.quillon.example" for Quillon)
+# is the subject's own documentation, specification or announcement: a primary source. Search
+# rank alone favours pages that repeat the question's words (REQ-RANK-004, HOST_PILOT finding 5).
+# Generic: subject names come from the objective, never from a list of domains.
+_SUBJECT_STOP = (
+    _QUESTION_WORDS
+    | _NOT_NAMES
+    | frozenset("version release releases released latest new old official docs documentation".split())
+)
+_SECOND_LEVEL = frozenset("co com org net ac gov edu".split())
+
+
+def subject_names(objective: str) -> set[str]:
+    """Compact lower-case names of the subjects in the objective (proper names, phrases, acronyms)."""
+    names: set[str] = set()
+    words = re.findall(r"[A-Za-z][A-Za-z0-9]*(?:[.-][A-Za-z0-9]+)*", objective)
+    run: list[str] = []
+    for i, w in enumerate([*words, ""]):
+        proper = bool(w) and w[0].isupper() and w.casefold() not in _SUBJECT_STOP
+        if proper and not (i == 0 and w.casefold() in _QUESTION_WORDS):
+            run.append(w)
+            continue
+        if run:
+            names.add(re.sub(r"[^a-z0-9]", "", "".join(run).casefold()))
+            if len(run) > 1:
+                names.update(re.sub(r"[^a-z0-9]", "", x.casefold()) for x in run if x.isupper())
+            run = []
+    return {n for n in names if len(n) >= 3}
+
+
+def _domain_labels(host: str) -> list[str]:
+    labels = [x for x in host.casefold().rstrip(".").split(".") if x]
+    if len(labels) >= 3 and labels[-2] in _SECOND_LEVEL and len(labels[-1]) == 2:
+        labels = labels[:-2]  # example.co.uk
+    else:
+        labels = labels[:-1]  # drop the top-level domain
+    return [x for x in labels if x != "www"]
+
+
+def names_subject(host: str, subjects: set[str]) -> bool:
+    """True when a domain label is a subject's name, alone or as a hyphenated part."""
+    if not subjects:
+        return False
+    for label in _domain_labels(host):
+        parts = {label, label.replace("-", ""), *label.split("-")}
+        if parts & subjects:
+            return True
+    return False

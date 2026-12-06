@@ -1,0 +1,41 @@
+{
+ "reference_time": "2026-01-01T00:00:00Z",
+ "documents": [
+  {
+   "url": "https://dbtips.example/velmora-maximum-row-size",
+   "title": "Velmora maximum row size: Velmora row size limits explained",
+   "file": "dbtips.html",
+   "snippet": "What is the maximum row size in Velmora? Velmora row size limits explained...",
+   "published_at": "2025-02-10T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://qa-forum.example/q/velmora-maximum-row-size",
+   "title": "Velmora maximum row size? (Velmora row size question)",
+   "file": "forum.html",
+   "snippet": "Does anyone know the maximum row size in Velmora? Velmora row size...",
+   "published_at": "2025-03-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://techdigest.example/velmora-review",
+   "title": "Velmora review: row size, maximum throughput and more",
+   "file": "review.html",
+   "snippet": "Our Velmora review covers row size, maximum throughput, Velmora pricing...",
+   "published_at": "2025-06-15T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://docs.velmora.example/limits",
+   "title": "Limits",
+   "file": "limits.html",
+   "snippet": "Hard limits for databases, tables, rows, columns and indexes.",
+   "published_at": "2025-09-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  }
+ ]
+}

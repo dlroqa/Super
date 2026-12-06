@@ -21,6 +21,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from dre.contracts.models import Freshness, SearchResult
 from dre.query.planner import index_terms
 from dre.ranking.bm25 import BM25, normalize_scores
+from dre.ranking.relevance import names_subject, subject_names
 from dre.retrieval.scheduler import domain_of
 
 _TRACKING_PREFIXES = ("utm_",)
@@ -60,6 +61,7 @@ class Candidate:
     freshness: float = 0.0
     coverage: float = 0.0
     score: float = 0.0
+    primary: bool = False  # domain named after the objective's subject
 
     @property
     def domain(self) -> str:
@@ -136,6 +138,7 @@ def score_candidates(
     authority_overrides: dict[str, float],
     k1: float = 1.2,
     b: float = 0.75,
+    primary_source_signal: bool = False,
 ) -> list[Candidate]:
     if not candidates:
         return []
@@ -145,10 +148,16 @@ def score_candidates(
     docs = [index_terms(f"{c.title} {c.snippet}") for c in candidates]
     lex = normalize_scores(BM25(docs, k1=k1, b=b).scores(query_terms))
     rrf_norm = normalize_scores([c.rrf for c in candidates])
+    subjects = subject_names(objective) if primary_source_signal else set()
     for c, lx, rn, terms in zip(candidates, lex, rrf_norm, docs, strict=True):
         c.lexical = lx
         override = authority_overrides.get(c.domain)
-        c.authority = float(override) if override is not None else rn
+        c.primary = primary_source_signal and names_subject(c.domain, subjects)
+        if override is not None:
+            c.authority = float(override)  # administrator policy wins
+        else:
+            # search rank is popularity, not authority; the subject's own domain is primary
+            c.authority = 1.0 if c.primary else rn
         c.freshness = freshness_score(c.published_at, freshness, now)
         c.coverage = fact_coverage(set(terms), fact_terms, query_terms)
         c.score = (
@@ -161,10 +170,36 @@ def score_candidates(
 
 
 def select_sources(
-    ranked: list[Candidate], *, limit: int, per_domain: int, exclude: set[str] | None = None
+    ranked: list[Candidate],
+    *,
+    limit: int,
+    per_domain: int,
+    exclude: set[str] | None = None,
+    reserve_primary: bool = False,
 ) -> list[Candidate]:
-    """Pick up to ``limit`` candidates with a per-domain diversity cap (stable)."""
+    """Pick up to ``limit`` candidates with a per-domain diversity cap (stable).
+
+    With ``reserve_primary``, when no primary candidate (the subject's own domain) has been
+    attempted or chosen, the best one takes the last slot. Nothing else is reordered.
+    """
     exclude = exclude or set()
+    chosen = _select(ranked, limit=limit, per_domain=per_domain, exclude=exclude)
+    if not reserve_primary or not chosen or any(c.primary for c in chosen):
+        return chosen
+    if any(c.primary and c.canonical_url in exclude for c in ranked):
+        return chosen  # a primary source was already tried in an earlier batch
+    best = next(
+        (c for c in ranked if c.primary and c.score > 0 and c.canonical_url not in exclude),
+        None,
+    )
+    if best is None:
+        return chosen
+    if len(chosen) < limit:
+        return [*chosen, best]
+    return [*chosen[:-1], best]
+
+
+def _select(ranked: list[Candidate], *, limit: int, per_domain: int, exclude: set[str]) -> list[Candidate]:
     chosen: list[Candidate] = []
     per: dict[str, int] = {}
     for c in ranked:

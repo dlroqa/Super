@@ -48,8 +48,20 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   - Measured trade-off: fixture `numeric_recall` 1.0 -> 0.9, because `rel-date`'s listed numbers
     are off-topic for its question.
   - CI and the live A/B are pending.
+- Primary-source preference (ADR-0013; PR on `feature/v02-primary-sources`):
+  - Cause: authority was the search rank, and lexical scoring rewards pages that repeat the
+    question's words.
+  - REG-016 fixture: the official limits page never says the product name. In `quick` mode it
+    was never fetched, and a blog's outdated figure was returned as COMPLETE.
+  - Fix: a generic subject-domain signal with full authority, one reserved fetch slot and an
+    early passage position. Contradictions are kept.
+  - A passage-score bonus was tried and rejected, because it needed 0.3 to work, which would be
+    fitting the fixture.
+  - `fixture_v1` and the held-out sets are unchanged.
+  - The live suite now measures `primary_source_in_packet` against evaluation-only labels, with
+    an A/B variant. CI is pending.
 - Next:
-  - primary-source preference and calibration (REQ-RANK-005);
+  - ranking-weight calibration on a larger labelled set (REQ-RANK-005);
   - cache recovery for incomplete results;
   - security review.
 

@@ -124,6 +124,7 @@ class RankingConfig(_Strict):
     rrf_k: int = 60
     bm25: Bm25Config = Field(default_factory=Bm25Config)
     authority_overrides: dict[str, float] = Field(default_factory=dict)
+    primary_source_signal: bool = True
 
 
 class CacheConfig(_Strict):

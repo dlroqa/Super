@@ -336,7 +336,9 @@ class ResearchEngine:
                 authority_overrides=rk.authority_overrides,
                 k1=rk.bm25.k1,
                 b=rk.bm25.b,
+                primary_source_signal=rk.primary_source_signal,
             )
+            run.diag["primary_candidates"] = sum(c.primary for c in run.ranked)
             sm.to(State.SELECT_SOURCES)
             sm.to(State.PROGRESSIVE_EXTRACTION)
             pool_before = len(run.pool)
@@ -487,7 +489,13 @@ class ResearchEngine:
             need = lim.target_sources_max - have
             if need <= 0:
                 break
-            batch = select_sources(run.ranked, limit=need, per_domain=per_domain, exclude=run.attempted)
+            batch = select_sources(
+                run.ranked,
+                limit=need,
+                per_domain=per_domain,
+                exclude=run.attempted,
+                reserve_primary=self.settings.ranking.primary_source_signal,
+            )
             if not batch:
                 break
             await self._fetch_batch(run, batch)
@@ -873,6 +881,17 @@ class ResearchEngine:
                 continue
             taken[best.key] = taken.get(best.key, 0) + 1
             ordered.append(best)
+        # primary-source preference: the best passage of the subject's own source (fetched,
+        # lexically relevant) is placed right after the top passage, so a page that does not
+        # repeat the question's words is not crowded out by pages that do. Reorders only.
+        primary_keys = {c.canonical_url for c in run.ranked if c.primary}
+        if primary_keys and len(ordered) > 2:
+            first = next(
+                (i for i, e in enumerate(ordered) if e.key in primary_keys and not e.snippet_only), None
+            )
+            if first is not None and first > 1:
+                ordered.insert(1, ordered.pop(first))
+                run.diag["primary_passage_promoted"] = 1
         sizing_cfg = self.settings.defaults.adaptive_sizing
         if sizing_cfg.enabled and ordered:
             sized = sizing.select(
