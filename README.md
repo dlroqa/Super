@@ -58,6 +58,7 @@ job passes and the run is recorded in the
 | Source-discovery benchmark S0–S3 (labelled calibration/held-out corpus; oracle, wrong and malicious hints) | VERIFIED | ADR-0020; [benchmarks run 47663559754](https://github.com/dlroqa/Super/actions/runs/47663559754) on `f442645`: fixture `source_discovery` and live S0, S1, S2, S3, S1+S3 all VALID_PASS (measurement, not a gate pass for public hints) |
 | Experimental source hints (engine argument only, not in the tool contract) and authoritative discovery (off by default) | EXPERIMENTAL | ADR-0020: V04 §9 gate **not met**; public contract unchanged |
 | Process-isolated HTML extraction (opt-in `defaults.isolation.mode`), hard CPU limit (Linux, macOS) and hard memory limit (Linux) | VERIFIED | [ADR-0021](docs/decisions/ADR-0021-process-isolated-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47664979570) (enforcement tests on Linux, macOS, Windows) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47664979600) on `73763a8`: `isolation` VALID_PASS, 0/75 parity mismatches, CPU limit kill on Linux. Opt-in; Windows has wall-clock kills only |
+| PDF extraction (opt-in, isolated workers only; page attribution `#page=N`; type/signature routing) | IMPLEMENTED | [ADR-0022](docs/decisions/ADR-0022-pdf-extraction.md); local tests and benchmark only, CI pending. Generated fixtures only; no OCR |
 | OAuth/OIDC, distributed limits | PLANNED | Phase 6 |
 | Release publishing | BLOCKED | Needs owner-approved LICENSE and authorization |
 <!-- STATUS-TABLE:END -->
@@ -165,7 +166,7 @@ Unknown fields are rejected. Generated from `dre.contracts.ResearchRequest` by `
 The result is a versioned evidence packet: `schema_version`, `request_id`, `status`
 (`COMPLETE` | `PARTIAL` | `INSUFFICIENT_EVIDENCE` | `BUDGET_EXHAUSTED` | `CANCELLED` | `FAILED`), `objective`,
 `retrieved_at`, `evidence[]` (`id`, `source_id`, `passage`, `relevance_score`, `compressed`,
-`snippet_only`), `sources[]` (`id`, `url`, `title`, `published_at`, `retrieved_at`, `content_hash`),
+`snippet_only`), `sources[]` (`id`, `url`, `title`, `published_at`, `retrieved_at`, `content_hash`; a cited PDF page is its own source with `url#page=N`),
 `coverage` (`resolved_facts`, `unresolved_facts`), `limitations[]` and `metrics` (`queries_executed`,
 `pages_fetched`, `cache_hits`, `evidence_tokens`, `elapsed_ms`). Full JSON schemas: `dre schema`.
 
@@ -208,6 +209,7 @@ From a checkout (the package is not published; see License):
 
 ```bash
 uv sync            # or: pip install .
+uv sync --extra pdf  # optional: PDF extraction (ADR-0022; needs process isolation)
 ```
 
 Docker: `docker build -t dre-mcp .` (see [Deployment](docs/integration/DEPLOYMENT.md)).
@@ -363,6 +365,21 @@ In `off` (the default) and in `process` the request CPU budget above stays coope
 Worst-case worker memory is `workers × memory_mb` (2 × 768 MiB). Each worker costs about 0.4 s to
 start, paid on first use and after each failure. This is **not a security sandbox**: there is no
 seccomp, no namespaces and no privilege separation.
+
+**PDF extraction** ([ADR-0022](docs/decisions/ADR-0022-pdf-extraction.md), opt-in). Set
+`security.documents.formats: [pdf]` (or `DRE_DOCUMENT_FORMATS=pdf`), install the `pdf` extra and
+turn on process isolation. A setting that enables PDF without isolation is refused.
+
+- **Routing:** the declared content type and the file signature must agree. A PDF served as
+  HTML, or HTML served as PDF, is rejected. Archives, `application/octet-stream` and Office
+  types are refused.
+- **Extraction:** pypdf reads the text layer page by page in a worker, with caps on decompression
+  (`pdf_max_stream_bytes`), pages (`pdf_max_pages`, 200), text (`pdf_max_chars`) and download
+  size (`max_document_bytes`, 10 MB). JavaScript, embedded files, actions and links are never
+  read, and no external decoder runs.
+- **Citation:** each cited page is cited as `url#page=N`, with the document's `content_hash`.
+- **Disclosure:** encrypted, image-only (no OCR), malformed and partly extracted PDFs are named
+  in `limitations`.
 
 ## Cache and retrieval policies
 
@@ -630,6 +647,20 @@ cost, so **no saving over conventional research is shown**. Two sessions with a 
 call, caused by secondary-source evidence, outweighed the encoding gain. Primary-source discovery
 remains the main gap (REQ-RANK-005).
 
+### PDF extraction (ADR-0022)
+
+`benchmarks/eval_documents.py` extracts 24 generated reports (2–8 pages, one fact planted on a
+known page) and 9 hostile PDFs through isolated workers. It also runs the same text as HTML for
+comparison. Validity kind `documents` requires all of these:
+
+- every fact found verbatim on its page;
+- every hostile document ending in its expected explicit outcome, with the pool still serving
+  afterwards.
+
+CI results are pending. Until then the only figures are from one local run in
+[ADR-0022](docs/decisions/ADR-0022-pdf-extraction.md), which are not evidence. The fixtures are generated, single-column text,
+so accuracy on real-world layouts is not measured.
+
 ### Load and reliability test (REST, fixture backend)
 
 `benchmarks/run_load_test.py` starts the real REST server on loopback with the fixture backend
@@ -717,7 +748,7 @@ Details: [IMPLEMENTATION_PLAN.md](docs/specifications/IMPLEMENTATION_PLAN.md).
 
 Summary (full list: [KNOWN_LIMITATIONS.md](docs/specifications/KNOWN_LIMITATIONS.md)): live provider
 access and Compose verified only by the label-gated live workflow; no LICENSE yet; heuristic coverage; estimated token counts; static HTML/text
-extraction only (no JavaScript, PDF); no semantic ranking; foundational auth only — do not expose
+extraction only (no JavaScript; PDF opt-in with isolation, text layer only, no Office formats); no semantic ranking; foundational auth only — do not expose
 publicly; backend benchmarks use a 10-case fixture suite and an 8-objective live suite; host inference was
 measured only in a 9-objective local pilot, where the evidence packet was too large for simple
 questions and live answers cited secondary sources; the creator-question signal (REG-015) is a
