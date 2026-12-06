@@ -57,7 +57,7 @@ job passes and the run is recorded in the
 | Operational metrics (in-process, low-cardinality) and optional OpenTelemetry bridge | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47657659568) (OTel SDK in-memory reader) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47657659594) on `f108fd8`: overhead +0.07 ms p50 per warm request (ADR-0018). No exporter is bundled |
 | Source-discovery benchmark S0–S3 (labelled calibration/held-out corpus; oracle, wrong and malicious hints) | VERIFIED | ADR-0020; [benchmarks run 47663559754](https://github.com/dlroqa/Super/actions/runs/47663559754) on `f442645`: fixture `source_discovery` and live S0, S1, S2, S3, S1+S3 all VALID_PASS (measurement, not a gate pass for public hints) |
 | Experimental source hints (engine argument only, not in the tool contract) and authoritative discovery (off by default) | EXPERIMENTAL | ADR-0020: V04 §9 gate **not met**; public contract unchanged |
-| Process-isolated HTML extraction (opt-in `defaults.isolation.mode`), hard CPU limit (Linux, macOS) and hard memory limit (Linux) | IMPLEMENTED | [ADR-0021](docs/decisions/ADR-0021-process-isolated-extraction.md); local tests and benchmark only, CI pending |
+| Process-isolated HTML extraction (opt-in `defaults.isolation.mode`), hard CPU limit (Linux, macOS) and hard memory limit (Linux) | VERIFIED | [ADR-0021](docs/decisions/ADR-0021-process-isolated-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47664979570) (enforcement tests on Linux, macOS, Windows) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47664979600) on `73763a8`: `isolation` VALID_PASS, 0/75 parity mismatches, CPU limit kill on Linux. Opt-in; Windows has wall-clock kills only |
 | OAuth/OIDC, distributed limits | PLANNED | Phase 6 |
 | Release publishing | BLOCKED | Needs owner-approved LICENSE and authorization |
 <!-- STATUS-TABLE:END -->
@@ -660,9 +660,18 @@ CI run on `a509617` (4 CPUs): 11/11 checks passed, 160 calls, 0 errors, 86 rps, 
 fixture document (75), checking parity, start-up, latency, CPU, RSS, cancellation, replacement
 and the hard CPU kill. Validity kind `isolation` gates it in the fixture benchmark job: there must
 be no parity mismatch, the hard CPU kill must work where it is claimed, and the overhead is
-bounded in `benchmarks/validity_spec.json`. CI results are pending. Until then the only figures
-are from one local run, recorded in [ADR-0021](docs/decisions/ADR-0021-process-isolated-extraction.md)
-and not counted as evidence.
+bounded in `benchmarks/validity_spec.json`.
+
+CI ([benchmarks run 47664979600](https://github.com/dlroqa/Super/actions/runs/47664979600) on `73763a8`, Linux, 4 CPUs, 75 documents x 5 reps, 2 workers; `isolation` VALID_PASS):
+
+| Metric | Thread path | Isolated path |
+|---|---:|---|
+| Per-document p50 / p95 ([report](https://github.com/dlroqa/Super/actions/runs/47664979600)) | 1.76 / 2.31 ms | 1.78 / 2.28 ms |
+| Parity mismatches ([report](https://github.com/dlroqa/Super/actions/runs/47664979600)) | | 0 / 75 |
+| Cold worker start ([report](https://github.com/dlroqa/Super/actions/runs/47664979600)) | | 310 ms |
+| Worker peak RSS ([report](https://github.com/dlroqa/Super/actions/runs/47664979600)) | | 63.6 MB |
+| Cancel until worker reaped ([report](https://github.com/dlroqa/Super/actions/runs/47664979600)) | | 4.4 ms |
+| Hard CPU kill of a 1 s allowance ([report](https://github.com/dlroqa/Super/actions/runs/47664979600)) | not possible | `cpu_limit` at 1972 ms |
 
 ## GitHub Actions
 

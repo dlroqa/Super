@@ -96,6 +96,22 @@ on Linux with 4 CPUs (CI numbers are in the benchmark report):
 | Hard CPU kill of a 1 s allowance | `cpu_limit` after 1.66 s |
 | Concurrent throughput, 2 workers | about 830 documents/s (small fixture pages) |
 
+CI ([benchmarks run 47664979600](https://github.com/dlroqa/Super/actions/runs/47664979600) on `73763a8`, Linux runner with 4 CPUs, 5 reps; `isolation`
+VALID_PASS):
+
+- parity mismatches: 0/75;
+- cold start: 310 ms;
+- p50: 1.76 ms thread vs 1.78 ms isolated (overhead +0.02 ms);
+- worker peak RSS: 63.6 MB;
+- throughput: 990 documents/s;
+- cancellation: 4.4 ms;
+- replacement: 311 ms;
+- CPU limit kill of a 1 s allowance: at 1.97 s.
+
+The enforcement tests passed on the Linux, macOS and Windows unit runners
+([ci run 47664979570](https://github.com/dlroqa/Super/actions/runs/47664979570)). Each platform asserts what it claims: on macOS the CPU kill but not
+memory, and on Windows the wall-clock kill and strict-mode refusal.
+
 The main cost is start-up, about 0.4 s per worker. It is paid on first use and after every
 failure-driven replacement. Prestarting with `pool.start()` is available but not used by the
 engine, which starts workers lazily so that `off` and idle engines cost nothing.

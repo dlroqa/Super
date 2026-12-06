@@ -18,8 +18,15 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     `fixture_v1`).
   - Local benchmark: parity 0/75, cold start 412 ms, overhead p50 +0.07–0.2 ms, worker RSS
     60 MB, CPU kill of a 1 s allowance at 1.66 s.
-  - CI evidence: pending (the PR runs on Linux, macOS and Windows unit runners plus the
-    benchmark gate).
+  - CI on `0f37e61` (PR #15): every check passed except security, where bandit flagged B404,
+    B101 and B603 in `pool.py` and `worker.py`.
+    - Fixed in `73763a8`: asserts became explicit checks, and the fixed-argv spawn and the fork
+      probe are annotated.
+    - On `73763a8`, ci 47664979570 and benchmarks 47664979600 passed: 34 checks passed and the
+      rest were skipped by design.
+    - The unit runs on macOS and Windows passed the platform-specific enforcement tests.
+    - `isolation` VALID_PASS: parity 0/75, overhead p50 +0.02 ms, cold start 310 ms, worker RSS
+      63.6 MB, CPU limit kill at 1.97 s.
   - REQ-BUD-004 and REQ-EXT-006 stay IN_PROGRESS: the default is cooperative, there is no
     Windows hard limit, and no PDF or Office parser exists yet.
 - Source discovery and source-hint experiment (`feature/v04-source-discovery`, stacked on
