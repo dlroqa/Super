@@ -4,6 +4,10 @@ Every unit of work is reserved *before* it starts. Reservations are atomic with
 respect to the event loop (no awaits inside ``reserve``), so parallel tasks can
 never jointly exceed a limit. Retries are charged like first attempts; cache hits
 are counted separately and are not charged against provider/fetch limits.
+
+CPU time (ADR-0017) is charged after the fact, from measurements of the work actually done.
+Once it is spent, like a passed deadline, no new reservation succeeds. It is a cooperative
+limit: work already running is not interrupted.
 """
 
 from __future__ import annotations
@@ -35,6 +39,7 @@ class BudgetLimits:
     deadline_s: float
     target_sources_min: int
     target_sources_max: int
+    cpu_ms: int = 10_000
 
     @classmethod
     def from_profile(
@@ -53,6 +58,7 @@ class BudgetLimits:
             deadline_s=deadline,
             target_sources_min=p.target_sources_min,
             target_sources_max=p.target_sources_max,
+            cpu_ms=p.cpu_ms,
         )
 
 
@@ -66,6 +72,7 @@ class BudgetController:
     used: dict[str, int] = field(default_factory=lambda: dict.fromkeys(_COUNTED, 0))
     cache_hits: int = 0
     exhausted: set[str] = field(default_factory=set)
+    cpu_used_ms: float = 0.0
 
     def remaining(self, resource: str) -> int:
         limit = int(getattr(self.limits, resource))
@@ -75,8 +82,7 @@ class BudgetController:
         """Atomically reserve ``amount`` units. Returns False (and records exhaustion) if not possible."""
         if amount < 0:
             raise ValueError("amount must be non-negative")
-        if self.deadline_passed():
-            self.exhausted.add("deadline")
+        if self._stopped():
             return False
         if self.used[resource] + amount > int(getattr(self.limits, resource)):
             self.exhausted.add(resource)
@@ -90,8 +96,7 @@ class BudgetController:
 
     def reserve_up_to(self, resource: str, amount: int) -> int:
         """Reserve as many as possible up to ``amount``; returns the granted number."""
-        if self.deadline_passed():
-            self.exhausted.add("deadline")
+        if self._stopped():
             return 0
         granted = min(amount, self.remaining(resource))
         if granted < amount:
@@ -113,6 +118,27 @@ class BudgetController:
             self.exhausted.add("bytes")
             return False
         return True
+
+    def charge_cpu(self, ms: float) -> bool:
+        """Charge measured CPU time; False when the request's CPU budget is now spent."""
+        self.cpu_used_ms += max(0.0, ms)
+        if self.cpu_exhausted():
+            self.exhausted.add("cpu_ms")
+            return False
+        return True
+
+    def cpu_exhausted(self) -> bool:
+        return self.cpu_used_ms >= self.limits.cpu_ms
+
+    def _stopped(self) -> bool:
+        """Global stop conditions: a passed deadline or a spent CPU budget."""
+        if self.deadline_passed():
+            self.exhausted.add("deadline")
+            return True
+        if self.cpu_exhausted():
+            self.exhausted.add("cpu_ms")
+            return True
+        return False
 
     def record_cache_hit(self) -> None:
         self.cache_hits += 1

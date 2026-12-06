@@ -17,6 +17,16 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     (concurrency). They did not fail.
   - `8ffe542` passed (ci 47650698392, documentation 47650698281).
   - Merged v0.2 `main` at `e977c54` is the comparison baseline for v0.3.
+- CPU budget (`feature/v03-cpu-budget`, stacked on evaluation quality, ADR-0017, REQ-BUD-004 CPU
+  part):
+  - `cpu_ms` per profile. CPU time is measured per thread (`time.thread_time`) in extraction
+    workers and in the synchronous loop stages. Once the budget is spent, no new reservation or
+    extraction starts.
+  - Extraction wait bound (`extraction_timeout_s`, 5 s) and a cap on extraction threads per engine
+    (`max_concurrent_extractions`, 4).
+  - Cooperative, **not hard**: a running parse is not interrupted (documented in KNOWN_LIMITATIONS).
+  - Local: 310 tests passed (provisional; CI pending).
+  - REQ-BUD-004 stays IN_PROGRESS: memory limits and spend estimates are not implemented.
 - Evaluation quality (`feature/v03-evaluation-quality`, stacked on compact):
   - Numeric metric v2 (V03 §20). The v1 fall from 1.0 to 0.9 is `rel-date` leaving out an
     off-topic "2 GB". Relevant numeric recall v2 is 1.0 (local; CI pending).

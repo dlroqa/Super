@@ -319,6 +319,13 @@ position. Contradicting secondary claims are kept
 sizing off with `defaults.adaptive_sizing.enabled: false` in `config/defaults.yaml`. Concurrency: 4 searches, 6 fetches, 2 per domain; timeouts: search 4 s, fetch 5 s;
 1 retry (charged to the budget).
 
+**CPU budget** ([ADR-0017](docs/decisions/ADR-0017-cpu-time-budget.md)): `cpu_ms` per profile
+(quick 2000, standard 5000, deep 12000 ms). It counts measured per-thread CPU time for extraction and
+processing. Once spent, no new fetch or extraction starts, and `limitations` reports `cpu_ms`. The
+limit is **cooperative, not hard**: extractions already running finish. Each extraction is waited
+for at most `defaults.scheduling.extraction_timeout_s` (5 s), and at most
+`max_concurrent_extractions` (4) extraction threads run at once.
+
 ## Cache and retrieval policies
 
 L1 memory LRU + persistent SQLite (`~/.cache/dre-mcp/cache.sqlite3` on Linux; override `DRE_CACHE_PATH`;
@@ -549,7 +556,8 @@ extraction only (no JavaScript, PDF); no semantic ranking; foundational auth onl
 publicly; backend benchmarks use a 10-case fixture suite and an 8-objective live suite; host inference was
 measured only in a 9-objective local pilot, where the evidence packet was too large for simple
 questions and live answers cited secondary sources; the creator-question signal (REG-015) is a
-heuristic.
+heuristic; the CPU budget is cooperative (a running parse is not interrupted) and there are no memory
+limits.
 
 ## Contributing
 

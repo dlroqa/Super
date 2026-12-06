@@ -49,7 +49,14 @@ from dre.evidence.dedup import (
     simhash,
     token_set,
 )
-from dre.evidence.extraction import ExtractedDocument, Passage, extract_document, segment
+from dre.evidence.extraction import (
+    ExtractedDocument,
+    ExtractionSkipped,
+    ExtractionTimeout,
+    Passage,
+    extract_document,
+    segment,
+)
 from dre.orchestration.state import State, StateMachine
 from dre.providers.base import ProviderError, SearchProvider
 from dre.query.planner import (
@@ -162,6 +169,7 @@ class ResearchEngine:
         self._search_sem = anyio.Semaphore(sch.max_concurrent_queries)
         self._fetch_sem = anyio.Semaphore(sch.max_concurrent_fetches)
         self._domains = DomainLimiter(sch.max_fetches_per_domain)
+        self._extract_limiter: anyio.CapacityLimiter | None = None  # created on first use (needs a loop)
         self._provider_fp = settings.provider_fingerprint(provider.name)
         self._log = get_logger()
 
@@ -233,8 +241,12 @@ class ResearchEngine:
                 run.stop_reason = "error"
         if sm.state is not State.SELECT_FINAL_EVIDENCE:
             sm.to(State.SELECT_FINAL_EVIDENCE)
+        t_cpu = time.thread_time()
         packet = self._finalize(run, sm, request_id, retrieved_at, started)
+        # finalization always completes (bounded by the evidence allowance); its CPU is recorded
+        run.budget.cpu_used_ms += (time.thread_time() - t_cpu) * 1000
         if diagnostics is not None:
+            run.diag["cpu_ms_request"] = round(run.budget.cpu_used_ms)
             run.diag.update(
                 search_attempts=run.search_attempts,
                 search_failures=run.search_failures,
@@ -346,9 +358,11 @@ class ResearchEngine:
             pool_before = len(run.pool)
             await self._progressive_extraction(run)
             sm.to(State.EXTRACT_EVIDENCE)
+            t_cpu = time.thread_time()  # synchronous stages: no other coroutine runs in between
             self._extract_evidence(run)
             sm.to(State.DEDUPLICATE_EVIDENCE)
             self._deduplicate_evidence(run)
+            self._charge_cpu(run, (time.thread_time() - t_cpu) * 1000)
             sm.to(State.ASSESS_COVERAGE)
             _, unresolved = assess(list(req.required_facts or []), [p.passage.text for p in run.pool])
             gained = len(run.pool) - pool_before
@@ -626,14 +640,33 @@ class ResearchEngine:
                 "doc", key, entry.value, ttl, etag=entry.etag, last_modified=entry.last_modified
             )
             return _Doc(c, self._doc_from_cache(c.url, entry.value), from_cache=True)
-        extracted = await extract_document(
-            result.text,
-            url=result.final_url,
-            content_type=result.content_type,
-            max_parse_chars=s.security.max_parse_chars,
-            min_passage_chars=s.defaults.min_passage_chars,
-            max_passage_chars=s.defaults.max_passage_chars,
-        )
+        if self._extract_limiter is None:
+            self._extract_limiter = anyio.CapacityLimiter(sch.max_concurrent_extractions)
+        cpu: list[float] = []
+        try:
+            extracted = await extract_document(
+                result.text,
+                url=result.final_url,
+                content_type=result.content_type,
+                max_parse_chars=s.security.max_parse_chars,
+                min_passage_chars=s.defaults.min_passage_chars,
+                max_passage_chars=s.defaults.max_passage_chars,
+                timeout_s=min(sch.extraction_timeout_s, max(0.05, run.budget.time_left_s())),
+                limiter=self._extract_limiter,
+                cpu_ms=cpu,
+                should_start=lambda: not run.budget.cpu_exhausted(),
+            )
+        except ExtractionSkipped:
+            self._charge_cpu(run, sum(cpu))
+            self._bump(run, "extractions_skipped_cpu")
+            return None  # not a property of the page: nothing is cached
+        except ExtractionTimeout:
+            self._charge_cpu(run, sum(cpu))
+            self._bump(run, "extraction_timeouts")
+            run.note("A page took too long to extract and was skipped (extraction time limit).")
+            await self._cache_failure(run, c, key, "extraction_timeout", attempts, None)
+            return None
+        self._charge_cpu(run, sum(cpu))
         if extracted is None:
             await self._cache_failure(run, c, key, "no_extractable_text", attempts, None)
             return None
@@ -656,6 +689,15 @@ class ResearchEngine:
             last_modified=result.last_modified,
         )
         return _Doc(c, extracted, from_cache=False)
+
+    @staticmethod
+    def _charge_cpu(run: _RunState, ms: float) -> None:
+        """Charge measured CPU time to the request (ADR-0017); note it once when the budget is spent."""
+        run.diag["cpu_ms_charged"] = run.diag.get("cpu_ms_charged", 0) + round(ms)
+        if not run.budget.charge_cpu(ms):
+            run.note(
+                f"CPU budget ({run.budget.limits.cpu_ms} ms) exhausted; no further pages were extracted."
+            )
 
     @staticmethod
     def _bump(run: _RunState, name: str) -> None:

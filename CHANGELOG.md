@@ -14,6 +14,12 @@ All notable changes. Versions follow semantic versioning once released.
 
 ### Added
 
+- Per-request CPU budget (ADR-0017, REQ-BUD-004 CPU part).
+  - `cpu_ms` per profile; CPU time is measured per thread for extraction and processing stages.
+  - It is cooperative: once spent, no new fetch or extraction starts. It is not a hard limit.
+  - Extraction wait bound `defaults.scheduling.extraction_timeout_s`; timed-out pages are recorded
+    as `extraction_timeout` failures.
+  - Extraction threads are capped by `defaults.scheduling.max_concurrent_extractions`.
 - Compact evidence representation `dre-compact/1` (ADR-0015, opt-in; the canonical packet stays
   the default).
   - A deterministic, verified projection of the canonical packet, with canonical fallback.
