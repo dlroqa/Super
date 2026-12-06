@@ -62,6 +62,14 @@ class Candidate:
     coverage: float = 0.0
     score: float = 0.0
     primary: bool = False  # domain named after the objective's subject
+    hinted: bool = False  # experimental host hint (URL or domain); ADR-0020, never public
+    cue: bool = False  # title/URL marks a primary document type (authoritative discovery)
+    cited_by: int = 0  # distinct fetched source domains that link to it (citation lineage)
+
+    @property
+    def authoritative(self) -> bool:
+        """Eligible for the one reserved fetch slot. Ranking scores are not changed by this."""
+        return self.primary or self.hinted or self.cue or self.cited_by >= 2
 
     @property
     def domain(self) -> str:
@@ -179,17 +187,28 @@ def select_sources(
 ) -> list[Candidate]:
     """Pick up to ``limit`` candidates with a per-domain diversity cap (stable).
 
-    With ``reserve_primary``, when no primary candidate (the subject's own domain) has been
-    attempted or chosen, the best one takes the last slot. Nothing else is reordered.
+    With ``reserve_primary``, when no authoritative candidate has been attempted or chosen,
+    the best one takes the last slot. Nothing else is reordered. Eligibility is tiered
+    (ADR-0020): a subject-domain candidate (ADR-0013) always comes first; hinted and
+    authoritative-discovery candidates are eligible only when no subject-domain candidate is
+    available, so an incorrect hint or a misleading cue cannot displace the ADR-0013 rule.
+    Without hints or discovery the rule is exactly the ADR-0013 rule.
     """
     exclude = exclude or set()
     chosen = _select(ranked, limit=limit, per_domain=per_domain, exclude=exclude)
-    if not reserve_primary or not chosen or any(c.primary for c in chosen):
+    if not reserve_primary or not chosen:
         return chosen
-    if any(c.primary and c.canonical_url in exclude for c in ranked):
-        return chosen  # a primary source was already tried in an earlier batch
+    has_primary = any(c.primary and c.score > 0 for c in ranked)
+
+    def eligible(c: Candidate) -> bool:
+        return c.primary if has_primary else c.authoritative
+
+    if any(eligible(c) for c in chosen):
+        return chosen
+    if any(eligible(c) and c.canonical_url in exclude for c in ranked):
+        return chosen  # an authoritative source was already tried in an earlier batch
     best = next(
-        (c for c in ranked if c.primary and c.score > 0 and c.canonical_url not in exclude),
+        (c for c in ranked if eligible(c) and c.score > 0 and c.canonical_url not in exclude),
         None,
     )
     if best is None:

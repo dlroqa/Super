@@ -153,3 +153,44 @@ def names_subject(host: str, subjects: set[str]) -> bool:
         if parts & subjects:
             return True
     return False
+
+
+# Authoritative discovery (ADR-0020): generic document-type cues, no domain list. A cue makes
+# a candidate eligible for the one reserved fetch slot; it never changes a score and is no
+# proof of authority.
+_CUE_TITLE = re.compile(
+    r"\b(RFC\s?\d{3,5}|specification|standard|official documentation|documentation|"
+    r"reference manual|api reference|release notes|changelog|technical report|white paper)\b",
+    re.IGNORECASE,
+)
+_CUE_HOST_LABELS = frozenset({"docs", "doc", "developer", "developers", "spec", "specs", "standards"})
+_CUE_PATH = frozenset(
+    {
+        "docs",
+        "doc",
+        "documentation",
+        "reference",
+        "spec",
+        "specs",
+        "specification",
+        "standards",
+        "rfc",
+        "release-notes",
+        "releases",
+        "changelog",
+    }
+)
+
+
+def primary_document_cue(url: str, title: str) -> bool:
+    """True when the URL or title marks a primary document type (spec, docs, release notes)."""
+    from urllib.parse import urlsplit
+
+    parts = urlsplit(url)
+    host_labels = (parts.hostname or "").casefold().split(".")
+    if host_labels and host_labels[0] in _CUE_HOST_LABELS:
+        return True
+    segs = [x for x in parts.path.casefold().split("/") if x]
+    if any(x in _CUE_PATH or re.fullmatch(r"rfc\d{3,5}(\.html|\.txt)?", x) for x in segs[:3]):
+        return True
+    return bool(_CUE_TITLE.search(title or ""))

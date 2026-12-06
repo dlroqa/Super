@@ -18,3 +18,7 @@ authority_overrides: {}
 # (python.org for "Python") gets full authority instead of its search-rank authority.
 # Generic (no domain list); overrides above still win.
 primary_source_signal: true
+# Authoritative discovery (ADR-0020, experimental, OFF): generic document-type cues (spec,
+# docs, RFC, release notes) and citation lineage (links that fetched pages cite) make a
+# candidate eligible for the one reserved fetch slot. Scores are unchanged.
+authoritative_discovery: false

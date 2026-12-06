@@ -72,11 +72,19 @@ from dre.query.planner import (
     tokens,
 )
 from dre.ranking.bm25 import BM25, normalize_scores
-from dre.ranking.relevance import alias_terms, is_creator_question, states_creator
+from dre.ranking.relevance import (
+    alias_terms,
+    is_creator_question,
+    primary_document_cue,
+    states_creator,
+)
 from dre.ranking.scoring import Candidate, fuse, score_candidates, select_sources
+from dre.retrieval.hints import SourceHints, ValidatedHints, validate_hints
 from dre.retrieval.http import Fetcher, FetchError, FetchResult
+from dre.retrieval.links import outbound_links
 from dre.retrieval.scheduler import BudgetDenied, DomainLimiter, RetryableError, with_retries
 from dre.security.content import looks_like_injection
+from dre.security.ssrf import NetworkPolicy
 from dre.telemetry import get_logger
 from dre.telemetry.metrics import Metrics as OpsMetrics
 
@@ -100,6 +108,7 @@ class _Doc:
     from_cache: bool
     simhash: int = 0
     duplicate_of: str | None = None  # canonical url of the doc this duplicates
+    outlinks: list[tuple[str, str]] = field(default_factory=list)  # (canonical url, anchor)
 
 
 @dataclass
@@ -137,10 +146,17 @@ class _RunState:
     syndicated: dict[str, str] = field(default_factory=dict)
     cancelled: bool = False
     diag: dict[str, int] = field(default_factory=dict)  # out-of-band diagnostics (never in packet)
+    hints: ValidatedHints = field(default_factory=ValidatedHints)  # experimental (ADR-0020)
+    candidate_urls: list[str] = field(default_factory=list)  # every ranked candidate (benchmarks)
 
     def note(self, msg: str) -> None:
         if msg not in self.limitations:
             self.limitations.append(msg)
+
+
+def _cached_links(v: dict[str, Any]) -> list[tuple[str, str]]:
+    raw = v.get("outlinks") or []
+    return [(str(x[0]), str(x[1])) for x in raw[:64] if isinstance(x, list | tuple) and len(x) == 2]
 
 
 def _iso(dt: datetime | None) -> str | None:
@@ -196,6 +212,8 @@ class ResearchEngine:
         cancel: anyio.Event | None = None,
         observer: Callable[[State], None] | None = None,
         diagnostics: dict[str, int] | None = None,
+        experimental_hints: SourceHints | None = None,
+        candidates_out: list[str] | None = None,
     ) -> EvidencePacket:
         """Run one bounded research request and return a structured evidence packet.
 
@@ -205,6 +223,9 @@ class ResearchEngine:
         ``diagnostics``, if given, is filled with stage counters (searches, documents,
         duplicates, passages before/after dedup, compression) for benchmarks/telemetry; it
         is never part of the evidence packet.
+
+        ``experimental_hints`` and ``candidates_out`` are for the ADR-0020 source-discovery
+        benchmark only. They are not part of the public contract, and no transport passes them.
         """
         m = self.metrics
         stage_t: list[tuple[str, float]] = []
@@ -219,7 +240,18 @@ class ResearchEngine:
         t_req = time.perf_counter()
         m.add("dre.requests.in_flight", 1)
         try:
-            return await self._research(request, sm, request_id, scope, cancel, diagnostics, stage_t, t_req)
+            return await self._research(
+                request,
+                sm,
+                request_id,
+                scope,
+                cancel,
+                diagnostics,
+                stage_t,
+                t_req,
+                experimental_hints,
+                candidates_out,
+            )
         except anyio.get_cancelled_exc_class():
             # the caller cancelled the whole call (e.g. MCP notifications/cancelled): no packet
             m.add("dre.requests", 1, {"status": "ABANDONED"})
@@ -237,6 +269,8 @@ class ResearchEngine:
         diagnostics: dict[str, int] | None,
         stage_t: list[tuple[str, float]],
         t_req: float,
+        experimental_hints: SourceHints | None = None,
+        candidates_out: list[str] | None = None,
     ) -> EvidencePacket:
         started = anyio.current_time()
         retrieved_at = self._clock()
@@ -244,6 +278,23 @@ class ResearchEngine:
         req = request if isinstance(request, ResearchRequest) else ResearchRequest.model_validate(request)
         sm.to(State.ALLOCATE_BUDGET)
         run = self._allocate(req, scope)
+        if experimental_hints is not None:
+            sec = self.settings.security
+            run.hints = validate_hints(
+                experimental_hints,
+                NetworkPolicy(
+                    allowed_schemes=frozenset(sec.allowed_schemes),
+                    allowed_ports=frozenset(sec.allowed_ports),
+                    block_private=sec.block_private_networks,
+                ),
+            )
+            if run.hints.rejected:
+                # fixed-size notice: caller-chosen reasons must not grow the packet (they count
+                # toward the evidence allowance); the reasons stay out of band in diagnostics
+                run.note(
+                    f"{len(run.hints.rejected)} source hint(s) rejected by policy; ordinary discovery used."
+                )
+                run.diag["hints_rejected"] = len(run.hints.rejected)
         try:
             async with anyio.create_task_group() as tg:
                 work_scope = anyio.CancelScope()
@@ -297,6 +348,8 @@ class ResearchEngine:
                 serialized_bytes=len(packet.to_compact_json().encode("utf-8")),
             )
             diagnostics.update(run.diag)
+        if candidates_out is not None:
+            candidates_out.extend(run.candidate_urls)
         self._record_request(run, packet, stage_t, t_req)
         self._log.info(
             "request=%s status=%s profile=%s states=%d queries=%d fetched=%d cache_hits=%d tokens=%d",
@@ -356,6 +409,12 @@ class ResearchEngine:
                 queries = queries[:granted]
             if not queries:
                 break
+            if round_no == 0 and run.hints.domains and run.budget.remaining("queries") > 0:
+                # a domain hint adds one site-restricted variant of the first query, and only
+                # from budget left after the planned queries (it never displaces one)
+                site_q = f"site:{run.hints.domains[0]} {queries[0]}"
+                if run.budget.try_reserve("queries"):
+                    queries = [*queries, site_q]
             sm.to(State.CHECK_CACHE)
             missing = await self._check_cache(run, queries)
             if missing:
@@ -365,28 +424,25 @@ class ResearchEngine:
             for q in queries:
                 run.executed_fps.add(fingerprint(q))
                 run.executed_queries.append(q)
-            fused = fuse(run.result_lists, k=self.settings.ranking.rrf_k)
-            allowed = run.budget.limits.candidates
-            if len(fused) > allowed:
-                run.note(f"Candidate list truncated to {allowed} by budget.")
-                fused = fused[:allowed]
-            run.budget.used["candidates"] = len(fused)
+            if round_no == 0 and run.hints.urls:
+                now = self._clock()
+                run.result_lists.append(
+                    [
+                        SearchResult(
+                            url=u,
+                            title="",
+                            snippet="",
+                            provider="hint",
+                            rank=i + 1,
+                            published_at=None,
+                            retrieved_at=now,
+                            query="(hint)",
+                        )
+                        for i, u in enumerate(run.hints.urls)
+                    ]
+                )
             sm.to(State.RANK_CANDIDATES)
-            rk = self.settings.ranking
-            run.ranked = score_candidates(
-                fused,
-                objective=req.objective,
-                required_facts=list(req.required_facts or []),
-                freshness=req.freshness,
-                now=self._clock(),
-                weights=rk.weights,
-                semantic_enabled=rk.semantic_enabled,
-                authority_overrides=rk.authority_overrides,
-                k1=rk.bm25.k1,
-                b=rk.bm25.b,
-                primary_source_signal=rk.primary_source_signal,
-            )
-            run.diag["primary_candidates"] = sum(c.primary for c in run.ranked)
+            self._rank(run)
             sm.to(State.SELECT_SOURCES)
             sm.to(State.PROGRESSIVE_EXTRACTION)
             pool_before = len(run.pool)
@@ -423,6 +479,89 @@ class ResearchEngine:
                 break
         if sm.state is not State.SELECT_FINAL_EVIDENCE:
             sm.to(State.SELECT_FINAL_EVIDENCE)
+
+    def _rank(self, run: _RunState) -> None:
+        """Fuse every result list so far, apply the candidate budget and score (stable)."""
+        req = run.request
+        fused = fuse(run.result_lists, k=self.settings.ranking.rrf_k)
+        allowed = run.budget.limits.candidates
+        if len(fused) > allowed:
+            run.note(f"Candidate list truncated to {allowed} by budget.")
+            fused = fused[:allowed]
+        run.budget.used["candidates"] = len(fused)
+        rk = self.settings.ranking
+        run.ranked = score_candidates(
+            fused,
+            objective=req.objective,
+            required_facts=list(req.required_facts or []),
+            freshness=req.freshness,
+            now=self._clock(),
+            weights=rk.weights,
+            semantic_enabled=rk.semantic_enabled,
+            authority_overrides=rk.authority_overrides,
+            k1=rk.bm25.k1,
+            b=rk.bm25.b,
+            primary_source_signal=rk.primary_source_signal,
+        )
+        cited = self._citations(run) if rk.authoritative_discovery else {}
+        for c in run.ranked:
+            if not run.hints.empty:
+                c.hinted = c.canonical_url in run.hints.urls or run.hints.on_hinted_domain(c.domain)
+            if rk.authoritative_discovery:
+                c.cue = primary_document_cue(c.canonical_url, c.title)
+                c.cited_by = cited.get(c.canonical_url, 0)
+        run.diag["primary_candidates"] = sum(c.primary for c in run.ranked)
+        seen = set(run.candidate_urls)
+        run.candidate_urls.extend(c.canonical_url for c in run.ranked if c.canonical_url not in seen)
+
+    @staticmethod
+    def _citations(run: _RunState) -> dict[str, int]:
+        """Citation lineage: cited URL -> number of distinct fetched source domains citing it."""
+        by: dict[str, set[str]] = {}
+        for d in run.docs.values():
+            for u, _anchor in d.outlinks:
+                by.setdefault(u, set()).add(d.candidate.domain)
+        return {u: len(v) for u, v in by.items()}
+
+    def _add_cited_candidates(self, run: _RunState) -> int:
+        """Add links cited by fetched pages as candidates (provider ``cited``); re-rank.
+
+        Only links that carry a document-type cue or are cited by two independent domains are
+        added. They pass the same ranking, budget and guarded fetch path as search results.
+        """
+        known = {c.canonical_url for c in run.ranked}
+        cited = self._citations(run)
+        anchors: dict[str, str] = {}
+        for d in run.docs.values():
+            for u, a in d.outlinks:
+                anchors.setdefault(u, a)
+        new = [
+            u
+            for u in sorted(cited, key=lambda u: (-cited[u], u))
+            if u not in known
+            and u not in run.attempted
+            and (cited[u] >= 2 or primary_document_cue(u, anchors.get(u, "")))
+        ][:5]
+        if not new:
+            return 0
+        now = self._clock()
+        run.result_lists.append(
+            [
+                SearchResult(
+                    url=u,
+                    title=anchors.get(u, ""),
+                    snippet="",
+                    provider="cited",
+                    rank=i + 1,
+                    published_at=None,
+                    retrieved_at=now,
+                    query="(cited)",
+                )
+                for i, u in enumerate(new)
+            ]
+        )
+        self._rank(run)
+        return len(new)
 
     def _search_cache_key(self, run: _RunState, q: str, limit: int) -> str:
         req = run.request
@@ -552,12 +691,28 @@ class ResearchEngine:
     async def _progressive_extraction(self, run: _RunState) -> None:
         lim = run.budget.limits
         per_domain = self.settings.defaults.scheduling.max_fetches_per_domain
+        discovery = self.settings.ranking.authoritative_discovery
+        lineage_done = False
         # bounded: each pass consumes fetch budget or attempts; at most page_fetches passes
         for _pass in range(max(1, lim.page_fetches)):
             have = sum(1 for d in run.docs.values() if d.duplicate_of is None)
             need = lim.target_sources_max - have
             if need <= 0:
                 break
+            if discovery and not lineage_done and run.docs:
+                # ADR-0020: after the first batch, pages' citations may name the primary source
+                lineage_done = True
+                run.diag["cited_candidates_added"] = self._add_cited_candidates(run)
+            if (
+                discovery
+                and _pass == 0
+                and need >= 2
+                and not any(c.authoritative for c in run.ranked[: need + 2])
+            ):
+                # no authoritative candidate in sight: fetch one fewer now and keep the last
+                # slot for a candidate the first pages cite (same total fetch budget)
+                need -= 1
+                run.diag["discovery_slot_held"] = 1
             batch = select_sources(
                 run.ranked,
                 limit=need,
@@ -609,7 +764,12 @@ class ResearchEngine:
                     self._bump(run, "negative_cache_hits")
                 else:
                     run.budget.record_cache_hit()
-                    docs[c.canonical_url] = _Doc(c, self._doc_from_cache(c.url, entry.value), from_cache=True)
+                    docs[c.canonical_url] = _Doc(
+                        c,
+                        self._doc_from_cache(c.url, entry.value),
+                        from_cache=True,
+                        outlinks=_cached_links(entry.value),
+                    )
                 continue
             pending.append((c, key, entry))
         retry_kind: dict[str, str] = {}
@@ -708,7 +868,12 @@ class ResearchEngine:
             await self.cache.set(
                 "doc", key, entry.value, ttl, etag=entry.etag, last_modified=entry.last_modified
             )
-            return _Doc(c, self._doc_from_cache(c.url, entry.value), from_cache=True)
+            return _Doc(
+                c,
+                self._doc_from_cache(c.url, entry.value),
+                from_cache=True,
+                outlinks=_cached_links(entry.value),
+            )
         if self._extract_limiter is None:
             self._extract_limiter = anyio.CapacityLimiter(sch.max_concurrent_extractions)
         cpu: list[float] = []
@@ -749,6 +914,11 @@ class ResearchEngine:
         if extracted is None:
             await self._cache_failure(run, c, key, "no_extractable_text", attempts, None)
             return None
+        links: list[tuple[str, str]] = []
+        if s.ranking.authoritative_discovery and result.content_type != "text/plain":
+            t_l = time.thread_time()
+            links = outbound_links(result.text, result.final_url)
+            self._charge_cpu(run, (time.thread_time() - t_l) * 1000)
         cls = classify_document(c.url, extracted.title, extracted.text, extracted.published_at)
         ttl = content_ttl(cls, s.cache.document_ttl_s)
         await self.cache.set(
@@ -762,12 +932,13 @@ class ResearchEngine:
                 "declared_canonical": extracted.declared_canonical,
                 "content_class": cls,
                 "attempts": attempts,
+                **({"outlinks": links} if links else {}),
             },
             ttl,
             etag=result.etag,
             last_modified=result.last_modified,
         )
-        return _Doc(c, extracted, from_cache=False)
+        return _Doc(c, extracted, from_cache=False, outlinks=links)
 
     def _record_request(
         self, run: _RunState, packet: EvidencePacket, stage_t: list[tuple[str, float]], t_req: float
@@ -1035,7 +1206,11 @@ class ResearchEngine:
         # primary-source preference: the best passage of the subject's own source (fetched,
         # lexically relevant) is placed right after the top passage, so a page that does not
         # repeat the question's words is not crowded out by pages that do. Reorders only.
-        primary_keys = {c.canonical_url for c in run.ranked if c.primary}
+        # ADR-0020 tiers: subject-domain sources first; hinted or discovery-flagged sources only
+        # when there is none (without hints or discovery `authoritative` is exactly `primary`)
+        primary_keys = {c.canonical_url for c in run.ranked if c.primary} or {
+            c.canonical_url for c in run.ranked if c.authoritative
+        }
         if primary_keys and len(ordered) > 2:
             first = next(
                 (i for i, e in enumerate(ordered) if e.key in primary_keys and not e.snippet_only), None
@@ -1062,6 +1237,21 @@ class ResearchEngine:
                     f"{sized.omitted} weakly relevant passage(s) omitted: each added no new required "
                     "fact, query term or source (adaptive sizing; a deeper mode returns more)."
                 )
+
+        # provenance of discovery (ADR-0020): the model can tell a suggestion from discovery
+        kept = {e.key for e in ordered if not e.snippet_only}
+        by_key = {c.canonical_url: c for c in run.ranked}
+        n_hint = sum(1 for k in kept if by_key.get(k) is not None and by_key[k].hinted)
+        n_cited = sum(1 for k in kept if by_key.get(k) is not None and by_key[k].provider == "cited")
+        if n_hint:
+            run.note(
+                f"{n_hint} source(s) were reached through a host-supplied source hint "
+                "(not proof of authority)."
+            )
+        if n_cited:
+            run.note(f"{n_cited} source(s) were found as citations in other fetched pages.")
+        if not run.hints.empty and not n_hint:
+            run.note("No evidence came from the host-supplied source hints.")
 
         objective_echo = req.objective
         if len(objective_echo) > OBJECTIVE_ECHO_MAX:

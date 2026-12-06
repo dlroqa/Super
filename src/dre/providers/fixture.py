@@ -12,7 +12,13 @@ The fixture fetcher still runs the full extraction pipeline on the recorded HTML
      "documents": [{"url": "...", "title": "...", "file": "a.html", "snippet": "...",
                     "published_at": "2025-06-01T00:00:00Z" | null,
                     "fail": null | "timeout" | "http_500" | "blocked",
-                    "content_type": "text/html"}]}
+                    "content_type": "text/html",
+                    "indexed": "all" | "site" | "none"}]}   # optional, default "all"
+
+``indexed`` models discovery (ADR-0020): ``site`` documents are returned only for a
+``site:<domain>`` query on their domain; ``none`` documents are never returned by search but
+can still be fetched (reached through a hint or a citation). A ``site:`` operator restricts
+results to that domain and its subdomains, as web engines do.
 """
 
 from __future__ import annotations
@@ -22,6 +28,7 @@ import re
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import anyio
 import anyio.lowlevel
@@ -46,6 +53,7 @@ class FixtureDoc:
     published_at: datetime | None
     fail: str | None
     content_type: str
+    indexed: str = "all"
 
 
 class FixtureCorpus:
@@ -70,6 +78,7 @@ class FixtureCorpus:
                     published_at=datetime.fromisoformat(pub.replace("Z", "+00:00")) if pub else None,
                     fail=d.get("fail"),
                     content_type=d.get("content_type", "text/html"),
+                    indexed=d.get("indexed", "all"),
                 )
             )
         self.search_latency_s = min(60.0, max(0.0, float(index.get("search_latency_s", 0) or 0)))
@@ -80,6 +89,16 @@ class FixtureCorpus:
             plain = _TAG.sub(" ", _SCRIPT.sub(" ", raw))
             texts.append(content_terms(f"{d.title} {d.title} {d.snippet} {plain}"))
         self._bm25 = BM25(texts)
+
+
+def _visible(d: FixtureDoc, site: str | None) -> bool:
+    host = (urlsplit(d.url).hostname or "").casefold()
+    on_site = site is not None and (host == site or host.endswith("." + site))
+    if site is not None and not on_site:
+        return False
+    if d.indexed == "none":
+        return False
+    return d.indexed != "site" or on_site
 
 
 class FixtureProvider:
@@ -109,7 +128,14 @@ class FixtureProvider:
         await anyio.lowlevel.checkpoint()
         if query in self.fail_queries:
             raise RetryableError("fixture provider failure")
-        terms = content_terms(query)
+        site = None
+        words = []
+        for w in query.split():
+            if w.casefold().startswith("site:") and site is None:
+                site = w[5:].casefold().strip(".")
+            else:
+                words.append(w)
+        terms = content_terms(" ".join(words))
         scored = [(self.corpus._bm25.score(terms, i), d) for i, d in enumerate(self.corpus.docs)]
         cutoff = None
         if freshness in _FRESHNESS_DAYS:
@@ -117,7 +143,9 @@ class FixtureProvider:
         hits = [
             (s, d)
             for s, d in scored
-            if s > 0 and (cutoff is None or (d.published_at is not None and d.published_at >= cutoff))
+            if s > 0
+            and (cutoff is None or (d.published_at is not None and d.published_at >= cutoff))
+            and _visible(d, site)
         ]
         hits.sort(key=lambda x: (-x[0], x[1].url))
         now = self.corpus.reference_time.astimezone(UTC)

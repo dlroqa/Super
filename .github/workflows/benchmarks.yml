@@ -60,6 +60,8 @@ jobs:
         run: uv run python benchmarks/eval_representation.py --out benchmarks/reports/ci/representation
       - name: Telemetry overhead (metrics off / on / OpenTelemetry SDK; ADR-0018)
         run: uv run python benchmarks/eval_telemetry_overhead.py --out benchmarks/reports/ci/telemetry
+      - name: Source discovery and source hints S0-S3 on the labelled discovery corpus (ADR-0020)
+        run: uv run python benchmarks/eval_source_discovery.py --out benchmarks/reports/ci/discovery
       - run: |
           cat benchmarks/reports/ci/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/ci/baseline/report.md >> "$GITHUB_STEP_SUMMARY"
@@ -67,6 +69,7 @@ jobs:
           cat benchmarks/reports/ci/sizing/sizing.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/ci/representation/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/ci/telemetry/report.md >> "$GITHUB_STEP_SUMMARY"
+          cat benchmarks/reports/ci/discovery/report.md >> "$GITHUB_STEP_SUMMARY"
       # Validity gate (ADR-0014): runs even when a step above failed, so every report gets an
       # explicit outcome; fails unless each report is VALID_PASS or VALID_TARGET_MISS.
       - name: Benchmark validity gate
@@ -79,6 +82,7 @@ jobs:
           gate baseline benchmarks/reports/ci/baseline-no-sizing baseline-fixture-no-sizing
           gate representation benchmarks/reports/ci/representation representation-fixture
           gate telemetry_overhead benchmarks/reports/ci/telemetry telemetry-overhead
+          gate source_discovery benchmarks/reports/ci/discovery source-discovery
           exit $rc
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -192,3 +196,60 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: live-benchmark-report, path: benchmarks/reports/live/, retention-days: 90 }
+
+  live-discovery:
+    # ADR-0020: its own runner and SearXNG instance. Run 47662775943 ran these conditions last in
+    # live-benchmark; upstream engines then returned nothing (INVALID_ENVIRONMENT, not evidence).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.pull_request.labels.*.name, 'run-benchmarks') &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    # job-level (not workflow-level): a run whose jobs are skipped by `if` (no label) must not
+    # take the concurrency slot and cancel a labelled run
+    concurrency:
+      group: benchmarks-live-discovery-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { python-version: "3.13", enable-cache: true, cache-dependency-glob: uv.lock, save-cache: false }
+      - run: uv sync --group bench
+      - name: Start SearXNG (pinned digest, loopback only)
+        run: |
+          docker run -d --name searxng -p 127.0.0.1:8888:8080 \
+            -e SEARXNG_SECRET="$(openssl rand -hex 32)" \
+            -v "$PWD/deploy/searxng/settings.yml:/etc/searxng/settings.yml:ro" \
+            searxng/searxng:2026.12.4-e734a72f5@sha256:a20a461d9fc6b6ac3715291d8aa2b180ba0ce479a0663cbe068a5ee95e77f7b9
+          for i in $(seq 1 60); do curl -fsS "http://127.0.0.1:8888/search?q=test&format=json" -o /dev/null && break; sleep 2; done
+      # HTTP 200 is not availability: run 47600079635 got 200s with zero results for every query.
+      # The probe records whether SearXNG returns results; the gate (not this step) fails the job,
+      # so the benchmark still runs and keeps its diagnostics.
+      - name: Probe provider availability
+        run: python3 benchmarks/validity.py probe --url http://127.0.0.1:8888 --out benchmarks/reports/live-discovery/provider_probe.json
+      # ADR-0020 discovery conditions, quick profile (the profile the model chose in every pilot
+      # first call), cold only. S1/S2 hints are author-written host knowledge (they overlap the
+      # evaluation labels); S3 is deterministic discovery without hints.
+      - name: Discovery conditions S0, S1, S2, S3, S1+S3 (quick, cold only; ADR-0020)
+        env:
+          DRE_SEARXNG_URL: http://127.0.0.1:8888
+        run: |
+          for c in S0 S1 S2 S3 S1+S3; do
+            uv run python benchmarks/run_live_benchmark.py --warm 0 --mode quick --condition "$c" --out "benchmarks/reports/live-discovery/$c"
+          done
+      - if: always()
+        run: for c in S0 S1 S2 S3 S1+S3; do cat "benchmarks/reports/live-discovery/$c/report.md" >> "$GITHUB_STEP_SUMMARY" || true; done
+      - name: Benchmark validity gate
+        if: always()
+        run: |
+          rc=0
+          P=benchmarks/reports/live-discovery/provider_probe.json
+          for c in S0 S1 S2 S3 S1+S3; do
+            python3 benchmarks/validity.py gate --kind live --report "benchmarks/reports/live-discovery/$c/report.json" --probe "$P" --out "benchmarks/reports/live-discovery/$c/validity.json" --label "live-discovery-$c" >> "$GITHUB_STEP_SUMMARY" || rc=1
+          done
+          exit $rc
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: live-discovery-report, path: benchmarks/reports/live-discovery/, retention-days: 90 }
