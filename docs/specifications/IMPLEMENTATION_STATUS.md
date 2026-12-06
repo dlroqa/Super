@@ -4,6 +4,24 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 
+- Process-isolated extraction (`feature/v04-parser-isolation`, stacked on
+  `feature/v04-source-discovery`, ADR-0021, V04 §16–§21, §27, §28):
+  - `src/dre/isolation/`: frame protocol (JSON, no pickle), platform capabilities and limits,
+    worker module, and `WorkerPool` (bounded queue, recycling, restart budget, wall kill,
+    kill-on-cancel, shutdown).
+  - The engine uses it for HTML when `defaults.isolation.mode` is not `off`.
+    - `strict` refuses to start without hard CPU and memory limits.
+    - The cache key includes the mode.
+    - Failures become limitations, and page-caused failures are negatively cached.
+  - Tests: `tests/security/test_isolation.py` (11, platform-aware) and
+    `tests/integration/test_isolation_engine.py` (4; packets identical to the thread path on
+    `fixture_v1`).
+  - Local benchmark: parity 0/75, cold start 412 ms, overhead p50 +0.07–0.2 ms, worker RSS
+    60 MB, CPU kill of a 1 s allowance at 1.66 s.
+  - CI evidence: pending (the PR runs on Linux, macOS and Windows unit runners plus the
+    benchmark gate).
+  - REQ-BUD-004 and REQ-EXT-006 stay IN_PROGRESS: the default is cooperative, there is no
+    Windows hard limit, and no PDF or Office parser exists yet.
 - Source discovery and source-hint experiment (`feature/v04-source-discovery`, stacked on
   `feature/v04-baseline-records`, ADR-0020, V04 §7–§13):
   - Benchmark-only hints are a keyword argument of the core engine. No transport passes them, and

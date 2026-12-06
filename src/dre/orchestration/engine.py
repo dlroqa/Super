@@ -51,12 +51,15 @@ from dre.evidence.dedup import (
 )
 from dre.evidence.extraction import (
     ExtractedDocument,
+    ExtractionFailed,
     ExtractionSkipped,
     ExtractionTimeout,
+    ExtractionUnavailable,
     Passage,
     extract_document,
     segment,
 )
+from dre.isolation.pool import WorkerPool
 from dre.orchestration.state import State, StateMachine
 from dre.providers.base import ProviderError, SearchProvider
 from dre.query.planner import (
@@ -191,8 +194,28 @@ class ResearchEngine:
         self._log = get_logger()
         # low-cardinality operational metrics (ADR-0018); exported only via telemetry.otel
         self.metrics = OpsMetrics(enabled=settings.defaults.telemetry.metrics_enabled)
+        # ADR-0021: process-isolated extraction; strict mode raises IsolationUnavailable here
+        iso = settings.defaults.isolation
+        self.pool: WorkerPool | None = None
+        if iso.mode != "off":
+            self.pool = WorkerPool(
+                size=iso.workers,
+                memory_mb=iso.memory_mb,
+                cpu_hard_s=iso.cpu_hard_s_per_worker,
+                max_docs_per_worker=iso.max_documents_per_worker,
+                max_restarts=iso.max_restarts,
+                restart_window_s=iso.restart_window_s,
+                max_output_chars=iso.max_output_chars,
+                strict=iso.mode == "strict",
+            )
+        # documents extracted under different isolation modes never share cache entries (V04 §28)
+        self._doc_version = settings.defaults.pipeline_version + (
+            "" if iso.mode == "off" else f"|iso={iso.mode}"
+        )
 
     async def aclose(self) -> None:
+        if self.pool is not None:
+            await self.pool.aclose()
         await self.provider.aclose()
         await self.fetcher.aclose()
         self.cache.close()
@@ -741,7 +764,7 @@ class ResearchEngine:
         pending: list[tuple[Candidate, str, CacheEntry | None]] = []
         for c in batch:
             run.attempted.add(c.canonical_url)
-            key = document_key(c.canonical_url, s.defaults.pipeline_version)
+            key = document_key(c.canonical_url, self._doc_version)
             entry = await self.cache.get_entry("doc", key)
             # cached successes and cached failures are both bounded by the request's max age
             hit = entry is not None and entry.fresh and self._age_ok(run, entry)
@@ -896,12 +919,29 @@ class ResearchEngine:
                 limiter=self._extract_limiter,
                 cpu_ms=cpu,
                 should_start=lambda: not run.budget.cpu_exhausted(),
+                pool=self.pool,
+                cpu_allowance_s=self._cpu_allowance_s(run),
             )
         except ExtractionSkipped:
             _xm("skipped")
             self._charge_cpu(run, sum(cpu))
             self._bump(run, "extractions_skipped_cpu")
             return None  # not a property of the page: nothing is cached
+        except ExtractionUnavailable as exc:
+            _xm("unavailable")
+            self._charge_cpu(run, sum(cpu))
+            self._bump(run, f"extraction_unavailable_{exc.kind}")
+            run.note(f"Isolated extraction unavailable ({exc.kind}); a page was not extracted.")
+            return None  # not a property of the page: nothing is cached
+        except ExtractionFailed as exc:
+            _xm("failed")
+            self._charge_cpu(run, sum(cpu))
+            self._bump(run, f"extraction_failed_{exc.kind}")
+            run.note(
+                f"A page could not be extracted in isolation ({exc.kind.replace('_', ' ')}); it was skipped."
+            )
+            await self._cache_failure(run, c, key, f"extraction_{exc.kind}", attempts, None)
+            return None
         except ExtractionTimeout:
             _xm("timeout")
             self._charge_cpu(run, sum(cpu))
@@ -939,6 +979,12 @@ class ResearchEngine:
             last_modified=result.last_modified,
         )
         return _Doc(c, extracted, from_cache=False, outlinks=links)
+
+    def _cpu_allowance_s(self, run: _RunState) -> float:
+        """Per-document hard CPU allowance: the configured cap, bounded by the request's CPU left."""
+        cap = self.settings.defaults.isolation.cpu_s_per_document
+        left_ms = run.budget.limits.cpu_ms - run.budget.cpu_used_ms
+        return max(0.001, min(cap, left_ms / 1000))
 
     def _record_request(
         self, run: _RunState, packet: EvidencePacket, stage_t: list[tuple[str, float]], t_req: float

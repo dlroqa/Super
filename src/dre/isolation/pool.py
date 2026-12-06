@@ -1,0 +1,386 @@
+"""Supervisor for process-isolated extraction (ADR-0021, V04 §16–§20).
+
+A bounded pool of reusable worker processes:
+
+- **Queue:** at most ``size`` documents run at once. A caller waits at most ``queue_s`` for a
+  slot (``queue_timeout``), and that wait is never charged as work.
+- **Per-document limits:** the worker sets its soft CPU limit to "used so far + allowance"
+  (hard, POSIX). The supervisor kills the worker when ``wall_s`` passes (hard, every platform).
+- **Failures** are explicit kinds, never silent. A killed, crashed or misbehaving worker is
+  discarded and lazily replaced. Failure-driven replacements are bounded (``max_restarts`` per
+  ``restart_window_s``); beyond that, extraction fails fast with ``restart_limit``.
+- **Recycling:** a worker is retired after ``max_docs_per_worker`` documents, so memory cannot
+  accumulate across documents without bound.
+- **Cancellation** kills the worker that runs the cancelled document (shielded), so the parse
+  stops and its slot is released. ``aclose`` kills every worker and removes the working
+  directory.
+- **Output** is untrusted: frame size, id, field types and text length are validated.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from collections import Counter, deque
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import Any
+
+import anyio
+from anyio.abc import Process
+from anyio.streams.buffered import BufferedByteReceiveStream
+
+from dre.isolation.limits import capabilities
+from dre.isolation.protocol import MAX_REQUEST_BYTES, MAX_RESPONSE_BYTES, FrameError, decode, encode
+
+FAILURE_KINDS = frozenset(
+    {
+        "cpu_limit",
+        "memory_limit",
+        "wall_timeout",
+        "queue_timeout",
+        "crash",
+        "killed",
+        "malformed",
+        "output_too_large",
+        "input_too_large",
+        "parse_error",
+        "unsupported_kind",
+        "restart_limit",
+        "start_failed",
+        "closed",
+    }
+)
+_WORKER_ERRORS = frozenset({"parse_error", "memory_limit", "unsupported_kind", "output_too_large"})
+
+
+class IsolationError(Exception):
+    """An isolated extraction did not produce a validated result."""
+
+    def __init__(self, kind: str) -> None:
+        super().__init__(kind)
+        self.kind = kind
+
+
+class IsolationUnavailable(RuntimeError):
+    """The requested isolation guarantee cannot be provided on this platform."""
+
+
+@dataclass(eq=False)
+class _Worker:
+    proc: Process
+    reader: BufferedByteReceiveStream
+    pid: int
+    docs: int = 0
+    applied: dict[str, bool] = field(default_factory=dict)
+
+
+def sanitized_env() -> dict[str, str]:
+    """Minimal environment: no tokens, credentials, proxies or home directory reach the worker."""
+    env = {"PATH": os.defpath}
+    if sys.platform.startswith("win"):
+        env["SYSTEMROOT"] = os.environ.get("SYSTEMROOT", r"C:\Windows")
+    return env
+
+
+class WorkerPool:
+    def __init__(
+        self,
+        *,
+        size: int = 2,
+        memory_mb: int = 768,
+        cpu_hard_s: int = 300,
+        max_docs_per_worker: int = 50,
+        max_restarts: int = 10,
+        restart_window_s: float = 60.0,
+        max_output_chars: int = 2_000_000,
+        start_timeout_s: float = 15.0,
+        strict: bool = False,
+        test_hooks: bool = False,
+    ) -> None:
+        self.caps = capabilities()
+        if strict and not self.caps.strict_available:
+            raise IsolationUnavailable(
+                f"strict isolation needs hard CPU and memory limits; {self.caps.platform} provides "
+                f"cpu={self.caps.cpu_mechanism!r}, memory={self.caps.memory_mechanism!r}"
+            )
+        self.size = size
+        self.memory_mb = memory_mb
+        self.cpu_hard_s = cpu_hard_s
+        self.max_docs_per_worker = max_docs_per_worker
+        self.max_restarts = max_restarts
+        self.restart_window_s = restart_window_s
+        self.max_output_chars = max_output_chars
+        self.start_timeout_s = start_timeout_s
+        self.strict = strict
+        self._test_hooks = test_hooks
+        self._sem: anyio.Semaphore | None = None  # created on first use (needs an event loop)
+        self._idle: list[_Worker] = []
+        self._live: set[_Worker] = set()
+        self._failures: deque[float] = deque()
+        self._rid = 0
+        self._closed = False
+        self._tmp: str | None = None  # empty working directory, created on first spawn
+        self.stats: Counter[str] = Counter()
+        self.last_start_ms: float | None = None
+
+    # ------------------------------------------------------------------ public
+    async def run(
+        self,
+        kind: str,
+        payload: dict[str, Any],
+        *,
+        cpu_s: float,
+        wall_s: float,
+        queue_s: float,
+        validate: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+    ) -> tuple[dict[str, Any], float]:
+        """Run one document. Returns (validated result, CPU ms to charge). Raises IsolationError."""
+        if self._closed:
+            raise IsolationError("closed")
+        rid = self._next_id()
+        try:
+            frame = encode({"id": rid, "kind": kind, "cpu_s": cpu_s, **payload}, MAX_REQUEST_BYTES)
+        except FrameError as exc:
+            raise IsolationError("input_too_large") from exc
+        sem = self._semaphore()
+        try:
+            with anyio.fail_after(max(0.0, queue_s)):
+                await sem.acquire()
+        except TimeoutError:
+            self.stats["queue_timeout"] += 1
+            raise IsolationError("queue_timeout") from None
+        w: _Worker | None = None
+        t0 = time.perf_counter()
+        try:
+            w = self._idle.pop() if self._idle else await self._new_worker()
+            with anyio.move_on_after(max(0.0, wall_s)) as scope:
+                await w.proc.stdin.send(frame)  # type: ignore[union-attr]
+                resp = await self._read(w)
+            if scope.cancelled_caught:
+                await self._discard(w, "wall_timeout")
+                w = None
+                raise IsolationError("wall_timeout")
+            elapsed_ms = (time.perf_counter() - t0) * 1000
+            result = self._check(resp, rid, validate)
+            cpu_ms = min(max(0.0, float(resp.get("cpu_ms", 0.0))), elapsed_ms)
+            if not resp.get("ok"):
+                err = str(resp.get("error"))
+                if err == "memory_limit":  # the worker exits itself; do not reuse it
+                    await self._discard(w, "memory_limit")
+                    w = None
+                else:
+                    await self._release(w)
+                    w = None
+                    self.stats[err] += 1
+                raise IsolationError(err)
+            await self._release(w)
+            w = None
+            self.stats["ok"] += 1
+            return result, cpu_ms
+        except (
+            anyio.EndOfStream,
+            anyio.IncompleteRead,
+            anyio.BrokenResourceError,
+            anyio.ClosedResourceError,
+        ):
+            assert w is not None
+            kind_ = await self._death(w)
+            w = None
+            raise IsolationError(kind_) from None
+        except FrameError:
+            if w is not None:
+                await self._discard(w, "malformed")
+                w = None
+            raise IsolationError("malformed") from None
+        except IsolationError as exc:
+            if exc.kind == "malformed" and w is not None:
+                await self._discard(w, "malformed")
+                w = None
+            raise
+        except anyio.get_cancelled_exc_class():
+            if w is not None:  # stop the parse: the computation must not outlive the caller
+                with anyio.CancelScope(shield=True):
+                    await self._discard(w, "cancelled")
+                w = None
+            raise
+        finally:
+            if w is not None:  # unexpected path: never leave a worker in an unknown state
+                with anyio.CancelScope(shield=True):
+                    await self._discard(w, "crash")
+            sem.release()
+
+    async def start(self, n: int | None = None) -> None:
+        """Pre-start up to ``n`` idle workers (default: pool size)."""
+        for _ in range(min(self.size, n or self.size) - len(self._idle)):
+            self._idle.append(await self._new_worker(count_failure=False))
+
+    async def aclose(self) -> None:
+        self._closed = True
+        with anyio.CancelScope(shield=True):
+            for w in list(self._live):
+                await self._kill(w)
+        self._idle.clear()
+        if self._tmp is not None:
+            shutil.rmtree(self._tmp, ignore_errors=True)
+
+    @property
+    def live_pids(self) -> list[int]:
+        return sorted(w.pid for w in self._live)
+
+    # ------------------------------------------------------------------ internals
+    def _semaphore(self) -> anyio.Semaphore:
+        if self._sem is None:
+            self._sem = anyio.Semaphore(self.size)
+        return self._sem
+
+    def _next_id(self) -> int:
+        self._rid += 1
+        return self._rid
+
+    async def _new_worker(self, *, count_failure: bool = True) -> _Worker:
+        now = time.monotonic()
+        while self._failures and now - self._failures[0] > self.restart_window_s:
+            self._failures.popleft()
+        if count_failure and len(self._failures) >= self.max_restarts:
+            self.stats["restart_limit"] += 1
+            raise IsolationError("restart_limit")
+        cmd = [
+            sys.executable,
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "-m",
+            "dre.isolation.worker",
+            "--memory-mb",
+            str(self.memory_mb),
+            "--cpu-hard-s",
+            str(self.cpu_hard_s),
+        ]
+        if self._test_hooks:
+            cmd.append("--test-hooks")
+        if self._tmp is None:
+            self._tmp = tempfile.mkdtemp(prefix="dre-worker-")
+        t0 = time.perf_counter()
+        proc = await anyio.open_process(
+            cmd,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            cwd=self._tmp,
+            env=sanitized_env(),
+        )
+        assert proc.stdout is not None
+        w = _Worker(proc, BufferedByteReceiveStream(proc.stdout), pid=proc.pid)
+        self._live.add(w)
+        try:
+            with anyio.fail_after(self.start_timeout_s):
+                hello = await self._read(w)
+        except (TimeoutError, FrameError, anyio.EndOfStream, anyio.IncompleteRead, anyio.BrokenResourceError):
+            await self._discard(w, "start_failed")
+            raise IsolationError("start_failed") from None
+        applied = hello.get("applied")
+        if hello.get("ready") is not True or not isinstance(applied, dict):
+            await self._discard(w, "start_failed")
+            raise IsolationError("start_failed")
+        w.applied = {str(k): bool(v) for k, v in applied.items()}
+        if self.strict and not (w.applied.get("cpu") and w.applied.get("memory")):
+            await self._discard(w, "start_failed")
+            raise IsolationError("start_failed")
+        self.last_start_ms = (time.perf_counter() - t0) * 1000
+        self.stats["started"] += 1
+        return w
+
+    async def _read(self, w: _Worker) -> dict[str, Any]:
+        n = int.from_bytes(await w.reader.receive_exactly(4), "big")
+        if n > MAX_RESPONSE_BYTES:
+            raise FrameError("response frame too large")
+        return decode(await w.reader.receive_exactly(n))
+
+    def _check(
+        self, resp: dict[str, Any], rid: int, validate: Callable[[dict[str, Any]], dict[str, Any]] | None
+    ) -> dict[str, Any]:
+        if resp.get("id") != rid or not isinstance(resp.get("ok"), bool):
+            raise IsolationError("malformed")
+        if not resp["ok"]:
+            if resp.get("error") not in _WORKER_ERRORS:
+                raise IsolationError("malformed")
+            return {}
+        text, title = resp.get("text"), resp.get("title")
+        if not isinstance(text, str) or not isinstance(title, str):
+            raise IsolationError("malformed")
+        for k in ("date", "canonical"):
+            if resp.get(k) is not None and not isinstance(resp.get(k), str):
+                raise IsolationError("malformed")
+        if len(text) > self.max_output_chars:
+            raise IsolationError("output_too_large")
+        out = {
+            "text": text,
+            "title": title[:2048],
+            "date": (resp.get("date") or None) and str(resp["date"])[:64],
+            "canonical": (resp.get("canonical") or None) and str(resp["canonical"])[:2048],
+        }
+        if validate is not None:
+            try:
+                out.update(validate(resp))
+            except (TypeError, ValueError, KeyError) as exc:
+                raise IsolationError("malformed") from exc
+        return out
+
+    async def _release(self, w: _Worker) -> None:
+        w.docs += 1
+        if w.docs >= self.max_docs_per_worker or self._closed:
+            # recycle: a worker holds no state worth a graceful exit; kill and reap it now
+            self.stats["recycled"] += 1
+            with anyio.CancelScope(shield=True):
+                await self._kill(w)
+        else:
+            self._idle.append(w)
+
+    async def _death(self, w: _Worker) -> str:
+        """The worker closed its pipe without answering: find out why, then discard it."""
+        rc: int | None = None
+        with anyio.move_on_after(2.0):
+            rc = await w.proc.wait()
+        await self._kill(w)
+        kind = _classify(rc)
+        self._failures.append(time.monotonic())
+        self.stats[kind] += 1
+        return kind
+
+    async def _discard(self, w: _Worker, reason: str) -> None:
+        await self._kill(w)
+        if reason != "cancelled":
+            self._failures.append(time.monotonic())
+        self.stats[reason] += 1
+
+    async def _kill(self, w: _Worker) -> None:
+        self._live.discard(w)
+        if w in self._idle:
+            self._idle.remove(w)
+        with contextlib.suppress(ProcessLookupError):
+            w.proc.kill()
+        with anyio.move_on_after(5.0):
+            await w.proc.wait()
+        with anyio.move_on_after(1.0):
+            await w.proc.aclose()
+
+
+def _classify(rc: int | None) -> str:
+    if rc is None:
+        return "crash"
+    sigxcpu = getattr(signal, "SIGXCPU", None)
+    if sigxcpu is not None and rc == -int(sigxcpu):
+        return "cpu_limit"
+    if rc == 3:
+        return "memory_limit"
+    if rc == -int(getattr(signal, "SIGKILL", 9)):
+        return "killed"
+    return "crash"

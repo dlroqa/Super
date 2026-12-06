@@ -77,6 +77,25 @@ class RepresentationConfig(_Strict):
     canonical_archive: CanonicalArchiveConfig = Field(default_factory=CanonicalArchiveConfig)
 
 
+class IsolationConfig(_Strict):
+    """Process-isolated extraction (ADR-0021). ``off`` keeps the v0.3 in-process thread path.
+
+    ``process``: worker processes with every limit the platform enforces (see
+    ``dre.isolation.limits``). ``strict``: refuse to start unless hard CPU *and* hard memory
+    limits are available (Linux only today).
+    """
+
+    mode: Literal["off", "process", "strict"] = "off"
+    workers: int = Field(2, ge=1, le=32)
+    memory_mb: int = Field(768, ge=128, le=16384)
+    cpu_s_per_document: float = Field(2.0, gt=0, le=60)
+    cpu_hard_s_per_worker: int = Field(300, ge=10, le=86_400)
+    max_documents_per_worker: int = Field(50, ge=1, le=10_000)
+    max_restarts: int = Field(10, ge=1, le=1000)
+    restart_window_s: float = Field(60.0, gt=0, le=3600)
+    max_output_chars: int = Field(2_000_000, ge=10_000, le=10_000_000)
+
+
 class DefaultsConfig(_Strict):
     pipeline_version: str
     schema_version: str
@@ -91,6 +110,7 @@ class DefaultsConfig(_Strict):
     scheduling: SchedulingConfig = Field(default_factory=SchedulingConfig)
     telemetry: TelemetryConfig = Field(default_factory=TelemetryConfig)
     representation: RepresentationConfig = Field(default_factory=RepresentationConfig)
+    isolation: IsolationConfig = Field(default_factory=IsolationConfig)
 
 
 class ProfileBudget(_Strict):
@@ -270,6 +290,10 @@ def load_settings(config_dir: str | Path | None = None, **overrides: Any) -> Set
         rep["default"] = r.strip().lower()
     if a := os.environ.get("DRE_CANONICAL_ARCHIVE_DIR"):
         rep.setdefault("canonical_archive", {})["dir"] = a
+    if i := os.environ.get("DRE_ISOLATION"):
+        iso = raw["defaults"].setdefault("isolation", {}) or {}
+        raw["defaults"]["isolation"] = iso
+        iso["mode"] = i.strip().lower()
     if o := os.environ.get("DRE_OTEL"):
         tel = raw["defaults"].setdefault("telemetry", {}) or {}
         raw["defaults"]["telemetry"] = tel
