@@ -146,10 +146,25 @@ Where discovery fails:
 | `cited` with one citing page and no cue (h12) | S3 does not follow it, by design | same |
 | `cited` with two citers (h04) | the held-back slot is spent on another candidate | S3 fetches the source |
 | `undiscoverable` | only the oracle helps | only the oracle helps |
-| `unanswerable` (c07, h07) | COMPLETE under every condition | same |
+| `unanswerable` (c07, h07) | COMPLETE under every condition (fixed by REG-025) | same |
 
-The unanswerable result is a coverage-heuristic defect: a passage that says the value "has not
-been published" marks the fact resolved. It is recorded in KNOWN_LIMITATIONS.
+The unanswerable result was a coverage-heuristic defect: a passage that says the value "has not
+been published", or one that only repeats the question, marked the fact resolved.
+
+**REG-025 (fixed after this evaluation, on a later branch).** `fact_resolved_by` now ignores
+absence statements and question echoes. Value slots must be met by the remaining text, which
+must also share at least half of the fact's terms. A local re-run of `eval_source_discovery.py`
+(not CI evidence) gave:
+
+- c07 and h07 are BUDGET_EXHAUSTED with the fact unresolved, in every condition.
+- Incorrect COMPLETE falls by one in each of the 32 condition-and-partition cells. The remaining
+  ones are the undiscoverable and cited topics.
+- Primary inclusion, fact recall, answerability, contradiction retention and citation correctness
+  are unchanged in every cell.
+- The fixture benchmark (`run_benchmarks.py`) is unchanged apart from timing noise.
+
+The held-out gate figures above predate REG-025 and are not recomputed here; the fix applies to
+every condition equally, so the S1-versus-S0 comparison is unaffected.
 
 **Live attempt 1 (run 47662775943): not evidence.**
 

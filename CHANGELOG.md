@@ -49,6 +49,9 @@ All notable changes. Versions follow semantic versioning once released.
 ### Fixed
 
 - REG-024: a hinted or cue-flagged secondary page could displace the subject-domain source.
+- REG-025: a passage saying a value "has not been published" (or TBD, or "no date has been
+  announced"), or one that only repeated the question, marked the fact resolved and the packet
+  COMPLETE. Such sentences no longer resolve facts.
 
 ## v0.3 development (merged, not released)
 

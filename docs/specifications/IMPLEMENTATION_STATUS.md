@@ -4,6 +4,20 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 
+- Coverage fix REG-025 (`feature/v04-coverage-absence`, stacked on `feature/v04-office-extraction`):
+  - **Defect:** a passage saying the value "has not been published" (or TBD, or "no official date
+    has been announced"), or one only repeating the question, resolved the fact. Both
+    unanswerable discovery topics (c07, h07) were COMPLETE under every condition (ADR-0020).
+  - **Fix:** `src/dre/evidence/coverage.py` drops absence statements and question echoes (a
+    question with no standalone number) before matching value slots. If a sentence was dropped,
+    the remaining text must share at least half of the fact's terms.
+  - Regression test `tests/regression/test_coverage_absence_reg025.py`. It covers absence
+    statements, question echoes, real answers that must still resolve, and the `assess` status.
+  - Local runs (not CI evidence):
+    - discovery: c07 and h07 unresolved; incorrect COMPLETE down by one in every cell; inclusion,
+      fact recall and citations unchanged;
+    - fixture benchmark: unchanged apart from timing.
+  - Incorrect COMPLETE on undiscoverable or cited-primary topics remains; see KNOWN_LIMITATIONS.
 - Opt-in Office extraction (`feature/v04-office-extraction`, stacked on `feature/v04-pdf-extraction`,
   ADR-0023, V04 §23–§28):
   - `src/dre/evidence/office.py` (standard library only):
