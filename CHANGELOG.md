@@ -4,6 +4,12 @@ All notable changes. Versions follow semantic versioning once released.
 
 ## [Unreleased] - v0.3 development
 
+### Fixed
+
+- REG-020: the v0.3 host-pilot records cited in the docs were git-ignored and missing from the
+  repository. They are now committed, and a regression test checks that cited record directories
+  are tracked.
+
 ### Added
 
 - Compact evidence representation `dre-compact/1` (ADR-0015, opt-in; the canonical packet stays

@@ -55,6 +55,11 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
       sources 6/6.
     - One second-call session per DRE condition; the model always chose `quick`.
     - `apiKeySource: none` in all 18 sessions.
+  - REG-020: the pilot records cited in README and HOST_PILOT_V03 had not been committed, because
+    `.gitignore` excluded `benchmarks/reports/*`. The PR #8 documentation run 47654149116 failed
+    its offline link check on this. Fix: the records (sanitized, identifiers redacted) are now
+    committed, with a `.gitignore` exception and a regression test that every cited record
+    directory is tracked.
 - Benchmark integrity (`feature/v03-benchmark-integrity`, ADR-0014, REQ-BENCH-001, REG-019):
   - Outcomes: VALID_PASS / VALID_TARGET_MISS / INVALID_ENVIRONMENT / INCOMPLETE / EXECUTION_FAILURE.
   - SearXNG provider probe.
