@@ -30,6 +30,9 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   - Offline fixture `tests/fixtures/corpus_reg015` and `tests/regression/test_recall_reg015.py`. The
     test also reproduces the old behaviour with the signals disabled.
   - In a local live probe the answer passage rose from rank 22 to rank 6.
+- Test flake: `test_ttl_expiry_never_served_fresh` used a real 50 ms TTL and failed on slow
+  runners (PR #2 runs 47597827603 and 47597841872, one Python version each). It now uses a
+  controlled clock.
 - Next:
   - adaptive evidence sizing (the packet was too large for simple questions in the pilot);
   - primary-source preference and calibration (REQ-RANK-005);

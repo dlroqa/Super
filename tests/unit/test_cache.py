@@ -1,4 +1,5 @@
 from pathlib import Path
+from types import SimpleNamespace
 
 import anyio
 import pytest
@@ -37,11 +38,17 @@ def test_key_includes_scope_freshness_and_pipeline() -> None:
 
 
 @pytest.mark.anyio
-async def test_ttl_expiry_never_served_fresh(tmp_path: Path) -> None:
+async def test_ttl_expiry_never_served_fresh(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # controlled clock: a real 50 ms TTL expired before the first read on slow CI runners
+    # (flake in runs 47597827603 and 47597841872)
+    now = [1_000_000.0]
+    monkeypatch.setattr("dre.cache.store.time", SimpleNamespace(time=lambda: now[0]))
     c = Cache(sqlite_path=tmp_path / "c.db")
-    await c.set("search", "k", [1], ttl_s=0.05)
+    await c.set("search", "k", [1], ttl_s=5)
     assert (await c.get_fresh("search", "k")).value == [1]
-    await anyio.sleep(0.08)
+    now[0] += 4.9
+    assert (await c.get_fresh("search", "k")).value == [1]
+    now[0] += 0.2
     assert await c.get_fresh("search", "k") is None
     stale = await c.get_entry("search", "k")
     assert stale is not None and not stale.fresh
