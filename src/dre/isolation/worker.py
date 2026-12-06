@@ -93,9 +93,10 @@ def _test_hooks() -> dict[str, Handler]:
 
                 socket.create_connection(("192.0.2.1", 80), timeout=0.1)
             elif what == "fork":
-                import subprocess
+                # test hook: proves that fork is denied
+                import subprocess  # nosec B404
 
-                subprocess.run([sys.executable, "-c", "pass"], check=True, timeout=5)
+                subprocess.run([sys.executable, "-c", "pass"], check=True, timeout=5)  # nosec B603
             elif what == "write":
                 with open("probe.txt", "wb") as fh:
                     fh.write(b"x" * 10)

@@ -19,11 +19,12 @@ A bounded pool of reusable worker processes:
 
 from __future__ import annotations
 
+# subprocess: spawns only our own worker module, with a fixed argv and no shell (bandit B404)
 import contextlib
 import os
 import shutil
 import signal
-import subprocess
+import subprocess  # nosec B404
 import sys
 import tempfile
 import time
@@ -190,7 +191,8 @@ class WorkerPool:
             anyio.BrokenResourceError,
             anyio.ClosedResourceError,
         ):
-            assert w is not None
+            if w is None:  # the stream errors above only occur while a worker is held
+                raise IsolationError("crash") from None
             kind_ = await self._death(w)
             w = None
             raise IsolationError(kind_) from None
@@ -277,7 +279,9 @@ class WorkerPool:
             cwd=self._tmp,
             env=sanitized_env(),
         )
-        assert proc.stdout is not None
+        if proc.stdout is None or proc.stdin is None:
+            proc.kill()
+            raise IsolationError("start_failed")
         w = _Worker(proc, BufferedByteReceiveStream(proc.stdout), pid=proc.pid)
         self._live.add(w)
         try:
