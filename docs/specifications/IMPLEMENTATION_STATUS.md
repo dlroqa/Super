@@ -33,8 +33,22 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 - Test flake: `test_ttl_expiry_never_served_fresh` used a real 50 ms TTL and failed on slow
   runners (PR #2 runs 47597827603 and 47597841872, one Python version each). It now uses a
   controlled clock.
+- Adaptive evidence sizing (ADR-0012; PR on `feature/v02-adaptive-sizing`):
+  - Investigation:
+    - pilot packets were padded to the allowance with weakly relevant passages;
+    - passage text was only about a third of each packet, the rest being structure;
+    - on small fixture pages, reading whole pages is cheap, which is why the simulated
+      A-par-full beat B (2 373 vs 2 958).
+  - Change: marginal-gain selection before token packing. The floor was chosen on
+    `fixture_v1` (calibration) and checked on the pilot's own requests and REG-015 (held-out).
+  - Local fixture results:
+    - result tokens −32% (calibration) and −30% (held-out), with recall and status unchanged;
+    - simulated B cumulative input p50 3 506 -> 2 796 (bytes/3 estimate), now level with
+      A-par-full (2 859).
+  - Measured trade-off: fixture `numeric_recall` 1.0 -> 0.9, because `rel-date`'s listed numbers
+    are off-topic for its question.
+  - CI and the live A/B are pending.
 - Next:
-  - adaptive evidence sizing (the packet was too large for simple questions in the pilot);
   - primary-source preference and calibration (REQ-RANK-005);
   - cache recovery for incomplete results;
   - security review.

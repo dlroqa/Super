@@ -42,6 +42,14 @@ class TelemetryConfig(_Strict):
     log_level: str = "INFO"
 
 
+class AdaptiveSizingConfig(_Strict):
+    """Marginal-gain evidence sizing (ADR-0012). Floors are fractions of the top score."""
+
+    enabled: bool = True
+    relative_floor: float = Field(0.3, ge=0, le=1)
+    coverage_floor: float = Field(0.1, ge=0, le=1)
+
+
 class DefaultsConfig(_Strict):
     pipeline_version: str
     schema_version: str
@@ -52,6 +60,7 @@ class DefaultsConfig(_Strict):
     max_passages_per_source: int = Field(4, ge=1, le=20)
     min_passage_chars: int = Field(40, ge=1)
     max_passage_chars: int = Field(1200, ge=100)
+    adaptive_sizing: AdaptiveSizingConfig = Field(default_factory=AdaptiveSizingConfig)
     scheduling: SchedulingConfig = Field(default_factory=SchedulingConfig)
     telemetry: TelemetryConfig = Field(default_factory=TelemetryConfig)
 

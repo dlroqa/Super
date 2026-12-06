@@ -232,9 +232,12 @@ def workload(backend: str) -> list[tuple[str, list[str]]]:
     return [(r["request"]["objective"], r["expected"]) for r in rows if r["expected"]]
 
 
-async def run(backend: str) -> dict[str, Any]:
+async def run(backend: str, sizing: bool = True) -> dict[str, Any]:
     # no cache: every baseline starts cold, so each sees the same live conditions
-    settings = load_settings(REPO / "config", cache__enabled=False)
+    sizing_cfg = load_settings(REPO / "config").defaults.adaptive_sizing.model_dump()
+    settings = load_settings(
+        REPO / "config", cache__enabled=False, defaults__adaptive_sizing={**sizing_cfg, "enabled": sizing}
+    )
     variants = {
         "A-seq-5k": lambda e, o: baseline_a(e, o, parallel=False, cap=FETCH_CAP_CHARS),
         "A-par-full": lambda e, o: baseline_a(e, o, parallel=True, cap=None),
@@ -297,6 +300,7 @@ async def run(backend: str) -> dict[str, Any]:
         "over serialized transcripts, not measured from a model",
         "date": datetime.now(UTC).isoformat(timespec="seconds"),
         "commit": git_commit(),
+        "adaptive_sizing": sizing,
         "dre_version": __version__,
         "backend": backend,
         "tokenizer": "bytes/3 estimate" + (" + tiktoken o200k_base" if ENC else " (tiktoken unavailable)"),
@@ -335,7 +339,7 @@ def to_markdown(rep: dict[str, Any]) -> str:
         "",
         f"- Date: {rep['date']}; commit `{rep['commit']}`; tokenizer: {rep['tokenizer']}  ",
         f"- Runner: {rep['runner']['platform']}, Python {rep['runner']['python']}, "
-        f"{rep['runner']['cpus']} CPUs",
+        f"{rep['runner']['cpus']} CPUs; adaptive sizing (ADR-0012) `{rep.get('adaptive_sizing', True)}`",
         "",
         "| Metric | " + " | ".join(names) + " |",
         "|---|" + "---|" * len(names),
@@ -351,10 +355,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--backend", default="fixture", choices=["fixture", "searxng"])
     ap.add_argument("--out", default="benchmarks/reports/baseline")
+    ap.add_argument("--no-adaptive-sizing", action="store_true", help="fill the allowance (pre-ADR-0012)")
     args = ap.parse_args()
     if args.backend == "searxng" and not os.environ.get("DRE_SEARXNG_URL"):
         raise SystemExit("DRE_SEARXNG_URL is required")
-    rep = anyio.run(run, args.backend)
+    rep = anyio.run(run, args.backend, not args.no_adaptive_sizing)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "report.json").write_text(json.dumps(rep, indent=2))

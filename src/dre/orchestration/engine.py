@@ -37,6 +37,7 @@ from dre.contracts.models import (
     SearchResult,
     Source,
 )
+from dre.evidence import sizing
 from dre.evidence.coverage import assess, fact_resolved_by
 from dre.evidence.dedup import (
     PASSAGE_NEAR_DUP_JACCARD,
@@ -872,6 +873,23 @@ class ResearchEngine:
                 continue
             taken[best.key] = taken.get(best.key, 0) + 1
             ordered.append(best)
+        sizing_cfg = self.settings.defaults.adaptive_sizing
+        if sizing_cfg.enabled and ordered:
+            sized = sizing.select(
+                ordered,
+                query=req.objective + " " + " ".join(req.required_facts or []),
+                required_facts=list(req.required_facts or []),
+                min_sources=run.budget.limits.target_sources_min,
+                relative_floor=sizing_cfg.relative_floor,
+                coverage_floor=sizing_cfg.coverage_floor,
+            )
+            ordered = [ordered[i] for i in sized.kept]
+            run.diag["omitted_low_gain"] = sized.omitted
+            if sized.omitted:
+                run.note(
+                    f"{sized.omitted} weakly relevant passage(s) omitted: each added no new required "
+                    "fact, query term or source (adaptive sizing; a deeper mode returns more)."
+                )
 
         objective_echo = req.objective
         if len(objective_echo) > OBJECTIVE_ECHO_MAX:

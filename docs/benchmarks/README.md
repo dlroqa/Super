@@ -76,12 +76,41 @@ This simulation does not measure backend evidence reduction (passages against ex
 document text, above). That figure and the computed host input tokens are different
 quantities and must not be combined.
 
+## Adaptive sizing evaluation (`benchmarks/eval_adaptive_sizing.py`)
+
+This script chooses and checks the floors of [ADR-0012](../decisions/ADR-0012-adaptive-evidence-sizing.md).
+It runs each case with sizing off and at `relative_floor` 0.2–0.5, and reports:
+
+- the result size (whole serialized packet, estimated tokens);
+- expected-answer recall in the passages;
+- every status that changed compared with sizing off.
+
+The sets are kept separate:
+
+- **Calibration:** `fixture_v1.jsonl`, used to choose the floor.
+- **Held-out** (not used to choose the floor):
+  - the requests Claude Code itself sent in the [host pilot](HOST_PILOT.md), replayed on fixtures;
+  - the REG-015 corpus.
+- **Live:** the live job runs the suite with sizing on and a cold variant with sizing off
+  (`--no-adaptive-sizing`). The simulated Baseline A/B comparison also runs with sizing off as an
+  A/B variant.
+
+Everything runs on recorded fixtures and is reproducible. Sizing changes `numeric_recall` on the
+fixture benchmark, because `rel-date` lists numbers that are not about release dates (see the
+metrics table above).
+
+## Model-driven host pilot
+
+[HOST_PILOT.md](HOST_PILOT.md) has the first measurements with a real model: Claude Code, 9
+objectives, run locally (not in CI).
+
 ## Not measured
 
-- Baseline C (auxiliary models), and Baseline A with a real model (see the simulation above).
-- Host inference rounds, host input/output tokens and cost from a real model. No primary LLM is
-  part of these benchmarks, so **no inference saving is claimed or verified**. The simulated A/B
-  token figures are computed estimates under stated assumptions.
+- Baseline C (auxiliary models). Baseline A with a real model was run only in the local
+  [host pilot](HOST_PILOT.md), not in CI.
+- Host inference rounds, host input/output tokens and cost from a real model, in CI. No primary
+  LLM is part of these CI benchmarks, so **no inference saving is claimed or verified by CI**. The
+  simulated A/B token figures are computed estimates under stated assumptions.
 - Claude and Gemini tokenizer counts: no offline tokenizer is available. Counting through a
   vendor API would need credentials and would send evidence text to a third party, which
   requires owner authorization.

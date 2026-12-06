@@ -9,6 +9,13 @@ safety_margin_ratio: 0.05
 max_passages_per_source: 4
 min_passage_chars: 40
 max_passage_chars: 1200
+# Adaptive evidence sizing (ADR-0012): max_evidence_tokens is a ceiling, not a target. Passages
+# below relative_floor x top score enter the packet only if they add a required fact, a query
+# term or an independent source (and score >= coverage_floor), or conflict with kept evidence.
+adaptive_sizing:
+  enabled: true
+  relative_floor: 0.3   # provisional; see benchmarks/eval_adaptive_sizing.py
+  coverage_floor: 0.1
 scheduling:
   max_concurrent_queries: 4
   max_concurrent_fetches: 6

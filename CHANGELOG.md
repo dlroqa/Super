@@ -10,6 +10,12 @@ All notable changes. Versions follow semantic versioning once released.
   `web_search`/`web_fetch` tools (A) vs `dre_web_research` (B), with sanitized raw records and
   per-metric classes ([docs/benchmarks/HOST_PILOT.md](docs/benchmarks/HOST_PILOT.md)).
 
+- Adaptive evidence sizing (ADR-0012, `dre.evidence.sizing`, `defaults.adaptive_sizing`). Weakly
+  relevant passages are left out unless they add a required fact, a query term or a needed
+  source, or conflict with kept evidence. On fixtures, results are 30–32% smaller with the same
+  recall and status. `benchmarks/eval_adaptive_sizing.py` uses separate calibration and held-out
+  sets. The benchmark workflows run sizing-off A/B variants.
+
 ### Fixed
 
 - REG-015: creator questions answered only by an acronym sentence lost the answer and were still

@@ -140,7 +140,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-BUD-003 | VERIFIED | budget/controller.py | tests/unit/test_budget.py | unit | - |
 | REQ-BUD-004 | NOT_STARTED | - | - | - | No paid providers yet; CPU/memory limits are Phase 6 |
 | REQ-BUD-005 | VERIFIED | engine._allocate | tests/integration/test_engine_fixture.py | integration | - |
-| REQ-BUD-006 | VERIFIED | engine._retrieve | tests/integration/test_engine_fixture.py | integration | - |
+| REQ-BUD-006 | VERIFIED | engine._retrieve; evidence/sizing.py (marginal-gain evidence packing | tests/integration/test_engine_fixture.py; tests/unit/test_sizing.py; tests/integration/test_adaptive_sizing.py | integration, unit | Retrieval stopping verified earlier; evidence-side marginal-gain sizing added 2026-12-06, its tests await CI |
 | REQ-BUD-007 | VERIFIED | evidence/coverage.py; engine._status (creator-question check); ranking/relevance.py | tests/unit/test_evidence.py; tests/regression/test_recall_reg015.py | unit, integration | Independence/freshness not part of coverage score yet. REG-015: creator questions with no passage naming a creator now PARTIAL (heuristic, English only); new test awaits CI |
 | REQ-CON-001 | VERIFIED | contracts/models.py | tests/unit/test_contracts.py | unit | - |
 | REQ-CON-002 | VERIFIED | engine._finalize | tests/integration/test_engine_fixture.py | integration | - |
