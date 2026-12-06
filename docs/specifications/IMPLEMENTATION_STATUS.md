@@ -42,6 +42,15 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
       This is not evidence, and the conditions moved to a separate `live-discovery` job.
     - security (ci 47662764434) **failed**: bandit B110 on a bare `except: pass` in `links.py`.
       Fixed by logging the exception type.
+  - CI on `f442645` (PR #14, after the fix): ci 47663559768, documentation 47663559706,
+    live-integration 47663559712 and benchmarks 47663559754 all succeeded, with 36 checks passing
+    and 2 skipped (bounded external links).
+    - All 18 benchmark reports are VALID_PASS, including fixture `source_discovery` and the live
+      conditions in the separate `live-discovery` job.
+    - Live `quick` primary inclusion: S0 1/6, S1 2/6, S3 1/6, S1+S3 3/6 and S2 (author hints) 5/6.
+      Fact recall is 1.0 everywhere. This is one run, so the gate decision is unchanged.
+    - `ci_runs` now point to these runs. `--promote` moved REQ-DISC-001 and REQ-DISC-002 to
+      VERIFIED, so VERIFIED goes from 116 to 118 of 131 mandatory requirements.
 - Merge of the v0.3 stack (authorized by V04 §1 and §3). Merged in this session through the
   GitHub API as history-preserving merge commits, in dependency order.
   - Before merging, every check was confirmed:

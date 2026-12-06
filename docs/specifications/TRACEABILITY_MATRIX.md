@@ -8,8 +8,8 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | Status | Count |
 |---|---|
-| VERIFIED | 116 |
-| IMPLEMENTED | 5 |
+| VERIFIED | 118 |
+| IMPLEMENTED | 3 |
 | IN_PROGRESS | 9 |
 | NOT_STARTED | 8 |
 | BLOCKED | 1 |
@@ -19,19 +19,19 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | CI job | Passing run |
 |---|---|
-| benchmarks | [47657659594](https://github.com/dlroqa/Super/actions/runs/47657659594) (f108fd8) VALID_PASS (all 12 reports incl. load and telemetry_overhead passed the ADR-0014 gate) |
-| build | [47658205682](https://github.com/dlroqa/Super/actions/runs/47658205682) (2eadf52) |
-| consistency | [47658205663](https://github.com/dlroqa/Super/actions/runs/47658205663) (2eadf52) |
-| container | [47658205682](https://github.com/dlroqa/Super/actions/runs/47658205682) (2eadf52) |
-| host-interop | [47658205682](https://github.com/dlroqa/Super/actions/runs/47658205682) (2eadf52) |
-| integration | [47658205682](https://github.com/dlroqa/Super/actions/runs/47658205682) (2eadf52) |
-| lint | [47658205682](https://github.com/dlroqa/Super/actions/runs/47658205682) (2eadf52) |
-| live-integration | [47652925184](https://github.com/dlroqa/Super/actions/runs/47652925184) (9af91ad) |
-| markdown | [47658205663](https://github.com/dlroqa/Super/actions/runs/47658205663) (2eadf52) |
-| mcp-compliance | [47658205682](https://github.com/dlroqa/Super/actions/runs/47658205682) (2eadf52) |
-| mermaid | [47658205663](https://github.com/dlroqa/Super/actions/runs/47658205663) (2eadf52) |
-| security | [47658205682](https://github.com/dlroqa/Super/actions/runs/47658205682) (2eadf52) |
-| unit | [47658205682](https://github.com/dlroqa/Super/actions/runs/47658205682) (2eadf52) |
+| benchmarks | [47663559754](https://github.com/dlroqa/Super/actions/runs/47663559754) (f442645) VALID_PASS (all 18 reports incl. source_discovery and the 5 live-discovery conditions passed the ADR-0014 gate) |
+| build | [47663559768](https://github.com/dlroqa/Super/actions/runs/47663559768) (f442645) |
+| consistency | [47663559706](https://github.com/dlroqa/Super/actions/runs/47663559706) (f442645) |
+| container | [47663559768](https://github.com/dlroqa/Super/actions/runs/47663559768) (f442645) |
+| host-interop | [47663559768](https://github.com/dlroqa/Super/actions/runs/47663559768) (f442645) |
+| integration | [47663559768](https://github.com/dlroqa/Super/actions/runs/47663559768) (f442645) |
+| lint | [47663559768](https://github.com/dlroqa/Super/actions/runs/47663559768) (f442645) |
+| live-integration | [47663559712](https://github.com/dlroqa/Super/actions/runs/47663559712) (f442645) |
+| markdown | [47663559706](https://github.com/dlroqa/Super/actions/runs/47663559706) (f442645) |
+| mcp-compliance | [47663559768](https://github.com/dlroqa/Super/actions/runs/47663559768) (f442645) |
+| mermaid | [47663559706](https://github.com/dlroqa/Super/actions/runs/47663559706) (f442645) |
+| security | [47663559768](https://github.com/dlroqa/Super/actions/runs/47663559768) (f442645) |
+| unit | [47663559768](https://github.com/dlroqa/Super/actions/runs/47663559768) (f442645) |
 
 ## Matrix
 
@@ -168,8 +168,8 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-EVD-008 | VERIFIED | src/dre/contracts/compact.py | tests/integration/test_compact_representation.py | integration, benchmarks | ADR-0015; dre-compact/1; benchmarks/eval_representation.py measures full vs compact on identical canonical evidence |
 | REQ-EVD-009 | VERIFIED | src/dre/transports/delivery.py; transports/mcp_server.py; transports/rest.py; cli/main.py; config/defaults.yaml | tests/integration/test_compact_representation.py | integration, mcp-compliance | ADR-0015; tool input contract unchanged; compact served only if no larger than the budgeted canonical packet |
 | REQ-EVD-010 | VERIFIED | src/dre/evidence/archive.py; transports/delivery.py | tests/integration/test_compact_representation.py::test_archive_scoped_bounded_and_private | integration | ADR-0015; opt-in local archive (count and age bounds, per-scope hashed directories, 0600 files); never served over a network transport |
-| REQ-DISC-001 | IMPLEMENTED | benchmarks/eval_source_discovery.py; benchmarks/datasets/discovery_v1; benchmarks/run_live_benchmark.py (--condition); benchmarks/validity_spec.json (source_discovery) | tests/unit/test_discovery.py | benchmarks | ADR-0020; VERIFIED needs a benchmarks run whose source_discovery report passes the ADR-0014 gate |
-| REQ-DISC-002 | IMPLEMENTED | src/dre/retrieval/hints.py; src/dre/retrieval/links.py; src/dre/ranking/relevance.py (primary_document_cue); ranking/scoring.py (tiered select_sources); orchestration/engine.py | tests/security/test_source_hints.py; tests/regression/test_discovery_tiers_reg024.py | security, unit | ADR-0020; REG-024; authoritative_discovery off by default |
+| REQ-DISC-001 | VERIFIED | benchmarks/eval_source_discovery.py; benchmarks/datasets/discovery_v1; benchmarks/run_live_benchmark.py (--condition); benchmarks/validity_spec.json (source_discovery) | tests/unit/test_discovery.py | benchmarks | ADR-0020; benchmarks 47663559754: source_discovery and live S0-S3 VALID_PASS |
+| REQ-DISC-002 | VERIFIED | src/dre/retrieval/hints.py; src/dre/retrieval/links.py; src/dre/ranking/relevance.py (primary_document_cue); ranking/scoring.py (tiered select_sources); orchestration/engine.py | tests/security/test_source_hints.py; tests/regression/test_discovery_tiers_reg024.py | security, unit | ADR-0020; REG-024; authoritative_discovery off by default |
 | REQ-DISC-003 | NOT_STARTED | - | - | - | Conditional. ADR-0020: gate not met (quick +0 pp; synthetic, same-author corpus; host hint supply unmeasured); public contract unchanged |
 | REQ-PKG-001 | VERIFIED | pyproject.toml | ci build job | build | - |
 | REQ-PKG-002 | VERIFIED | Dockerfile; compose.yaml | ci container job; tests/live/test_live_compose.py | container, live-integration | Corrected 2026-12-05: was VERIFIED although compose.yaml had never run in CI; image verified by container job, compose by live-integration compose-live job (passed on 882a92d) |

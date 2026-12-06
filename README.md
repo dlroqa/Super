@@ -55,7 +55,7 @@ job passes and the run is recorded in the
 | Per-request CPU budget (cooperative), extraction wait bound, extraction thread cap | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47655545915) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47655546033) on `1706d05` (ADR-0017). Not a hard CPU limit; no memory limit |
 | REST load and reliability test (fixture backend, loopback; REG-021 graceful shutdown) | VERIFIED | [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47656700932) on `a509617`: `load-test` 11/11 checks VALID_PASS; [ci run](https://github.com/dlroqa/Super/actions/runs/47656700966). Bounded workload, not a capacity estimate |
 | Operational metrics (in-process, low-cardinality) and optional OpenTelemetry bridge | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47657659568) (OTel SDK in-memory reader) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47657659594) on `f108fd8`: overhead +0.07 ms p50 per warm request (ADR-0018). No exporter is bundled |
-| Source-discovery benchmark S0–S3 (labelled calibration/held-out corpus; oracle, wrong and malicious hints) | IMPLEMENTED | ADR-0020; fixture [benchmarks run 47662775943](https://github.com/dlroqa/Super/actions/runs/47662775943) on `06d008c` VALID_PASS; live discovery runs INVALID_ENVIRONMENT (provider empty), re-run pending |
+| Source-discovery benchmark S0–S3 (labelled calibration/held-out corpus; oracle, wrong and malicious hints) | VERIFIED | ADR-0020; [benchmarks run 47663559754](https://github.com/dlroqa/Super/actions/runs/47663559754) on `f442645`: fixture `source_discovery` and live S0, S1, S2, S3, S1+S3 all VALID_PASS (measurement, not a gate pass for public hints) |
 | Experimental source hints (engine argument only, not in the tool contract) and authoritative discovery (off by default) | EXPERIMENTAL | ADR-0020: V04 §9 gate **not met**; public contract unchanged |
 | OAuth/OIDC, distributed limits | PLANNED | Phase 6 |
 | Release publishing | BLOCKED | Needs owner-approved LICENSE and authorization |
@@ -541,8 +541,21 @@ What this shows:
 - The V04 §9 gate for a public `source_hints` field is **not met**: there is no gain in `quick`,
   and the corpus is synthetic and small. The tool contract is unchanged.
 - The live benchmark runs the same conditions in `quick` in its own `live-discovery` job (label-gated).
-  The first attempt, inside run 47662775943, was classified INVALID_ENVIRONMENT: SearXNG returned
-  no results for 8/8 objectives in S0, S1, S3 and S1+S3. It is not evidence.
+  The first attempt, inside run 47662775943, was INVALID_ENVIRONMENT (SearXNG returned nothing) and
+  is not evidence. The re-run, [benchmarks run 47663559754](https://github.com/dlroqa/Super/actions/runs/47663559754) on `f442645`, was VALID_PASS for every
+  condition (8 live objectives, 6 with a labelled primary source, `quick`, cold, one run each):
+
+  | Live, `quick` | S0 | S1 | S3 | S1+S3 | S2 (author-written URL hints) |
+  |---|---:|---:|---:|---:|---:|
+  | Primary source in packet | 1/6 | 2/6 | 1/6 | 3/6 | 5/6 |
+  | Primary among candidates | 4/6 | 4/6 | 3/6 | 4/6 | 6/6 |
+  | Required-fact recall | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 |
+  | Pages fetched (total) | 15 | 17 | 17 | 19 | 20 |
+  | Cold p50 (ms) | 832 | 764 | 941 | 658 | 681 |
+
+  One run per condition on live search, so differences of one objective are within run-to-run
+  noise. The live S1 and S2 hints were written by the benchmark author and overlap the labels:
+  they show what a host that already knows the source could gain, not that hosts know it.
 
 Details and limitations are in
 [ADR-0020](docs/decisions/ADR-0020-source-discovery-and-hint-experiment.md).

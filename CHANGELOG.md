@@ -16,6 +16,8 @@ All notable changes. Versions follow semantic versioning once released.
 - Source-discovery benchmark (ADR-0020): labelled corpus `discovery_v1` (24 fictional topics,
   calibration and held-out), conditions S0–S3 with oracle, wrong and malicious hints, validity
   kind `source_discovery`; live `--condition` runs in `quick`.
+  Benchmarks run 47663559754: every fixture and live discovery report VALID_PASS;
+  REQ-DISC-001 and REQ-DISC-002 VERIFIED.
 
 ### Added (experimental, not in the public contract)
 

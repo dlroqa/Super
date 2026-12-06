@@ -159,6 +159,22 @@ been published" marks the fact resolved. It is recorded in KNOWN_LIMITATIONS.
   URLs were still fetched.
 - The conditions now run in their own job, with a fresh runner and SearXNG instance.
 
+**Live attempt 2 ([benchmarks run 47663559754](https://github.com/dlroqa/Super/actions/runs/47663559754) on `f442645`): VALID_PASS for every condition.**
+In `quick`, cold, one run each, on 8 live objectives (6 with a labelled primary source):
+
+| | S0 | S1 | S3 | S1+S3 | S2 |
+|---|---:|---:|---:|---:|---:|
+| Primary source in packet | 1/6 | 2/6 | 1/6 | 3/6 | 5/6 |
+| Primary among candidates | 4/6 | 4/6 | 3/6 | 4/6 | 6/6 |
+| Required-fact recall | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 |
+| Pages fetched | 15 | 17 | 17 | 19 | 20 |
+
+- Unlike the fixture `quick` result, live S1 and S1+S3 include one or two more primary sources.
+  With one run per condition on live search, one objective is within noise.
+- S3 alone does not help live either.
+- The live hints are author-written and overlap the labels, so S1 and S2 measure "the host knew
+  the source". They do not change the gate decision below.
+
 **Methodological limitations:**
 
 - One author wrote both partitions at the same time, knowing the S3 mechanisms.
@@ -194,7 +210,7 @@ The gate is not met, for these reasons:
 
 To revisit:
 
-- live S0–S3 results from CI;
+- live S0–S3 results repeated over several runs (one run exists: run 47663559754);
 - a model-driven check that the host actually supplies useful hints (V04 §30–§31, Bcs);
 - a larger corpus that an independent person writes or captures.
 
