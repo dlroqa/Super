@@ -12,15 +12,6 @@ All notable changes. Versions follow semantic versioning once released.
   vs 2/6).
 - ADR-0016 records a proposed source-hint design. No contract change.
 
-### Fixed
-
-- REG-021: on SIGTERM, `dre serve` and `dre-mcp --transport streamable-http` exited before
-  closing the engine (cache, SQLite, HTTP clients). uvicorn re-raised the captured signal. Both
-  now drain in-flight calls, close the engine and exit 0.
-- REG-020: the v0.3 host-pilot records cited in the docs were git-ignored and missing from the
-  repository. They are now committed, and a regression test checks that cited record directories
-  are tracked.
-
 ### Added
 
 - Bounded load and reliability test (REQ-TST-007).
@@ -53,6 +44,12 @@ All notable changes. Versions follow semantic versioning once released.
 
 ### Fixed
 
+- REG-021: on SIGTERM, `dre serve` and `dre-mcp --transport streamable-http` exited before
+  closing the engine (cache, SQLite, HTTP clients). uvicorn re-raised the captured signal. Both
+  now drain in-flight calls, close the engine and exit 0.
+- REG-020: the v0.3 host-pilot records cited in the docs were git-ignored and missing from the
+  repository. They are now committed, and a regression test checks that cited record directories
+  are tracked.
 - Benchmark integrity (REG-019, ADR-0014): the benchmarks workflow could pass while SearXNG
   returned no results (run 47600079635).
   - Each report now gets a validity outcome (VALID_PASS, VALID_TARGET_MISS, INVALID_ENVIRONMENT,
