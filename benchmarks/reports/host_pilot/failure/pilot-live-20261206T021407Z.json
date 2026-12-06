@@ -1,0 +1,75 @@
+{
+  "kind": "MODEL-DRIVEN PILOT (real Claude Code sessions); small sample, not statistically conclusive",
+  "date": "2026-12-06T02:14:07+00:00",
+  "claude_code_version": "2.1.337 (Claude Code)",
+  "model_requested": "claude-sonnet-5-5",
+  "seed": 20261206,
+  "metric_classes": {
+    "MEASURED": "num_turns, duration_ms, duration_api_ms, input/cache/output tokens, inference_rounds, tool_invocations, mcp_status",
+    "COMPUTED": "total_input_tokens, tool_result_chars, tool_result_tokens_est (bytes/3), answer_correct, citations, numbers grounded",
+    "ESTIMATED": "cost_estimate_usd (Claude Code's API-price estimate; not billing data)",
+    "UNAVAILABLE": "reasoning tokens unless reported; actual billed cost"
+  },
+  "rows": [
+    {
+      "id": "live-python-year",
+      "backend": "searxng",
+      "condition": "B",
+      "model": "claude-sonnet-5-5",
+      "tools_offered": [
+        "mcp__research__dre_web_research"
+      ],
+      "mcp_status": [
+        "connected"
+      ],
+      "num_turns": 3,
+      "duration_ms": 5604,
+      "duration_api_ms": 5106,
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 3477,
+      "cache_read_input_tokens": 11376,
+      "output_tokens": 405,
+      "reasoning_tokens": "UNAVAILABLE",
+      "is_error": false,
+      "stop_reason": "success",
+      "inference_rounds": 3,
+      "tool_invocations": 2,
+      "tool_calls": [
+        "mcp__research__dre_web_research",
+        "mcp__research__dre_web_research"
+      ],
+      "tool_inputs": [
+        {
+          "objective": "Find the year Python programming language was first released (first public release, version 0.9.0, and start of development)",
+          "queries": [
+            "Python programming language first released year",
+            "Python 0.9.0 release 1991 history"
+          ],
+          "mode": "quick"
+        },
+        {
+          "objective": "Find the year Python programming language was first released",
+          "queries": [
+            "Python programming language history first release"
+          ],
+          "mode": "standard"
+        }
+      ],
+      "cost_estimate_usd": 0.0191076,
+      "total_input_tokens": 14859,
+      "tool_result_chars": 1465,
+      "tool_result_tokens_est": 489,
+      "answer_correct": false,
+      "cited_urls": [],
+      "cites_expected_source": false,
+      "citations_grounded": null,
+      "answer_numbers_grounded": null,
+      "dre_backend_ms": 379,
+      "answer": "I can't give you a sourced answer. Both research attempts failed with a `RetryableError`, and neither returned any sources or evidence.\n\nI didn't answer from memory, because you asked for a web-sourced answer with citations. Retrying the search later should work, since the error is marked retryable. I can try again now if you'd like.",
+      "wall_ms": 10360.3,
+      "exit_code": 0,
+      "stderr_tail": "Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer.\n",
+      "order": 0
+    }
+  ]
+}

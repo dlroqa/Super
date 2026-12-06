@@ -1,0 +1,350 @@
+{
+  "kind": "MODEL-DRIVEN PILOT (real Claude Code sessions); small sample, not statistically conclusive",
+  "date": "2026-12-06T02:13:46+00:00",
+  "claude_code_version": "2.1.337 (Claude Code)",
+  "model_requested": "claude-sonnet-5-5",
+  "seed": 20261206,
+  "metric_classes": {
+    "MEASURED": "num_turns, duration_ms, duration_api_ms, input/cache/output tokens, inference_rounds, tool_invocations, mcp_status",
+    "COMPUTED": "total_input_tokens, tool_result_chars, tool_result_tokens_est (bytes/3), answer_correct, citations, numbers grounded",
+    "ESTIMATED": "cost_estimate_usd (Claude Code's API-price estimate; not billing data)",
+    "UNAVAILABLE": "reasoning tokens unless reported; actual billed cost"
+  },
+  "rows": [
+    {
+      "id": "live-mcp-creator",
+      "backend": "searxng",
+      "condition": "B",
+      "model": "claude-sonnet-5-5",
+      "tools_offered": [
+        "mcp__research__dre_web_research"
+      ],
+      "mcp_status": [
+        "connected"
+      ],
+      "num_turns": 2,
+      "duration_ms": 7080,
+      "duration_api_ms": 4763,
+      "input_tokens": 4,
+      "cache_creation_input_tokens": 3784,
+      "cache_read_input_tokens": 6402,
+      "output_tokens": 512,
+      "reasoning_tokens": "UNAVAILABLE",
+      "is_error": false,
+      "stop_reason": "success",
+      "inference_rounds": 2,
+      "tool_invocations": 1,
+      "tool_calls": [
+        "mcp__research__dre_web_research"
+      ],
+      "tool_inputs": [
+        {
+          "objective": "Who created the Model Context Protocol (MCP)? Identify the organization and individual creators, and the announcement date.",
+          "required_facts": [
+            "creator organization",
+            "individual creators/authors",
+            "announcement date"
+          ],
+          "mode": "quick"
+        }
+      ],
+      "cost_estimate_usd": 0.020904199999999998,
+      "total_input_tokens": 10190,
+      "tool_result_chars": 2594,
+      "tool_result_tokens_est": 866,
+      "answer_correct": true,
+      "cited_urls": [
+        "https://latent.space/p/mcp/",
+        "https://youtrust.com/blog/model-context-protocol-mcp"
+      ],
+      "cites_expected_source": false,
+      "citations_grounded": true,
+      "answer_numbers_grounded": true,
+      "dre_backend_ms": 2204,
+      "answer": "**Answer:** Anthropic created the Model Context Protocol (MCP). It published MCP as an open-source project on 25 November 2024. Source: https://youtrust.com/blog/model-context-protocol-mcp\n\n**Supporting evidence:**\n- The same page says Microsoft, Google and other major AI companies have since supported or adopted it (https://youtrust.com/blog/model-context-protocol-mcp).\n- A Latent Space interview titled \"The Creators of Model Context Protocol\" has a host calling 25 November the \"official announcement date\" (https://latent.space/p/mcp/). That supports the date. The excerpt I retrieved doesn't name the individual creators.\n\n**Gaps:**\n- I did not retrieve the names of the individual engineers who built it. The Latent Space page likely names them, but I didn't see that in the excerpt.\n- The main source is a secondary business blog, not Anthropic's own announcement. The research tool's query budget ran out before I could fetch a primary source. I found no conflicting evidence, but the sourcing is thin.",
+      "wall_ms": 11945.7,
+      "exit_code": 0,
+      "stderr_tail": "Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer.\n",
+      "order": 0
+    },
+    {
+      "id": "live-mcp-creator",
+      "backend": "searxng",
+      "condition": "A",
+      "model": "claude-sonnet-5-5",
+      "tools_offered": [
+        "mcp__research__web_fetch",
+        "mcp__research__web_search"
+      ],
+      "mcp_status": [
+        "connected"
+      ],
+      "num_turns": 2,
+      "duration_ms": 4007,
+      "duration_api_ms": 3594,
+      "input_tokens": 4,
+      "cache_creation_input_tokens": 3202,
+      "cache_read_input_tokens": 5032,
+      "output_tokens": 399,
+      "reasoning_tokens": "UNAVAILABLE",
+      "is_error": false,
+      "stop_reason": "success",
+      "inference_rounds": 2,
+      "tool_invocations": 1,
+      "tool_calls": [
+        "mcp__research__web_search"
+      ],
+      "tool_inputs": [
+        {
+          "query": "Who created the Model Context Protocol (MCP)",
+          "count": 5
+        }
+      ],
+      "cost_estimate_usd": 0.0173092,
+      "total_input_tokens": 8238,
+      "tool_result_chars": 1452,
+      "tool_result_tokens_est": 484,
+      "answer_correct": true,
+      "cited_urls": [
+        "https://atlan.com/know/what-is-model-context-protocol/",
+        "https://blog.modelcontextprotocol.io/posts/mcp-turns-two/",
+        "https://www.anthropic.com/news/model-context-protocol"
+      ],
+      "cites_expected_source": true,
+      "citations_grounded": true,
+      "answer_numbers_grounded": true,
+      "dre_backend_ms": null,
+      "answer": "The Model Context Protocol (MCP) was created at Anthropic by David Soria Parra and Justin Spahr-Summers.\n\n- Anthropic's announcement of 25 Nov 2024 says: \"MCP was created at Anthropic by David Soria Parra and Justin Spahr-Summers.\" Source: https://www.anthropic.com/news/model-context-protocol\n- The MCP project's own blog says it began in summer 2024, when David Soria Parra pitched Justin Spahr-Summers on an open protocol for connecting AI applications to tools. Source: https://blog.modelcontextprotocol.io/posts/mcp-turns-two/\n- A third-party guide says Anthropic created MCP as an open standard in November 2024. Source: https://atlan.com/know/what-is-model-context-protocol/\n\nThe sources agree and I found no conflicting evidence. I relied on the search snippets and didn't open the full pages.",
+      "wall_ms": 8742.7,
+      "exit_code": 0,
+      "stderr_tail": "Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer.\n",
+      "order": 1
+    },
+    {
+      "id": "live-http-429",
+      "backend": "searxng",
+      "condition": "A",
+      "model": "claude-sonnet-5-5",
+      "tools_offered": [
+        "mcp__research__web_fetch",
+        "mcp__research__web_search"
+      ],
+      "mcp_status": [
+        "connected"
+      ],
+      "num_turns": 4,
+      "duration_ms": 9176,
+      "duration_api_ms": 8079,
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 5846,
+      "cache_read_input_tokens": 10677,
+      "output_tokens": 931,
+      "reasoning_tokens": "UNAVAILABLE",
+      "is_error": false,
+      "stop_reason": "success",
+      "inference_rounds": 3,
+      "tool_invocations": 3,
+      "tool_calls": [
+        "mcp__research__web_fetch",
+        "mcp__research__web_fetch",
+        "mcp__research__web_fetch"
+      ],
+      "tool_inputs": [
+        {
+          "url": "https://www.rfc-editor.org/rfc/rfc6585#section-4",
+          "max_length": 3000
+        },
+        {
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+          "max_length": 3000
+        },
+        {
+          "url": "https://www.rfc-editor.org/rfc/rfc6585#section-4",
+          "start_index": 3000,
+          "max_length": 3500
+        }
+      ],
+      "cost_estimate_usd": 0.033773700000000004,
+      "total_input_tokens": 16529,
+      "tool_result_chars": 8269,
+      "tool_result_tokens_est": 2757,
+      "answer_correct": true,
+      "cited_urls": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429",
+        "https://www.rfc-editor.org/rfc/rfc6585",
+        "https://www.rfc-editor.org/rfc/rfc6585#section-4"
+      ],
+      "cites_expected_source": true,
+      "citations_grounded": false,
+      "answer_numbers_grounded": true,
+      "dre_backend_ms": null,
+      "answer": "HTTP 429 means \"Too Many Requests\". The client has sent too many requests in a given amount of time, which is known as rate limiting.\n\n- **Definition:** RFC 6585, section 4, says the 429 status code \"indicates that the user has sent too many requests in a given amount of time ('rate limiting').\" (https://www.rfc-editor.org/rfc/rfc6585#section-4)\n- **Response contents:** The response representation SHOULD include details explaining the condition. It MAY include a `Retry-After` header saying how long to wait before trying again. (https://www.rfc-editor.org/rfc/rfc6585#section-4)\n- **How the server counts requests:** The RFC doesn't say how the server identifies the user or counts requests. It can limit per resource, across the whole server, or across a set of servers. It can identify the user by authentication credentials or a cookie. (https://www.rfc-editor.org/rfc/rfc6585#section-4)\n- **Caching:** Responses with 429 MUST NOT be stored by a cache. (https://www.rfc-editor.org/rfc/rfc6585#section-4)\n- **Class:** MDN describes it as a client error response. It says limits are typically based on the client's IP address, but they can also be tied to users or authorized applications. (https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429)\n- **Optional support:** RFC 6585 says these status codes are optional, so servers aren't required to support them. (https://www.rfc-editor.org/rfc/rfc6585)\n\nThe two sources agree, and I found no conflicting evidence.",
+      "wall_ms": 13881.3,
+      "exit_code": 0,
+      "stderr_tail": "Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer.\n",
+      "order": 0
+    },
+    {
+      "id": "live-http-429",
+      "backend": "searxng",
+      "condition": "B",
+      "model": "claude-sonnet-5-5",
+      "tools_offered": [
+        "mcp__research__dre_web_research"
+      ],
+      "mcp_status": [
+        "connected"
+      ],
+      "num_turns": 2,
+      "duration_ms": 5719,
+      "duration_api_ms": 4568,
+      "input_tokens": 4,
+      "cache_creation_input_tokens": 3812,
+      "cache_read_input_tokens": 6401,
+      "output_tokens": 500,
+      "reasoning_tokens": "UNAVAILABLE",
+      "is_error": false,
+      "stop_reason": "success",
+      "inference_rounds": 2,
+      "tool_invocations": 1,
+      "tool_calls": [
+        "mcp__research__dre_web_research"
+      ],
+      "tool_inputs": [
+        {
+          "objective": "Meaning of HTTP status code 429 (Too Many Requests), per RFC 6585 and MDN",
+          "required_facts": [
+            "definition of 429",
+            "Retry-After header usage"
+          ],
+          "mode": "quick"
+        }
+      ],
+      "cost_estimate_usd": 0.0208961,
+      "total_input_tokens": 10217,
+      "tool_result_chars": 2514,
+      "tool_result_tokens_est": 838,
+      "answer_correct": true,
+      "cited_urls": [
+        "https://scrape.do/blog/429-too-many-requests/",
+        "https://www.context.dev/glossary/http-errors/429"
+      ],
+      "cites_expected_source": false,
+      "citations_grounded": true,
+      "answer_numbers_grounded": true,
+      "dre_backend_ms": 1040,
+      "answer": "**HTTP 429 means \"Too Many Requests.\"** The client has sent too many requests in a given amount of time, which is rate limiting.\n\n- Scrape.do says the server returns 429 when you hit a rate limit. It says the code was defined in RFC 6585 in 2012. It also says the server may add a `Retry-After` header telling you how long to wait. (https://scrape.do/blog/429-too-many-requests/)\n- Context.dev gives the same definition and attributes it to RFC 6585. It adds that the response may include `Retry-After` and that caches must not store it. (https://www.context.dev/glossary/http-errors/429)\n\n**Limits of the evidence:**\n- Both sources are secondary blog or glossary pages. The research tool's query budget ran out before it reached the primary sources I'd targeted, RFC 6585 and MDN.\n- The tool marked the definition and `Retry-After` facts as unresolved, so I haven't confirmed them against a primary source.\n- The two sources agree with each other, and I found no conflicting evidence.",
+      "wall_ms": 10482.5,
+      "exit_code": 0,
+      "stderr_tail": "Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer.\n",
+      "order": 1
+    },
+    {
+      "id": "live-python-year",
+      "backend": "searxng",
+      "condition": "A",
+      "model": "claude-sonnet-5-5",
+      "tools_offered": [
+        "mcp__research__web_fetch",
+        "mcp__research__web_search"
+      ],
+      "mcp_status": [
+        "connected"
+      ],
+      "num_turns": 2,
+      "duration_ms": 5800,
+      "duration_api_ms": 5361,
+      "input_tokens": 4,
+      "cache_creation_input_tokens": 3125,
+      "cache_read_input_tokens": 5031,
+      "output_tokens": 345,
+      "reasoning_tokens": "UNAVAILABLE",
+      "is_error": false,
+      "stop_reason": "success",
+      "inference_rounds": 2,
+      "tool_invocations": 1,
+      "tool_calls": [
+        "mcp__research__web_search"
+      ],
+      "tool_inputs": [
+        {
+          "query": "Python programming language first released year history",
+          "count": 5
+        }
+      ],
+      "cost_estimate_usd": 0.0164611,
+      "total_input_tokens": 8160,
+      "tool_result_chars": 1491,
+      "tool_result_tokens_est": 497,
+      "answer_correct": true,
+      "cited_urls": [
+        "http://python-history.blogspot.com/2009/01/brief-timeline-of-python.html",
+        "https://en.wikipedia.org/wiki/History_of_Python",
+        "https://pythoninstitute.org/about-python"
+      ],
+      "cites_expected_source": true,
+      "citations_grounded": true,
+      "answer_numbers_grounded": true,
+      "dre_backend_ms": null,
+      "answer": "Python was first publicly released in **1991**.\n\n- Guido van Rossum's timeline says version 0.9.0 was released to alt.sources on February 20, 1991. It also says implementation started in December 1989, and that there were internal releases at CWI in 1990. Source: http://python-history.blogspot.com/2009/01/brief-timeline-of-python.html\n- The Python Institute says Guido van Rossum first released Python in February 1991. Source: https://pythoninstitute.org/about-python\n- Wikipedia says implementation started in December 1989. Source: https://en.wikipedia.org/wiki/History_of_Python\n\nThe sources don't conflict. The 1989 date is when development started, and the 1990 releases were internal to CWI. I only read the search snippets and didn't open the full pages.",
+      "wall_ms": 10627.5,
+      "exit_code": 0,
+      "stderr_tail": "Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer.\n",
+      "order": 0
+    },
+    {
+      "id": "live-python-year",
+      "backend": "searxng",
+      "condition": "B",
+      "model": "claude-sonnet-5-5",
+      "tools_offered": [
+        "mcp__research__dre_web_research"
+      ],
+      "mcp_status": [
+        "connected"
+      ],
+      "num_turns": 2,
+      "duration_ms": 6037,
+      "duration_api_ms": 4400,
+      "input_tokens": 4,
+      "cache_creation_input_tokens": 3756,
+      "cache_read_input_tokens": 6402,
+      "output_tokens": 440,
+      "reasoning_tokens": "UNAVAILABLE",
+      "is_error": false,
+      "stop_reason": "success",
+      "inference_rounds": 2,
+      "tool_invocations": 1,
+      "tool_calls": [
+        "mcp__research__dre_web_research"
+      ],
+      "tool_inputs": [
+        {
+          "objective": "Year the Python programming language was first released (first public release, version 0.9.0 by Guido van Rossum)",
+          "mode": "quick",
+          "required_facts": [
+            "Year of first release of Python"
+          ]
+        }
+      ],
+      "cost_estimate_usd": 0.020072200000000002,
+      "total_input_tokens": 10162,
+      "tool_result_chars": 2491,
+      "tool_result_tokens_est": 831,
+      "answer_correct": true,
+      "cited_urls": [
+        "https://algomaster.io/learn/python/history-of-python",
+        "https://www.cwi.nl/en/news/25-years-of-python-at-cwi/"
+      ],
+      "cites_expected_source": false,
+      "citations_grounded": true,
+      "answer_numbers_grounded": true,
+      "dre_backend_ms": 1531,
+      "answer": "Python was first released publicly in **1991**.\n\n- Python 0.9.0, the first public release, came out on 20 February 1991. Guido van Rossum designed the language at CWI in Amsterdam starting in December 1989, and a first working draft followed in 1990. Source: https://www.cwi.nl/en/news/25-years-of-python-at-cwi/\n- A second source agrees. It says Guido released Python 0.9.0 publicly in February 1991 on the alt.sources Usenet newsgroup. Source: https://algomaster.io/learn/python/history-of-python\n\nThe sources don't conflict. If you count the start of development instead of the first release, the design began in December 1989 and the first working draft was finished in 1990. The public release was in 1991.\n\nI used only two sources, one of them a tutorial site, because the research tool ran a single quick query. The CWI source is an authoritative primary one.",
+      "wall_ms": 10812.5,
+      "exit_code": 0,
+      "stderr_tail": "Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer.\n",
+      "order": 1
+    }
+  ]
+}

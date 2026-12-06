@@ -1,0 +1,32 @@
+{
+ "reference_time": "2026-01-01T00:00:00Z",
+ "documents": [
+  {
+   "url": "https://devblog.example/lattice-sync-server",
+   "title": "Build a Lattice Sync Protocol server in five minutes",
+   "file": "tutorial.html",
+   "snippet": "After creating the project, add the Lattice Sync Protocol SDK package...",
+   "published_at": null,
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://itguide.example/what-is-lattice-sync-protocol",
+   "title": "What is the Lattice Sync Protocol? An explainer for IT teams",
+   "file": "explainer.html",
+   "snippet": "The Lattice Sync Protocol was created to solve the growing complexity...",
+   "published_at": null,
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://www.northwind.example/news/lattice-sync-protocol",
+   "title": "Introducing the Lattice Sync Protocol",
+   "file": "announcement.html",
+   "snippet": "Today, we are open-sourcing the Lattice Sync Protocol (LSP), a new standard...",
+   "published_at": "2025-11-25T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  }
+ ]
+}

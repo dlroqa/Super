@@ -4,10 +4,12 @@ __pycache__/
 dist/
 build/
 *.egg-info/
-reports/
+/reports/
 reports-reqs.txt
-benchmarks/reports/local/
-benchmarks/reports/ci/
+# Benchmark outputs are CI artifacts; only the local model-driven pilot records are kept,
+# because they cannot be reproduced in CI (docs/benchmarks/HOST_PILOT.md).
+benchmarks/reports/*
+!benchmarks/reports/host_pilot/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/

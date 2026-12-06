@@ -38,13 +38,26 @@ Current as of this branch. Each item links to a requirement ID.
 - **Process-local limits** - concurrency limits, single-flight and circuit breakers are per process.
 - **Telemetry** - stderr logs only; no OpenTelemetry export (REQ-TEL-001).
 - **Benchmarks** - 10-case fixture suite and 8-objective live suite measuring backend behaviour.
-  Baseline A is a scripted *simulation* of a host loop, whose rounds and tokens are computed, not
-  measured from a model. Real-model inference savings, Baseline C and the 850-case suite are NOT
-  MEASURED (REQ-TST-006). Live results are not reproducible: expected-fact recall was 8/8 in one run
-  and 7/8 in the next.
-- **Model-driven MCP hosts unverified** - interoperability is tested with the Python SDK client and the
-  MCP Inspector CLI. Claude Desktop, Claude Code and IDE hosts are PENDING manual verification
-  ([MCP_HOSTS.md](../integration/MCP_HOSTS.md)).
+  Baseline A in CI is a scripted *simulation* of a host loop, whose rounds and tokens are computed,
+  not measured from a model. Real-model inference was measured only in a local 9-objective pilot
+  with Claude Code, one session per condition ([HOST_PILOT.md](../benchmarks/HOST_PILOT.md)). That
+  sample is not statistically conclusive, it does not run in CI, and its cost figure is an estimate,
+  not billing. Baseline C and the 850-case suite are NOT MEASURED (REQ-TST-006). Live results are
+  not reproducible: expected-fact recall was 8/8 in one run and 7/8 in the next.
+- **Evidence packet too large for simple questions** - in the pilot, DRE's tool result (median 1 864
+  estimated tokens) was larger than what the model chose to read with conventional tools (715). That
+  raised cache-creation and output tokens, and the cost estimate, despite fewer rounds. Adaptive
+  sizing is planned for v0.2 (REQ-BUD-006).
+- **Secondary sources on live questions** - in 3 of 3 pilot live objectives, DRE's evidence came from
+  high-ranked blogs rather than the primary source (MDN/RFC, anthropic.com, python.org). The answers
+  were still correct. There is no primary-source signal beyond fusion rank and admin overrides
+  (REQ-RANK-004, REQ-RANK-005).
+- **Creator-question signal is a heuristic** - REG-015 added acronym aliasing and an English-only
+  pattern for "who created/developed/founded" questions. It can miss other phrasings and other
+  languages (REQ-BUD-007).
+- **Model-driven MCP hosts** - Claude Code CLI 2.1.337 worked over stdio in the local pilot (not CI).
+  Interoperability is CI-tested with the Python SDK client and the MCP Inspector CLI. Claude Desktop
+  and IDE hosts are PENDING manual verification ([MCP_HOSTS.md](../integration/MCP_HOSTS.md)).
 - **NAT64 over-blocking** - addresses in `64:ff9b::/96` are treated as non-public even when the embedded
   IPv4 address is public, so IPv6-only networks that rely on DNS64/NAT64 cannot fetch IPv4-only sites
   (conservative SSRF policy, REQ-SEC-001).

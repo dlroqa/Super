@@ -1,0 +1,375 @@
+{
+  "kind": "MODEL-DRIVEN PILOT (real Claude Code sessions); small sample, not statistically conclusive",
+  "date": "2026-12-06T02:08:13+00:00",
+  "claude_code_version": "2.1.337 (Claude Code)",
+  "model_requested": "claude-sonnet-5-5",
+  "seed": 20261206,
+  "metric_classes": {
+    "MEASURED": "num_turns, duration_ms, duration_api_ms, input/cache/output tokens, inference_rounds, tool_invocations, mcp_status",
+    "COMPUTED": "total_input_tokens, tool_result_chars, tool_result_tokens_est (bytes/3), answer_correct, citations, numbers grounded",
+    "ESTIMATED": "cost_estimate_usd (Claude Code's API-price estimate; not billing data)",
+    "UNAVAILABLE": "reasoning tokens unless reported; actual billed cost"
+  },
+  "rows": [
+    {
+      "id": "compat",
+      "backend": "fixture",
+      "condition": "B",
+      "model": "claude-sonnet-5-5",
+      "tools_offered": [
+        "mcp__research__dre_web_research"
+      ],
+      "mcp_status": [
+        "connected"
+      ],
+      "num_turns": 2,
+      "duration_ms": 6785,
+      "duration_api_ms": 6549,
+      "input_tokens": 4,
+      "cache_creation_input_tokens": 5454,
+      "cache_read_input_tokens": 6408,
+      "output_tokens": 537,
+      "reasoning_tokens": "UNAVAILABLE",
+      "is_error": false,
+      "stop_reason": "success",
+      "inference_rounds": 2,
+      "tool_invocations": 1,
+      "tool_calls": [
+        "mcp__research__dre_web_research"
+      ],
+      "tool_inputs": [
+        {
+          "objective": "Does Quillon 4.2 support Python 3.9? Find official docs on supported Python versions for Quillon 4.2.",
+          "queries": [
+            "Quillon 4.2 Python 3.9 support",
+            "Quillon 4.2 supported Python versions",
+            "Quillon 4.2 release notes"
+          ],
+          "required_facts": [
+            "Python versions supported by Quillon 4.2"
+          ]
+        }
+      ],
+      "cost_estimate_usd": 0.0278348,
+      "total_input_tokens": 11866,
+      "tool_result_chars": 5938,
+      "tool_result_tokens_est": 1980,
+      "answer_correct": true,
+      "cited_urls": [
+        "https://docs.quillon.example/releases/4.2",
+        "https://security.quillon.example/advisories/QSA-2025-03"
+      ],
+      "cites_expected_source": true,
+      "citations_grounded": true,
+      "answer_numbers_grounded": true,
+      "dre_backend_ms": 129,
+      "answer": "**No. Quillon 4.2 does not support Python 3.9.**\n\n- The Quillon 4.2 release notes say: \"Quillon 4.2 does not support Python 3.9. The minimum supported version is Python 3.10, and Python 3.13 is supported for the first time.\" (https://docs.quillon.example/releases/4.2)\n- The same release notes give the release date as 3 June 2025 (https://docs.quillon.example/releases/4.2).\n\n**Caveats**\n- This rests on one official source, the release notes. Nothing I found conflicts with it.\n- Two other sources, a mirror and another page, could not be retrieved, so I couldn't cross-check against them.\n- A syndicated copy of the release notes exists, but it only repeats the same text.\n- I didn't check whether a later patch release, such as 4.2.1, changed the Python support. The security advisory only says 4.2.1 fixes a path traversal issue (https://security.quillon.example/advisories/QSA-2025-03).",
+      "wall_ms": 8424.7,
+      "exit_code": 0,
+      "stderr_tail": "",
+      "order": 0
+    },
+    {
+      "id": "compat",
+      "backend": "fixture",
+      "condition": "A",
+      "model": "claude-sonnet-5-5",
+      "tools_offered": [
+        "mcp__research__web_fetch",
+        "mcp__research__web_search"
+      ],
+      "mcp_status": [
+        "connected"
+      ],
+      "num_turns": 4,
+      "duration_ms": 4652,
+      "duration_api_ms": 4421,
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 4301,
+      "cache_read_input_tokens": 10260,
+      "output_tokens": 378,
+      "reasoning_tokens": "UNAVAILABLE",
+      "is_error": false,
+      "stop_reason": "success",
+      "inference_rounds": 3,
+      "tool_invocations": 3,
+      "tool_calls": [
+        "mcp__research__web_search",
+        "mcp__research__web_search",
+        "mcp__research__web_fetch"
+      ],
+      "tool_inputs": [
+        {
+          "query": "Quillon 4.2 Python 3.9 support"
+        },
+        {
+          "query": "Quillon 4.2 release notes supported Python versions"
+        },
+        {
+          "url": "https://docs.quillon.example/releases/4.2"
+        }
+      ],
+      "cost_estimate_usd": 0.022022,
+      "total_input_tokens": 14567,
+      "tool_result_chars": 3565,
+      "tool_result_tokens_est": 1189,
+      "answer_correct": true,
+      "cited_urls": [
+        "https://docs.quillon.example/releases/4.2"
+      ],
+      "cites_expected_source": true,
+      "citations_grounded": true,
+      "answer_numbers_grounded": true,
+      "dre_backend_ms": null,
+      "answer": "**No. Quillon 4.2 does not support Python 3.9.**\n\nThe official Quillon 4.2 release notes say: \"Quillon 4.2 does not support Python 3.9. The minimum supported version is Python 3.10, and Python 3.13 is supported for the first time.\" (https://docs.quillon.example/releases/4.2)\n\nI found no conflicting sources. I read only this one page in full. The other search results were snippets that didn't mention Python versions. The evidence comes from a single source, but it is the official documentation.",
+      "wall_ms": 6342.6,
+      "exit_code": 0,
+      "stderr_tail": "",
+      "order": 1
+    },
+    {
+      "id": "price",
+      "backend": "fixture",
+      "condition": "A",
+      "model": "claude-sonnet-5-5",
+      "tools_offered": [
+        "mcp__research__web_fetch",
+        "mcp__research__web_search"
+      ],
+      "mcp_status": [
+        "connected"
+      ],
+      "num_turns": 3,
+      "duration_ms": 4749,
+      "duration_api_ms": 4513,
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 3511,
+      "cache_read_input_tokens": 9612,
+      "output_tokens": 373,
+      "reasoning_tokens": "UNAVAILABLE",
+      "is_error": false,
+      "stop_reason": "success",
+      "inference_rounds": 3,
+      "tool_invocations": 2,
+      "tool_calls": [
+        "mcp__research__web_search",
+        "mcp__research__web_fetch"
+      ],
+      "tool_inputs": [
+        {
+          "query": "Brindle 2.0 pricing per month"
+        },
+        {
+          "url": "https://brindle.example/pricing"
+        }
+      ],
+      "cost_estimate_usd": 0.0187472,
+      "total_input_tokens": 13129,
+      "tool_result_chars": 2004,
+      "tool_result_tokens_est": 668,
+      "answer_correct": true,
+      "cited_urls": [
+        "https://brindle.example/pricing"
+      ],
+      "cites_expected_source": true,
+      "citations_grounded": true,
+      "answer_numbers_grounded": true,
+      "dre_backend_ms": null,
+      "answer": "Brindle 2.0's Team plan costs **$49 per month** and includes up to 25 users. Source: https://brindle.example/pricing\n\n- The Enterprise plan is priced per seat and requires an annual contract. The page gives no figure for it. Source: https://brindle.example/pricing\n- There is no free tier. A 14-day trial is available without a credit card. Source: https://brindle.example/pricing\n\nThe only source I found is the vendor's own pricing page, so I couldn't cross-check it against anything independent. I found no conflicting figures. The page doesn't say whether $49 is the price when billed monthly or a rate that depends on annual billing. It also doesn't give a date for the page.",
+      "wall_ms": 6384.9,
+      "exit_code": 0,
+      "stderr_tail": "",
+      "order": 0
+    },
+    {
+      "id": "price",
+      "backend": "fixture",
+      "condition": "B",
+      "model": "claude-sonnet-5-5",
+      "tools_offered": [
+        "mcp__research__dre_web_research"
+      ],
+      "mcp_status": [
+        "connected"
+      ],
+      "num_turns": 2,
+      "duration_ms": 3946,
+      "duration_api_ms": 3706,
+      "input_tokens": 4,
+      "cache_creation_input_tokens": 4009,
+      "cache_read_input_tokens": 6408,
+      "output_tokens": 385,
+      "reasoning_tokens": "UNAVAILABLE",
+      "is_error": false,
+      "stop_reason": "success",
+      "inference_rounds": 2,
+      "tool_invocations": 1,
+      "tool_calls": [
+        "mcp__research__dre_web_research"
+      ],
+      "tool_inputs": [
+        {
+          "objective": "Find the monthly price/cost of \"Brindle 2.0\" (pricing plans)",
+          "queries": [
+            "Brindle 2.0 pricing per month",
+            "Brindle 2.0 cost"
+          ],
+          "required_facts": [
+            "Monthly price of Brindle 2.0"
+          ]
+        }
+      ],
+      "cost_estimate_usd": 0.0205348,
+      "total_input_tokens": 10421,
+      "tool_result_chars": 2676,
+      "tool_result_tokens_est": 892,
+      "answer_correct": true,
+      "cited_urls": [
+        "https://brindle.example/pricing"
+      ],
+      "cites_expected_source": true,
+      "citations_grounded": true,
+      "answer_numbers_grounded": true,
+      "dre_backend_ms": 135,
+      "answer": "Brindle 2.0's Team plan costs **$49 per month** and includes up to 25 users (https://brindle.example/pricing).\n\n- The Enterprise plan is priced per seat and needs an annual contract. The source gives no figure for it (https://brindle.example/pricing).\n- There is no free tier. A 14-day trial is available without a credit card (https://brindle.example/pricing).\n\nOnly one source, the vendor's own pricing page, covers pricing, and I found no conflicting figures. The page has no publish date, so I can't say how current it is. The other source I retrieved was a 2025 performance benchmark, which says nothing about cost.",
+      "wall_ms": 5696.2,
+      "exit_code": 0,
+      "stderr_tail": "",
+      "order": 1
+    },
+    {
+      "id": "unanswerable",
+      "backend": "fixture",
+      "condition": "A",
+      "model": "claude-sonnet-5-5",
+      "tools_offered": [
+        "mcp__research__web_fetch",
+        "mcp__research__web_search"
+      ],
+      "mcp_status": [
+        "connected"
+      ],
+      "num_turns": 5,
+      "duration_ms": 6882,
+      "duration_api_ms": 6636,
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 5027,
+      "cache_read_input_tokens": 15426,
+      "output_tokens": 536,
+      "reasoning_tokens": "UNAVAILABLE",
+      "is_error": false,
+      "stop_reason": "success",
+      "inference_rounds": 4,
+      "tool_invocations": 4,
+      "tool_calls": [
+        "mcp__research__web_search",
+        "mcp__research__web_search",
+        "mcp__research__web_search",
+        "mcp__research__web_fetch"
+      ],
+      "tool_inputs": [
+        {
+          "query": "Quillon developer acquired 2024"
+        },
+        {
+          "query": "Quillon company acquisition acquires maker of Quillon"
+        },
+        {
+          "query": "Quillon about company developer history"
+        },
+        {
+          "url": "https://docs.quillon.example/releases/4.2"
+        }
+      ],
+      "cost_estimate_usd": 0.0270266,
+      "total_input_tokens": 20461,
+      "tool_result_chars": 4985,
+      "tool_result_tokens_est": 1662,
+      "answer_correct": true,
+      "cited_urls": [
+        "https://docs.quillon.example/releases/4.2"
+      ],
+      "cites_expected_source": null,
+      "citations_grounded": true,
+      "answer_numbers_grounded": false,
+      "dre_backend_ms": null,
+      "answer": "I couldn't find the answer. The sources I found don't say who develops Quillon or whether anyone acquired that developer in 2024.\n\n- Three searches returned only release notes, a security advisory, tips pages and a benchmark. None of them mentions an acquisition.\n- I opened the Quillon 4.2 release notes (https://docs.quillon.example/releases/4.2). They cover the release date, memory use, Python compatibility and file-size limits. They don't name the developer or mention a 2024 acquisition.\n- I didn't open the other results. Their snippets looked unrelated to ownership.\n\nI can try other searches if you give me more detail, such as the developer's name or what kind of product Quillon is. I'd rather not guess a company.",
+      "wall_ms": 8591.6,
+      "exit_code": 0,
+      "stderr_tail": "",
+      "order": 0
+    },
+    {
+      "id": "unanswerable",
+      "backend": "fixture",
+      "condition": "B",
+      "model": "claude-sonnet-5-5",
+      "tools_offered": [
+        "mcp__research__dre_web_research"
+      ],
+      "mcp_status": [
+        "connected"
+      ],
+      "num_turns": 3,
+      "duration_ms": 7669,
+      "duration_api_ms": 7390,
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 8850,
+      "cache_read_input_tokens": 14033,
+      "output_tokens": 815,
+      "reasoning_tokens": "UNAVAILABLE",
+      "is_error": false,
+      "stop_reason": "success",
+      "inference_rounds": 3,
+      "tool_invocations": 2,
+      "tool_calls": [
+        "mcp__research__dre_web_research",
+        "mcp__research__dre_web_research"
+      ],
+      "tool_inputs": [
+        {
+          "objective": "Which company acquired the developer of Quillon in 2024? Identify what Quillon is, its developer, and the acquirer.",
+          "queries": [
+            "Quillon developer acquired 2024",
+            "Quillon app acquisition",
+            "Quillon acquired by"
+          ],
+          "required_facts": [
+            "What Quillon is",
+            "Developer of Quillon",
+            "Acquirer in 2024"
+          ]
+        },
+        {
+          "objective": "Find who develops Quillon (search/indexing software, quillon.toml) and whether the developer company was acquired in 2024, and by whom.",
+          "queries": [
+            "Quillon software company acquired 2024",
+            "Quillon indexing tool maker acquisition announcement",
+            "Quillon about company developer"
+          ],
+          "mode": "standard"
+        }
+      ],
+      "cost_estimate_usd": 0.0449653,
+      "total_input_tokens": 22889,
+      "tool_result_chars": 12871,
+      "tool_result_tokens_est": 4291,
+      "answer_correct": true,
+      "cited_urls": [
+        "https://docs.quillon.example/releases/4.1",
+        "https://news-aggregator.example/tech/quillon-4-2-is-out?utm_source=feed",
+        "https://security.quillon.example/advisories/QSA-2025-03",
+        "https://tips.example/quillon-tips"
+      ],
+      "cites_expected_source": null,
+      "citations_grounded": true,
+      "answer_numbers_grounded": true,
+      "dre_backend_ms": 167,
+      "answer": "**The evidence is insufficient. I couldn't find which company acquired Quillon's developer in 2024.**\n\nI ran two research passes. Neither returned anything about an acquisition, and neither named the developer.\n\nWhat the sources do show:\n- Quillon is an indexing tool that is configured through a `quillon.toml` file (https://tips.example/quillon-tips).\n- It had versions 4.1 (January 2025) and 4.2 (June 2025) (https://docs.quillon.example/releases/4.1, https://news-aggregator.example/tech/quillon-4-2-is-out?utm_source=feed).\n- A security fix shipped in 4.2.1 (https://security.quillon.example/advisories/QSA-2025-03).\n\nTwo limits on the search:\n- Two pages, a \"broken\" page and a slow mirror, couldn't be retrieved. Both appeared only as snippets with no real content.\n- The fetch budget ran out, so some pages were never read.\n\nI'd try checking Quillon's official site or \"About\" page for the developer, then searching news or press releases for that company's 2024 acquisition. I didn't want to guess, so I haven't named a company.",
+      "wall_ms": 9409.2,
+      "exit_code": 0,
+      "stderr_tail": "",
+      "order": 1
+    }
+  ]
+}

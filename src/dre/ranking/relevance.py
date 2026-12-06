@@ -1,0 +1,102 @@
+"""Deterministic relevance signals beyond bag-of-words BM25 (REG-015).
+
+* **Acronym aliases.** An objective naming a multi-word proper phrase ("Model Context Protocol")
+  and a page using its initialism ("MCP") match only on the shared phrase words, so the sentence
+  that answers the question ("MCP was created at Anthropic by ...") can lose to passages that
+  merely repeat the phrase. The initialism is added as a query term *only when a fetched page
+  actually uses it* (upper case, as a word), and an acronym in the objective is expanded with
+  its definition when a page defines it ("Long Form (LF)").
+* **Creator questions.** For "who created / developed / founded ... X" objectives a passage
+  that states a creation relation with a named entity ("created at Anthropic by ...",
+  "Anthropic introduced ...") gets an answer-type signal. When no selected passage states one,
+  the engine discloses it instead of reporting COMPLETE.
+
+No model, no external data; generic patterns only (nothing benchmark- or entity-specific).
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable
+
+from dre.query.planner import content_terms
+
+_VERB = (
+    r"(?:created|invented|developed|founded|co-founded|designed|built|authored|written|wrote|"
+    r"launched|introduced|started|originated|conceived|pioneered|open-sourced|released|announced)"
+)
+_CREATOR_Q = re.compile(
+    r"^\s*(?:who|which\s+(?:company|organi[sz]ation|team|person|people|group|lab|firm|vendor))\b"
+    r"[^?]*\b(?:creat|invent|develop|found|design|buil|author|wr[io]t|launch|introduc|start|"
+    r"originat|conceiv|pioneer|made|make)",
+    re.IGNORECASE,
+)
+_NAME = r"[A-Z][\w&.-]*[A-Za-z0-9](?:\s+[A-Z][\w&.-]*[A-Za-z0-9]){0,3}"
+_PASSIVE = re.compile(rf"\b{_VERB}\b[^.;:\n]{{0,40}}?\b(?:by|at)\s+(?:the\s+)?({_NAME})")
+_ACTIVE = re.compile(rf"\b({_NAME})\s+(?:has\s+|have\s+|had\s+|first\s+|originally\s+)?{_VERB}\b")
+_NOT_NAMES = frozenset(
+    "the this that these those it its we our they their he she his her you your i a an after "
+    "today now then when once in on at for by with from as if since while".split()
+)
+_QUESTION_WORDS = frozenset(
+    "who what when where which why how does do did is are was were can could should compare "
+    "explain describe list find tell give".split()
+)
+_DEFINITION = re.compile(r"\b((?:[A-Z][a-z]+[ -]){1,5}[A-Z][a-z]+)\s+\(([A-Z]{2,7})\)")
+
+
+def is_creator_question(objective: str) -> bool:
+    return bool(_CREATOR_Q.search(objective))
+
+
+def _initials(words: list[str]) -> str:
+    return "".join(w[0] for w in words).upper()
+
+
+def phrase_acronyms(objective: str) -> set[str]:
+    """Initialisms of multi-word capitalised phrases in the objective ("Model Context Protocol")."""
+    out: set[str] = set()
+    words = re.findall(r"[A-Za-z][A-Za-z-]*", objective)
+    run: list[str] = []
+    for i, w in enumerate([*words, "x"]):
+        if w[0].isupper() and not (i == 0 and w.casefold() in _QUESTION_WORDS):
+            run.append(w)
+            continue
+        if len(run) >= 2:
+            out.add(_initials(run))
+        run = []
+    return {a for a in out if 2 <= len(a) <= 7}
+
+
+def alias_terms(objective: str, texts: Iterable[str]) -> list[str]:
+    """Extra query terms: initialisms that pages really use, and definitions of acronyms."""
+    texts = list(texts)
+    extra: list[str] = []
+    for acr in sorted(phrase_acronyms(objective)):
+        pat = re.compile(rf"\b{acr}\b")
+        if any(pat.search(t) for t in texts):
+            extra.append(acr.casefold())
+    for acr in sorted(set(re.findall(r"\b[A-Z]{2,7}\b", objective))):
+        for t in texts:
+            for long_form, short in _DEFINITION.findall(t):
+                if short == acr and _initials(re.split(r"[ -]", long_form)) == acr:
+                    extra.extend(content_terms(long_form))
+                    break
+            else:
+                continue
+            break
+    return list(dict.fromkeys(extra))
+
+
+def states_creator(passage: str, objective: str) -> bool:
+    """Does the passage state who created something, naming an entity not in the question?"""
+    asked = {w.casefold() for w in re.findall(r"[A-Za-z][\w-]*", objective)}
+    for m in [*_PASSIVE.finditer(passage), *_ACTIVE.finditer(passage)]:
+        name = m.group(1)
+        first = name.split()[0].casefold()
+        if first in _NOT_NAMES:
+            continue
+        if all(part.casefold() in asked for part in name.split()):
+            continue  # the subject itself ("Model Context Protocol introduced ...")
+        return True
+    return False

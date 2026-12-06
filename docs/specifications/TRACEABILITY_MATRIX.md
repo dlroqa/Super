@@ -119,8 +119,8 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-RANK-001 | VERIFIED | ranking/scoring.py | tests/unit/test_ranking.py | unit | - |
 | REQ-RANK-002 | VERIFIED | ranking/ | tests/unit/test_ranking.py | unit | - |
 | REQ-RANK-003 | VERIFIED | config/ranking.yaml; scoring.effective_weights | tests/unit/test_ranking.py | unit | - |
-| REQ-RANK-004 | VERIFIED | engine._deduplicate_evidence; evidence/dedup.py (origin_order; conflicting) | tests/regression/test_regressions.py; tests/regression/test_integrity_audit.py (REG-004 | integration, unit | Audit found timestamp-only origin choice and merged contradictions (fixed); conflicts now kept and flagged |
-| REQ-RANK-005 | NOT_STARTED | - | - | - | Requires labelled benchmark data (Phase 5) |
+| REQ-RANK-004 | VERIFIED | engine._deduplicate_evidence; evidence/dedup.py (origin_order; conflicting) | tests/regression/test_regressions.py; tests/regression/test_integrity_audit.py (REG-004 | integration, unit | Audit found timestamp-only origin choice and merged contradictions (fixed); conflicts now kept and flagged. Verified scope is dedup origin and contradiction handling; the 2026-12-06 host pilot showed live evidence from secondary blogs ranked high by search (primary-source signal is v0.2 work, see REQ-RANK-005) |
+| REQ-RANK-005 | NOT_STARTED | - | - | - | Requires labelled benchmark data with separate calibration and held-out sets; started in v0.2 |
 | REQ-RANK-006 | NOT_STARTED | - | - | - | - |
 | REQ-EXT-001 | VERIFIED | engine._extract_evidence | tests/integration/test_engine_fixture.py | integration | - |
 | REQ-EXT-002 | VERIFIED | retrieval/http.py; evidence/extraction.py | tests/unit/test_evidence.py | unit | - |
@@ -141,7 +141,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-BUD-004 | NOT_STARTED | - | - | - | No paid providers yet; CPU/memory limits are Phase 6 |
 | REQ-BUD-005 | VERIFIED | engine._allocate | tests/integration/test_engine_fixture.py | integration | - |
 | REQ-BUD-006 | VERIFIED | engine._retrieve | tests/integration/test_engine_fixture.py | integration | - |
-| REQ-BUD-007 | VERIFIED | evidence/coverage.py | tests/unit/test_evidence.py | unit | Independence/freshness not part of coverage score yet |
+| REQ-BUD-007 | VERIFIED | evidence/coverage.py; engine._status (creator-question check); ranking/relevance.py | tests/unit/test_evidence.py; tests/regression/test_recall_reg015.py | unit, integration | Independence/freshness not part of coverage score yet. REG-015: creator questions with no passage naming a creator now PARTIAL (heuristic, English only); new test awaits CI |
 | REQ-CON-001 | VERIFIED | contracts/models.py | tests/unit/test_contracts.py | unit | - |
 | REQ-CON-002 | VERIFIED | engine._finalize | tests/integration/test_engine_fixture.py | integration | - |
 | REQ-SEC-001 | VERIFIED | security/ssrf.py | tests/security/test_ssrf.py; tests/regression/test_integrity_audit.py (REG-009) | security, unit | fec0::/10 |
@@ -162,7 +162,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-TST-003 | VERIFIED | tests/regression (REG-001..011) | tests/regression | integration | - |
 | REQ-TST-004 | VERIFIED | ci.yml unit matrix | - | unit | - |
 | REQ-TST-005 | VERIFIED | benchmarks/run_benchmarks.py; benchmarks/run_live_benchmark.py | - | benchmarks | Label-gated pre-merge run (ADR-0007) |
-| REQ-TST-006 | IN_PROGRESS | benchmarks/run_benchmarks.py (CPU | tests/integration/test_baseline_simulation.py | benchmarks, integration | CPU/memory measured for Baseline B; Baseline A as a labelled simulation (computed tokens, no model inference); real-model Baseline A, Baseline C and 850-case suite NOT STARTED |
+| REQ-TST-006 | IN_PROGRESS | benchmarks/run_benchmarks.py (CPU | tests/integration/test_baseline_simulation.py | benchmarks, integration | CPU/memory measured for Baseline B; Baseline A as a labelled simulation (computed tokens, no model inference); real-model Baseline A run as a local 9-objective pilot with Claude Code (docs/benchmarks/HOST_PILOT.md, benchmarks/host_pilot; not CI, cannot run in CI without paid inference); Baseline C and 850-case suite NOT STARTED |
 | REQ-TST-007 | IN_PROGRESS | tests/load | tests/load | integration | Small concurrency test only |
 | REQ-PKG-001 | VERIFIED | pyproject.toml | ci build job | build | - |
 | REQ-PKG-002 | VERIFIED | Dockerfile; compose.yaml | ci container job; tests/live/test_live_compose.py | container, live-integration | Corrected 2026-12-05: was VERIFIED although compose.yaml had never run in CI; image verified by container job, compose by live-integration compose-live job (passed on 882a92d) |
