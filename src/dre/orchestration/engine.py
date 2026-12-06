@@ -336,7 +336,9 @@ class ResearchEngine:
                 authority_overrides=rk.authority_overrides,
                 k1=rk.bm25.k1,
                 b=rk.bm25.b,
+                primary_source_signal=rk.primary_source_signal,
             )
+            run.diag["primary_candidates"] = sum(c.primary for c in run.ranked)
             sm.to(State.SELECT_SOURCES)
             sm.to(State.PROGRESSIVE_EXTRACTION)
             pool_before = len(run.pool)
@@ -487,7 +489,13 @@ class ResearchEngine:
             need = lim.target_sources_max - have
             if need <= 0:
                 break
-            batch = select_sources(run.ranked, limit=need, per_domain=per_domain, exclude=run.attempted)
+            batch = select_sources(
+                run.ranked,
+                limit=need,
+                per_domain=per_domain,
+                exclude=run.attempted,
+                reserve_primary=self.settings.ranking.primary_source_signal,
+            )
             if not batch:
                 break
             await self._fetch_batch(run, batch)
@@ -526,6 +534,7 @@ class ResearchEngine:
                     docs[c.canonical_url] = _Doc(c, self._doc_from_cache(c.url, entry.value), from_cache=True)
                 continue
             pending.append((c, key, entry))
+        retry_kind: dict[str, str] = {}
         for attempt in range(sch.retries + 1):  # bounded attempt phases
             if not pending:
                 break
@@ -533,6 +542,12 @@ class ResearchEngine:
             for item in pending:  # rank order
                 if run.budget.try_reserve("page_fetches"):
                     reserved.append(item)
+                elif attempt > 0:
+                    # REG-018: a transient failure whose retry finds no budget is final; cache
+                    # it, or the warm repeat would fetch the page the cold request gave up on
+                    c, key, _ = item
+                    kind = retry_kind.get(c.canonical_url, "timeout")
+                    await self._cache_failure(run, c, key, kind, attempt, None)
                 else:
                     run.note("Page fetch budget exhausted; remaining sources were not fetched.")
             retry: dict[str, tuple[Candidate, str, CacheEntry | None]] = {}
@@ -555,8 +570,9 @@ class ResearchEngine:
                     raise
                 if isinstance(outcome, _Doc):
                     docs[c.canonical_url] = outcome
-                elif outcome == "retry":
+                elif isinstance(outcome, str) and outcome.startswith("retry:"):
                     retry_out[c.canonical_url] = item
+                    retry_kind[c.canonical_url] = outcome.split(":", 1)[1]
 
             async with anyio.create_task_group() as tg:
                 for item in reserved:
@@ -576,7 +592,7 @@ class ResearchEngine:
         final_attempt: bool,
         attempts: int = 1,
     ) -> _Doc | str | None:
-        """One already-reserved fetch attempt. Returns a document, "retry", or None."""
+        """One already-reserved fetch attempt. Returns a document, "retry:<kind>", or None."""
         s = self.settings
         sch = s.defaults.scheduling
         etag = entry.etag if entry is not None and not entry.negative else None
@@ -593,7 +609,7 @@ class ResearchEngine:
         except (FetchError, TimeoutError) as exc:
             kind = exc.kind if isinstance(exc, FetchError) else "timeout"
             if kind in ("timeout", "network") and not final_attempt:
-                return "retry"
+                return f"retry:{kind}"
             status = exc.status if isinstance(exc, FetchError) else None
             await self._cache_failure(run, c, key, kind, attempts, status)
             return None
@@ -873,6 +889,17 @@ class ResearchEngine:
                 continue
             taken[best.key] = taken.get(best.key, 0) + 1
             ordered.append(best)
+        # primary-source preference: the best passage of the subject's own source (fetched,
+        # lexically relevant) is placed right after the top passage, so a page that does not
+        # repeat the question's words is not crowded out by pages that do. Reorders only.
+        primary_keys = {c.canonical_url for c in run.ranked if c.primary}
+        if primary_keys and len(ordered) > 2:
+            first = next(
+                (i for i, e in enumerate(ordered) if e.key in primary_keys and not e.snippet_only), None
+            )
+            if first is not None and first > 1:
+                ordered.insert(1, ordered.pop(first))
+                run.diag["primary_passage_promoted"] = 1
         sizing_cfg = self.settings.defaults.adaptive_sizing
         if sizing_cfg.enabled and ordered:
             sized = sizing.select(
@@ -885,6 +912,8 @@ class ResearchEngine:
             )
             ordered = [ordered[i] for i in sized.kept]
             run.diag["omitted_low_gain"] = sized.omitted
+            for why, n in sized.reasons.items():
+                run.diag[f"sizing_kept_{why}"] = n
             if sized.omitted:
                 run.note(
                     f"{sized.omitted} weakly relevant passage(s) omitted: each added no new required "

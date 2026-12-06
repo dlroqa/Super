@@ -14,3 +14,7 @@ bm25:
   b: 0.75
 # Administrator-curated authority hints (0..1). Domain popularity is NOT authority.
 authority_overrides: {}
+# Primary-source signal: a candidate whose domain is named after the objective's subject
+# (python.org for "Python") gets full authority instead of its search-rank authority.
+# Generic (no domain list); overrides above still win.
+primary_source_signal: true

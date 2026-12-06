@@ -109,7 +109,7 @@ flowchart LR
 |---|---|---|
 | Query planning | Host LLM writes queries, one tool call each | Host states objective once; DRE normalizes, deduplicates, expands within budget |
 | Search + fetch | Several tool calls, raw pages enter context | Parallel, bounded, cached; raw pages never enter context |
-| Selection | Host reads and filters in context | BM25 + fusion + diversity + coverage, deterministic |
+| Selection | Host reads and filters in context | BM25 + fusion + primary-source preference + diversity + coverage, deterministic |
 | Context cost | Grows with every page | Whole result capped at `max_evidence_tokens` |
 | Provenance | Ad hoc | Every passage has a source id, URL, content hash |
 
@@ -276,7 +276,10 @@ A passage below 0.3 of the top score enters the packet only if it does one of th
 - adds a required fact, a query term or a source still needed for the profile's source target;
 - conflicts with kept evidence (contradictions are always kept).
 
-Omissions are counted in `limitations`. Use a deeper `mode` for more evidence. Operators can turn
+Omissions are counted in `limitations`. Sources on the subject's own domain (python.org for
+"Python") are preferred: they get full authority, a reserved fetch slot and an early passage
+position. Contradicting secondary claims are kept
+([ADR-0013](docs/decisions/ADR-0013-primary-source-preference.md)). Use a deeper `mode` for more evidence. Operators can turn
 sizing off with `defaults.adaptive_sizing.enabled: false` in `config/defaults.yaml`. Concurrency: 4 searches, 6 fetches, 2 per domain; timeouts: search 4 s, fetch 5 s;
 1 retry (charged to the budget).
 

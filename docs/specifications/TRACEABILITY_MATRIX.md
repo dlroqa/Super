@@ -10,8 +10,8 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 |---|---|
 | VERIFIED | 110 |
 | IMPLEMENTED | 3 |
-| IN_PROGRESS | 8 |
-| NOT_STARTED | 10 |
+| IN_PROGRESS | 9 |
+| NOT_STARTED | 9 |
 | BLOCKED | 1 |
 | DEFERRED_WITH_APPROVAL | 0 |
 
@@ -111,7 +111,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-PRV-008 | VERIFIED | SearxngProvider (engines metadata); docs | tests/integration/test_searxng_provider.py | integration | - |
 | REQ-CACHE-001 | VERIFIED | src/dre/cache/store.py | tests/unit/test_cache.py | unit | - |
 | REQ-CACHE-002 | VERIFIED | cache/store.py search_key | tests/unit/test_cache.py | unit | - |
-| REQ-CACHE-003 | VERIFIED | cache/store.py; engine._fetch_batch/_cache_failure | tests/unit/test_cache.py; tests/regression/test_warm_cache.py (REG-014) | unit, integration | Failure-specific negative TTLs and warm replay cost (ADR-0009) |
+| REQ-CACHE-003 | VERIFIED | cache/store.py; engine._fetch_batch/_cache_failure | tests/unit/test_cache.py; tests/regression/test_warm_cache.py (REG-014 | unit, integration | Failure-specific negative TTLs and warm replay cost (ADR-0009). REG-018 (unretried transient failure not cached) fixed 2026-12-06, test awaits CI |
 | REQ-CACHE-004 | VERIFIED | retrieval/http.py; engine._get_document | tests/security/test_ssrf.py::test_conditional_request_headers_and_304 | security | - |
 | REQ-CACHE-005 | VERIFIED | cache/store.py (stored_at); cache/freshness.py; engine._age_ok | tests/unit/test_cache.py; tests/regression/test_integrity_audit.py (REG-008); tests/live/test_live_searxng.py::test_live_cache_cold_warm_and_freshness | unit, integration, live-integration | Audit found no read-time age check (REG-008, fixed) |
 | REQ-CACHE-006 | VERIFIED | src/dre/cache/freshness.py; config/cache.yaml | tests/unit/test_freshness.py; tests/regression/test_integrity_audit.py | unit | Heuristic classifier (URL shape |
@@ -119,8 +119,8 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-RANK-001 | VERIFIED | ranking/scoring.py | tests/unit/test_ranking.py | unit | - |
 | REQ-RANK-002 | VERIFIED | ranking/ | tests/unit/test_ranking.py | unit | - |
 | REQ-RANK-003 | VERIFIED | config/ranking.yaml; scoring.effective_weights | tests/unit/test_ranking.py | unit | - |
-| REQ-RANK-004 | VERIFIED | engine._deduplicate_evidence; evidence/dedup.py (origin_order; conflicting) | tests/regression/test_regressions.py; tests/regression/test_integrity_audit.py (REG-004 | integration, unit | Audit found timestamp-only origin choice and merged contradictions (fixed); conflicts now kept and flagged. Verified scope is dedup origin and contradiction handling; the 2026-12-06 host pilot showed live evidence from secondary blogs ranked high by search (primary-source signal is v0.2 work, see REQ-RANK-005) |
-| REQ-RANK-005 | NOT_STARTED | - | - | - | Requires labelled benchmark data with separate calibration and held-out sets; started in v0.2 |
+| REQ-RANK-004 | VERIFIED | engine._deduplicate_evidence; evidence/dedup.py (origin_order; conflicting) | tests/regression/test_regressions.py; tests/regression/test_integrity_audit.py (REG-004 | integration, unit | Audit found timestamp-only origin choice and merged contradictions (fixed); conflicts now kept and flagged. Verified scope is dedup origin and contradiction handling; the 2026-12-06 host pilot showed live evidence from secondary blogs ranked high by search. Subject-domain primary-source signal added (ADR-0013, REG-016: tests/regression/test_primary_source_reg016.py), awaiting CI |
+| REQ-RANK-005 | IN_PROGRESS | benchmarks/eval_adaptive_sizing.py (calibration fixture_v1 vs held-out pilot requests and REG-015); run_live_benchmark.py (primary_source_in_packet | tests/integration/test_adaptive_sizing.py | integration | Started 2026-12-06: sizing floors chosen on a calibration set and checked on held-out sets; RRF/lexical/authority/freshness/coverage weights not yet calibrated (needs a larger labelled set) |
 | REQ-RANK-006 | NOT_STARTED | - | - | - | - |
 | REQ-EXT-001 | VERIFIED | engine._extract_evidence | tests/integration/test_engine_fixture.py | integration | - |
 | REQ-EXT-002 | VERIFIED | retrieval/http.py; evidence/extraction.py | tests/unit/test_evidence.py | unit | - |

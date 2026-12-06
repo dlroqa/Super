@@ -24,6 +24,7 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import anyio
 
@@ -52,10 +53,42 @@ WORKLOAD: list[tuple[str, list[str]]] = [
 ]
 
 
+# Evaluation labels only (never read by the engine): domains a careful reader would treat as a
+# primary source for the question, for the "primary source in packet" metric. None = no label.
+PRIMARY_LABELS: dict[str, list[str] | None] = {
+    "What does HTTP status code 429 mean?": [
+        "developer.mozilla.org",
+        "rfc-editor.org",
+        "datatracker.ietf.org",
+        "ietf.org",
+        "httpwg.org",
+    ],
+    "Who created the Model Context Protocol?": ["anthropic.com", "modelcontextprotocol.io"],
+    "What is the boiling point of water at sea level in Celsius?": None,
+    "What port does HTTPS use by default?": [
+        "rfc-editor.org",
+        "datatracker.ietf.org",
+        "ietf.org",
+        "iana.org",
+    ],
+    "What is the chemical symbol for gold?": None,
+    "In what year was the Python programming language first released?": ["python.org"],
+    "What does the acronym SSRF stand for in web security?": ["owasp.org", "cwe.mitre.org"],
+    "What is the speed of light in vacuum in metres per second?": ["bipm.org", "nist.gov"],
+}
+
+
+def _on(host: str, domains: list[str]) -> bool:
+    host = host.casefold()
+    return any(host == d or host.endswith("." + d) for d in domains)
+
+
 WARM_DIAG = ("negative_cache_hits", "fetch_failed_", "fetches_cut_by_deadline")
 
 
-async def run(warm_reps: int, mode: str, replay: bool = True, sizing: bool = True) -> dict[str, Any]:
+async def run(
+    warm_reps: int, mode: str, replay: bool = True, sizing: bool = True, primary: bool = True
+) -> dict[str, Any]:
     # replay=False reproduces the pre-ADR-0009 warm behaviour for an A/B comparison in one job;
     # sizing=False the pre-ADR-0012 packing (fill the allowance)
     sizing_cfg = load_settings(REPO / "config").defaults.adaptive_sizing.model_dump()
@@ -64,6 +97,7 @@ async def run(warm_reps: int, mode: str, replay: bool = True, sizing: bool = Tru
         cache__enabled=True,
         cache__replay_cached_attempt_cost=replay,
         defaults__adaptive_sizing={**sizing_cfg, "enabled": sizing},
+        ranking__primary_source_signal=primary,
     )
     rows: list[dict[str, Any]] = []
     with tempfile.TemporaryDirectory() as tmp:
@@ -122,6 +156,27 @@ async def run(warm_reps: int, mode: str, replay: bool = True, sizing: bool = Tru
                         else None
                     ),
                     "expected_fact_found": any(x in passages for x in expected),
+                    "source_domains": [urlsplit(s.url).hostname or "" for s in cold.sources],
+                    "evidence_scores": [e.relevance_score for e in cold.evidence],
+                    # where the answer sits: relevance of passages containing an expected string
+                    "answer_scores": [
+                        e.relevance_score
+                        for e in cold.evidence
+                        if any(x in e.passage.casefold() for x in expected)
+                    ],
+                    "selection_diagnostics": {
+                        k: v
+                        for k, v in diag.items()
+                        if k.startswith(("sizing_kept_", "omitted_", "primary_"))
+                    },
+                    "primary_source_in_packet": (
+                        None
+                        if not PRIMARY_LABELS.get(objective)
+                        else any(
+                            _on(urlsplit(s.url).hostname or "", PRIMARY_LABELS[objective] or [])
+                            for s in cold.sources
+                        )
+                    ),
                 }
             )
         await engine.aclose()
@@ -134,6 +189,7 @@ async def run(warm_reps: int, mode: str, replay: bool = True, sizing: bool = Tru
         if r["evidence_tokens_tiktoken"] and r["evidence_tokens_tiktoken"]["o200k_base"]
     ]
     reductions = [r["evidence_text_reduction"] for r in rows if r["evidence_text_reduction"] is not None]
+    labelled = [r for r in rows if r["primary_source_in_packet"] is not None]
     return {
         "benchmark": "live_v1",
         "baseline": "B (deterministic DRE, live SearXNG + live web)",
@@ -144,6 +200,7 @@ async def run(warm_reps: int, mode: str, replay: bool = True, sizing: bool = Tru
         "mode": mode,
         "replay_cached_attempt_cost": replay,
         "adaptive_sizing": sizing,
+        "primary_source_signal": primary,
         "runner": {
             "platform": platform.platform(),
             "python": sys.version.split()[0],
@@ -174,6 +231,9 @@ async def run(warm_reps: int, mode: str, replay: bool = True, sizing: bool = Tru
             "token_estimate_over_o200k_mean": round(statistics.mean(calib), 3) if calib else "NOT MEASURED",
             "mean_evidence_text_reduction": round(statistics.mean(reductions), 4) if reductions else None,
             "expected_fact_recall": round(sum(r["expected_fact_found"] for r in rows) / len(rows), 3),
+            "primary_source_in_packet": (
+                f"{sum(bool(r['primary_source_in_packet']) for r in labelled)}/{len(labelled)}"
+            ),
         },
         "not_measured": [
             "Baseline A (host-controlled agentic loop) and host inference rounds/tokens/cost",
@@ -195,7 +255,8 @@ def to_markdown(rep: dict[str, Any]) -> str:
         f"- Commit: `{rep['commit']}`  ",
         f"- Config fingerprint: `{rep['config_fingerprint']}`; mode `{rep['mode']}`; "
         f"replay_cached_attempt_cost `{rep['replay_cached_attempt_cost']}`; "
-        f"adaptive_sizing `{rep.get('adaptive_sizing', True)}`  ",
+        f"adaptive_sizing `{rep.get('adaptive_sizing', True)}`; "
+        f"primary_source_signal `{rep.get('primary_source_signal', True)}`  ",
         f"- Runner: {rep['runner']['platform']}, Python {rep['runner']['python']}, "
         f"{rep['runner']['cpus']} CPUs  ",
         f"- Baseline: {rep['baseline']}. Live web: not reproducible; describes this run only.",
@@ -215,10 +276,20 @@ def main() -> None:
     ap.add_argument("--out", default="benchmarks/reports/live")
     ap.add_argument("--no-replay", action="store_true", help="disable cached-attempt replay (ADR-0009)")
     ap.add_argument("--no-adaptive-sizing", action="store_true", help="fill the allowance (pre-ADR-0012)")
+    ap.add_argument(
+        "--no-primary-signal", action="store_true", help="search-rank authority only (pre-ADR-0013)"
+    )
     args = ap.parse_args()
     if not os.environ.get("DRE_SEARXNG_URL"):
         raise SystemExit("DRE_SEARXNG_URL is required")
-    rep = anyio.run(run, args.warm, args.mode, not args.no_replay, not args.no_adaptive_sizing)
+    rep = anyio.run(
+        run,
+        args.warm,
+        args.mode,
+        not args.no_replay,
+        not args.no_adaptive_sizing,
+        not args.no_primary_signal,
+    )
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "report.json").write_text(json.dumps(rep, indent=2))

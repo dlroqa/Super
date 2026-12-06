@@ -72,3 +72,25 @@ This ADR corrects it.
 
 On fixtures, 0 of 10 warm repeats fetch, against 6 of 10 before (REG-014 tests). Live figures
 come from live pages and vary between runs.
+
+## Evaluation of bounded recovery for incomplete cold results (2026-12-06)
+
+The v0.2 directive (section 10) asked for an evaluation of four mechanisms. Their status:
+
+| Mechanism | Status | Evidence |
+|---|---|---|
+| Failure-specific expiration | Implemented (this ADR) | Transient failures (`timeout`, `network`, `http_429`, `http_5xx`) expire after 30–60 s; permanent ones after 10–30 min. Each is capped by the request's max age. Tests `test_reg014_failure_specific_ttls` and `test_reg014_request_max_age_bounds_cached_failures` |
+| Partial-result recovery | Implemented (this ADR) | After a cached failure expires, a warm repeat retries that source instead of replaying the failure (`test_reg014_expired_failure_is_retried`). Deadline-cut fetches are never cached (`test_reg014_deadline_cut_fetches_are_not_cached`), so a cold result cut by its deadline recovers on the next request |
+| Selective revalidation | Implemented (Phase 3) | Conditional requests (`ETag` / `Last-Modified`) on stale documents, and content-class TTLs (`config/cache.yaml`) |
+| Explicit refresh | Not implemented | A host can lower the accepted age with `freshness` (for example `day`), but there is no "bypass cache" input. Adding one changes the tool contract, so it needs its own ADR and a compatibility analysis. Proposed for a later version |
+
+Warm latency stays under the 500 ms target in every recorded run since this ADR:
+
+- [47598848429](https://github.com/dlroqa/Super/actions/runs/47598848429): p50 229.6 ms, p95 247.4 ms;
+- [47599575639](https://github.com/dlroqa/Super/actions/runs/47599575639): p50 211.0 ms, p95 243.6 ms.
+
+No further mechanism was added. The one incomplete live result in those runs was "What port does
+HTTPS use by default?" (PARTIAL, run 47599575639). It came from fresh cold failures: 3 HTTP errors
+and 2 pages without extractable text. Warm repeats replay it until those failures expire (`http_4xx`
+600 s, `no_extractable_text` 1 800 s). A shorter TTL for these kinds would mostly retry pages that
+fail the same way.

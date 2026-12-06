@@ -103,11 +103,16 @@ jobs:
         env:
           DRE_SEARXNG_URL: http://127.0.0.1:8888
         run: uv run python benchmarks/run_live_benchmark.py --warm 0 --no-adaptive-sizing --out benchmarks/reports/live/no-sizing
+      - name: A/B variant without the primary-source signal (pre-ADR-0013 ranking), cold only
+        env:
+          DRE_SEARXNG_URL: http://127.0.0.1:8888
+        run: uv run python benchmarks/run_live_benchmark.py --warm 0 --no-primary-signal --out benchmarks/reports/live/no-primary
       - run: |
           cat benchmarks/reports/live/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/live/no-replay/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/live/baseline/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/live/no-sizing/report.md >> "$GITHUB_STEP_SUMMARY"
+          cat benchmarks/reports/live/no-primary/report.md >> "$GITHUB_STEP_SUMMARY"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: live-benchmark-report, path: benchmarks/reports/live/, retention-days: 90 }
