@@ -39,9 +39,13 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   - Optional `dre.telemetry.otel` bridge (`DRE_OTEL=1`) to the OpenTelemetry API, which is
     already a dependency through `mcp`. No exporter is bundled. It is tested with the SDK
     `InMemoryMetricReader` (`opentelemetry-sdk` added to the dev group only).
-  - Overhead (local, provisional; CI pending): +0.2 ms p50 per warm request with metrics on,
-    +0.7 ms with the OTel SDK attached, against a 13.7 ms baseline. The validity kind
-    `telemetry_overhead` runs in the fixture-benchmark job.
+  - CI on `f108fd8` (PR #11), all passed: ci 47657659568 (the OTel SDK test ran on Linux and
+    macOS, with no skips there), documentation 47657659669, benchmarks 47657659594 (all 12
+    reports VALID_PASS).
+  - Overhead in CI (`telemetry_overhead`, 200 warm fixture requests per configuration): warm p50
+    7.71 ms with metrics off; +0.073 ms with metrics on; +0.419 ms with the OTel SDK attached.
+    32.2 records per request at 1.18 µs each (6.39 µs with the SDK).
+  - REQ-TEL-001 promoted to VERIFIED.
 - Load testing (`feature/v03-load-testing`, stacked on CPU budget, REQ-TST-007, V03 §22):
   - `benchmarks/run_load_test.py` starts the real REST server (`dre serve`) as a subprocess on
     loopback with the fixture backend. No public service is contacted.

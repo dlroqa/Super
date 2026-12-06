@@ -48,7 +48,7 @@ job passes and the run is recorded in the
 | Per-client tokens, rate limits, quotas, audit log (process-local; not OAuth) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47567391892): `security` (REST and MCP HTTP end to end); Compose with shared token in [live run](https://github.com/dlroqa/Super/actions/runs/47567403669) |
 | Per-request CPU budget (cooperative), extraction wait bound, extraction thread cap | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47655545915) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47655546033) on `1706d05` (ADR-0017). Not a hard CPU limit; no memory limit |
 | REST load and reliability test (fixture backend, loopback; REG-021 graceful shutdown) | VERIFIED | [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47656700932) on `a509617`: `load-test` 11/11 checks VALID_PASS; [ci run](https://github.com/dlroqa/Super/actions/runs/47656700966). Bounded workload, not a capacity estimate |
-| Operational metrics (in-process, low-cardinality) and optional OpenTelemetry bridge | IMPLEMENTED | ADR-0018; CI evidence pending. No exporter is bundled; the operator configures one |
+| Operational metrics (in-process, low-cardinality) and optional OpenTelemetry bridge | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47657659568) (OTel SDK in-memory reader) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47657659594) on `f108fd8`: overhead +0.07 ms p50 per warm request (ADR-0018). No exporter is bundled |
 | OAuth/OIDC, distributed limits | PLANNED | Phase 6 |
 | Release publishing | BLOCKED | Needs owner-approved LICENSE and authorization |
 <!-- STATUS-TABLE:END -->
@@ -366,7 +366,7 @@ Identical concurrent work is coalesced.
   sends nothing itself: install and configure an OpenTelemetry SDK and exporter, for example
   OTLP to a local collector. Without one, the bridge is a no-op.
 - There is no `/metrics` endpoint and there are no traces.
-- Overhead is measured in CI by `benchmarks/eval_telemetry_overhead.py`.
+- Overhead, measured by `benchmarks/eval_telemetry_overhead.py` in CI on `f108fd8` ([benchmarks run](https://github.com/dlroqa/Super/actions/runs/47657659594)): +0.07 ms p50 per warm request with metrics on, +0.42 ms with an OpenTelemetry SDK attached, against 7.7 ms.
 
 ## Security
 

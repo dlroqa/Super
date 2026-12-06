@@ -86,6 +86,10 @@ Local diagnostic run (4 CPUs, Python 3.14; the CI figures are authoritative):
 | metrics on (default) | +0.2 ms | about 31 records per request, 2.2 µs per record |
 | metrics + OpenTelemetry SDK (in-memory reader) | +0.7 ms | 10 µs per record |
 
+CI run 47657659594 on `f108fd8` (GitHub-hosted, 4 CPUs, Python 3.13): warm p50 7.71 ms with
+metrics off; +0.073 ms with metrics on; +0.419 ms with the SDK attached. 32.2 records per
+request at 1.18 µs each (6.39 µs with the SDK). VALID_PASS against the targets.
+
 At a few hundred records per second, memory is bounded by the number of distinct label sets,
 which is small by construction (fixed label names, closed value sets).
 
