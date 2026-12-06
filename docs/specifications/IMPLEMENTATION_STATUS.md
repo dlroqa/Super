@@ -17,6 +17,28 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     (concurrency). They did not fail.
   - `8ffe542` passed (ci 47650698392, documentation 47650698281).
   - Merged v0.2 `main` at `e977c54` is the comparison baseline for v0.3.
+- Load testing (`feature/v03-load-testing`, stacked on CPU budget, REQ-TST-007, V03 §22):
+  - `benchmarks/run_load_test.py` starts the real REST server (`dre serve`) as a subprocess on
+    loopback with the fixture backend. No public service is contacted.
+  - It runs 11 checks: authentication, cache-scope isolation, throughput without errors, memory
+    rounds, per-client concurrency, disconnect releasing its slot, rate limit, daily quota,
+    graceful shutdown with calls in flight, global admission cap, no server tracebacks.
+  - It reports throughput, latency percentiles, error rate, and server CPU and RSS.
+  - New validity kind `load`: one case per check, so a missing or failed check fails the gate.
+  - New label-gated `load-test` job in `benchmarks.yml`.
+  - In-process tests (`tests/load/test_reliability.py`): single-flight, two engines on one SQLite
+    file, concurrent provider failures, cleanup after mass cancellation.
+  - Defect found: **REG-021**. `dre serve` and `dre-mcp --transport streamable-http` died from
+    SIGTERM before closing the engine, because uvicorn re-raises the captured signal. Fixed by
+    `serve_http`; a regression test covers both transports.
+  - CI on `a509617` (PR #10), all passed: ci 47656700966 (REG-021 on Linux and macOS; skipped on
+    Windows), documentation 47656700913, benchmarks 47656700932 (all 11 reports
+    VALID_PASS).
+  - Load test in CI (4 CPUs, Python 3.13): 11/11 checks. 160 calls, 0 errors, 86.1 rps, p50
+    49 ms, p95 241 ms, p99 284 ms; server CPU 1.9 s; RSS 77.0 -> 79.2 MB over 160 cold calls
+    (+1.7 MB). Shutdown: 8/8 in-flight calls completed, exit 0 after 316 ms. Admission cap 2:
+    2 accepted, 10 refused "server busy", no 5xx. These describe this workload only.
+  - REQ-TST-007 promoted to VERIFIED.
 - CPU budget (`feature/v03-cpu-budget`, stacked on evaluation quality, ADR-0017, REQ-BUD-004 CPU
   part):
   - `cpu_ms` per profile. CPU time is measured per thread (`time.thread_time`) in extraction

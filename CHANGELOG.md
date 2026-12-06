@@ -14,6 +14,10 @@ All notable changes. Versions follow semantic versioning once released.
 
 ### Added
 
+- Bounded load and reliability test (REQ-TST-007).
+  - `benchmarks/run_load_test.py`: REST, fixture backend, loopback.
+  - Validity kind `load`, and a label-gated `load-test` job.
+  - `tests/load/test_reliability.py`.
 - Per-request CPU budget (ADR-0017, REQ-BUD-004 CPU part).
   - `cpu_ms` per profile; CPU time is measured per thread for extraction and processing stages.
   - It is cooperative: once spent, no new fetch or extraction starts. It is not a hard limit.
@@ -40,6 +44,9 @@ All notable changes. Versions follow semantic versioning once released.
 
 ### Fixed
 
+- REG-021: on SIGTERM, `dre serve` and `dre-mcp --transport streamable-http` exited before
+  closing the engine (cache, SQLite, HTTP clients). uvicorn re-raised the captured signal. Both
+  now drain in-flight calls, close the engine and exit 0.
 - REG-020: the v0.3 host-pilot records cited in the docs were git-ignored and missing from the
   repository. They are now committed, and a regression test checks that cited record directories
   are tracked.

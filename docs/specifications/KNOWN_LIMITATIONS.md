@@ -120,6 +120,11 @@ Current as of this branch. Each item links to a requirement ID.
   result therefore stays the same on warm repeats until its cached failures expire (30 s to 1 h, and
   sooner when the request's max age is shorter). Set `cache.replay_cached_attempt_cost: false` to let
   warm requests try further sources instead (REQ-CACHE-003).
+- **Load testing is bounded**: `benchmarks/run_load_test.py` runs about 400 calls against one
+  local server with the fixture backend on one runner. Its throughput and latency describe that
+  workload only. They are not a production capacity estimate, and say nothing about live search
+  or fetch latency. Rate limits, quotas and concurrency limits are process-local: they are
+  tested for one process, and multi-process or multi-host deployments are not covered.
 - **CPU budget is cooperative, not hard** ([ADR-0017](../decisions/ADR-0017-cpu-time-budget.md)).
   Per-request CPU time is measured per thread (`time.thread_time`) and limited by `cpu_ms` per
   profile. Once the budget is spent, no new fetch or extraction starts. But a running parse cannot

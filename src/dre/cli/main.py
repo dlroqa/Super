@@ -124,10 +124,8 @@ def _cmd_research(args: argparse.Namespace) -> int:
 
 
 def _cmd_serve(args: argparse.Namespace) -> int:
-    import uvicorn
-
     from dre.transports.access import ClientRegistry, Limits, configure_audit
-    from dre.transports.http_security import check_bind
+    from dre.transports.http_security import check_bind, serve_http
     from dre.transports.rest import build_rest_app
 
     settings = load_settings()
@@ -147,8 +145,7 @@ def _cmd_serve(args: argparse.Namespace) -> int:
 
     async def run() -> None:
         try:
-            config = uvicorn.Config(app, host=args.host, port=args.port, log_level="warning", lifespan="off")
-            await uvicorn.Server(config).serve()
+            await serve_http(app, host=args.host, port=args.port, lifespan="off")
         finally:
             with anyio.CancelScope(shield=True):
                 await engine.aclose()

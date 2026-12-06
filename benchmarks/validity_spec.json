@@ -1,5 +1,5 @@
 {
-  "_comment": "Benchmark validity rules (ADR-0014). Targets are provisional engineering targets, not achieved claims; a miss yields VALID_TARGET_MISS, never a hidden result. Objective lists must equal the benchmark workloads (tests/regression/test_benchmark_validity_reg019.py checks this). Validity definition v2 (2026-12-06) adds the representation kinds and requires the B-dre-compact baseline variant; v1 classifications of older runs are recorded in ADR-0014.",
+  "_comment": "Benchmark validity rules (ADR-0014). Targets are provisional engineering targets, not achieved claims; a miss yields VALID_TARGET_MISS, never a hidden result. Objective lists must equal the benchmark workloads (tests/regression/test_benchmark_validity_reg019.py checks this). Validity definition v2 (2026-12-06) adds the representation kinds (and, later the same day, the load kind: one case per reliability check) and requires the B-dre-compact baseline variant; v1 classifications of older runs are recorded in ADR-0014.",
   "live": {
     "required_keys": [
       "benchmark",
@@ -227,6 +227,49 @@
       "summary.encode_share_of_backend_p50": [
         "<=",
         0.01
+      ]
+    }
+  },
+  "load": {
+    "required_keys": [
+      "benchmark",
+      "commit",
+      "summary",
+      "cases"
+    ],
+    "numeric_keys": [
+      "summary.throughput_rps",
+      "summary.p95_ms",
+      "summary.error_rate"
+    ],
+    "search_backed": false,
+    "objectives": [
+      "auth_refused",
+      "isolation_scoped_search_cache",
+      "throughput_no_errors",
+      "memory_rounds_ok",
+      "per_client_concurrency_enforced",
+      "disconnect_releases_slot",
+      "rate_limit_enforced",
+      "quota_enforced",
+      "shutdown_graceful",
+      "global_cap_enforced",
+      "no_server_tracebacks"
+    ],
+    "min_cases": 11,
+    "min_valid_cases": 11,
+    "targets": {
+      "summary.error_rate": [
+        "<=",
+        0
+      ],
+      "summary.memory_growth_mb": [
+        "<=",
+        50
+      ],
+      "summary.p95_ms": [
+        "<=",
+        1000
       ]
     }
   }

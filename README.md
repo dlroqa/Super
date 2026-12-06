@@ -46,6 +46,7 @@ job passes and the run is recorded in the
 | v0.2 (merged, `e977c54`): adaptive evidence sizing, primary-source signal, access-control review fixes, REG-015–REG-018 | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47600513509) on `8469cf6`; live and benchmarks in [run](https://github.com/dlroqa/Super/actions/runs/47600433340) and [run](https://github.com/dlroqa/Super/actions/runs/47600433361) on `a7a0e0b` |
 | Model-driven host: Claude Code CLI over stdio | IMPLEMENTED | Local owner-authorized pilot only, not CI ([HOST_PILOT.md](docs/benchmarks/HOST_PILOT.md)); other hosts PENDING |
 | Per-client tokens, rate limits, quotas, audit log (process-local; not OAuth) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47567391892): `security` (REST and MCP HTTP end to end); Compose with shared token in [live run](https://github.com/dlroqa/Super/actions/runs/47567403669) |
+| REST load and reliability test (fixture backend, loopback; REG-021 graceful shutdown) | VERIFIED | [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47656700932) on `a509617`: `load-test` 11/11 checks VALID_PASS; [ci run](https://github.com/dlroqa/Super/actions/runs/47656700966). Bounded workload, not a capacity estimate |
 | OAuth/OIDC, distributed limits, OpenTelemetry | PLANNED | Phase 6 |
 | Release publishing | BLOCKED | Needs owner-approved LICENSE and authorization |
 <!-- STATUS-TABLE:END -->
@@ -514,13 +515,37 @@ cost, so **no saving over conventional research is shown**. Two sessions with a 
 call, caused by secondary-source evidence, outweighed the encoding gain. Primary-source discovery
 remains the main gap (REQ-RANK-005).
 
+### Load and reliability test (REST, fixture backend)
+
+`benchmarks/run_load_test.py` starts the real REST server on loopback with the fixture backend
+and authenticated test clients. Their tokens are random per run and never written to the report.
+It runs 11 checks:
+
+- authentication;
+- per-client cache-scope isolation;
+- per-client concurrency, rate limit and daily quota;
+- global admission cap;
+- release of the slot when a client disconnects;
+- graceful shutdown with calls in flight;
+- memory growth over rounds of cold calls;
+- throughput, latency, error rate, CPU and RSS under 8 concurrent workers.
+
+It runs in the label-gated `load-test` job of the `benchmarks` workflow. A missing or failed
+check fails the validity gate. It is a bounded workload on one runner, **not a production
+capacity estimate**.
+
+CI run on `a509617` (4 CPUs): 11/11 checks passed, 160 calls, 0 errors, 86 rps, p50 49 ms, p95 241 ms ([benchmarks run](https://github.com/dlroqa/Super/actions/runs/47656700932)).
+
+- Memory: +1.7 MB RSS over 160 cold calls.
+- Shutdown: 8/8 in-flight calls completed, exit 0.
+
 ## GitHub Actions
 
 | Workflow | Trigger | Jobs |
 |---|---|---|
 | `ci` | push, PR | format/lint/types; unit (Linux py3.11–3.13, macOS, Windows); integration; mcp-compliance; host-interop (MCP Inspector CLI); security (pip-audit, bandit, tests); build (wheel/sdist + clean install smoke); container (build + smoke) |
 | `documentation` | push, PR, weekly | markdown lint, offline links, Mermaid render, contract/status consistency, README examples; external links weekly |
-| `benchmarks` | manual; PR label `run-benchmarks` (same-repo PRs only) | fixture benchmark + live SearXNG benchmark report artifacts; SearXNG probe and validity gate (ADR-0014): the job fails unless every report is VALID_PASS or VALID_TARGET_MISS |
+| `benchmarks` | manual; PR label `run-benchmarks` (same-repo PRs only) | fixture benchmark, live SearXNG benchmark and REST load test (fixture backend) report artifacts; SearXNG probe and validity gate (ADR-0014): the job fails unless every report is VALID_PASS or VALID_TARGET_MISS |
 | `live-integration` | manual; PR label `run-live` (same-repo PRs only) | private SearXNG container: search, grounded evidence, deadlines, cache freshness, serialized size, MCP over HTTP incl. cancellation, provider outage/recovery; `docker compose` stack with bearer auth |
 | `release` | tag / manual | build artifacts + checksums (no publishing) |
 

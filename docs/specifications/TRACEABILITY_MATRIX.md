@@ -8,9 +8,9 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | Status | Count |
 |---|---|
-| VERIFIED | 114 |
+| VERIFIED | 115 |
 | IMPLEMENTED | 3 |
-| IN_PROGRESS | 10 |
+| IN_PROGRESS | 9 |
 | NOT_STARTED | 8 |
 | BLOCKED | 1 |
 | DEFERRED_WITH_APPROVAL | 0 |
@@ -19,19 +19,19 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | CI job | Passing run |
 |---|---|
-| benchmarks | [47655546033](https://github.com/dlroqa/Super/actions/runs/47655546033) (1706d05) VALID_PASS (all 10 reports passed the ADR-0014 v2 gate; default cpu_ms budgets never reached, live cold CPU max 769 ms) |
-| build | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
-| consistency | [47655545940](https://github.com/dlroqa/Super/actions/runs/47655545940) (1706d05) |
-| container | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
-| host-interop | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
-| integration | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
-| lint | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
+| benchmarks | [47656700932](https://github.com/dlroqa/Super/actions/runs/47656700932) (a509617) VALID_PASS (all 11 reports incl. load 11/11 checks passed the ADR-0014 gate) |
+| build | [47656700966](https://github.com/dlroqa/Super/actions/runs/47656700966) (a509617) |
+| consistency | [47656700913](https://github.com/dlroqa/Super/actions/runs/47656700913) (a509617) |
+| container | [47656700966](https://github.com/dlroqa/Super/actions/runs/47656700966) (a509617) |
+| host-interop | [47656700966](https://github.com/dlroqa/Super/actions/runs/47656700966) (a509617) |
+| integration | [47656700966](https://github.com/dlroqa/Super/actions/runs/47656700966) (a509617) |
+| lint | [47656700966](https://github.com/dlroqa/Super/actions/runs/47656700966) (a509617) |
 | live-integration | [47652925184](https://github.com/dlroqa/Super/actions/runs/47652925184) (9af91ad) |
-| markdown | [47655545940](https://github.com/dlroqa/Super/actions/runs/47655545940) (1706d05) |
-| mcp-compliance | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
-| mermaid | [47655545940](https://github.com/dlroqa/Super/actions/runs/47655545940) (1706d05) |
-| security | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
-| unit | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
+| markdown | [47656700913](https://github.com/dlroqa/Super/actions/runs/47656700913) (a509617) |
+| mcp-compliance | [47656700966](https://github.com/dlroqa/Super/actions/runs/47656700966) (a509617) |
+| mermaid | [47656700913](https://github.com/dlroqa/Super/actions/runs/47656700913) (a509617) |
+| security | [47656700966](https://github.com/dlroqa/Super/actions/runs/47656700966) (a509617) |
+| unit | [47656700966](https://github.com/dlroqa/Super/actions/runs/47656700966) (a509617) |
 
 ## Matrix
 
@@ -155,7 +155,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-SEC-009 | IN_PROGRESS | REST concurrency cap; transports/access.py (per-client token bucket | tests/security; tests/security/test_access_control.py | security | Per-client limits are process-local (ADR-0010). 2026-12-06 review: keyed audit fingerprint, auth-failure audit sampling, cross-client cap for MCP HTTP (CI run 47600513509) |
 | REQ-SEC-010 | VERIFIED | HostCheckMiddleware; SDK TransportSecuritySettings | tests/security/test_http_transport_security.py | security | - |
 | REQ-SEC-011 | VERIFIED | docs/architecture/THREAT_MODEL.md | - | markdown | - |
-| REQ-SEC-012 | IN_PROGRESS | transports/access.py (per-client identity | tests/security/test_access_control.py | security | Static per-client tokens, process-local limits; no OAuth/OIDC, RBAC, distributed limits or audit retention (ADR-0010). Reviewed 2026-12-06 with production plan in docs/architecture/SECURITY_REVIEW_2026-12.md. No public deployment until security gates pass |
+| REQ-SEC-012 | IN_PROGRESS | transports/access.py (per-client identity | tests/security/test_access_control.py; tests/regression/test_graceful_shutdown_reg021.py | security, unit | Static per-client tokens, process-local limits; no OAuth/OIDC, RBAC, distributed limits or audit retention (ADR-0010). Reviewed 2026-12-06 with production plan in docs/architecture/SECURITY_REVIEW_2026-12.md. No public deployment until security gates pass. REG-021 (2026-12-06): SIGTERM killed the HTTP servers before the engine closed (uvicorn re-raised the signal); fixed with transports.http_security.serve_http |
 | REQ-TEL-001 | IN_PROGRESS | telemetry/; StateMachine history | tests/unit/test_state.py | unit | OpenTelemetry export and retention config not implemented |
 | REQ-TST-001 | VERIFIED | tests/fixtures; providers/fixture.py | tests/ | unit, integration | - |
 | REQ-TST-002 | VERIFIED | tests/ | tests/ | unit, integration, mcp-compliance, security | - |
@@ -163,7 +163,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-TST-004 | VERIFIED | ci.yml unit matrix | - | unit | - |
 | REQ-TST-005 | VERIFIED | benchmarks/run_benchmarks.py; benchmarks/run_live_benchmark.py | - | benchmarks | Label-gated pre-merge run (ADR-0007) |
 | REQ-TST-006 | IN_PROGRESS | benchmarks/run_benchmarks.py (CPU | tests/integration/test_baseline_simulation.py | benchmarks, integration | CPU/memory measured for Baseline B; Baseline A as a labelled simulation (computed tokens, no model inference); real-model Baseline A run as a local 9-objective pilot with Claude Code (docs/benchmarks/HOST_PILOT.md, benchmarks/host_pilot; not CI, cannot run in CI without paid inference); Baseline C and 850-case suite NOT STARTED |
-| REQ-TST-007 | IN_PROGRESS | tests/load | tests/load | integration | Small concurrency test only |
+| REQ-TST-007 | VERIFIED | benchmarks/run_load_test.py (REST | tests/load/test_concurrency.py; tests/load/test_reliability.py; tests/regression/test_graceful_shutdown_reg021.py | integration, unit, benchmarks | V03 §22, 2026-12-06: throughput/latency/error/CPU/RSS, auth, per-client concurrency, rate limit, quota, global cap, cache-scope isolation, disconnect release, memory growth, graceful shutdown; in-process single-flight, shared SQLite, concurrent provider failures, cancellation cleanup. Bounded fixture workload on one runner; not a production capacity estimate. Found REG-021 |
 | REQ-BENCH-001 | VERIFIED | benchmarks/validity.py; benchmarks/validity_spec.json; benchmarks.yml gate steps; scripts/gen_traceability.py (usable_runs) | tests/regression/test_benchmark_validity_reg019.py | integration, benchmarks | ADR-0014; REG-019 replays void run 47600079635 (INVALID_ENVIRONMENT); VERIFIED needs a benchmarks run that passes the new gate |
 | REQ-EVD-008 | VERIFIED | src/dre/contracts/compact.py | tests/integration/test_compact_representation.py | integration, benchmarks | ADR-0015; dre-compact/1; benchmarks/eval_representation.py measures full vs compact on identical canonical evidence |
 | REQ-EVD-009 | VERIFIED | src/dre/transports/delivery.py; transports/mcp_server.py; transports/rest.py; cli/main.py; config/defaults.yaml | tests/integration/test_compact_representation.py | integration, mcp-compliance | ADR-0015; tool input contract unchanged; compact served only if no larger than the budgeted canonical packet |

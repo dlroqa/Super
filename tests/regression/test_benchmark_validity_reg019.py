@@ -174,6 +174,28 @@ def test_spec_objectives_match_live_workload() -> None:
     assert spec["baseline"]["min_valid_cases_per_variant"] == sum(bool(r["expected"]) for r in rows)
 
 
+def test_load_spec_requires_every_harness_check() -> None:
+    sys.path.insert(0, str(REPO / "benchmarks"))
+    from run_load_test import CHECKS
+
+    spec = V.load_spec()["load"]
+    assert spec["objectives"] == list(CHECKS)
+    assert spec["min_cases"] == spec["min_valid_cases"] == len(CHECKS)
+    ok = {
+        "benchmark": "load",
+        "commit": "x",
+        "summary": {"throughput_rps": 50.0, "p95_ms": 300.0, "error_rate": 0.0, "memory_growth_mb": 2.0},
+        "cases": [{"objective": c, "status": "OK"} for c in CHECKS],
+    }
+    assert V.assess("load", ok).outcome == "VALID_PASS"
+    failed = copy.deepcopy(ok)
+    failed["cases"][0]["status"] = "FAILED"
+    assert V.assess("load", failed).outcome not in V.GATE_PASSING
+    missing = copy.deepcopy(ok)
+    missing["cases"].pop()
+    assert V.assess("load", missing).outcome == "INCOMPLETE"
+
+
 def test_traceability_rejects_benchmark_run_without_valid_outcome() -> None:
     sys.path.insert(0, str(REPO / "scripts"))
     import gen_traceability as gt

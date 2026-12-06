@@ -146,3 +146,36 @@ def default_allowed_hosts(bind_host: str) -> list[str]:
         # remote binding with token: hosts must be listed explicitly
         return hosts
     return hosts + extra
+
+
+async def serve_http(app: Any, *, host: str, port: int, lifespan: str = "off") -> None:
+    """Run uvicorn with graceful SIGINT/SIGTERM handling that lets the caller clean up.
+
+    uvicorn (>= 0.29) re-raises a captured signal when ``serve()`` returns, so the default handler
+    killed the process before the caller's ``finally`` could close the engine (REG-021: caches,
+    SQLite and HTTP clients were never closed on ``kill``). Here the signal only starts uvicorn's
+    graceful shutdown (in-flight calls drain); ``serve()`` then returns normally.
+    """
+    import signal
+    import threading
+    from collections.abc import Iterator
+    from contextlib import contextmanager
+
+    import uvicorn
+    from uvicorn.server import HANDLED_SIGNALS
+
+    class _Server(uvicorn.Server):
+        @contextmanager
+        def capture_signals(self) -> Iterator[None]:
+            if threading.current_thread() is not threading.main_thread():
+                yield
+                return
+            original = {sig: signal.signal(sig, self.handle_exit) for sig in HANDLED_SIGNALS}
+            try:
+                yield
+            finally:
+                for sig, handler in original.items():
+                    signal.signal(sig, handler)
+
+    config = uvicorn.Config(app, host=host, port=port, log_level="warning", lifespan=lifespan)  # type: ignore[arg-type]
+    await _Server(config).serve()
