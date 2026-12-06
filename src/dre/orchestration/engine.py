@@ -904,6 +904,8 @@ class ResearchEngine:
             )
             ordered = [ordered[i] for i in sized.kept]
             run.diag["omitted_low_gain"] = sized.omitted
+            for why, n in sized.reasons.items():
+                run.diag[f"sizing_kept_{why}"] = n
             if sized.omitted:
                 run.note(
                     f"{sized.omitted} weakly relevant passage(s) omitted: each added no new required "

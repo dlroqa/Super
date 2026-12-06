@@ -157,6 +157,12 @@ async def run(
                     ),
                     "expected_fact_found": any(x in passages for x in expected),
                     "source_domains": [urlsplit(s.url).hostname or "" for s in cold.sources],
+                    "evidence_scores": [e.relevance_score for e in cold.evidence],
+                    "selection_diagnostics": {
+                        k: v
+                        for k, v in diag.items()
+                        if k.startswith(("sizing_kept_", "omitted_", "primary_"))
+                    },
                     "primary_source_in_packet": (
                         None
                         if not PRIMARY_LABELS.get(objective)
