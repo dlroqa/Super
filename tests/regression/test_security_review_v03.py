@@ -20,7 +20,7 @@ from typing import Any
 
 import pytest
 
-from dre.evidence.archive import CanonicalArchive
+from dre.evidence.archive import SWEEP_INTERVAL_S, CanonicalArchive
 from dre.transports import access
 from tests.conftest import RELEASE_REQ
 
@@ -48,7 +48,7 @@ async def test_reg022_archive_expires_every_scope(engine: Any, tmp_path: Path) -
     # a running server: writes in one scope also expire another scope's packets (rate-limited)
     idle2 = a.store("idle-client", p)
     os.utime(idle2, (old, old))
-    a._last_sweep = 0.0  # the sweep interval has passed
+    a._last_sweep = time.monotonic() - SWEEP_INTERVAL_S  # the sweep interval has passed
     a.store("busy-client", p.model_copy(update={"request_id": "ab" * 16}))
     assert not idle2.exists()
 

@@ -28,7 +28,11 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   - ADR-0019: the EXT-006 plan. Process-isolated parsers with hard limits, opt-in PDF then DOCX,
     a hostile-file corpus, `#page=N` attribution. **Nothing implemented**; REQ-EXT-006 is
     IN_PROGRESS (planned).
-  - Local: the regression tests fail without the fixes and pass with them. CI pending.
+  - Local: the regression tests fail without the fixes and pass with them.
+  - The first CI run on `d39a8c6` (ci 47658056682) **failed** in the three Linux unit jobs. The
+    REG-022 test forced a sweep with `_last_sweep = 0.0`, which assumes `time.monotonic()` > 60 s.
+    On Linux that clock counts from boot, so a fresh runner is below it. The test now sets the
+    interval relative to the clock, and the archive's "never swept" sentinel is `-inf`.
 - Telemetry (`feature/v03-telemetry`, stacked on load testing, ADR-0018, REQ-TEL-001, V03 §23):
   - `dre.telemetry.metrics`: an in-process registry with a closed catalogue of 15 instruments
     and closed label names. Values that are not short identifiers become `other`, so URLs,

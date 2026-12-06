@@ -40,7 +40,8 @@ class CanonicalArchive:
         self.root = Path(root)
         self.max_packets = max_packets_per_scope
         self.max_age_s = max_age_s
-        self._last_sweep = 0.0
+        # monotonic clocks may start near 0 (Linux: time since boot), so "never" is -inf, not 0
+        self._last_sweep = float("-inf")
         self.sweep()  # expire what an earlier process left behind
 
     def _scope_dir(self, scope: str) -> Path:
