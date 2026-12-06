@@ -269,7 +269,15 @@ Defaults (`config/budgets.yaml`, provisional):
 
 `max_evidence_tokens` (your remaining context) can only lower the profile limit; administrator ceilings
 always apply. The **entire serialized result** is kept within the allowance (conservative estimate:
-UTF-8 bytes / 3). Concurrency: 4 searches, 6 fetches, 2 per domain; timeouts: search 4 s, fetch 5 s;
+UTF-8 bytes / 3). The allowance is a ceiling, not a target. **Adaptive sizing**
+([ADR-0012](docs/decisions/ADR-0012-adaptive-evidence-sizing.md)) leaves out weakly relevant passages.
+A passage below 0.3 of the top score enters the packet only if it does one of these:
+
+- adds a required fact, a query term or a source still needed for the profile's source target;
+- conflicts with kept evidence (contradictions are always kept).
+
+Omissions are counted in `limitations`. Use a deeper `mode` for more evidence. Operators can turn
+sizing off with `defaults.adaptive_sizing.enabled: false` in `config/defaults.yaml`. Concurrency: 4 searches, 6 fetches, 2 per domain; timeouts: search 4 s, fetch 5 s;
 1 retry (charged to the budget).
 
 ## Cache and retrieval policies

@@ -55,9 +55,16 @@ WORKLOAD: list[tuple[str, list[str]]] = [
 WARM_DIAG = ("negative_cache_hits", "fetch_failed_", "fetches_cut_by_deadline")
 
 
-async def run(warm_reps: int, mode: str, replay: bool = True) -> dict[str, Any]:
-    # replay=False reproduces the pre-ADR-0009 warm behaviour for an A/B comparison in one job
-    settings = load_settings(REPO / "config", cache__enabled=True, cache__replay_cached_attempt_cost=replay)
+async def run(warm_reps: int, mode: str, replay: bool = True, sizing: bool = True) -> dict[str, Any]:
+    # replay=False reproduces the pre-ADR-0009 warm behaviour for an A/B comparison in one job;
+    # sizing=False the pre-ADR-0012 packing (fill the allowance)
+    sizing_cfg = load_settings(REPO / "config").defaults.adaptive_sizing.model_dump()
+    settings = load_settings(
+        REPO / "config",
+        cache__enabled=True,
+        cache__replay_cached_attempt_cost=replay,
+        defaults__adaptive_sizing={**sizing_cfg, "enabled": sizing},
+    )
     rows: list[dict[str, Any]] = []
     with tempfile.TemporaryDirectory() as tmp:
         cache = Cache(sqlite_path=Path(tmp) / "live.sqlite3")
@@ -136,6 +143,7 @@ async def run(warm_reps: int, mode: str, replay: bool = True) -> dict[str, Any]:
         "config_fingerprint": settings.fingerprint(),
         "mode": mode,
         "replay_cached_attempt_cost": replay,
+        "adaptive_sizing": sizing,
         "runner": {
             "platform": platform.platform(),
             "python": sys.version.split()[0],
@@ -186,7 +194,8 @@ def to_markdown(rep: dict[str, Any]) -> str:
         f"- Date: {rep['date']}  ",
         f"- Commit: `{rep['commit']}`  ",
         f"- Config fingerprint: `{rep['config_fingerprint']}`; mode `{rep['mode']}`; "
-        f"replay_cached_attempt_cost `{rep['replay_cached_attempt_cost']}`  ",
+        f"replay_cached_attempt_cost `{rep['replay_cached_attempt_cost']}`; "
+        f"adaptive_sizing `{rep.get('adaptive_sizing', True)}`  ",
         f"- Runner: {rep['runner']['platform']}, Python {rep['runner']['python']}, "
         f"{rep['runner']['cpus']} CPUs  ",
         f"- Baseline: {rep['baseline']}. Live web: not reproducible; describes this run only.",
@@ -205,10 +214,11 @@ def main() -> None:
     ap.add_argument("--mode", default="standard", choices=["quick", "standard", "deep"])
     ap.add_argument("--out", default="benchmarks/reports/live")
     ap.add_argument("--no-replay", action="store_true", help="disable cached-attempt replay (ADR-0009)")
+    ap.add_argument("--no-adaptive-sizing", action="store_true", help="fill the allowance (pre-ADR-0012)")
     args = ap.parse_args()
     if not os.environ.get("DRE_SEARXNG_URL"):
         raise SystemExit("DRE_SEARXNG_URL is required")
-    rep = anyio.run(run, args.warm, args.mode, not args.no_replay)
+    rep = anyio.run(run, args.warm, args.mode, not args.no_replay, not args.no_adaptive_sizing)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "report.json").write_text(json.dumps(rep, indent=2))

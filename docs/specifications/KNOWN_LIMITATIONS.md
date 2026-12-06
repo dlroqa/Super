@@ -44,10 +44,13 @@ Current as of this branch. Each item links to a requirement ID.
   sample is not statistically conclusive, it does not run in CI, and its cost figure is an estimate,
   not billing. Baseline C and the 850-case suite are NOT MEASURED (REQ-TST-006). Live results are
   not reproducible: expected-fact recall was 8/8 in one run and 7/8 in the next.
-- **Evidence packet too large for simple questions** - in the pilot, DRE's tool result (median 1 864
-  estimated tokens) was larger than what the model chose to read with conventional tools (715). That
-  raised cache-creation and output tokens, and the cost estimate, despite fewer rounds. Adaptive
-  sizing is planned for v0.2 (REQ-BUD-006).
+- **Evidence packet size** - in the pilot, DRE's tool result (median 1 864 estimated tokens) was
+  larger than what the model chose to read with conventional tools (715). Adaptive sizing
+  (ADR-0012) now leaves out weakly relevant passages: on fixtures, results are 30–32% smaller with
+  the same recall and status. Its effect on a real model has not been re-measured. Structure is
+  still about two-thirds of a packet (item fields, source metadata, notices), and compacting it
+  would be a schema change. The sizing floors are provisional, and lexical scores can leave a
+  relevant passage that shares no query term below the floor (REQ-BUD-006).
 - **Secondary sources on live questions** - in 3 of 3 pilot live objectives, DRE's evidence came from
   high-ranked blogs rather than the primary source (MDN/RFC, anthropic.com, python.org). The answers
   were still correct. There is no primary-source signal beyond fusion rank and admin overrides
