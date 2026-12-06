@@ -78,6 +78,7 @@ from dre.retrieval.http import Fetcher, FetchError, FetchResult
 from dre.retrieval.scheduler import BudgetDenied, DomainLimiter, RetryableError, with_retries
 from dre.security.content import looks_like_injection
 from dre.telemetry import get_logger
+from dre.telemetry.metrics import Metrics as OpsMetrics
 
 OBJECTIVE_ECHO_MAX = 512
 _ELAPSED_MAX = 999_999  # ms; deadlines are <= 45 s, so real values never exceed this width
@@ -172,6 +173,8 @@ class ResearchEngine:
         self._extract_limiter: anyio.CapacityLimiter | None = None  # created on first use (needs a loop)
         self._provider_fp = settings.provider_fingerprint(provider.name)
         self._log = get_logger()
+        # low-cardinality operational metrics (ADR-0018); exported only via telemetry.otel
+        self.metrics = OpsMetrics(enabled=settings.defaults.telemetry.metrics_enabled)
 
     async def aclose(self) -> None:
         await self.provider.aclose()
@@ -203,8 +206,38 @@ class ResearchEngine:
         duplicates, passages before/after dedup, compression) for benchmarks/telemetry; it
         is never part of the evidence packet.
         """
-        sm = StateMachine(observer=observer)
+        m = self.metrics
+        stage_t: list[tuple[str, float]] = []
+
+        def _observe(state: State) -> None:
+            stage_t.append((state.value, time.perf_counter()))
+            if observer is not None:
+                observer(state)
+
+        sm = StateMachine(observer=_observe if m.enabled else observer)
         request_id = uuid.uuid4().hex
+        t_req = time.perf_counter()
+        m.add("dre.requests.in_flight", 1)
+        try:
+            return await self._research(request, sm, request_id, scope, cancel, diagnostics, stage_t, t_req)
+        except anyio.get_cancelled_exc_class():
+            # the caller cancelled the whole call (e.g. MCP notifications/cancelled): no packet
+            m.add("dre.requests", 1, {"status": "ABANDONED"})
+            raise
+        finally:
+            m.add("dre.requests.in_flight", -1)
+
+    async def _research(
+        self,
+        request: ResearchRequest | Mapping[str, Any],
+        sm: StateMachine,
+        request_id: str,
+        scope: str,
+        cancel: anyio.Event | None,
+        diagnostics: dict[str, int] | None,
+        stage_t: list[tuple[str, float]],
+        t_req: float,
+    ) -> EvidencePacket:
         started = anyio.current_time()
         retrieved_at = self._clock()
         sm.to(State.VALIDATE)
@@ -264,6 +297,7 @@ class ResearchEngine:
                 serialized_bytes=len(packet.to_compact_json().encode("utf-8")),
             )
             diagnostics.update(run.diag)
+        self._record_request(run, packet, stage_t, t_req)
         self._log.info(
             "request=%s status=%s profile=%s states=%d queries=%d fetched=%d cache_hits=%d tokens=%d",
             request_id,
@@ -415,6 +449,14 @@ class ResearchEngine:
             entry = await self.cache.get_fresh("search", self._search_cache_key(run, q, limit))
             if entry is not None and not entry.negative and not self._age_ok(run, entry):
                 entry = None  # cached result older than this request accepts: search again
+            self.metrics.add(
+                "dre.cache.lookups",
+                1,
+                {
+                    "kind": "search",
+                    "outcome": "miss" if entry is None else "negative" if entry.negative else "hit",
+                },
+            )
             if entry is None:
                 missing.append(q)
             elif entry.negative:
@@ -447,6 +489,8 @@ class ResearchEngine:
                         run.search_attempts += 1
                         return run.budget.try_reserve("provider_requests")
 
+                    t_s = time.perf_counter()
+                    plab = {"provider": self.provider.name}
                     try:
                         with anyio.fail_after(timeout * (sch.retries + 1) + sch.backoff_max_s):
                             res = await with_retries(
@@ -465,6 +509,12 @@ class ResearchEngine:
                                 rng=rng,
                             )
                     except (RetryableError, ProviderError, TimeoutError) as exc:
+                        self.metrics.observe(
+                            "dre.search.duration",
+                            (time.perf_counter() - t_s) * 1000,
+                            {**plab, "outcome": "error"},
+                        )
+                        self.metrics.add("dre.provider.errors", 1, {**plab, "kind": type(exc).__name__})
                         run.search_failures += 1
                         run.note(f"Search failed for one query ({type(exc).__name__}).")
                         await self.cache.set(
@@ -474,6 +524,9 @@ class ResearchEngine:
                     except BudgetDenied:
                         run.note("Provider request budget exhausted; some searches were skipped.")
                         return None
+                    self.metrics.observe(
+                        "dre.search.duration", (time.perf_counter() - t_s) * 1000, {**plab, "outcome": "ok"}
+                    )
                 await self.cache.set("search", key, [r.model_dump(mode="json") for r in res], ttl)
                 return res
 
@@ -536,6 +589,15 @@ class ResearchEngine:
             key = document_key(c.canonical_url, s.defaults.pipeline_version)
             entry = await self.cache.get_entry("doc", key)
             # cached successes and cached failures are both bounded by the request's max age
+            hit = entry is not None and entry.fresh and self._age_ok(run, entry)
+            self.metrics.add(
+                "dre.cache.lookups",
+                1,
+                {
+                    "kind": "document",
+                    "outcome": "miss" if not hit else "negative" if entry and entry.negative else "hit",
+                },
+            )
             if entry is not None and entry.fresh and self._age_ok(run, entry):
                 if s.cache.replay_cached_attempt_cost:
                     # A cached outcome costs the page-fetch budget its original attempts cost, so
@@ -615,15 +677,22 @@ class ResearchEngine:
         last_mod = entry.last_modified if entry is not None and not entry.negative else None
         result: FetchResult | None = None
         timeout = min(sch.static_fetch_timeout_s, max(0.05, run.budget.time_left_s()))
+        t_f: float | None = None
         try:
             async with self._fetch_sem, self._domains.for_url(c.url):
+                t_f = time.perf_counter()  # after the slot: fetch time, not queueing time
                 with anyio.fail_after(timeout + 0.5):
                     result = await self.fetcher.fetch(
                         c.url, timeout_s=timeout, etag=etag, last_modified=last_mod
                     )
             run.pages_fetched += 1
+            self.metrics.observe("dre.fetch.duration", (time.perf_counter() - t_f) * 1000, {"outcome": "ok"})
         except (FetchError, TimeoutError) as exc:
             kind = exc.kind if isinstance(exc, FetchError) else "timeout"
+            if t_f is not None:
+                self.metrics.observe(
+                    "dre.fetch.duration", (time.perf_counter() - t_f) * 1000, {"outcome": kind}
+                )
             if kind in ("timeout", "network") and not final_attempt:
                 return f"retry:{kind}"
             status = exc.status if isinstance(exc, FetchError) else None
@@ -643,6 +712,13 @@ class ResearchEngine:
         if self._extract_limiter is None:
             self._extract_limiter = anyio.CapacityLimiter(sch.max_concurrent_extractions)
         cpu: list[float] = []
+        t_x = time.perf_counter()
+
+        def _xm(outcome: str) -> None:
+            self.metrics.observe(
+                "dre.extraction.duration", (time.perf_counter() - t_x) * 1000, {"outcome": outcome}
+            )
+
         try:
             extracted = await extract_document(
                 result.text,
@@ -657,15 +733,18 @@ class ResearchEngine:
                 should_start=lambda: not run.budget.cpu_exhausted(),
             )
         except ExtractionSkipped:
+            _xm("skipped")
             self._charge_cpu(run, sum(cpu))
             self._bump(run, "extractions_skipped_cpu")
             return None  # not a property of the page: nothing is cached
         except ExtractionTimeout:
+            _xm("timeout")
             self._charge_cpu(run, sum(cpu))
             self._bump(run, "extraction_timeouts")
             run.note("A page took too long to extract and was skipped (extraction time limit).")
             await self._cache_failure(run, c, key, "extraction_timeout", attempts, None)
             return None
+        _xm("ok" if extracted is not None else "empty")
         self._charge_cpu(run, sum(cpu))
         if extracted is None:
             await self._cache_failure(run, c, key, "no_extractable_text", attempts, None)
@@ -689,6 +768,26 @@ class ResearchEngine:
             last_modified=result.last_modified,
         )
         return _Doc(c, extracted, from_cache=False)
+
+    def _record_request(
+        self, run: _RunState, packet: EvidencePacket, stage_t: list[tuple[str, float]], t_req: float
+    ) -> None:
+        m = self.metrics
+        if not m.enabled:
+            return
+        now = time.perf_counter()
+        for (stage, t0), (_, t1) in zip(stage_t, [*stage_t[1:], ("", now)], strict=True):
+            m.observe("dre.stage.duration", (t1 - t0) * 1000, {"stage": stage})
+        lab = {"status": packet.status.value, "profile": run.profile}
+        m.add("dre.requests", 1, lab)
+        m.observe("dre.request.duration", (now - t_req) * 1000, lab)
+        m.observe("dre.request.cpu", run.budget.cpu_used_ms, {"profile": run.profile})
+        m.observe("dre.evidence.tokens", packet.metrics.evidence_tokens, {"profile": run.profile})
+        if "passages_before_dedup" in run.diag:
+            removed = run.diag["passages_before_dedup"] - run.diag.get("passages_after_dedup", 0)
+            m.observe("dre.dedup.removed", removed, {"profile": run.profile})
+        for kind in sorted(run.budget.exhausted):
+            m.add("dre.budget.exhausted", 1, {"kind": kind})
 
     @staticmethod
     def _charge_cpu(run: _RunState, ms: float) -> None:

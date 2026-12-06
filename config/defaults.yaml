@@ -39,3 +39,5 @@ representation:
 telemetry:
   redact_queries: true
   log_level: INFO
+  metrics_enabled: true    # in-process low-cardinality metrics (ADR-0018)
+  otel_enabled: false      # forward to the OpenTelemetry API (env DRE_OTEL=1); exporter is the operator's

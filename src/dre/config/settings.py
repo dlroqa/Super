@@ -44,6 +44,10 @@ class SchedulingConfig(_Strict):
 class TelemetryConfig(_Strict):
     redact_queries: bool = True
     log_level: str = "INFO"
+    # in-process low-cardinality metrics (ADR-0018); cheap, never exported unless otel is on
+    metrics_enabled: bool = True
+    # forward metrics to the OpenTelemetry API; the operator configures SDK and exporter
+    otel_enabled: bool = False
 
 
 class AdaptiveSizingConfig(_Strict):
@@ -263,6 +267,10 @@ def load_settings(config_dir: str | Path | None = None, **overrides: Any) -> Set
         rep["default"] = r.strip().lower()
     if a := os.environ.get("DRE_CANONICAL_ARCHIVE_DIR"):
         rep.setdefault("canonical_archive", {})["dir"] = a
+    if o := os.environ.get("DRE_OTEL"):
+        tel = raw["defaults"].setdefault("telemetry", {}) or {}
+        raw["defaults"]["telemetry"] = tel
+        tel["otel_enabled"] = o.strip().lower() in ("1", "true", "yes", "on")
     for dotted, value in overrides.items():
         section, _, key = dotted.partition("__")
         if not key:

@@ -9,8 +9,8 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | Status | Count |
 |---|---|
 | VERIFIED | 114 |
-| IMPLEMENTED | 4 |
-| IN_PROGRESS | 9 |
+| IMPLEMENTED | 5 |
+| IN_PROGRESS | 8 |
 | NOT_STARTED | 8 |
 | BLOCKED | 1 |
 | DEFERRED_WITH_APPROVAL | 0 |
@@ -156,7 +156,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-SEC-010 | VERIFIED | HostCheckMiddleware; SDK TransportSecuritySettings | tests/security/test_http_transport_security.py | security | - |
 | REQ-SEC-011 | VERIFIED | docs/architecture/THREAT_MODEL.md | - | markdown | - |
 | REQ-SEC-012 | IN_PROGRESS | transports/access.py (per-client identity | tests/security/test_access_control.py; tests/regression/test_graceful_shutdown_reg021.py | security, unit | Static per-client tokens, process-local limits; no OAuth/OIDC, RBAC, distributed limits or audit retention (ADR-0010). Reviewed 2026-12-06 with production plan in docs/architecture/SECURITY_REVIEW_2026-12.md. No public deployment until security gates pass. REG-021 (2026-12-06): SIGTERM killed the HTTP servers before the engine closed (uvicorn re-raised the signal); fixed with transports.http_security.serve_http |
-| REQ-TEL-001 | IN_PROGRESS | telemetry/; StateMachine history | tests/unit/test_state.py | unit | OpenTelemetry export and retention config not implemented |
+| REQ-TEL-001 | IMPLEMENTED | telemetry/__init__.py (logs | tests/unit/test_state.py; tests/unit/test_telemetry_metrics.py | unit, benchmarks | ADR-0018 (V03 §23): 15 instruments, closed label names, values sanitized; optional OpenTelemetry API bridge (DRE_OTEL=1), no bundled exporter; tested with the SDK in-memory reader; overhead measured by benchmarks/eval_telemetry_overhead.py. No traces; retention is the collector's |
 | REQ-TST-001 | VERIFIED | tests/fixtures; providers/fixture.py | tests/ | unit, integration | - |
 | REQ-TST-002 | VERIFIED | tests/ | tests/ | unit, integration, mcp-compliance, security | - |
 | REQ-TST-003 | VERIFIED | tests/regression (REG-001..011) | tests/regression | integration | - |

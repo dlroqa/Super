@@ -46,7 +46,10 @@ job passes and the run is recorded in the
 | v0.2 (merged, `e977c54`): adaptive evidence sizing, primary-source signal, access-control review fixes, REG-015–REG-018 | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47600513509) on `8469cf6`; live and benchmarks in [run](https://github.com/dlroqa/Super/actions/runs/47600433340) and [run](https://github.com/dlroqa/Super/actions/runs/47600433361) on `a7a0e0b` |
 | Model-driven host: Claude Code CLI over stdio | IMPLEMENTED | Local owner-authorized pilot only, not CI ([HOST_PILOT.md](docs/benchmarks/HOST_PILOT.md)); other hosts PENDING |
 | Per-client tokens, rate limits, quotas, audit log (process-local; not OAuth) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47567391892): `security` (REST and MCP HTTP end to end); Compose with shared token in [live run](https://github.com/dlroqa/Super/actions/runs/47567403669) |
-| OAuth/OIDC, distributed limits, OpenTelemetry | PLANNED | Phase 6 |
+| Per-request CPU budget (cooperative), extraction wait bound, extraction thread cap | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47655545915) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47655546033) on `1706d05` (ADR-0017). Not a hard CPU limit; no memory limit |
+| REST load and reliability test (fixture backend, loopback) | IMPLEMENTED | `benchmarks/run_load_test.py`, label-gated `load-test` job; CI evidence pending (PR #10) |
+| Operational metrics (in-process, low-cardinality) and optional OpenTelemetry bridge | IMPLEMENTED | ADR-0018; CI evidence pending. No exporter is bundled; the operator configures one |
+| OAuth/OIDC, distributed limits | PLANNED | Phase 6 |
 | Release publishing | BLOCKED | Needs owner-approved LICENSE and authorization |
 <!-- STATUS-TABLE:END -->
 
@@ -344,6 +347,26 @@ and by the request's maximum age. Fetches cut short by the request deadline are 
 outcome costs the fetch budget its original attempts cost, so a warm repeat replays the cold request
 instead of fetching new pages ([ADR-0009](docs/decisions/ADR-0009-warm-cache-replay-and-negative-ttls.md)).
 Identical concurrent work is coalesced.
+
+## Telemetry
+
+- Logs go to stderr, with queries redacted by default (`defaults.telemetry.redact_queries`).
+- HTTP transports also write an audit log of per-client calls, with objectives HMAC'd.
+- **Metrics** ([ADR-0018](docs/decisions/ADR-0018-telemetry-metrics.md)): an in-process,
+  dependency-free registry with 15 instruments.
+  - Request, stage, search, fetch, extraction and encoding durations.
+  - Cache lookups, provider errors, budget limits reached, in-flight requests, evidence tokens,
+    dedup and transport denials.
+  - Labels are a closed, low-cardinality set. Request ids, client ids, objectives, queries,
+    URLs and evidence never become metric series.
+  - SDK: `engine.metrics.snapshot()`. Turn metrics off with
+    `defaults.telemetry.metrics_enabled: false`.
+- **OpenTelemetry** (optional): `DRE_OTEL=1` or `defaults.telemetry.otel_enabled: true`
+  forwards every record to the OpenTelemetry API (scope `dre`). DRE bundles no exporter and
+  sends nothing itself: install and configure an OpenTelemetry SDK and exporter, for example
+  OTLP to a local collector. Without one, the bridge is a no-op.
+- There is no `/metrics` endpoint and there are no traces.
+- Overhead is measured in CI by `benchmarks/eval_telemetry_overhead.py`.
 
 ## Security
 
