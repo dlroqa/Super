@@ -137,6 +137,7 @@ async def run(
                     "cold_fetch_outcomes": {k: v for k, v in diag.items() if k.startswith(WARM_DIAG)},
                     "searches": diag.get("search_attempts", 0),
                     "search_failures": diag.get("search_failures", 0),
+                    "search_results": diag.get("search_results", 0),
                     "pages_fetched": cold.metrics.pages_fetched,
                     "documents": diag.get("documents", 0),
                     "duplicate_documents": diag.get("duplicate_documents", 0),
@@ -219,6 +220,7 @@ async def run(
             "process_max_rss_mb": max_rss_mb(),
             "searches_total": sum(r["searches"] for r in rows),
             "search_failures_total": sum(r["search_failures"] for r in rows),
+            "search_results_total": sum(r["search_results"] for r in rows),
             "pages_fetched_total": sum(r["pages_fetched"] for r in rows),
             "duplicate_documents_total": sum(r["duplicate_documents"] for r in rows),
             "passages_removed_by_dedup": sum(

@@ -1,0 +1,461 @@
+{
+  "benchmark": "live_v1",
+  "baseline": "B (deterministic DRE, live SearXNG + live web)",
+  "date": "2026-12-06T02:48:52.042419+00:00",
+  "commit": "65c62ad3b5aa7eee02215d2da6a71db284c3210b",
+  "dre_version": "0.1.0.dev0",
+  "config_fingerprint": "3acfa1646e3481ec",
+  "mode": "standard",
+  "replay_cached_attempt_cost": true,
+  "adaptive_sizing": true,
+  "primary_source_signal": true,
+  "runner": {
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "cpus": 4
+  },
+  "summary": {
+    "objectives": 8,
+    "statuses": {
+      "INSUFFICIENT_EVIDENCE": 8
+    },
+    "cold_ms_p50": 58.8,
+    "cold_ms_p95": 92.6,
+    "warm_ms_p50": 0.4,
+    "warm_ms_p95": 0.4,
+    "warm_pages_fetched_total": 0,
+    "warm_runs_without_network_fetch": 16,
+    "cpu_ms_cold_p50": 3.0,
+    "process_max_rss_mb": 173.3,
+    "searches_total": 8,
+    "search_failures_total": 0,
+    "pages_fetched_total": 0,
+    "duplicate_documents_total": 0,
+    "passages_removed_by_dedup": 0,
+    "conflicts_kept_total": 0,
+    "integrity_failures_total": 0,
+    "evidence_tokens_est_p50": 185.0,
+    "evidence_tokens_est_max": 189,
+    "token_estimate_over_o200k_mean": 1.15,
+    "mean_evidence_text_reduction": null,
+    "expected_fact_recall": 0.0,
+    "primary_source_in_packet": "0/6"
+  },
+  "not_measured": [
+    "Baseline A (host-controlled agentic loop) and host inference rounds/tokens/cost",
+    "Baseline C (auxiliary models)",
+    "verified inference savings",
+    "citation correctness against ground truth (live pages change; integrity is checked in-pipeline)",
+    "Claude/Gemini tokenizer counts"
+  ],
+  "cases": [
+    {
+      "objective": "What does HTTP status code 429 mean?",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "cold_ms": 78.0,
+      "cpu_ms_cold": 5.6,
+      "warm_ms": [
+        0.4,
+        0.3
+      ],
+      "warm_cache_hits": [
+        1,
+        1
+      ],
+      "warm_pages_fetched": [
+        0,
+        0
+      ],
+      "warm_diagnostics": [
+        {},
+        {}
+      ],
+      "cold_fetch_outcomes": {},
+      "searches": 1,
+      "search_failures": 0,
+      "pages_fetched": 0,
+      "documents": 0,
+      "duplicate_documents": 0,
+      "passages_before_dedup": 0,
+      "passages_after_dedup": 0,
+      "conflicts_kept": 0,
+      "integrity_failures": 0,
+      "evidence_items": 0,
+      "fetched_items": 0,
+      "serialized_bytes": 537,
+      "evidence_tokens_est": 179,
+      "evidence_tokens_tiktoken": {
+        "o200k_base": 160,
+        "cl100k_base": 159
+      },
+      "compression_ratio": null,
+      "evidence_text_reduction": null,
+      "expected_fact_found": false,
+      "source_domains": [],
+      "evidence_scores": [],
+      "answer_scores": [],
+      "selection_diagnostics": {
+        "primary_candidates": 0,
+        "omitted_for_budget": 0
+      },
+      "primary_source_in_packet": false
+    },
+    {
+      "objective": "Who created the Model Context Protocol?",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "cold_ms": 74.8,
+      "cpu_ms_cold": 3.8,
+      "warm_ms": [
+        0.4,
+        0.3
+      ],
+      "warm_cache_hits": [
+        1,
+        1
+      ],
+      "warm_pages_fetched": [
+        0,
+        0
+      ],
+      "warm_diagnostics": [
+        {},
+        {}
+      ],
+      "cold_fetch_outcomes": {},
+      "searches": 1,
+      "search_failures": 0,
+      "pages_fetched": 0,
+      "documents": 0,
+      "duplicate_documents": 0,
+      "passages_before_dedup": 0,
+      "passages_after_dedup": 0,
+      "conflicts_kept": 0,
+      "integrity_failures": 0,
+      "evidence_items": 0,
+      "fetched_items": 0,
+      "serialized_bytes": 540,
+      "evidence_tokens_est": 180,
+      "evidence_tokens_tiktoken": {
+        "o200k_base": 160,
+        "cl100k_base": 158
+      },
+      "compression_ratio": null,
+      "evidence_text_reduction": null,
+      "expected_fact_found": false,
+      "source_domains": [],
+      "evidence_scores": [],
+      "answer_scores": [],
+      "selection_diagnostics": {
+        "primary_candidates": 0,
+        "omitted_for_budget": 0
+      },
+      "primary_source_in_packet": false
+    },
+    {
+      "objective": "What is the boiling point of water at sea level in Celsius?",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "cold_ms": 58.0,
+      "cpu_ms_cold": 3.0,
+      "warm_ms": [
+        0.4,
+        0.3
+      ],
+      "warm_cache_hits": [
+        1,
+        1
+      ],
+      "warm_pages_fetched": [
+        0,
+        0
+      ],
+      "warm_diagnostics": [
+        {},
+        {}
+      ],
+      "cold_fetch_outcomes": {},
+      "searches": 1,
+      "search_failures": 0,
+      "pages_fetched": 0,
+      "documents": 0,
+      "duplicate_documents": 0,
+      "passages_before_dedup": 0,
+      "passages_after_dedup": 0,
+      "conflicts_kept": 0,
+      "integrity_failures": 0,
+      "evidence_items": 0,
+      "fetched_items": 0,
+      "serialized_bytes": 560,
+      "evidence_tokens_est": 187,
+      "evidence_tokens_tiktoken": {
+        "o200k_base": 161,
+        "cl100k_base": 160
+      },
+      "compression_ratio": null,
+      "evidence_text_reduction": null,
+      "expected_fact_found": false,
+      "source_domains": [],
+      "evidence_scores": [],
+      "answer_scores": [],
+      "selection_diagnostics": {
+        "primary_candidates": 0,
+        "omitted_for_budget": 0
+      },
+      "primary_source_in_packet": null
+    },
+    {
+      "objective": "What port does HTTPS use by default?",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "cold_ms": 56.8,
+      "cpu_ms_cold": 2.9,
+      "warm_ms": [
+        0.4,
+        0.3
+      ],
+      "warm_cache_hits": [
+        1,
+        1
+      ],
+      "warm_pages_fetched": [
+        0,
+        0
+      ],
+      "warm_diagnostics": [
+        {},
+        {}
+      ],
+      "cold_fetch_outcomes": {},
+      "searches": 1,
+      "search_failures": 0,
+      "pages_fetched": 0,
+      "documents": 0,
+      "duplicate_documents": 0,
+      "passages_before_dedup": 0,
+      "passages_after_dedup": 0,
+      "conflicts_kept": 0,
+      "integrity_failures": 0,
+      "evidence_items": 0,
+      "fetched_items": 0,
+      "serialized_bytes": 537,
+      "evidence_tokens_est": 179,
+      "evidence_tokens_tiktoken": {
+        "o200k_base": 155,
+        "cl100k_base": 154
+      },
+      "compression_ratio": null,
+      "evidence_text_reduction": null,
+      "expected_fact_found": false,
+      "source_domains": [],
+      "evidence_scores": [],
+      "answer_scores": [],
+      "selection_diagnostics": {
+        "primary_candidates": 0,
+        "omitted_for_budget": 0
+      },
+      "primary_source_in_packet": false
+    },
+    {
+      "objective": "What is the chemical symbol for gold?",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "cold_ms": 56.5,
+      "cpu_ms_cold": 2.9,
+      "warm_ms": [
+        0.4,
+        0.3
+      ],
+      "warm_cache_hits": [
+        1,
+        1
+      ],
+      "warm_pages_fetched": [
+        0,
+        0
+      ],
+      "warm_diagnostics": [
+        {},
+        {}
+      ],
+      "cold_fetch_outcomes": {},
+      "searches": 1,
+      "search_failures": 0,
+      "pages_fetched": 0,
+      "documents": 0,
+      "duplicate_documents": 0,
+      "passages_before_dedup": 0,
+      "passages_after_dedup": 0,
+      "conflicts_kept": 0,
+      "integrity_failures": 0,
+      "evidence_items": 0,
+      "fetched_items": 0,
+      "serialized_bytes": 538,
+      "evidence_tokens_est": 180,
+      "evidence_tokens_tiktoken": {
+        "o200k_base": 156,
+        "cl100k_base": 155
+      },
+      "compression_ratio": null,
+      "evidence_text_reduction": null,
+      "expected_fact_found": false,
+      "source_domains": [],
+      "evidence_scores": [],
+      "answer_scores": [],
+      "selection_diagnostics": {
+        "primary_candidates": 0,
+        "omitted_for_budget": 0
+      },
+      "primary_source_in_packet": null
+    },
+    {
+      "objective": "In what year was the Python programming language first released?",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "cold_ms": 58.8,
+      "cpu_ms_cold": 2.8,
+      "warm_ms": [
+        0.4,
+        0.3
+      ],
+      "warm_cache_hits": [
+        1,
+        1
+      ],
+      "warm_pages_fetched": [
+        0,
+        0
+      ],
+      "warm_diagnostics": [
+        {},
+        {}
+      ],
+      "cold_fetch_outcomes": {},
+      "searches": 1,
+      "search_failures": 0,
+      "pages_fetched": 0,
+      "documents": 0,
+      "duplicate_documents": 0,
+      "passages_before_dedup": 0,
+      "passages_after_dedup": 0,
+      "conflicts_kept": 0,
+      "integrity_failures": 0,
+      "evidence_items": 0,
+      "fetched_items": 0,
+      "serialized_bytes": 565,
+      "evidence_tokens_est": 189,
+      "evidence_tokens_tiktoken": {
+        "o200k_base": 160,
+        "cl100k_base": 159
+      },
+      "compression_ratio": null,
+      "evidence_text_reduction": null,
+      "expected_fact_found": false,
+      "source_domains": [],
+      "evidence_scores": [],
+      "answer_scores": [],
+      "selection_diagnostics": {
+        "primary_candidates": 0,
+        "omitted_for_budget": 0
+      },
+      "primary_source_in_packet": false
+    },
+    {
+      "objective": "What does the acronym SSRF stand for in web security?",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "cold_ms": 56.9,
+      "cpu_ms_cold": 2.9,
+      "warm_ms": [
+        0.4,
+        0.3
+      ],
+      "warm_cache_hits": [
+        1,
+        1
+      ],
+      "warm_pages_fetched": [
+        0,
+        0
+      ],
+      "warm_diagnostics": [
+        {},
+        {}
+      ],
+      "cold_fetch_outcomes": {},
+      "searches": 1,
+      "search_failures": 0,
+      "pages_fetched": 0,
+      "documents": 0,
+      "duplicate_documents": 0,
+      "passages_before_dedup": 0,
+      "passages_after_dedup": 0,
+      "conflicts_kept": 0,
+      "integrity_failures": 0,
+      "evidence_items": 0,
+      "fetched_items": 0,
+      "serialized_bytes": 554,
+      "evidence_tokens_est": 185,
+      "evidence_tokens_tiktoken": {
+        "o200k_base": 163,
+        "cl100k_base": 162
+      },
+      "compression_ratio": null,
+      "evidence_text_reduction": null,
+      "expected_fact_found": false,
+      "source_domains": [],
+      "evidence_scores": [],
+      "answer_scores": [],
+      "selection_diagnostics": {
+        "primary_candidates": 0,
+        "omitted_for_budget": 0
+      },
+      "primary_source_in_packet": false
+    },
+    {
+      "objective": "What is the speed of light in vacuum in metres per second?",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "cold_ms": 92.6,
+      "cpu_ms_cold": 3.3,
+      "warm_ms": [
+        0.4,
+        0.3
+      ],
+      "warm_cache_hits": [
+        1,
+        1
+      ],
+      "warm_pages_fetched": [
+        0,
+        0
+      ],
+      "warm_diagnostics": [
+        {},
+        {}
+      ],
+      "cold_fetch_outcomes": {},
+      "searches": 1,
+      "search_failures": 0,
+      "pages_fetched": 0,
+      "documents": 0,
+      "duplicate_documents": 0,
+      "passages_before_dedup": 0,
+      "passages_after_dedup": 0,
+      "conflicts_kept": 0,
+      "integrity_failures": 0,
+      "evidence_items": 0,
+      "fetched_items": 0,
+      "serialized_bytes": 559,
+      "evidence_tokens_est": 187,
+      "evidence_tokens_tiktoken": {
+        "o200k_base": 160,
+        "cl100k_base": 159
+      },
+      "compression_ratio": null,
+      "evidence_text_reduction": null,
+      "expected_fact_found": false,
+      "source_domains": [],
+      "evidence_scores": [],
+      "answer_scores": [],
+      "selection_diagnostics": {
+        "primary_candidates": 0,
+        "omitted_for_budget": 0
+      },
+      "primary_source_in_packet": false
+    }
+  ]
+}

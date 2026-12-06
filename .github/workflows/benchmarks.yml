@@ -5,6 +5,8 @@
 # fixture-benchmark: backend behaviour on recorded fixtures (reproducible).
 # live-benchmark: backend behaviour against live SearXNG + live web (bounded, not reproducible).
 # Neither measures host inference savings (see docs/benchmarks/README.md).
+# A green run means every report passed the validity gate (ADR-0014): VALID_PASS or
+# VALID_TARGET_MISS. Target misses are annotated as warnings; invalid runs fail.
 name: benchmarks
 
 on:
@@ -59,7 +61,19 @@ jobs:
           cat benchmarks/reports/ci/baseline/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/ci/baseline-no-sizing/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/ci/sizing/sizing.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      # Validity gate (ADR-0014): runs even when a step above failed, so every report gets an
+      # explicit outcome; fails unless each report is VALID_PASS or VALID_TARGET_MISS.
+      - name: Benchmark validity gate
+        if: always()
+        run: |
+          rc=0
+          gate() { python3 benchmarks/validity.py gate --kind "$1" --report "$2/report.json" --out "$2/validity.json" --label "$3" >> "$GITHUB_STEP_SUMMARY" || rc=1; }
+          gate fixture benchmarks/reports/ci fixture
+          gate baseline benchmarks/reports/ci/baseline baseline-fixture
+          gate baseline benchmarks/reports/ci/baseline-no-sizing baseline-fixture-no-sizing
+          exit $rc
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: benchmark-report, path: benchmarks/reports/ci/, retention-days: 90 }
 
   live-benchmark:
@@ -87,6 +101,11 @@ jobs:
             -v "$PWD/deploy/searxng/settings.yml:/etc/searxng/settings.yml:ro" \
             searxng/searxng:2026.12.4-e734a72f5@sha256:a20a461d9fc6b6ac3715291d8aa2b180ba0ce479a0663cbe068a5ee95e77f7b9
           for i in $(seq 1 60); do curl -fsS "http://127.0.0.1:8888/search?q=test&format=json" -o /dev/null && break; sleep 2; done
+      # HTTP 200 is not availability: run 47600079635 got 200s with zero results for every query.
+      # The probe records whether SearXNG returns results; the gate (not this step) fails the job,
+      # so the benchmark still runs and keeps its diagnostics.
+      - name: Probe provider availability
+        run: python3 benchmarks/validity.py probe --url http://127.0.0.1:8888 --out benchmarks/reports/live/provider_probe.json
       - name: Run (8 objectives, standard profile, 1 cold + 2 warm each)
         env:
           DRE_SEARXNG_URL: http://127.0.0.1:8888
@@ -113,6 +132,18 @@ jobs:
           cat benchmarks/reports/live/baseline/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/live/no-sizing/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/live/no-primary/report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Benchmark validity gate
+        if: always()
+        run: |
+          rc=0
+          P=benchmarks/reports/live/provider_probe.json
+          gate() { python3 benchmarks/validity.py gate --kind "$1" --report "$2/report.json" --probe "$P" --out "$2/validity.json" --label "$3" >> "$GITHUB_STEP_SUMMARY" || rc=1; }
+          gate live benchmarks/reports/live live
+          gate live benchmarks/reports/live/no-replay live-no-replay
+          gate baseline_live benchmarks/reports/live/baseline baseline-live
+          gate live benchmarks/reports/live/no-sizing live-no-sizing
+          gate live benchmarks/reports/live/no-primary live-no-primary
+          exit $rc
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: live-benchmark-report, path: benchmarks/reports/live/, retention-days: 90 }

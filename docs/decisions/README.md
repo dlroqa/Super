@@ -19,6 +19,7 @@ also listed in [DEVIATIONS.md](../specifications/DEVIATIONS.md).
 | [0011](ADR-0011-optional-capability-policy.md) | Optional capability policy (Crawl4AI, semantic rankers, LLMLingua) | architecture decision | accepted |
 | [0012](ADR-0012-adaptive-evidence-sizing.md) | Adaptive evidence sizing (marginal-gain packing) | behaviour change within the contract | accepted |
 | [0013](ADR-0013-primary-source-preference.md) | Primary-source preference (subject-domain signal) | ranking behaviour | accepted |
+| [0014](ADR-0014-benchmark-validity.md) | Benchmark validity outcomes and verification gate | verification policy | accepted |
 
 Assessments (no decision taken): [Apache-2.0 dependency-license compatibility](LICENSE_ASSESSMENT_APACHE-2.0.md)
 (license choice is the owner's, REQ-GOV-007).

@@ -135,6 +135,7 @@ README_GOVERNANCE. Optional capabilities are marked. Status and evidence live in
 | REQ-TST-005 | MASTER/Benchmarks | Baseline B fixture benchmark with recall/citation/numeric integrity/latency | no |
 | REQ-TST-006 | MASTER/Benchmarks | Baselines A and C; host inference rounds/tokens; CPU/memory; 850-case suite | no |
 | REQ-TST-007 | MASTER/Testing | Load tests | no |
+| REQ-BENCH-001 | V03/§5 | Benchmark validity outcomes (VALID_PASS, VALID_TARGET_MISS, INVALID_ENVIRONMENT, INCOMPLETE, EXECUTION_FAILURE); provider probe; minimum samples; invalid runs fail the gate and cannot verify requirements | no |
 | REQ-PKG-001 | DAY_ONE/MVP | Wheel/sdist build and install smoke | no |
 | REQ-PKG-002 | DAY_ONE/MVP | Docker packaging (non-root | no |
 | REQ-PKG-003 | DAY_ONE/MVP | Installation and integration docs | no |

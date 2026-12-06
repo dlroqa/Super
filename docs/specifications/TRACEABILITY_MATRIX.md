@@ -9,7 +9,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | Status | Count |
 |---|---|
 | VERIFIED | 110 |
-| IMPLEMENTED | 3 |
+| IMPLEMENTED | 4 |
 | IN_PROGRESS | 9 |
 | NOT_STARTED | 9 |
 | BLOCKED | 1 |
@@ -19,7 +19,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | CI job | Passing run |
 |---|---|
-| benchmarks | [47600433361](https://github.com/dlroqa/Super/actions/runs/47600433361) (a7a0e0b) |
+| benchmarks | [47600433361](https://github.com/dlroqa/Super/actions/runs/47600433361) (a7a0e0b) VALID_PASS (all 8 reports; classified retrospectively from its artifacts with validity v1, ADR-0014) |
 | build | [47600513509](https://github.com/dlroqa/Super/actions/runs/47600513509) (8469cf6) |
 | consistency | [47600513536](https://github.com/dlroqa/Super/actions/runs/47600513536) (8469cf6) |
 | container | [47600513509](https://github.com/dlroqa/Super/actions/runs/47600513509) (8469cf6) |
@@ -164,6 +164,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-TST-005 | VERIFIED | benchmarks/run_benchmarks.py; benchmarks/run_live_benchmark.py | - | benchmarks | Label-gated pre-merge run (ADR-0007) |
 | REQ-TST-006 | IN_PROGRESS | benchmarks/run_benchmarks.py (CPU | tests/integration/test_baseline_simulation.py | benchmarks, integration | CPU/memory measured for Baseline B; Baseline A as a labelled simulation (computed tokens, no model inference); real-model Baseline A run as a local 9-objective pilot with Claude Code (docs/benchmarks/HOST_PILOT.md, benchmarks/host_pilot; not CI, cannot run in CI without paid inference); Baseline C and 850-case suite NOT STARTED |
 | REQ-TST-007 | IN_PROGRESS | tests/load | tests/load | integration | Small concurrency test only |
+| REQ-BENCH-001 | IMPLEMENTED | benchmarks/validity.py; benchmarks/validity_spec.json; benchmarks.yml gate steps; scripts/gen_traceability.py (usable_runs) | tests/regression/test_benchmark_validity_reg019.py | integration, benchmarks | ADR-0014; REG-019 replays void run 47600079635 (INVALID_ENVIRONMENT); VERIFIED needs a benchmarks run that passes the new gate |
 | REQ-PKG-001 | VERIFIED | pyproject.toml | ci build job | build | - |
 | REQ-PKG-002 | VERIFIED | Dockerfile; compose.yaml | ci container job; tests/live/test_live_compose.py | container, live-integration | Corrected 2026-12-05: was VERIFIED although compose.yaml had never run in CI; image verified by container job, compose by live-integration compose-live job (passed on 882a92d) |
 | REQ-PKG-003 | VERIFIED | README.md; docs/integration | scripts/run_readme_examples.py | consistency | - |

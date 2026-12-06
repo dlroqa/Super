@@ -2,6 +2,33 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-06 - v0.2 merged; v0.3 started (directive [V03_DIRECTIVE.md](V03_DIRECTIVE.md))
+
+- Merge of the v0.2 stack (authorized by V03 §1). The owner account `dlroqa` merged it on
+  2026-12-06 before this session started. It was verified here, after the fact:
+  - #2 `96374ac` -> `8ffe542`, #3 `10a686b` -> `133598a`, #4 `a7a0e0b` -> `e13ee0e`,
+    #5 `d26513d` -> `e977c54`.
+  - The merges were history-preserving merge commits, in dependency order (#2 -> #5).
+  - Each merged head equals its reviewed commit.
+  - The tree of `main` at `e977c54` is identical to `d26513d`: no omitted or duplicated commits.
+  - Nothing unexpected was found.
+- Post-merge CI on `main` (`e977c54`): ci 47650846938 and documentation 47650846784, both passed.
+  - The runs for `133598a` and `e13ee0e` were cancelled because the next push superseded them
+    (concurrency). They did not fail.
+  - `8ffe542` passed (ci 47650698392, documentation 47650698281).
+  - Merged v0.2 `main` at `e977c54` is the comparison baseline for v0.3.
+- Benchmark integrity (`feature/v03-benchmark-integrity`, ADR-0014, REQ-BENCH-001, REG-019):
+  - Outcomes: VALID_PASS / VALID_TARGET_MISS / INVALID_ENVIRONMENT / INCOMPLETE / EXECUTION_FAILURE.
+  - SearXNG provider probe.
+  - `if: always()` gate step in both benchmark jobs.
+  - Engine `search_results` diagnostic.
+  - `gen_traceability.py` refuses benchmark runs without a VALID_* outcome.
+  - Retrospective classification:
+    - void run 47600079635: live reports INVALID_ENVIRONMENT (8/8 empty), fixture reports
+      VALID_PASS;
+    - recorded run 47600433361: VALID_PASS for all 8 reports.
+  - Local: 282 tests passed (provisional, not CI).
+
 ## 2026-12-06 - v0.1 merged; v0.2 started (branch `feature/dre-mcp-v02-efficiency`)
 
 - Owner authorization (2026-12-06): merge PR #1 as the v0.1 pre-release MVP, continue past the MVP,
