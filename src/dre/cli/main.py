@@ -67,6 +67,10 @@ def build_parser() -> argparse.ArgumentParser:
     _common_backend_args(s)
 
     sub.add_parser("schema", help="print the public tool input/output JSON schemas")
+    sub.add_parser(
+        "token",
+        help="generate a random client token (256 bits) and the SHA-256 to register in DRE_CLIENTS_FILE",
+    )
     return parser
 
 
@@ -154,6 +158,16 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_token() -> int:
+    """Print a new token and its SHA-256. The token goes to the client; only the hash is stored."""
+    import hashlib
+    import secrets
+
+    token = secrets.token_urlsafe(32)
+    print(json.dumps({"token": token, "token_sha256": hashlib.sha256(token.encode()).hexdigest()}))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> None:
     args = build_parser().parse_args(argv)
     if getattr(args, "no_cache", False):
@@ -163,6 +177,8 @@ def main(argv: list[str] | None = None) -> None:
             code = _cmd_research(args)
         elif args.command == "serve":
             code = _cmd_serve(args)
+        elif args.command == "token":
+            code = _cmd_token()
         else:
             print(json.dumps({"input": tool_input_schema(), "output": tool_output_schema()}, indent=2))
             code = 0

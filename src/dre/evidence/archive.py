@@ -10,9 +10,11 @@ Bounds and isolation:
 * disabled unless a directory is configured;
 * one sub-directory per access scope, named by a SHA-256 digest of the scope, so a scope
   string can never form a path, and one client's packets are never listed with another's;
-* at most ``max_packets_per_scope`` files per scope and none older than ``max_age_s``
-  (pruned on every write); each file holds one packet that the engine already bounded by
-  its token allowance;
+* at most ``max_packets_per_scope`` files per scope and none older than ``max_age_s``:
+  the written scope is pruned on every write, and **every** scope is swept at start-up and at
+  most once a minute during writes (REG-022: packets of a scope with no new writes, or left by a
+  previous process, outlived ``max_age_s``); each file holds one packet that the engine already
+  bounded by its token allowance;
 * directories ``0o700`` and files ``0o600`` (on POSIX), written atomically.
 """
 
@@ -28,6 +30,9 @@ from pathlib import Path
 from dre.contracts.models import EvidencePacket
 
 _REQUEST_ID = re.compile(r"^[0-9a-f]{8,64}$")
+_SCOPE_DIR = re.compile(r"^[0-9a-f]{32}$")
+SWEEP_INTERVAL_S = 60.0
+_TMP_MAX_AGE_S = 3600.0  # temporary files of an interrupted write
 
 
 class CanonicalArchive:
@@ -35,6 +40,9 @@ class CanonicalArchive:
         self.root = Path(root)
         self.max_packets = max_packets_per_scope
         self.max_age_s = max_age_s
+        # monotonic clocks may start near 0 (Linux: time since boot), so "never" is -inf, not 0
+        self._last_sweep = float("-inf")
+        self.sweep()  # expire what an earlier process left behind
 
     def _scope_dir(self, scope: str) -> Path:
         return self.root / hashlib.sha256(scope.encode("utf-8")).hexdigest()[:32]
@@ -58,6 +66,8 @@ class CanonicalArchive:
             Path(tmp).unlink(missing_ok=True)
             raise
         self.prune(scope)
+        if time.monotonic() - self._last_sweep >= SWEEP_INTERVAL_S:
+            self.sweep()
         return target
 
     def load(self, scope: str, request_id: str) -> EvidencePacket | None:
@@ -68,7 +78,28 @@ class CanonicalArchive:
         return EvidencePacket.model_validate_json(p.read_text(encoding="utf-8"))
 
     def prune(self, scope: str) -> int:
-        d = self._scope_dir(scope)
+        return self._prune_dir(self._scope_dir(scope))
+
+    def sweep(self) -> int:
+        """Apply the count and age bounds to every scope; remove stale temporary files."""
+        self._last_sweep = time.monotonic()
+        if not self.root.is_dir():
+            return 0
+        removed = 0
+        now = time.time()
+        for d in self.root.iterdir():
+            if not (d.is_dir() and _SCOPE_DIR.match(d.name)):
+                continue  # only directories this archive creates
+            removed += self._prune_dir(d)
+            for t in d.glob(".tmp-*"):
+                try:
+                    if now - t.stat().st_mtime > _TMP_MAX_AGE_S:
+                        t.unlink(missing_ok=True)
+                except FileNotFoundError:
+                    pass
+        return removed
+
+    def _prune_dir(self, d: Path) -> int:
         if not d.is_dir():
             return 0
         now = time.time()
