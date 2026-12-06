@@ -53,7 +53,7 @@ flowchart LR
 
 | Control | Linux | macOS | Windows |
 |---|---|---|---|
-| Hard CPU per document | yes (`RLIMIT_CPU`) | yes (`RLIMIT_CPU`) | **no**: wall-clock kill only |
+| Hard CPU per document | yes (`RLIMIT_CPU`) | `RLIMIT_CPU` is set, but on shared CI runners it fired late (14.8 s for a 1 s allowance) or not before the 30 s wall bound; **the wall-clock kill is the reliable bound on macOS** | **no**: wall-clock kill only |
 | Hard memory per worker | yes (`RLIMIT_AS`) | **no** (not enforced by the kernel) | **no** (job objects not implemented) |
 | Wall-clock kill | yes | yes | yes |
 | No file writes, no fork | yes (`RLIMIT_FSIZE`, `RLIMIT_NPROC`; NPROC not for root) | yes | no |

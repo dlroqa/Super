@@ -19,6 +19,14 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     request's bound stuck for the worker's lifetime.
   - Opt-in tamper-evident audit chain (`DRE_AUDIT_CHAIN`, `dre audit-verify`), with tests in
     `tests/security/test_audit_chain.py`.
+  - **macOS CPU kill (finding on CI):** a push run of `7227fca` (47671881023) returned
+    `wall_timeout` instead of `cpu_limit` for a 1 s CPU burn, while the PR run of the same commit
+    passed. Together with the 14.8 s case on PR #18, this shows `RLIMIT_CPU` is unreliable on
+    shared macOS runners. The test now accepts the wall-clock kill on macOS only, and ADR-0021
+    and KNOWN_LIMITATIONS no longer claim a reliable hard CPU kill there.
+  - CI on `7227fca` (PR #20): benchmarks 47671885127, 15/21 reports VALID_PASS (`documents` and
+    `isolation` among them, with REG-027). The 6 live reports were INVALID_ENVIRONMENT (provider
+    probe returned no results).
   - The production path of §29 is evaluated, not implemented. Source hints and the parsers had
     no new findings.
 - Model-driven pilot (V04 §30–§33): **blocked, 0 sessions run.**

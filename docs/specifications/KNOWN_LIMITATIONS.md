@@ -191,8 +191,10 @@ Current as of this branch. Each item links to a requirement ID.
   cancellation takes effect at the next await. There are no memory limits beyond the byte and
   parser-size bounds in the default mode (REQ-BUD-004 stays in progress).
 - **Process isolation is partial by platform and not a sandbox** ([ADR-0021](../decisions/ADR-0021-process-isolated-extraction.md)).
-  - Hard CPU limits apply on Linux and macOS, with 1 s granularity: a 1 s allowance is killed
-    between 1 and 2 s.
+  - Hard CPU limits apply on Linux, with 1 s granularity: a 1 s allowance is killed between 1 and
+    2 s. On macOS `RLIMIT_CPU` is set, but on shared CI runners the kill came late (14.8 s for a
+    1 s allowance, run 47668630976) or not before the 30 s wall bound (run 47671881023). There, the
+    wall-clock kill is the bound that holds.
   - Hard memory limits apply on Linux only (`RLIMIT_AS`, which counts virtual address space, so
     it is conservative for mmap-heavy code). Windows has wall-clock kills only, and job objects
     are not implemented. `strict` is refused outside Linux.
