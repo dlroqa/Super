@@ -19,19 +19,19 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | CI job | Passing run |
 |---|---|
-| benchmarks | [47652925411](https://github.com/dlroqa/Super/actions/runs/47652925411) (9af91ad) VALID_PASS (all 10 reports incl. representation fixture/live passed the ADR-0014 v2 gate) |
-| build | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
-| consistency | [47652922196](https://github.com/dlroqa/Super/actions/runs/47652922196) (9af91ad) |
-| container | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
-| host-interop | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
-| integration | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
-| lint | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
+| benchmarks | [47655546033](https://github.com/dlroqa/Super/actions/runs/47655546033) (1706d05) VALID_PASS (all 10 reports passed the ADR-0014 v2 gate; default cpu_ms budgets never reached, live cold CPU max 769 ms) |
+| build | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
+| consistency | [47655545940](https://github.com/dlroqa/Super/actions/runs/47655545940) (1706d05) |
+| container | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
+| host-interop | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
+| integration | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
+| lint | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
 | live-integration | [47652925184](https://github.com/dlroqa/Super/actions/runs/47652925184) (9af91ad) |
-| markdown | [47652922196](https://github.com/dlroqa/Super/actions/runs/47652922196) (9af91ad) |
-| mcp-compliance | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
-| mermaid | [47652922196](https://github.com/dlroqa/Super/actions/runs/47652922196) (9af91ad) |
-| security | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
-| unit | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
+| markdown | [47655545940](https://github.com/dlroqa/Super/actions/runs/47655545940) (1706d05) |
+| mcp-compliance | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
+| mermaid | [47655545940](https://github.com/dlroqa/Super/actions/runs/47655545940) (1706d05) |
+| security | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
+| unit | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
 
 ## Matrix
 
