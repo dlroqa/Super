@@ -153,6 +153,7 @@ class ClientLimitsConfig(_Strict):
 class HttpSecurityConfig(_Strict):
     max_request_body_bytes: int = Field(65536, ge=1024, le=1_048_576)
     require_token_for_remote_bind: bool = True
+    max_concurrent_total: int = Field(8, ge=1, le=1024)  # research calls across all clients
     client_limits: ClientLimitsConfig = Field(default_factory=ClientLimitsConfig)
 
 

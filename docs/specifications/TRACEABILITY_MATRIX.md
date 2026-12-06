@@ -152,10 +152,10 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-SEC-006 | VERIFIED | no such code paths; unix sockets refused | tests/security/test_ssrf.py | security | - |
 | REQ-SEC-007 | VERIFIED | security/content.py | tests/security/test_untrusted_content.py; tests/regression/test_integrity_audit.py (REG-005) | security, unit | Filter narrowed to imperatives aimed at an AI (REG-005); re-verified in CI on 882a92d |
 | REQ-SEC-008 | VERIFIED | transports/http_security.py | tests/security/test_http_transport_security.py; tests/mcp_compliance/test_mcp_transports.py | security, mcp-compliance | - |
-| REQ-SEC-009 | IN_PROGRESS | REST concurrency cap; transports/access.py (per-client token bucket | tests/security; tests/security/test_access_control.py | security | Per-client limits are process-local (ADR-0010) |
+| REQ-SEC-009 | IN_PROGRESS | REST concurrency cap; transports/access.py (per-client token bucket | tests/security; tests/security/test_access_control.py | security | Per-client limits are process-local (ADR-0010). 2026-12-06 review: keyed audit fingerprint, auth-failure audit sampling, cross-client cap for MCP HTTP (tests in test_access_control.py await CI) |
 | REQ-SEC-010 | VERIFIED | HostCheckMiddleware; SDK TransportSecuritySettings | tests/security/test_http_transport_security.py | security | - |
 | REQ-SEC-011 | VERIFIED | docs/architecture/THREAT_MODEL.md | - | markdown | - |
-| REQ-SEC-012 | IN_PROGRESS | transports/access.py (per-client identity | tests/security/test_access_control.py | security | Static per-client tokens, process-local limits; no OAuth/OIDC, RBAC, distributed limits or audit retention (ADR-0010). No public deployment until security gates pass |
+| REQ-SEC-012 | IN_PROGRESS | transports/access.py (per-client identity | tests/security/test_access_control.py | security | Static per-client tokens, process-local limits; no OAuth/OIDC, RBAC, distributed limits or audit retention (ADR-0010). Reviewed 2026-12-06 with production plan in docs/architecture/SECURITY_REVIEW_2026-12.md. No public deployment until security gates pass |
 | REQ-TEL-001 | IN_PROGRESS | telemetry/; StateMachine history | tests/unit/test_state.py | unit | OpenTelemetry export and retention config not implemented |
 | REQ-TST-001 | VERIFIED | tests/fixtures; providers/fixture.py | tests/ | unit, integration | - |
 | REQ-TST-002 | VERIFIED | tests/ | tests/ | unit, integration, mcp-compliance, security | - |

@@ -141,7 +141,7 @@ def build_server(
             request_id=packet.request_id,
             status=packet.status.value,
             duration_ms=round((time.monotonic() - t0) * 1000),
-            objective_sha256=objective_fingerprint(req.objective),
+            objective_hmac=objective_fingerprint(req.objective),
         )
         stats["completed"] += 1
         data = packet.model_dump(mode="json")
@@ -233,7 +233,10 @@ def main(argv: list[str] | None = None) -> None:
     if args.transport == "streamable-http":
         check_bind(args.host, registry, require_token_for_remote=http.require_token_for_remote_bind)
     engine = create_engine(settings, backend=args.backend, fixture_dir=args.fixture_dir)
-    server = build_server(engine)
+    access = AccessController(
+        max_total=http.max_concurrent_total if args.transport == "streamable-http" else None
+    )
+    server = build_server(engine, access=access)
 
     async def run() -> None:
         async with _closing(engine):

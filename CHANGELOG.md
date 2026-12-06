@@ -21,11 +21,21 @@ All notable changes. Versions follow semantic versioning once released.
   kept. The live benchmark records `primary_source_in_packet` against evaluation-only labels and
   runs a cold A/B variant with the signal off.
 
+### Security
+
+- Access-control review ([SECURITY_REVIEW_2026-12.md](docs/architecture/SECURITY_REVIEW_2026-12.md)):
+  - Keyed audit fingerprint: `objective_sha256` is now `objective_hmac`, with `DRE_AUDIT_KEY`.
+  - Failed-auth audit sampling per peer.
+  - Cross-client concurrency cap for MCP HTTP (`security.http.max_concurrent_total`).
+  - Case-insensitive bearer scheme.
+
 ### Fixed
 
 - REG-018: a timeout or network failure whose retry found no page-fetch budget was never cached,
   so the warm repeat fetched that page again (live run 47600079627). It is now cached as a final
   failure. The defect predates v0.2.
+- REG-017: per-domain fetch semaphores were never released, so memory grew with every new domain
+  over a server's lifetime.
 - REG-016: the product's own documentation lost to secondary pages that repeat the question's
   words, so an outdated figure was returned as COMPLETE (offline fixture `corpus_primary`).
 - REG-015: creator questions answered only by an acronym sentence lost the answer and were still

@@ -318,6 +318,9 @@ Identical concurrent work is coalesced.
 - **This is not production multi-tenant security.** There is no OAuth/OIDC and no token expiry. There
   is no role-based authorization. Limits are in memory per process, and TLS must be terminated by a
   reverse proxy. Do not expose DRE publicly (REQ-SEC-012, [ADR-0010](docs/decisions/ADR-0010-per-client-access-control.md)).
+- Audit records carry a keyed objective fingerprint, never the objective. Failed logins are sampled
+  per peer, and a cross-client cap limits concurrent calls on REST and MCP HTTP
+  ([security review](docs/architecture/SECURITY_REVIEW_2026-12.md)).
 - Details: [THREAT_MODEL.md](docs/architecture/THREAT_MODEL.md), [SECURITY.md](SECURITY.md).
 
 ## Benchmarks

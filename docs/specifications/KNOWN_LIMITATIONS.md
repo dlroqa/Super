@@ -36,6 +36,11 @@ Current as of this branch. Each item links to a requirement ID.
   evidence; TLS must be terminated by a reverse proxy. This is not production multi-tenant security.
   Do not expose publicly (REQ-SEC-009, REQ-SEC-012, REQ-IF-010).
 - **Process-local limits** - concurrency limits, single-flight and circuit breakers are per process.
+  Daily quotas reset on restart. The production plan (shared store, OAuth/OIDC, audit retention)
+  is in [SECURITY_REVIEW_2026-12.md](../architecture/SECURITY_REVIEW_2026-12.md).
+- **Token strength is not checked** - only the length of `DRE_AUTH_TOKEN` is checked (at least 24
+  characters). Clients-file tokens are stored as unsalted SHA-256, which is safe only for random
+  tokens. Generate them with `secrets.token_urlsafe(32)` (REQ-SEC-009).
 - **Telemetry** - stderr logs only; no OpenTelemetry export (REQ-TEL-001).
 - **Benchmarks** - 10-case fixture suite and 8-objective live suite measuring backend behaviour.
   Baseline A in CI is a scripted *simulation* of a host loop, whose rounds and tokens are computed,

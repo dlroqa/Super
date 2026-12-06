@@ -96,7 +96,7 @@ def build_rest_app(
             request_id=packet.request_id,
             status=packet.status.value,
             duration_ms=round((time.monotonic() - t0) * 1000),
-            objective_sha256=objective_fingerprint(req.objective),
+            objective_hmac=objective_fingerprint(req.objective),
         )
         return Response(packet.to_compact_json(), media_type="application/json")
 

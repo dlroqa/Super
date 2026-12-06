@@ -69,6 +69,17 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 - Live environment: in benchmarks run 47600079635 SearXNG returned no results for any query
   (8 searches, 0 errors, 0 results), in every variant including simulated Baseline A. That run's
   live figures are void. They are not used anywhere.
+- Security review (`feature/v02-security-review`,
+  [SECURITY_REVIEW_2026-12.md](../architecture/SECURITY_REVIEW_2026-12.md)): 13 items reviewed.
+  - Fixed:
+    - MCP HTTP had no cross-client admission cap;
+    - auth-failure audit flooding;
+    - unkeyed objective hash in audit records;
+    - unbounded per-domain semaphores (REG-017);
+    - case-sensitive bearer scheme.
+  - Accepted and documented: restart resets quotas; no per-peer brute-force throttling (it would
+    lock out clients behind a shared proxy; random tokens make guessing infeasible).
+  - Production plan recorded. CI is pending.
 - Next:
   - ranking-weight calibration on a larger labelled set (REQ-RANK-005);
   - cache recovery for incomplete results;

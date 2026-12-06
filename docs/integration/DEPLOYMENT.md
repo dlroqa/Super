@@ -35,8 +35,19 @@ clients:
 ```
 
 Each client is authenticated, rate limited (`429` with `Retry-After` on REST; a tool error on MCP)
-and given its own cache scope. Set `DRE_AUDIT_LOG` to a file path to write JSON audit lines. To rotate
-or revoke a token, edit the file and restart. Limits are per process and reset on restart. This
+and given its own cache scope. At most `security.http.max_concurrent_total` (8) research calls run at
+once across all clients, on REST and MCP HTTP. Further calls get "server busy".
+
+Generate every token randomly, for example with
+`python -c 'import secrets;print(secrets.token_urlsafe(32))'`. Store only its SHA-256 in the file.
+
+Set `DRE_AUDIT_LOG` to a file path to write JSON audit lines. Audit records do not contain objectives:
+research records carry `objective_hmac`, a keyed HMAC-SHA256 prefix. Set `DRE_AUDIT_KEY` (at least
+16 characters, kept secret) to correlate objectives across restarts; without it, a random per-process
+key is used. Failed authentications are sampled per peer: the first 5 per minute are logged, then
+one `auth_failed_suppressed` record with the count.
+
+To rotate or revoke a token, edit the file and restart. Limits are per process and reset on restart. This
 is not OAuth/OIDC and has no role-based authorization ([ADR-0010](../decisions/ADR-0010-per-client-access-control.md)).
 
 ## Remote access checklist
@@ -52,5 +63,5 @@ is not OAuth/OIDC and has no role-based authorization ([ADR-0010](../decisions/A
 
 Defaults live in `config/*.yaml` (bundled in the wheel). Point `DRE_CONFIG_DIR` at a copy to change
 them. Environment overrides: `DRE_PROVIDER`, `DRE_SEARXNG_URL`, `DRE_CACHE_PATH`, `DRE_CACHE_ENABLED`,
-`DRE_AUTH_TOKEN`, `DRE_CLIENTS_FILE`, `DRE_AUDIT_LOG`, `DRE_ALLOWED_HOSTS`, `DRE_MCP_TEXT_CONTENT`,
+`DRE_AUTH_TOKEN`, `DRE_CLIENTS_FILE`, `DRE_AUDIT_LOG`, `DRE_AUDIT_KEY`, `DRE_ALLOWED_HOSTS`, `DRE_MCP_TEXT_CONTENT`,
 `DRE_FIXTURE_DIR`.

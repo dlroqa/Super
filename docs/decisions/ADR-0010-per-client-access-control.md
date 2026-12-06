@@ -30,7 +30,7 @@ never a credential (INV-004).
     wait. Both responses are audited.
   - The global REST concurrency cap remains.
 - **Audit.** The `dre.audit` logger writes JSON lines, optionally to the file in `DRE_AUDIT_LOG`.
-  - Events: `auth_failed` (with path and peer address), `denied` (with the reason), `research`
+  - Events: `auth_failed` (with path and peer address; sampled per peer since the 2026-12 review), `denied` (with the reason), `research`
     (request id, status, duration and a 12-character SHA-256 prefix of the objective), and
     `cancelled`.
   - Tokens and objective text are never written.
@@ -57,3 +57,14 @@ never a credential (INV-004).
 - REST, end to end: per-client 429, isolation of the second client's cache scope, and an audit
   log that contains no tokens or objectives;
 - MCP Streamable HTTP, end to end in a subprocess: per-client rate limit and a JSON audit file.
+
+## Amendment (2026-12-06, security review)
+
+Changes from the [security review](../architecture/SECURITY_REVIEW_2026-12.md):
+
+- The research record's `objective_sha256` became `objective_hmac`, a keyed HMAC (`DRE_AUDIT_KEY`
+  or a random per-process key). An unkeyed hash let a log reader confirm guessed objectives.
+- Authentication failures are sampled per peer (`auth_failed_suppressed`).
+- A cross-client concurrency cap (`security.http.max_concurrent_total`) now applies to MCP HTTP
+  as well as REST.
+- The bearer scheme is case-insensitive.

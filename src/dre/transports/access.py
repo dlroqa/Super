@@ -29,6 +29,7 @@ import json
 import logging
 import os
 import re
+import secrets
 import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -90,7 +91,8 @@ class ClientRegistry:
         Every registered hash is compared (no early exit), each in constant time."""
         if isinstance(authorization, bytes):
             authorization = authorization.decode("latin-1")
-        if not authorization or not authorization.startswith("Bearer "):
+        # the auth scheme is case-insensitive (RFC 9110 section 11.1)
+        if not authorization or authorization[:7].casefold() != "bearer ":
             return None
         presented = token_digest(authorization[7:]).encode()
         found: Client | None = None
@@ -166,9 +168,13 @@ class AccessController:
 
     clock: Any = time.monotonic
     today: Any = field(default=lambda: datetime.now(UTC).strftime("%Y-%m-%d"))
+    max_total: int | None = None  # concurrent calls across all clients (admission control)
     _state: dict[str, _State] = field(default_factory=dict)
+    _total: int = 0
 
     def acquire(self, client: Client) -> Decision:
+        if self.max_total is not None and self._total >= self.max_total:
+            return Decision(False, "server busy", 1)
         lim = client.limits
         now = self.clock()
         st = self._state.setdefault(client.id, _State(tokens=float(lim.burst), updated=now))
@@ -187,12 +193,14 @@ class AccessController:
         st.tokens -= 1.0
         st.used_today += 1
         st.active += 1
+        self._total += 1
         return Decision(True)
 
     def release(self, client: Client) -> None:
         st = self._state.get(client.id)
         if st is not None and st.active > 0:
             st.active -= 1
+            self._total = max(0, self._total - 1)
 
 
 def _seconds_to_utc_midnight() -> int:
@@ -219,8 +227,51 @@ def audit(event: str, *, client: str, transport: str, **fields: Any) -> None:
     _audit.info(json.dumps(rec, separators=(",", ":"), default=str))
 
 
+_AUDIT_KEY: bytes | None = None
+
+
+def _audit_key() -> bytes:
+    """``DRE_AUDIT_KEY`` (stable across restarts, for correlation) or a random per-process key."""
+    global _AUDIT_KEY
+    if _AUDIT_KEY is None:
+        configured = os.environ.get("DRE_AUDIT_KEY", "").strip()
+        _AUDIT_KEY = configured.encode() if len(configured) >= 16 else secrets.token_bytes(32)
+    return _AUDIT_KEY
+
+
 def objective_fingerprint(objective: str) -> str:
-    return hashlib.sha256(objective.encode()).hexdigest()[:12]
+    """Keyed fingerprint: equal objectives correlate, but a reader of the audit log cannot confirm
+    a guessed objective by hashing it (an unkeyed SHA-256 prefix allowed that)."""
+    return hmac.new(_audit_key(), objective.encode(), hashlib.sha256).hexdigest()[:16]
+
+
+class _FailureSampler:
+    """Bounded per-peer sampling of ``auth_failed`` audit records.
+
+    A peer sending bad tokens could otherwise write one audit line per request. Per peer and
+    window, the first ``first`` failures are recorded, then one ``auth_failed_suppressed`` summary
+    when the window rolls over. At most ``max_peers`` peers are tracked (oldest evicted)."""
+
+    def __init__(self, *, window_s: float = 60.0, first: int = 5, max_peers: int = 4096, clock: Any = None):
+        self.window_s, self.first, self.max_peers = window_s, first, max_peers
+        self.clock = clock or time.monotonic
+        self._peers: dict[str, list[float]] = {}  # peer -> [window_start, count]
+
+    def record(self, peer: str) -> tuple[bool, int]:
+        """Return (write this failure, suppressed count of the previous window to report)."""
+        now = self.clock()
+        st = self._peers.get(peer)
+        suppressed = 0
+        if st is None or now - st[0] >= self.window_s:
+            if st is not None:
+                suppressed = max(0, int(st[1]) - self.first)
+                del self._peers[peer]
+            elif len(self._peers) >= self.max_peers:
+                self._peers.pop(next(iter(self._peers)))
+            st = [now, 0.0]
+            self._peers[peer] = st
+        st[1] += 1
+        return st[1] <= self.first, suppressed
 
 
 class ClientAuthMiddleware:
@@ -240,6 +291,7 @@ class ClientAuthMiddleware:
         self.registry = registry
         self.transport = transport
         self.exempt = exempt_paths
+        self.failures = _FailureSampler()
 
     async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
         if scope["type"] != "http" or scope.get("path") in self.exempt:
@@ -252,8 +304,18 @@ class ClientAuthMiddleware:
         header = next((v for k, v in scope.get("headers", []) if k == b"authorization"), None)
         client = self.registry.authenticate(header)
         if client is None:
-            peer = scope.get("client") or ("?", 0)
-            audit("auth_failed", client="-", transport=self.transport, path=scope.get("path"), peer=peer[0])
+            peer = str((scope.get("client") or ("?", 0))[0])
+            write, suppressed = self.failures.record(peer)
+            if suppressed:
+                audit(
+                    "auth_failed_suppressed",
+                    client="-",
+                    transport=self.transport,
+                    peer=peer,
+                    count=suppressed,
+                )
+            if write:
+                audit("auth_failed", client="-", transport=self.transport, path=scope.get("path"), peer=peer)
             from dre.transports.http_security import _send_json
 
             await _send_json(send, 401, {"error": "unauthorized"}, [(b"www-authenticate", b"Bearer")])

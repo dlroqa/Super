@@ -153,7 +153,7 @@ async def test_rest_per_client_limits_isolation_and_audit(
     assert ("denied", "alpha") in events and ("auth_failed", "-") in events
     text = caplog.text
     assert TOK_A not in text and TOK_B not in text and OBJ not in text  # no secrets or objectives
-    assert all(r.get("objective_sha256") for r in records if r["event"] == "research")
+    assert all(r.get("objective_hmac") for r in records if r["event"] == "research")
 
 
 def _free_port() -> int:
@@ -215,3 +215,55 @@ async def test_mcp_http_per_client_rate_limit_and_audit(mcp_http: tuple[str, Pat
     assert ("research", "bravo", "mcp-http") in events
     raw = audit_log.read_text()
     assert TOK_A not in raw and OBJ not in raw
+
+
+# --------------------------------------------------------------- security review 2026-12-06
+
+
+def test_bearer_scheme_is_case_insensitive(tmp_path: Path) -> None:
+    reg = ClientRegistry.from_file(clients_file(tmp_path), Limits())
+    for scheme in ("bearer", "BEARER", "Bearer"):
+        c = reg.authenticate(f"{scheme} {TOK_A}")
+        assert c is not None and c.id == "alpha"
+
+
+def test_global_admission_cap_across_clients() -> None:
+    ctl = AccessController(max_total=2)
+    a = Client("a", "1" * 64, Limits())
+    b = Client("b", "2" * 64, Limits())
+    assert ctl.acquire(a).ok and ctl.acquire(b).ok
+    d = ctl.acquire(a)
+    assert not d.ok and d.reason == "server busy"
+    ctl.release(b)
+    assert ctl.acquire(a).ok  # capacity returns on release
+    # a denied call never consumed quota or a rate token
+    assert ctl._state["a"].used_today == 2
+
+
+def test_audit_fingerprint_is_keyed(monkeypatch: pytest.MonkeyPatch) -> None:
+    import hashlib
+
+    import dre.transports.access as acc
+
+    monkeypatch.setattr(acc, "_AUDIT_KEY", None)
+    monkeypatch.setenv("DRE_AUDIT_KEY", "k" * 32)
+    fp = acc.objective_fingerprint("Who created Quillon?")
+    assert fp == acc.objective_fingerprint("Who created Quillon?")  # correlates
+    assert not hashlib.sha256(b"Who created Quillon?").hexdigest().startswith(fp)  # not guessable
+    monkeypatch.setattr(acc, "_AUDIT_KEY", None)
+    monkeypatch.setenv("DRE_AUDIT_KEY", "short")  # too short: random per-process key instead
+    assert acc.objective_fingerprint("Who created Quillon?") != fp
+
+
+def test_auth_failure_audit_is_sampled_per_peer() -> None:
+    from dre.transports.access import _FailureSampler
+
+    now = [0.0]
+    s = _FailureSampler(window_s=60, first=3, max_peers=2, clock=lambda: now[0])
+    writes = [s.record("10.0.0.1") for _ in range(10)]
+    assert [w for w, _ in writes] == [True] * 3 + [False] * 7
+    now[0] = 61
+    assert s.record("10.0.0.1") == (True, 7)  # summary of the suppressed failures
+    s.record("10.0.0.2")
+    s.record("10.0.0.3")  # bounded: oldest peer evicted
+    assert len(s._peers) == 2
