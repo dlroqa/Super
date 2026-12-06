@@ -55,6 +55,24 @@ one `auth_failed_suppressed` record with the count. On Linux and macOS the audit
 when it is renamed, so a standard `logrotate` rule (no `copytruncate` needed) enforces retention;
 DRE does not delete audit records itself.
 
+**Tamper evidence (opt-in).** Set `DRE_AUDIT_CHAIN=1` together with `DRE_AUDIT_KEY`. The server
+refuses to start with the chain on and no key.
+
+- Each record then carries `seq` and `chain`, a keyed HMAC-SHA256 over the previous `chain` and
+  the record. Each process start writes an `audit_chain_start` record that begins a new chain.
+- To check the files, oldest first, with the same key:
+
+  ```bash
+  DRE_AUDIT_KEY=... dre audit-verify audit.jsonl.1 audit.jsonl
+  ```
+
+  It exits 1 on a modified, inserted, removed or reordered record, on an unchained record, or on
+  a wrong key.
+- It cannot detect that a chain's tail or a whole file was deleted. For that, record the last
+  `chain` value elsewhere, for example in your log shipper.
+- Anyone who holds `DRE_AUDIT_KEY` can rewrite the chain, so keep the key away from the log's
+  storage.
+
 To rotate or revoke a token, edit the file and restart. Limits are per process and reset on restart. This
 is not OAuth/OIDC and has no role-based authorization ([ADR-0010](../decisions/ADR-0010-per-client-access-control.md)).
 
@@ -71,5 +89,5 @@ is not OAuth/OIDC and has no role-based authorization ([ADR-0010](../decisions/A
 
 Defaults live in `config/*.yaml` (bundled in the wheel). Point `DRE_CONFIG_DIR` at a copy to change
 them. Environment overrides: `DRE_PROVIDER`, `DRE_SEARXNG_URL`, `DRE_CACHE_PATH`, `DRE_CACHE_ENABLED`,
-`DRE_AUTH_TOKEN`, `DRE_CLIENTS_FILE`, `DRE_AUDIT_LOG`, `DRE_AUDIT_KEY`, `DRE_ALLOWED_HOSTS`, `DRE_MCP_TEXT_CONTENT`,
+`DRE_AUTH_TOKEN`, `DRE_CLIENTS_FILE`, `DRE_AUDIT_LOG`, `DRE_AUDIT_KEY`, `DRE_AUDIT_CHAIN`, `DRE_ALLOWED_HOSTS`, `DRE_MCP_TEXT_CONTENT`,
 `DRE_FIXTURE_DIR`.

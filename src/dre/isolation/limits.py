@@ -20,6 +20,7 @@ the engine refuses to start in strict mode rather than promise a guarantee it ca
 from __future__ import annotations
 
 import math
+import os
 import sys
 from dataclasses import asdict, dataclass
 
@@ -37,6 +38,7 @@ class Capabilities:
     wall_kill: bool
     no_file_write: bool
     no_fork: bool
+    no_new_descriptors: bool
     cpu_mechanism: str
     memory_mechanism: str
 
@@ -59,6 +61,7 @@ def capabilities(platform: str | None = None) -> Capabilities:
         wall_kill=True,
         no_file_write=posix,
         no_fork=posix,
+        no_new_descriptors=posix,
         cpu_mechanism="RLIMIT_CPU per document + supervisor wall-clock kill"
         if posix
         else "none (supervisor wall-clock kill only)",
@@ -102,6 +105,25 @@ def deny_new_processes() -> bool:
         return False
     try:
         resource.setrlimit(resource.RLIMIT_NPROC, (0, 0))
+        return True
+    except (ValueError, OSError):
+        return False
+
+
+def deny_new_descriptors() -> bool:
+    """RLIMIT_NOFILE at the lowest free descriptor: no new file, socket or pipe can be opened.
+
+    Descriptors already open (stdin, stdout, stderr and any the interpreter holds) stay usable;
+    any ``open()``, ``socket()`` or ``pipe()`` fails with EMFILE, enforced by the kernel. This
+    closes reads of local files and network use by code that bypasses the ``socket`` module
+    (native code, ``_socket``). Call it last: lazy imports need descriptors too. Not on Windows.
+    """
+    if resource is None or not hasattr(resource, "RLIMIT_NOFILE"):
+        return False
+    try:
+        fd = os.open(os.devnull, os.O_RDONLY)  # the lowest free descriptor number
+        os.close(fd)
+        resource.setrlimit(resource.RLIMIT_NOFILE, (fd, fd))
         return True
     except (ValueError, OSError):
         return False

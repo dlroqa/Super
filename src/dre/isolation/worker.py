@@ -20,6 +20,7 @@ from dre.isolation.limits import (
     allow_document_cpu,
     apply_worker_limits,
     cpu_used_s,
+    deny_new_descriptors,
     deny_new_processes,
     die_with_parent,
 )
@@ -44,6 +45,40 @@ def _disable_sockets() -> None:
     socket.socket = _refuse  # type: ignore[assignment, misc]
     socket.create_connection = _refuse  # type: ignore[assignment]
     socket.getaddrinfo = _refuse  # type: ignore[assignment]
+
+
+_WARM_HTML = (
+    "<html><head><title>Warm-up</title><meta name='date' content='2025-01-01'></head><body>"
+    "<article><h1>Warm-up</h1>"
+    + "<p>This paragraph loads the extractor's lazy parts once.</p>"
+    * 8
+    + "</article>"
+    "</body></html>"
+)
+
+
+def _warm_up() -> None:
+    """Load what extraction would otherwise load lazily, while files can still be opened.
+
+    After ``deny_new_descriptors`` no module or data file can be read, so every codec is
+    imported (``zipfile`` and the parsers look codecs up by name at run time), trafilatura's
+    settings are read, and one small page is extracted to pull in its lazy imports. A sweep over
+    every HTML, PDF and Office fixture found ``_strptime`` as the only other late import.
+    """
+    import contextlib
+    import encodings
+    import importlib
+    import pkgutil
+
+    for m in pkgutil.iter_modules(encodings.__path__):
+        with contextlib.suppress(ImportError):  # platform-only codecs (mbcs, oem on Windows)
+            importlib.import_module(f"encodings.{m.name}")
+    # datetime.strptime imports _strptime on first use (PDF dates)
+    importlib.import_module("_strptime")
+    from dre.evidence.extraction import load_trafilatura_settings
+
+    load_trafilatura_settings()
+    _html({"html": _WARM_HTML, "url": "https://warm-up.invalid/", "max_tree_size": 50_000})
 
 
 def _html(req: dict[str, Any]) -> dict[str, Any]:
@@ -175,6 +210,13 @@ def _test_hooks() -> dict[str, Handler]:
                 with open("probe.txt", "wb") as fh:
                     fh.write(b"x" * 10)
                     fh.flush()
+            elif what == "raw_socket":  # bypasses the patched socket module
+                import _socket
+
+                _socket.socket().close()
+            elif what == "read":
+                with open(str(req.get("path", os.devnull)), "rb") as fh:
+                    fh.read(1)
             elif what == "env":
                 return {"text": ",".join(sorted(os.environ)), "title": "", "date": None, "canonical": None}
             outcome = "allowed"
@@ -224,8 +266,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.test_hooks:
         HANDLERS.update(_test_hooks())
+    _warm_up()
     applied["nproc"] = deny_new_processes()
     _disable_sockets()
+    applied["nofile"] = deny_new_descriptors()  # last: imports above need descriptors
     _write({"ready": True, "pid": os.getpid(), "applied": applied, "kinds": sorted(HANDLERS)})
     stdin = sys.stdin.buffer
     while True:

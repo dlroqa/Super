@@ -45,6 +45,10 @@ All notable changes. Versions follow semantic versioning once released.
   - Each cited part is cited as `#section=N`, `#sheet=Name` or `#slide=N`.
   - Legacy binary and macro-enabled formats are refused.
   - The PDF `page_spans` field was generalized to locator `spans`.
+- Opt-in tamper-evident audit log: `DRE_AUDIT_CHAIN=1` with `DRE_AUDIT_KEY` adds `seq` and a
+  keyed HMAC `chain` to each record. `dre audit-verify` checks the files.
+- Security review v0.4 (`docs/architecture/SECURITY_REVIEW_V04.md`): source hints, workers,
+  parsers, and the evaluated production path.
 - Ranking-weight calibration (ADR-0024).
   - `benchmarks/eval_ranking.py` and the labelled set `ranking_v1` (84 generated cases across 14
     question kinds, with disjoint calibration and held-out partitions); validity kind `ranking`.
@@ -56,6 +60,9 @@ All notable changes. Versions follow semantic versioning once released.
 - REG-025: a passage saying a value "has not been published" (or TBD, or "no date has been
   announced"), or one that only repeated the question, marked the fact resolved and the packet
   COMPLETE. Such sentences no longer resolve facts.
+- REG-027 (security review v0.4): isolated workers could still read local files and open sockets
+  through `_socket` or native code. They now set `RLIMIT_NOFILE` at the lowest free descriptor
+  after a warm-up (Linux, macOS).
 - REG-026: for a "Brand Product" subject ("Varnex R4"), the brand's own domain was not recognised
   as primary, so the reserved primary slot (ADR-0013) did not apply.
 
