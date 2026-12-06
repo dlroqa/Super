@@ -128,6 +128,7 @@ def _cmd_serve(args: argparse.Namespace) -> int:
         host=args.host,
         registry=registry,
         max_body=http.max_request_body_bytes,
+        max_concurrent=http.max_concurrent_total,
     )
 
     async def run() -> None:

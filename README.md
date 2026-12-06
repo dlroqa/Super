@@ -36,6 +36,7 @@ job passes and the run is recorded in the
 | Fixture and live backend benchmarks | VERIFIED | [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47566012958): reports as artifacts; see Benchmarks |
 | Browser fallback (Crawl4AI), semantic ranking/dedup, LLMLingua-2 | PLANNED | Phase 5, optional |
 | MCP interoperability with an independent client (MCP Inspector CLI, stdio + HTTP) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47566869497): `host-interop` |
+| v0.2 (unmerged branch): adaptive evidence sizing, primary-source signal, access-control review fixes, REG-015–REG-018 | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47600513509) on `8469cf6`; live and benchmarks in [run](https://github.com/dlroqa/Super/actions/runs/47600433340) and [run](https://github.com/dlroqa/Super/actions/runs/47600433361) on `a7a0e0b` |
 | Model-driven host: Claude Code CLI over stdio | IMPLEMENTED | Local owner-authorized pilot only, not CI ([HOST_PILOT.md](docs/benchmarks/HOST_PILOT.md)); other hosts PENDING |
 | Per-client tokens, rate limits, quotas, audit log (process-local; not OAuth) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47567391892): `security` (REST and MCP HTTP end to end); Compose with shared token in [live run](https://github.com/dlroqa/Super/actions/runs/47567403669) |
 | OAuth/OIDC, distributed limits, OpenTelemetry | PLANNED | Phase 6 |
@@ -318,6 +319,9 @@ Identical concurrent work is coalesced.
 - **This is not production multi-tenant security.** There is no OAuth/OIDC and no token expiry. There
   is no role-based authorization. Limits are in memory per process, and TLS must be terminated by a
   reverse proxy. Do not expose DRE publicly (REQ-SEC-012, [ADR-0010](docs/decisions/ADR-0010-per-client-access-control.md)).
+- Audit records carry a keyed objective fingerprint, never the objective. Failed logins are sampled
+  per peer, and a cross-client cap limits concurrent calls on REST and MCP HTTP
+  ([security review](docs/architecture/SECURITY_REVIEW_2026-12.md)).
 - Details: [THREAT_MODEL.md](docs/architecture/THREAT_MODEL.md), [SECURITY.md](SECURITY.md).
 
 ## Benchmarks
@@ -372,6 +376,52 @@ On the small fixture pages, A-par-full is computed to use fewer input tokens tha
 ([run](https://github.com/dlroqa/Super/actions/runs/47566421027)). The advantage of B grows with page size and with the number of rounds. These figures
 are the host-side context, which is a different quantity from the backend evidence reduction in the
 table above.
+
+### v0.2 A/B: adaptive sizing and primary-source signal
+
+From [benchmarks run 47600433361](https://github.com/dlroqa/Super/actions/runs/47600433361) on `a7a0e0b`.
+Each A/B variant ran in the same job. Live figures describe that run only.
+
+| Measured / computed | Sizing on (ADR-0012) | Sizing off |
+|---|---|---|
+| Fixture result tokens, sum over 10 cases (estimate) | 11 251 ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)) | 16 628 ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)) |
+| Held-out pilot requests, result tokens sum | 9 303 ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)) | 13 330 ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)) |
+| Fixture expected-answer recall / status changes | 1.0 / none ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)) | 1.0 ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)) |
+| Simulated host input, fixture p50 (o200k; B vs A-par-full 2373) | 2306 ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)) | 2946 ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)) |
+| Live result tokens p50 (budget-bound, see below) | 2522 ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)) | 2508 ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)) |
+
+On the live web, sizing rarely binds in the standard profile: answer passages score high, and the
+token budget cuts first. Its effect there is not measurable in this run
+([run](https://github.com/dlroqa/Super/actions/runs/47600433361)). The primary-source signal (ADR-0013)
+put a labelled primary source in the packet for 2 of 6 labelled live objectives, the same as without
+the signal ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)). Its effect is not
+measurable on this sample.
+
+Other live results in this run, all from [run 47600433361](https://github.com/dlroqa/Super/actions/runs/47600433361):
+
+- expected-fact recall 8/8;
+- warm p50 101.9 ms, p95 213.9 ms ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)),
+  with 16 of 16 warm runs making no network fetch;
+- simulated host input p50: B 3289, A-par-full 12174, A-seq-5k 25655.
+
+### v0.2 A/B variants (adaptive sizing, primary-source signal)
+
+Same benchmarks job, run on `a7a0e0b` ([run 47600433361](https://github.com/dlroqa/Super/actions/runs/47600433361)). Each variant turns one v0.2 change
+off, in the same job.
+
+| Measured | v0.2 (both on) | Sizing off | Primary signal off |
+|---|---|---|---|
+| Fixture: simulated B cumulative input p50 (o200k; A-par-full 2373) | 2306 ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)) | 2946 ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)) | not run |
+| Live: result tokens p50 | 2522 ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)) | 2508 ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)) | 2487 ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)) |
+| Live: expected-fact recall | 8/8 ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)) | 8/8 ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)) | 8/8 ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)) |
+| Live: primary source in packet (6 labelled) | 2/6 ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)) | 2/6 ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)) | 2/6 ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)) |
+
+- **Fixtures:** adaptive sizing makes the simulated DRE transcript smaller than A-par-full.
+- **Live:** sizing barely changes the result, because live packets are limited by the token
+  budget. Some answer passages scored only 0.30 of the top score, so the floor cannot rise
+  without losing answers ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)).
+- **Primary signal:** no measurable effect on this live sample.
+- **Warm latency:** p50 101.9 ms, p95 213.9 ms; 16 of 16 warm runs made no network fetch ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)).
 
 ### Model-driven host pilot (Claude Code, A vs B)
 

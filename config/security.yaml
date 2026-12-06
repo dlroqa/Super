@@ -12,6 +12,7 @@ block_private_networks: true
 http:
   max_request_body_bytes: 65536
   require_token_for_remote_bind: true
+  max_concurrent_total: 8   # concurrent research calls across all clients (REST and MCP HTTP)
   client_limits:            # defaults per client (DRE_CLIENTS_FILE may override per client); process-local
     rate_per_minute: 60     # token bucket refill
     burst: 10

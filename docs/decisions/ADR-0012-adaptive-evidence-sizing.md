@@ -85,6 +85,17 @@ Neither is about the release date, and they were present only in padding passage
 already noted in [docs/benchmarks](../benchmarks/README.md). The dataset was not changed to hide
 the drop. `numeric_integrity` (every number in every passage occurs in its source) stays 1.0.
 
+**Live result** ([run 47600433361](https://github.com/dlroqa/Super/actions/runs/47600433361), cold A/B in the same job):
+
+- Result tokens: p50 2 522 with sizing on, 2 508 with it off. Recall was 8/8 in both.
+- Live packets are limited by the token budget: 4–14 passages were omitted for budget, and 0–4
+  for low gain.
+- Answer passages scored down to 0.30 of the top score (HTTPS port question), so on live pages
+  the 0.3 floor is already at the edge. Raising it would lose answers.
+- The saving on live questions has to come from elsewhere:
+  - the host choosing `quick`, which the model did in the pilot;
+  - a more compact encoding (see Consequences).
+
 ## Compatibility
 
 - **Schema:** unchanged. Version `1.0`.

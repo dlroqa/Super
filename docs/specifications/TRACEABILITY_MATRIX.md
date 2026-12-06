@@ -19,19 +19,19 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | CI job | Passing run |
 |---|---|
-| benchmarks | [47566421027](https://github.com/dlroqa/Super/actions/runs/47566421027) (a20bf09) |
-| build | [47567391892](https://github.com/dlroqa/Super/actions/runs/47567391892) (fc39c8b) |
-| consistency | [47567391891](https://github.com/dlroqa/Super/actions/runs/47567391891) (fc39c8b) |
-| container | [47567391892](https://github.com/dlroqa/Super/actions/runs/47567391892) (fc39c8b) |
-| host-interop | [47567391892](https://github.com/dlroqa/Super/actions/runs/47567391892) (fc39c8b) |
-| integration | [47567391892](https://github.com/dlroqa/Super/actions/runs/47567391892) (fc39c8b) |
-| lint | [47567391892](https://github.com/dlroqa/Super/actions/runs/47567391892) (fc39c8b) |
-| live-integration | [47567403669](https://github.com/dlroqa/Super/actions/runs/47567403669) (fc39c8b) |
-| markdown | [47567391891](https://github.com/dlroqa/Super/actions/runs/47567391891) (fc39c8b) |
-| mcp-compliance | [47567391892](https://github.com/dlroqa/Super/actions/runs/47567391892) (fc39c8b) |
-| mermaid | [47567391891](https://github.com/dlroqa/Super/actions/runs/47567391891) (fc39c8b) |
-| security | [47567391892](https://github.com/dlroqa/Super/actions/runs/47567391892) (fc39c8b) |
-| unit | [47567391892](https://github.com/dlroqa/Super/actions/runs/47567391892) (fc39c8b) |
+| benchmarks | [47600433361](https://github.com/dlroqa/Super/actions/runs/47600433361) (a7a0e0b) |
+| build | [47600513509](https://github.com/dlroqa/Super/actions/runs/47600513509) (8469cf6) |
+| consistency | [47600513536](https://github.com/dlroqa/Super/actions/runs/47600513536) (8469cf6) |
+| container | [47600513509](https://github.com/dlroqa/Super/actions/runs/47600513509) (8469cf6) |
+| host-interop | [47600513509](https://github.com/dlroqa/Super/actions/runs/47600513509) (8469cf6) |
+| integration | [47600513509](https://github.com/dlroqa/Super/actions/runs/47600513509) (8469cf6) |
+| lint | [47600513509](https://github.com/dlroqa/Super/actions/runs/47600513509) (8469cf6) |
+| live-integration | [47600433340](https://github.com/dlroqa/Super/actions/runs/47600433340) (a7a0e0b) |
+| markdown | [47600513536](https://github.com/dlroqa/Super/actions/runs/47600513536) (8469cf6) |
+| mcp-compliance | [47600513509](https://github.com/dlroqa/Super/actions/runs/47600513509) (8469cf6) |
+| mermaid | [47600513536](https://github.com/dlroqa/Super/actions/runs/47600513536) (8469cf6) |
+| security | [47600513509](https://github.com/dlroqa/Super/actions/runs/47600513509) (8469cf6) |
+| unit | [47600513509](https://github.com/dlroqa/Super/actions/runs/47600513509) (8469cf6) |
 
 ## Matrix
 
@@ -67,7 +67,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | DOC-008 | VERIFIED | docs/architecture/diagrams | - | mermaid | - |
 | DOC-009 | VERIFIED | README.md; KNOWN_LIMITATIONS.md | scripts/check_docs.py | consistency | - |
 | DOC-010 | VERIFIED | scripts/check_docs.py (status rules) | - | consistency | - |
-| REQ-GOV-001 | IMPLEMENTED | .github/workflows | - | lint, unit, integration, mcp-compliance, security, build, container, markdown, consistency, mermaid, benchmarks, live-integration | benchmarks and live-integration passed on 882a92d (label-gated |
+| REQ-GOV-001 | IMPLEMENTED | .github/workflows | - | lint, unit, integration, mcp-compliance, security, build, container, markdown, consistency, mermaid, benchmarks, live-integration, release | benchmarks and live-integration passed on 882a92d (label-gated |
 | REQ-GOV-002 | VERIFIED | .github/workflows | - | all | - |
 | REQ-GOV-003 | IMPLEMENTED | .github/dependabot.yml; .github/pull_request_template.md | - | - | - |
 | REQ-GOV-004 | VERIFIED | live-integration.yml; benchmarks.yml (workflow_dispatch + label-gated same-repo pull_request | tests/live | live-integration, benchmarks | - |
@@ -111,7 +111,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-PRV-008 | VERIFIED | SearxngProvider (engines metadata); docs | tests/integration/test_searxng_provider.py | integration | - |
 | REQ-CACHE-001 | VERIFIED | src/dre/cache/store.py | tests/unit/test_cache.py | unit | - |
 | REQ-CACHE-002 | VERIFIED | cache/store.py search_key | tests/unit/test_cache.py | unit | - |
-| REQ-CACHE-003 | VERIFIED | cache/store.py; engine._fetch_batch/_cache_failure | tests/unit/test_cache.py; tests/regression/test_warm_cache.py (REG-014 | unit, integration | Failure-specific negative TTLs and warm replay cost (ADR-0009). REG-018 (unretried transient failure not cached) fixed 2026-12-06, test awaits CI |
+| REQ-CACHE-003 | VERIFIED | cache/store.py; engine._fetch_batch/_cache_failure | tests/unit/test_cache.py; tests/regression/test_warm_cache.py (REG-014 | unit, integration | Failure-specific negative TTLs and warm replay cost (ADR-0009). REG-018 (unretried transient failure not cached) fixed 2026-12-06; CI run 47600433326, live warm runs without fetch 16/16 in run 47600433361 |
 | REQ-CACHE-004 | VERIFIED | retrieval/http.py; engine._get_document | tests/security/test_ssrf.py::test_conditional_request_headers_and_304 | security | - |
 | REQ-CACHE-005 | VERIFIED | cache/store.py (stored_at); cache/freshness.py; engine._age_ok | tests/unit/test_cache.py; tests/regression/test_integrity_audit.py (REG-008); tests/live/test_live_searxng.py::test_live_cache_cold_warm_and_freshness | unit, integration, live-integration | Audit found no read-time age check (REG-008, fixed) |
 | REQ-CACHE-006 | VERIFIED | src/dre/cache/freshness.py; config/cache.yaml | tests/unit/test_freshness.py; tests/regression/test_integrity_audit.py | unit | Heuristic classifier (URL shape |
@@ -119,7 +119,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-RANK-001 | VERIFIED | ranking/scoring.py | tests/unit/test_ranking.py | unit | - |
 | REQ-RANK-002 | VERIFIED | ranking/ | tests/unit/test_ranking.py | unit | - |
 | REQ-RANK-003 | VERIFIED | config/ranking.yaml; scoring.effective_weights | tests/unit/test_ranking.py | unit | - |
-| REQ-RANK-004 | VERIFIED | engine._deduplicate_evidence; evidence/dedup.py (origin_order; conflicting) | tests/regression/test_regressions.py; tests/regression/test_integrity_audit.py (REG-004 | integration, unit | Audit found timestamp-only origin choice and merged contradictions (fixed); conflicts now kept and flagged. Verified scope is dedup origin and contradiction handling; the 2026-12-06 host pilot showed live evidence from secondary blogs ranked high by search. Subject-domain primary-source signal added (ADR-0013, REG-016: tests/regression/test_primary_source_reg016.py), awaiting CI |
+| REQ-RANK-004 | VERIFIED | engine._deduplicate_evidence; evidence/dedup.py (origin_order; conflicting) | tests/regression/test_regressions.py; tests/regression/test_integrity_audit.py (REG-004 | integration, unit | Audit found timestamp-only origin choice and merged contradictions (fixed); conflicts now kept and flagged. Verified scope is dedup origin and contradiction handling; the 2026-12-06 host pilot showed live evidence from secondary blogs ranked high by search. Subject-domain primary-source signal added (ADR-0013, REG-016: tests/regression/test_primary_source_reg016.py; CI run 47600433326); live A/B shows no measurable gain yet (2/6 vs 2/6, run 47600433361) |
 | REQ-RANK-005 | IN_PROGRESS | benchmarks/eval_adaptive_sizing.py (calibration fixture_v1 vs held-out pilot requests and REG-015); run_live_benchmark.py (primary_source_in_packet | tests/integration/test_adaptive_sizing.py | integration | Started 2026-12-06: sizing floors chosen on a calibration set and checked on held-out sets; RRF/lexical/authority/freshness/coverage weights not yet calibrated (needs a larger labelled set) |
 | REQ-RANK-006 | NOT_STARTED | - | - | - | - |
 | REQ-EXT-001 | VERIFIED | engine._extract_evidence | tests/integration/test_engine_fixture.py | integration | - |
@@ -140,8 +140,8 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-BUD-003 | VERIFIED | budget/controller.py | tests/unit/test_budget.py | unit | - |
 | REQ-BUD-004 | NOT_STARTED | - | - | - | No paid providers yet; CPU/memory limits are Phase 6 |
 | REQ-BUD-005 | VERIFIED | engine._allocate | tests/integration/test_engine_fixture.py | integration | - |
-| REQ-BUD-006 | VERIFIED | engine._retrieve; evidence/sizing.py (marginal-gain evidence packing | tests/integration/test_engine_fixture.py; tests/unit/test_sizing.py; tests/integration/test_adaptive_sizing.py | integration, unit | Retrieval stopping verified earlier; evidence-side marginal-gain sizing added 2026-12-06, its tests await CI |
-| REQ-BUD-007 | VERIFIED | evidence/coverage.py; engine._status (creator-question check); ranking/relevance.py | tests/unit/test_evidence.py; tests/regression/test_recall_reg015.py | unit, integration | Independence/freshness not part of coverage score yet. REG-015: creator questions with no passage naming a creator now PARTIAL (heuristic, English only); new test awaits CI |
+| REQ-BUD-006 | VERIFIED | engine._retrieve; evidence/sizing.py (marginal-gain evidence packing | tests/integration/test_engine_fixture.py; tests/unit/test_sizing.py; tests/integration/test_adaptive_sizing.py | integration, unit | Retrieval stopping verified earlier; evidence-side marginal-gain sizing (ADR-0012) added 2026-12-06, tests passed in CI run 47600433326; fixture result tokens -32%, live budget-bound (run 47600433361) |
+| REQ-BUD-007 | VERIFIED | evidence/coverage.py; engine._status (creator-question check); ranking/relevance.py | tests/unit/test_evidence.py; tests/regression/test_recall_reg015.py | unit, integration | Independence/freshness not part of coverage score yet. REG-015: creator questions with no passage naming a creator now PARTIAL (heuristic, English only); CI run 47600433326; live recall 8/8 in runs 47597847535 and 47600433361 |
 | REQ-CON-001 | VERIFIED | contracts/models.py | tests/unit/test_contracts.py | unit | - |
 | REQ-CON-002 | VERIFIED | engine._finalize | tests/integration/test_engine_fixture.py | integration | - |
 | REQ-SEC-001 | VERIFIED | security/ssrf.py | tests/security/test_ssrf.py; tests/regression/test_integrity_audit.py (REG-009) | security, unit | fec0::/10 |
@@ -152,10 +152,10 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-SEC-006 | VERIFIED | no such code paths; unix sockets refused | tests/security/test_ssrf.py | security | - |
 | REQ-SEC-007 | VERIFIED | security/content.py | tests/security/test_untrusted_content.py; tests/regression/test_integrity_audit.py (REG-005) | security, unit | Filter narrowed to imperatives aimed at an AI (REG-005); re-verified in CI on 882a92d |
 | REQ-SEC-008 | VERIFIED | transports/http_security.py | tests/security/test_http_transport_security.py; tests/mcp_compliance/test_mcp_transports.py | security, mcp-compliance | - |
-| REQ-SEC-009 | IN_PROGRESS | REST concurrency cap; transports/access.py (per-client token bucket | tests/security; tests/security/test_access_control.py | security | Per-client limits are process-local (ADR-0010) |
+| REQ-SEC-009 | IN_PROGRESS | REST concurrency cap; transports/access.py (per-client token bucket | tests/security; tests/security/test_access_control.py | security | Per-client limits are process-local (ADR-0010). 2026-12-06 review: keyed audit fingerprint, auth-failure audit sampling, cross-client cap for MCP HTTP (CI run 47600513509) |
 | REQ-SEC-010 | VERIFIED | HostCheckMiddleware; SDK TransportSecuritySettings | tests/security/test_http_transport_security.py | security | - |
 | REQ-SEC-011 | VERIFIED | docs/architecture/THREAT_MODEL.md | - | markdown | - |
-| REQ-SEC-012 | IN_PROGRESS | transports/access.py (per-client identity | tests/security/test_access_control.py | security | Static per-client tokens, process-local limits; no OAuth/OIDC, RBAC, distributed limits or audit retention (ADR-0010). No public deployment until security gates pass |
+| REQ-SEC-012 | IN_PROGRESS | transports/access.py (per-client identity | tests/security/test_access_control.py | security | Static per-client tokens, process-local limits; no OAuth/OIDC, RBAC, distributed limits or audit retention (ADR-0010). Reviewed 2026-12-06 with production plan in docs/architecture/SECURITY_REVIEW_2026-12.md. No public deployment until security gates pass |
 | REQ-TEL-001 | IN_PROGRESS | telemetry/; StateMachine history | tests/unit/test_state.py | unit | OpenTelemetry export and retention config not implemented |
 | REQ-TST-001 | VERIFIED | tests/fixtures; providers/fixture.py | tests/ | unit, integration | - |
 | REQ-TST-002 | VERIFIED | tests/ | tests/ | unit, integration, mcp-compliance, security | - |

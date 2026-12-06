@@ -36,6 +36,11 @@ Current as of this branch. Each item links to a requirement ID.
   evidence; TLS must be terminated by a reverse proxy. This is not production multi-tenant security.
   Do not expose publicly (REQ-SEC-009, REQ-SEC-012, REQ-IF-010).
 - **Process-local limits** - concurrency limits, single-flight and circuit breakers are per process.
+  Daily quotas reset on restart. The production plan (shared store, OAuth/OIDC, audit retention)
+  is in [SECURITY_REVIEW_2026-12.md](../architecture/SECURITY_REVIEW_2026-12.md).
+- **Token strength is not checked** - only the length of `DRE_AUTH_TOKEN` is checked (at least 24
+  characters). Clients-file tokens are stored as unsalted SHA-256, which is safe only for random
+  tokens. Generate them with `secrets.token_urlsafe(32)` (REQ-SEC-009).
 - **Telemetry** - stderr logs only; no OpenTelemetry export (REQ-TEL-001).
 - **Benchmarks** - 10-case fixture suite and 8-objective live suite measuring backend behaviour.
   Baseline A in CI is a scripted *simulation* of a host loop, whose rounds and tokens are computed,
@@ -47,7 +52,9 @@ Current as of this branch. Each item links to a requirement ID.
 - **Evidence packet size** - in the pilot, DRE's tool result (median 1 864 estimated tokens) was
   larger than what the model chose to read with conventional tools (715). Adaptive sizing
   (ADR-0012) now leaves out weakly relevant passages: on fixtures, results are 30–32% smaller with
-  the same recall and status. Its effect on a real model has not been re-measured. Structure is
+  the same recall and status. On live pages it hardly changes the size (2 522 against 2 508 tokens,
+  run 47600433361), because the budget binds first. Its effect on a real model has not been
+  re-measured. Structure is
   still about two-thirds of a packet (item fields, source metadata, notices), and compacting it
   would be a schema change. The sizing floors are provisional, and lexical scores can leave a
   relevant passage that shares no query term below the floor (REQ-BUD-006).

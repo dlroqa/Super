@@ -56,3 +56,20 @@ def test_bytes_and_cache_hits_accounted_separately() -> None:
     assert b.charge_bytes(60) and not b.charge_bytes(60)
     b.record_cache_hit()
     assert b.cache_hits == 1 and b.used["provider_requests"] == 0
+
+
+@pytest.mark.anyio
+async def test_reg017_domain_limiter_evicts_idle_domains() -> None:
+    """REG-017: one semaphore per domain was kept for the engine's lifetime (unbounded growth)."""
+    from dre.retrieval.scheduler import DomainLimiter
+
+    lim = DomainLimiter(2, max_idle=8)
+    for i in range(100):
+        lim.for_url(f"https://d{i}.example/x")
+    assert len(lim._sems) <= 8
+    held = lim.for_url("https://busy.example/")
+    await held.acquire()  # in use while other domains come and go
+    for i in range(100, 120):
+        lim.for_url(f"https://d{i}.example/x")
+    assert lim.for_url("https://busy.example/") is held  # in-use semaphores are never dropped
+    held.release()

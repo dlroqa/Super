@@ -28,17 +28,30 @@ def domain_of(url: str) -> str:
 class DomainLimiter:
     """Caps concurrent work per domain (fair FIFO via anyio semaphores)."""
 
-    def __init__(self, per_domain: int) -> None:
+    def __init__(self, per_domain: int, *, max_idle: int = 1024) -> None:
         self._per_domain = per_domain
+        self._max_idle = max_idle
         self._sems: dict[str, anyio.Semaphore] = {}
 
     def for_url(self, url: str) -> anyio.Semaphore:
         d = domain_of(url)
         sem = self._sems.get(d)
         if sem is None:
+            if len(self._sems) >= self._max_idle:
+                self._evict_idle()
             sem = anyio.Semaphore(self._per_domain)
             self._sems[d] = sem
         return sem
+
+    def _evict_idle(self) -> None:
+        """Drop semaphores nobody holds or waits on (REG-017: one per domain ever fetched was
+        kept for the engine's lifetime, so a long-running server grew without bound)."""
+        for d in [
+            d
+            for d, s in self._sems.items()
+            if s.value == self._per_domain and not s.statistics().tasks_waiting
+        ]:
+            del self._sems[d]
 
 
 @dataclass
