@@ -10,8 +10,8 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 |---|---|
 | VERIFIED | 114 |
 | IMPLEMENTED | 3 |
-| IN_PROGRESS | 9 |
-| NOT_STARTED | 9 |
+| IN_PROGRESS | 10 |
+| NOT_STARTED | 8 |
 | BLOCKED | 1 |
 | DEFERRED_WITH_APPROVAL | 0 |
 
@@ -19,19 +19,19 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | CI job | Passing run |
 |---|---|
-| benchmarks | [47652925411](https://github.com/dlroqa/Super/actions/runs/47652925411) (9af91ad) VALID_PASS (all 10 reports incl. representation fixture/live passed the ADR-0014 v2 gate) |
-| build | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
-| consistency | [47652922196](https://github.com/dlroqa/Super/actions/runs/47652922196) (9af91ad) |
-| container | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
-| host-interop | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
-| integration | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
-| lint | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
+| benchmarks | [47655546033](https://github.com/dlroqa/Super/actions/runs/47655546033) (1706d05) VALID_PASS (all 10 reports passed the ADR-0014 v2 gate; default cpu_ms budgets never reached, live cold CPU max 769 ms) |
+| build | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
+| consistency | [47655545940](https://github.com/dlroqa/Super/actions/runs/47655545940) (1706d05) |
+| container | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
+| host-interop | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
+| integration | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
+| lint | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
 | live-integration | [47652925184](https://github.com/dlroqa/Super/actions/runs/47652925184) (9af91ad) |
-| markdown | [47652922196](https://github.com/dlroqa/Super/actions/runs/47652922196) (9af91ad) |
-| mcp-compliance | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
-| mermaid | [47652922196](https://github.com/dlroqa/Super/actions/runs/47652922196) (9af91ad) |
-| security | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
-| unit | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
+| markdown | [47655545940](https://github.com/dlroqa/Super/actions/runs/47655545940) (1706d05) |
+| mcp-compliance | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
+| mermaid | [47655545940](https://github.com/dlroqa/Super/actions/runs/47655545940) (1706d05) |
+| security | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
+| unit | [47655545915](https://github.com/dlroqa/Super/actions/runs/47655545915) (1706d05) |
 
 ## Matrix
 
@@ -138,7 +138,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-BUD-001 | VERIFIED | config/budgets.yaml | tests/integration/test_engine_fixture.py::test_quick_profile_limits | integration | - |
 | REQ-BUD-002 | VERIFIED | planner.select_profile | tests/unit/test_query.py | unit | - |
 | REQ-BUD-003 | VERIFIED | budget/controller.py | tests/unit/test_budget.py | unit | - |
-| REQ-BUD-004 | NOT_STARTED | - | - | - | No paid providers yet; CPU/memory limits are Phase 6 |
+| REQ-BUD-004 | IN_PROGRESS | budget/controller.py (cpu_ms | tests/integration/test_cpu_budget.py; tests/unit/test_budget.py | integration, unit | CPU part implemented 2026-12-06 as a cooperative per-thread-measured budget (ADR-0017), not a hard limit; memory limits not implemented; no paid providers, so no spend estimate yet |
 | REQ-BUD-005 | VERIFIED | engine._allocate | tests/integration/test_engine_fixture.py | integration | - |
 | REQ-BUD-006 | VERIFIED | engine._retrieve; evidence/sizing.py (marginal-gain evidence packing | tests/integration/test_engine_fixture.py; tests/unit/test_sizing.py; tests/integration/test_adaptive_sizing.py | integration, unit | Retrieval stopping verified earlier; evidence-side marginal-gain sizing (ADR-0012) added 2026-12-06, tests passed in CI run 47600433326; fixture result tokens -32%, live budget-bound (run 47600433361) |
 | REQ-BUD-007 | VERIFIED | evidence/coverage.py; engine._status (creator-question check); ranking/relevance.py | tests/unit/test_evidence.py; tests/regression/test_recall_reg015.py | unit, integration | Independence/freshness not part of coverage score yet. REG-015: creator questions with no passage naming a creator now PARTIAL (heuristic, English only); CI run 47600433326; live recall 8/8 in runs 47597847535 and 47600433361 |

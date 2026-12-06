@@ -26,6 +26,8 @@ scheduling:
   retries: 1
   backoff_base_s: 0.2
   backoff_max_s: 1.5
+  extraction_timeout_s: 5.0         # per-document extraction wait bound (ADR-0017)
+  max_concurrent_extractions: 4     # extraction threads per engine (ADR-0017)
 # Model-facing representation (ADR-0015): full = canonical packet (default); compact =
 # dre-compact/1 projection of the same packet. Env: DRE_REPRESENTATION, DRE_CANONICAL_ARCHIVE_DIR.
 representation:

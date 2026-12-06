@@ -12,6 +12,7 @@ profiles:
     provider_requests: 2      # includes retries (retries are charged)
     bytes: 6000000
     browser_calls: 0
+    cpu_ms: 2000              # per-request CPU (extraction + processing), cooperative (ADR-0017)
   standard:
     queries: 3
     candidates: 30
@@ -24,6 +25,7 @@ profiles:
     provider_requests: 8
     bytes: 16000000
     browser_calls: 0
+    cpu_ms: 5000              # per-request CPU (extraction + processing), cooperative (ADR-0017)
   deep:
     queries: 6
     candidates: 60
@@ -36,6 +38,7 @@ profiles:
     provider_requests: 18
     bytes: 40000000
     browser_calls: 0
+    cpu_ms: 12000              # per-request CPU (extraction + processing), cooperative (ADR-0017)
 # Administrative ceilings: caller-supplied limits can never exceed these.
 admin_ceilings:
   max_evidence_tokens: 8000

@@ -73,3 +73,15 @@ async def test_reg017_domain_limiter_evicts_idle_domains() -> None:
         lim.for_url(f"https://d{i}.example/x")
     assert lim.for_url("https://busy.example/") is held  # in-use semaphores are never dropped
     held.release()
+
+
+def test_cpu_budget_charge_and_global_stop() -> None:
+    """REQ-BUD-004: a spent CPU budget refuses every further reservation (cooperative limit)."""
+    b = BudgetController(limits(cpu_ms=100))
+    assert b.charge_cpu(60) and not b.cpu_exhausted()
+    assert b.try_reserve("page_fetches")
+    assert not b.charge_cpu(50)
+    assert b.cpu_exhausted() and "cpu_ms" in b.exhausted
+    assert not b.try_reserve("page_fetches")
+    assert b.charge_cpu(-5) is False  # negative measurements never refund
+    assert b.cpu_used_ms == 110

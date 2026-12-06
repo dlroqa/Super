@@ -33,6 +33,10 @@ class SchedulingConfig(_Strict):
     static_fetch_timeout_s: float = Field(5.0, gt=0, le=60)
     browser_timeout_s: float = Field(10.0, gt=0, le=120)
     retries: int = Field(1, ge=0, le=3)
+    # ADR-0017: per-document wait bound for HTML extraction (the worker thread cannot be killed; the
+    # request stops waiting) and a process-wide cap on concurrent extraction threads
+    extraction_timeout_s: float = Field(5.0, gt=0, le=60)
+    max_concurrent_extractions: int = Field(4, ge=1, le=64)
     backoff_base_s: float = Field(0.2, ge=0, le=5)
     backoff_max_s: float = Field(1.5, ge=0, le=10)
 
@@ -97,6 +101,9 @@ class ProfileBudget(_Strict):
     provider_requests: int = Field(ge=1)
     bytes: int = Field(ge=0)
     browser_calls: int = Field(ge=0)
+    # per-request CPU time (ms) charged by extraction and processing stages (REQ-BUD-004, ADR-0017);
+    # a cooperative limit: no new work starts once it is spent
+    cpu_ms: int = Field(10_000, ge=100)
 
 
 class AdminCeilings(_Strict):

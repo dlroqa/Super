@@ -12,6 +12,8 @@ from __future__ import annotations
 import hashlib
 import logging
 import re
+import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -188,6 +190,27 @@ def segment(text: str, *, min_chars: int, max_chars: int) -> list[Passage]:
     return passages
 
 
+class ExtractionTimeout(TimeoutError):
+    """The request stopped waiting for an extraction (ADR-0017). The worker thread cannot be
+    killed; it finishes in the background, bounded by ``max_parse_chars``."""
+
+
+class ExtractionSkipped(RuntimeError):
+    """The extraction was not started because ``should_start`` said no (spent CPU budget)."""
+
+
+def _timed_extract(
+    html: str, url: str, max_tree_size: int, should_start: Callable[[], bool] | None
+) -> tuple[tuple[str, str, str | None, str | None], float]:
+    # checked in the worker, i.e. after the limiter granted a slot: pages queued behind a slot
+    # are skipped once the request's CPU budget is spent while they waited
+    if should_start is not None and not should_start():
+        raise ExtractionSkipped(url)
+    t0 = time.thread_time()
+    out = _extract_sync_meta(html, url, max_tree_size)
+    return out, (time.thread_time() - t0) * 1000
+
+
 async def extract_document(
     raw: str,
     *,
@@ -196,21 +219,49 @@ async def extract_document(
     max_parse_chars: int,
     min_passage_chars: int,
     max_passage_chars: int,
+    timeout_s: float | None = None,
+    limiter: anyio.CapacityLimiter | None = None,
+    cpu_ms: list[float] | None = None,
+    should_start: Callable[[], bool] | None = None,
 ) -> ExtractedDocument | None:
+    """Extract one document. ``cpu_ms`` (if given) receives the CPU time spent, measured per thread.
+
+    With ``timeout_s`` the caller stops waiting after that long and gets :class:`ExtractionTimeout`;
+    ``limiter`` caps concurrent extraction threads across requests (abandoned threads keep their
+    slot until they finish, so they cannot pile up). Loop-thread time is measured only between
+    awaits, so other coroutines' work is never attributed to this document.
+    """
+    t0 = time.thread_time()
     if len(raw) > max_parse_chars:
         raw = raw[:max_parse_chars]
     raw = strip_control_chars(raw)
     canonical: str | None = None
+    date: str | None = None
     if content_type == "text/plain":
         text, title, date = raw, "", None
     else:
-        text, title, date, canonical = await anyio.to_thread.run_sync(_extract_sync_meta, raw, url, 50_000)
+        try:
+            with anyio.fail_after(timeout_s):
+                (text, title, date, canonical), worker_ms = await anyio.to_thread.run_sync(
+                    _timed_extract, raw, url, 50_000, should_start, abandon_on_cancel=True, limiter=limiter
+                )
+        except TimeoutError as exc:
+            if cpu_ms is not None:
+                cpu_ms.append((time.thread_time() - t0) * 1000)
+            raise ExtractionTimeout(f"extraction exceeded {timeout_s} s") from exc
+        if cpu_ms is not None:
+            cpu_ms.append(worker_ms)
+        t0 = time.thread_time()  # restart: the await may have run other coroutines on this thread
     text = "\n".join(_WS.sub(" ", ln).strip() for ln in text.splitlines())
     if not text.strip():
+        if cpu_ms is not None:
+            cpu_ms.append((time.thread_time() - t0) * 1000)
         return None
     content_hash = hashlib.sha256(text.encode("utf-8")).hexdigest()
     doc = ExtractedDocument(url, title.strip()[:512], text, _parse_meta_date(date), content_hash)
     if canonical is not None and canonical_url(canonical) != canonical_url(url):
         doc.declared_canonical = canonical_url(canonical)
     doc.passages = segment(text, min_chars=min_passage_chars, max_chars=max_passage_chars)
+    if cpu_ms is not None:  # loop-thread work: normalization, hashing, segmentation
+        cpu_ms.append((time.thread_time() - t0) * 1000)
     return doc

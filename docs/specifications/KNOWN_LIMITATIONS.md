@@ -120,6 +120,12 @@ Current as of this branch. Each item links to a requirement ID.
   result therefore stays the same on warm repeats until its cached failures expire (30 s to 1 h, and
   sooner when the request's max age is shorter). Set `cache.replay_cached_attempt_cost: false` to let
   warm requests try further sources instead (REQ-CACHE-003).
-- **CPU work is not interruptible** - extraction runs in worker threads and ranking/dedup run on the event
-  loop; a deadline or cancellation takes effect at the next await. Dedup is bounded (REG-013) but the
-  pipeline has no CPU-time budget (REQ-BUD-004).
+- **CPU budget is cooperative, not hard** ([ADR-0017](../decisions/ADR-0017-cpu-time-budget.md)).
+  Per-request CPU time is measured per thread (`time.thread_time`) and limited by `cpu_ms` per
+  profile. Once the budget is spent, no new fetch or extraction starts. But a running parse cannot
+  be interrupted, so a request can exceed `cpu_ms` by the extractions already in flight (at most
+  `max_concurrent_extractions`, each bounded by `max_parse_chars`) plus finalization. A slow
+  extraction is abandoned after `extraction_timeout_s`. Its thread keeps running in the background
+  and holds a limiter slot until it finishes. Ranking and dedup run on the event loop; a deadline or
+  cancellation takes effect at the next await. There are no memory limits beyond the byte and
+  parser-size bounds (REQ-BUD-004 stays in progress).
