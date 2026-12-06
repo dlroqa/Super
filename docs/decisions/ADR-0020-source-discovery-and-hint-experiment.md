@@ -162,6 +162,10 @@ must also share at least half of the fact's terms. A local re-run of `eval_sourc
 - Primary inclusion, fact recall, answerability, contradiction retention and citation correctness
   are unchanged in every cell.
 - The fixture benchmark (`run_benchmarks.py`) is unchanged apart from timing noise.
+- CI confirmed this on `b393939`
+  ([benchmarks run 47670139395](https://github.com/dlroqa/Super/actions/runs/47670139395), all
+  reports VALID_PASS). c07 and h07 were never COMPLETE in any of their 32 runs, and the
+  incorrect-COMPLETE counts equal the local run.
 
 The held-out gate figures above predate REG-025 and are not recomputed here; the fix applies to
 every condition equally, so the S1-versus-S0 comparison is unaffected.

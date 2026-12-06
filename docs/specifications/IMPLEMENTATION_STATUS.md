@@ -18,6 +18,12 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
       fact recall and citations unchanged;
     - fixture benchmark: unchanged apart from timing.
   - Incorrect COMPLETE on undiscoverable or cited-primary topics remains; see KNOWN_LIMITATIONS.
+  - **CI on `b393939` (PR #18):** ci 47670139378 passed (all jobs), and benchmarks 47670139395
+    gave VALID_PASS in all 20 reports (fixture, live, live-discovery, load). In the CI discovery
+    report:
+    - c07 and h07 are BUDGET_EXHAUSTED or PARTIAL in all 32 runs, never COMPLETE;
+    - incorrect COMPLETE per cell equals the local run.
+    - `ci_runs` now point at these runs.
   - **Test flake (not a product defect):** on PR #18 (run 47668630976), macOS
     `test_cpu_burn_is_stopped` returned the correct `cpu_limit`, but after 14.8 s of wall time,
     and the test asserted under 10 s. The wall time includes worker start-up on a shared
