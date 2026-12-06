@@ -2,6 +2,78 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
+
+- Merge of the v0.3 stack (authorized by V04 §1 and §3). Merged in this session through the
+  GitHub API as history-preserving merge commits, in dependency order.
+  - Before merging, every check was confirmed:
+    - Each head equals its reviewed commit, so nothing changed after review.
+    - Each base is an ancestor of its head.
+    - No PR touches MASTER_SPECIFICATION, DAY_ONE_DIRECTIVE, README_GOVERNANCE, CLAUDE.md or
+      AGENTS.md.
+    - Every check on every head passed. The skipped checks are the conditional compose-stack and
+      external-link jobs.
+  - PR #6 was explicitly re-verified (V04 §3): 32 checks passed, 4 conditionally skipped, on
+    `a9f5ddb`. Runs: ci 47652353899 and 47652357739, documentation 47652353797 and 47652357862,
+    benchmarks 47652357767 (fixture and live).
+  - Each later PR was handled the same way:
+    - retargeted to `main`;
+    - its commit count against `main` was checked to equal its own commits;
+    - it was merged pinned to the reviewed head (`--match-head-commit`);
+    - the tree of `main` was compared with the tested head tree, and was identical every time.
+      No commits were omitted or duplicated.
+
+  | PR | Reviewed head | Merge commit on `main` |
+  |---|---|---|
+  | #6 | `a9f5ddb` | `9574477` |
+  | #7 | `5062960` | `54ed45b` |
+  | #8 | `33fc332` | `afaf3b1` |
+  | #9 | `da6b65a` | `cba7ac3` |
+  | #10 | `869815d` | `be3fab6` |
+  | #11 | `738710a` | `d9c8fed` |
+  | #12 | `dec5b36` | `77d785b` |
+
+  - Branch protection could not be read: the token gets HTTP 403. No rulesets are configured.
+    Nothing was bypassed, and no branch was deleted.
+- Post-merge CI on `main` (`77d785b`): ci 47660666567 and documentation 47660666464, both
+  passed.
+  - The runs for the six intermediate merge commits were cancelled because the next push
+    superseded them (concurrency). They did not fail.
+  - The tree at `77d785b` is the PR #12 head tree (`dec5b36`), which carries the whole v0.3
+    stack.
+  - Merged v0.3 `main` at `77d785b` is the v0.4 baseline.
+- Requirement-count reconciliation (V04 §4). Computed from `traceability.yaml` at `e977c54`
+  (v0.2) and `77d785b` (v0.3):
+
+  | | v0.2 `e977c54` | v0.3 `77d785b` |
+  |---|---:|---:|
+  | Mandatory | 125 | 129 |
+  | — VERIFIED | 110 | 116 |
+  | — IN_PROGRESS | 8 | 8 |
+  | — IMPLEMENTED | 3 | 3 |
+  | — NOT_STARTED | 3 | 1 |
+  | — BLOCKED | 1 | 1 |
+  | Optional | 7 | 7 |
+
+  - The four added mandatory requirements all come from the owner's V03 directive. Each records
+    a capability that directive authorized:
+
+    | ID | Origin | Reason added | Acceptance criteria (traceability text) | Status, evidence |
+    |---|---|---|---|---|
+    | REQ-BENCH-001 | V03 §5 | Void benchmark run 47600079635 could have counted as evidence | Five validity outcomes; provider probe; minimum samples; invalid runs fail the gate and cannot verify requirements | VERIFIED: benchmarks 47651806208, ci 47651804804 (REG-019) |
+    | REQ-EVD-008 | V03 §7–9, §12 | Compact representation authorized as an opt-in contract extension | Deterministic projection from validated canonical evidence; passages, citations, dates, numbers, flags, unresolved facts and limitations preserved; verified projection with canonical fallback | VERIFIED: ci 47652922118, benchmarks 47652925411 |
+    | REQ-EVD-009 | V03 §10–11 | Representation must be selectable per transport without a second tool | Per-transport selection, canonical default; one representation per result; allowance holds for the served form; no extra retrieval | VERIFIED: ci 47652922118 |
+    | REQ-EVD-010 | V03 §9 | The canonical packet must stay retrievable when compact is served | Bounded, tenant-isolated, access-controlled archive with retention; no cross-client retrieval; no extra model tool call | VERIFIED: ci 47652922118 |
+
+  - Nothing was removed, re-worded or moved between mandatory and optional. The `text`, `src`
+    and `optional` fields of all 132 v0.2 entries are unchanged.
+  - Four status changes on existing IDs, none of them downgrades:
+    - REQ-BUD-004 and REQ-EXT-006: NOT_STARTED -> IN_PROGRESS.
+    - REQ-TEL-001 and REQ-TST-007: IN_PROGRESS -> VERIFIED.
+  - So VERIFIED grew by 6, from 110 to 116: the 4 new requirements plus TEL-001 and TST-007.
+    Of the +4 in the mandatory count, none is progress on the original specification. It is
+    scope the owner added.
+
 ## 2026-12-06 - v0.2 merged; v0.3 started (directive [V03_DIRECTIVE.md](V03_DIRECTIVE.md))
 
 - Merge of the v0.2 stack (authorized by V03 §1). The owner account `dlroqa` merged it on
