@@ -12,12 +12,6 @@ All notable changes. Versions follow semantic versioning once released.
   vs 2/6).
 - ADR-0016 records a proposed source-hint design. No contract change.
 
-### Fixed
-
-- REG-020: the v0.3 host-pilot records cited in the docs were git-ignored and missing from the
-  repository. They are now committed, and a regression test checks that cited record directories
-  are tracked.
-
 ### Added
 
 - Per-request CPU budget (ADR-0017, REQ-BUD-004 CPU part).
@@ -46,6 +40,9 @@ All notable changes. Versions follow semantic versioning once released.
 
 ### Fixed
 
+- REG-020: the v0.3 host-pilot records cited in the docs were git-ignored and missing from the
+  repository. They are now committed, and a regression test checks that cited record directories
+  are tracked.
 - Benchmark integrity (REG-019, ADR-0014): the benchmarks workflow could pass while SearXNG
   returned no results (run 47600079635).
   - Each report now gets a validity outcome (VALID_PASS, VALID_TARGET_MISS, INVALID_ENVIRONMENT,
