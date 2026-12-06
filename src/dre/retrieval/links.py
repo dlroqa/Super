@@ -12,6 +12,7 @@ through the same ranking, budget and SSRF-guarded fetch path as any search resul
 
 from __future__ import annotations
 
+import logging
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
@@ -61,8 +62,8 @@ def outbound_links(html: str, page_url: str) -> list[tuple[str, str]]:
     try:
         p.feed(html[:MAX_SCAN_CHARS])
         p.close()
-    except Exception:  # noqa: S110 - malformed markup: keep the links parsed so far
-        pass
+    except Exception as exc:  # malformed markup: keep the links parsed so far
+        logging.getLogger("dre").debug("link extraction stopped: %s", type(exc).__name__)
     own = (urlsplit(page_url).hostname or "").casefold()
     out: list[tuple[str, str]] = []
     seen: set[str] = set()

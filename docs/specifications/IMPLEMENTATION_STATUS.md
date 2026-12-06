@@ -34,7 +34,14 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   - Requirement records: REQ-DISC-001 and REQ-DISC-002 (mandatory, from the V04 directive) and
     REQ-DISC-003 (optional, conditional). Mandatory goes from 129 to 131 and optional from 7 to 8;
     the new IDs record owner-added scope.
-  - CI: pending at the time of writing; recorded below once run.
+  - CI on `06d008c` (PR #14):
+    - Fixture `source_discovery`: benchmarks 47662775943, **VALID_PASS**, with numbers identical
+      to the local run. The other fixture reports also passed.
+    - Live discovery conditions: **INVALID_ENVIRONMENT**, because SearXNG returned no results for
+      S0, S1, S3 and S1+S3 when the conditions ran last in the live job. S2 was VALID_TARGET_MISS.
+      This is not evidence, and the conditions moved to a separate `live-discovery` job.
+    - security (ci 47662764434) **failed**: bandit B110 on a bare `except: pass` in `links.py`.
+      Fixed by logging the exception type.
 - Merge of the v0.3 stack (authorized by V04 §1 and §3). Merged in this session through the
   GitHub API as history-preserving merge commits, in dependency order.
   - Before merging, every check was confirmed:

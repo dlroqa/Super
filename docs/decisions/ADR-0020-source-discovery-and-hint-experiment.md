@@ -113,12 +113,12 @@ The metrics are:
   citation correct, no inclusion regression from wrong or malicious hints.
 
 The live benchmark gains `--condition S0|S1|S2|S3|S1+S3`, which CI runs cold in `quick` on the
-8-objective live suite:
+8-objective live suite, in a separate `live-discovery` job:
 
 - The live S1 and S2 hints are author-written host knowledge, for example RFC 6585 for HTTP 429.
 - They overlap the evaluation labels, so they measure "the host knew the source", not discovery.
 
-### 5. Results (local diagnostic, commit on this branch; CI run recorded in the benchmark report)
+### 5. Results ([benchmarks run 47662775943](https://github.com/dlroqa/Super/actions/runs/47662775943) on `06d008c`; `source_discovery` VALID_PASS; identical to the local diagnostic)
 
 The held-out primary-source inclusion, with 11 labelled topics per mode:
 
@@ -150,6 +150,14 @@ Where discovery fails:
 
 The unanswerable result is a coverage-heuristic defect: a passage that says the value "has not
 been published" marks the fact resolved. It is recorded in KNOWN_LIMITATIONS.
+
+**Live attempt 1 (run 47662775943): not evidence.**
+
+- The conditions ran last inside `live-benchmark`, and SearXNG then returned no results.
+- S0, S1, S3 and S1+S3 were classified INVALID_ENVIRONMENT: `provider_empty` in 8/8 cases.
+- S2 was VALID_TARGET_MISS, with 2 cases without search results and fact recall 0.25. Its hinted
+  URLs were still fetched.
+- The conditions now run in their own job, with a fresh runner and SearXNG instance.
 
 **Methodological limitations:**
 

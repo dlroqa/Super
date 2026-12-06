@@ -55,7 +55,7 @@ job passes and the run is recorded in the
 | Per-request CPU budget (cooperative), extraction wait bound, extraction thread cap | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47655545915) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47655546033) on `1706d05` (ADR-0017). Not a hard CPU limit; no memory limit |
 | REST load and reliability test (fixture backend, loopback; REG-021 graceful shutdown) | VERIFIED | [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47656700932) on `a509617`: `load-test` 11/11 checks VALID_PASS; [ci run](https://github.com/dlroqa/Super/actions/runs/47656700966). Bounded workload, not a capacity estimate |
 | Operational metrics (in-process, low-cardinality) and optional OpenTelemetry bridge | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47657659568) (OTel SDK in-memory reader) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47657659594) on `f108fd8`: overhead +0.07 ms p50 per warm request (ADR-0018). No exporter is bundled |
-| Source-discovery benchmark S0–S3 (labelled calibration/held-out corpus; oracle, wrong and malicious hints) | IMPLEMENTED | ADR-0020; local diagnostic only, CI benchmark run pending |
+| Source-discovery benchmark S0–S3 (labelled calibration/held-out corpus; oracle, wrong and malicious hints) | IMPLEMENTED | ADR-0020; fixture [benchmarks run 47662775943](https://github.com/dlroqa/Super/actions/runs/47662775943) on `06d008c` VALID_PASS; live discovery runs INVALID_ENVIRONMENT (provider empty), re-run pending |
 | Experimental source hints (engine argument only, not in the tool contract) and authoritative discovery (off by default) | EXPERIMENTAL | ADR-0020: V04 §9 gate **not met**; public contract unchanged |
 | OAuth/OIDC, distributed limits | PLANNED | Phase 6 |
 | Release publishing | BLOCKED | Needs owner-approved LICENSE and authorization |
@@ -514,7 +514,7 @@ off, in the same job.
 - **Primary signal:** no measurable effect on this live sample.
 - **Warm latency:** p50 101.9 ms, p95 213.9 ms; 16 of 16 warm runs made no network fetch ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)).
 
-### v0.4 source discovery and source hints (ADR-0020; fixture, local diagnostic, CI pending)
+### v0.4 source discovery and source hints (ADR-0020; fixture, CI)
 
 `benchmarks/eval_source_discovery.py` runs a labelled discovery corpus
 (`benchmarks/datasets/discovery_v1`: 24 fictional topics, 12 calibration and 12 held-out) cold, in
@@ -527,7 +527,7 @@ off, in the same job.
 - S1+S3: both.
 - Wrong and malicious hints.
 
-Held-out primary-source inclusion (11 labelled topics per mode; local run, not yet CI):
+Held-out primary-source inclusion (11 labelled topics per mode; [benchmarks run 47662775943](https://github.com/dlroqa/Super/actions/runs/47662775943) on `06d008c`, `source_discovery` VALID_PASS, identical to the local run):
 
 | Mode | S0 | S1 | S3 | S1+S3 | S2o (oracle) |
 |---|---:|---:|---:|---:|---:|
@@ -540,7 +540,9 @@ What this shows:
   malicious hint was fetched.
 - The V04 §9 gate for a public `source_hints` field is **not met**: there is no gain in `quick`,
   and the corpus is synthetic and small. The tool contract is unchanged.
-- The live benchmark runs the same conditions in `quick` (label-gated).
+- The live benchmark runs the same conditions in `quick` in its own `live-discovery` job (label-gated).
+  The first attempt, inside run 47662775943, was classified INVALID_ENVIRONMENT: SearXNG returned
+  no results for 8/8 objectives in S0, S1, S3 and S1+S3. It is not evidence.
 
 Details and limitations are in
 [ADR-0020](docs/decisions/ADR-0020-source-discovery-and-hint-experiment.md).
