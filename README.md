@@ -791,8 +791,9 @@ access and Compose verified only by the label-gated live workflow; no LICENSE ye
 extraction only (no JavaScript; PDF and DOCX/XLSX/PPTX opt-in with isolation; no OCR, no legacy Office); no semantic ranking; foundational auth only — do not expose
 publicly; backend benchmarks use a 10-case fixture suite and an 8-objective live suite; host inference was
 measured only in a 9-objective local pilot, where the evidence packet was too large for simple
-questions and live answers cited secondary sources; the creator-question signal (REG-015) is a
-heuristic; the CPU budget is cooperative by default (a running parse is not interrupted). Opt-in
+questions and live answers cited secondary sources; the creator-question signal (REG-015) and the
+rule that absence statements and question echoes do not resolve a fact (REG-025) are English-only
+heuristics; the CPU budget is cooperative by default (a running parse is not interrupted). Opt-in
 process isolation adds hard CPU limits on Linux and macOS and hard memory limits on Linux only, and
 is not a security sandbox.
 

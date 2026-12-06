@@ -19,19 +19,19 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | CI job | Passing run |
 |---|---|
-| benchmarks | [47667560204](https://github.com/dlroqa/Super/actions/runs/47667560204) (fcf10d6) VALID_PASS for all 15 fixture, live and load reports incl. documents (PDF and Office) and source_discovery; the 5 live-discovery conditions were INVALID_ENVIRONMENT (provider probe returned no results), so the workflow concluded failure and those conditions are evidenced only by 47663559754 (f442645) |
-| build | [47667560140](https://github.com/dlroqa/Super/actions/runs/47667560140) (fcf10d6) |
-| consistency | [47667560121](https://github.com/dlroqa/Super/actions/runs/47667560121) (fcf10d6) |
-| container | [47667560140](https://github.com/dlroqa/Super/actions/runs/47667560140) (fcf10d6) |
-| host-interop | [47667560140](https://github.com/dlroqa/Super/actions/runs/47667560140) (fcf10d6) |
-| integration | [47667560140](https://github.com/dlroqa/Super/actions/runs/47667560140) (fcf10d6) |
-| lint | [47667560140](https://github.com/dlroqa/Super/actions/runs/47667560140) (fcf10d6) |
+| benchmarks | [47670139395](https://github.com/dlroqa/Super/actions/runs/47670139395) (b393939) VALID_PASS (all 20 reports, 8 fixture incl. source_discovery and documents, 6 live, 5 live-discovery conditions, load) |
+| build | [47670139378](https://github.com/dlroqa/Super/actions/runs/47670139378) (b393939) |
+| consistency | [47670139478](https://github.com/dlroqa/Super/actions/runs/47670139478) (b393939) |
+| container | [47670139378](https://github.com/dlroqa/Super/actions/runs/47670139378) (b393939) |
+| host-interop | [47670139378](https://github.com/dlroqa/Super/actions/runs/47670139378) (b393939) |
+| integration | [47670139378](https://github.com/dlroqa/Super/actions/runs/47670139378) (b393939) |
+| lint | [47670139378](https://github.com/dlroqa/Super/actions/runs/47670139378) (b393939) |
 | live-integration | [47663559712](https://github.com/dlroqa/Super/actions/runs/47663559712) (f442645) (on fcf10d6 run 47667560231 was skipped, label-gated) |
-| markdown | [47667560121](https://github.com/dlroqa/Super/actions/runs/47667560121) (fcf10d6) |
-| mcp-compliance | [47667560140](https://github.com/dlroqa/Super/actions/runs/47667560140) (fcf10d6) |
-| mermaid | [47667560121](https://github.com/dlroqa/Super/actions/runs/47667560121) (fcf10d6) |
-| security | [47667560140](https://github.com/dlroqa/Super/actions/runs/47667560140) (fcf10d6) |
-| unit | [47667560140](https://github.com/dlroqa/Super/actions/runs/47667560140) (fcf10d6) |
+| markdown | [47670139478](https://github.com/dlroqa/Super/actions/runs/47670139478) (b393939) |
+| mcp-compliance | [47670139378](https://github.com/dlroqa/Super/actions/runs/47670139378) (b393939) |
+| mermaid | [47670139478](https://github.com/dlroqa/Super/actions/runs/47670139478) (b393939) |
+| security | [47670139378](https://github.com/dlroqa/Super/actions/runs/47670139378) (b393939) |
+| unit | [47670139378](https://github.com/dlroqa/Super/actions/runs/47670139378) (b393939) |
 
 ## Matrix
 
@@ -141,7 +141,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-BUD-004 | IN_PROGRESS | budget/controller.py (cpu_ms | tests/integration/test_cpu_budget.py; tests/unit/test_budget.py | integration, unit | CPU budget cooperative (ADR-0017); opt-in process isolation (ADR-0021, src/dre/isolation, tests/security/test_isolation.py) adds hard per-document CPU (Linux, macOS) and hard per-worker memory (Linux); not default, not on Windows; no paid providers, so no spend estimate yet |
 | REQ-BUD-005 | VERIFIED | engine._allocate | tests/integration/test_engine_fixture.py | integration | - |
 | REQ-BUD-006 | VERIFIED | engine._retrieve; evidence/sizing.py (marginal-gain evidence packing | tests/integration/test_engine_fixture.py; tests/unit/test_sizing.py; tests/integration/test_adaptive_sizing.py | integration, unit | Retrieval stopping verified earlier; evidence-side marginal-gain sizing (ADR-0012) added 2026-12-06, tests passed in CI run 47600433326; fixture result tokens -32%, live budget-bound (run 47600433361) |
-| REQ-BUD-007 | VERIFIED | evidence/coverage.py; engine._status (creator-question check); ranking/relevance.py | tests/unit/test_evidence.py; tests/regression/test_recall_reg015.py | unit, integration | Independence/freshness not part of coverage score yet. REG-015: creator questions with no passage naming a creator now PARTIAL (heuristic, English only); CI run 47600433326; live recall 8/8 in runs 47597847535 and 47600433361 |
+| REQ-BUD-007 | VERIFIED | evidence/coverage.py; engine._status (creator-question check); ranking/relevance.py | tests/unit/test_evidence.py; tests/regression/test_recall_reg015.py; tests/regression/test_coverage_absence_reg025.py | unit, integration | Independence/freshness not part of coverage score yet. REG-015: creator questions with no passage naming a creator now PARTIAL (heuristic, English only); CI run 47600433326; live recall 8/8 in runs 47597847535 and 47600433361. REG-025: absence statements and question echoes no longer resolve a fact (English only); CI 47670139378 and benchmarks 47670139395 on b393939: c07 and h07 never COMPLETE |
 | REQ-CON-001 | VERIFIED | contracts/models.py | tests/unit/test_contracts.py | unit | - |
 | REQ-CON-002 | VERIFIED | engine._finalize | tests/integration/test_engine_fixture.py | integration | - |
 | REQ-SEC-001 | VERIFIED | security/ssrf.py | tests/security/test_ssrf.py; tests/regression/test_integrity_audit.py (REG-009) | security, unit | fec0::/10 |

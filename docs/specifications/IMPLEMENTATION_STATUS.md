@@ -4,6 +4,31 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 
+- Coverage fix REG-025 (`feature/v04-coverage-absence`, stacked on `feature/v04-office-extraction`):
+  - **Defect:** a passage saying the value "has not been published" (or TBD, or "no official date
+    has been announced"), or one only repeating the question, resolved the fact. Both
+    unanswerable discovery topics (c07, h07) were COMPLETE under every condition (ADR-0020).
+  - **Fix:** `src/dre/evidence/coverage.py` drops absence statements and question echoes (a
+    question with no standalone number) before matching value slots. If a sentence was dropped,
+    the remaining text must share at least half of the fact's terms.
+  - Regression test `tests/regression/test_coverage_absence_reg025.py`. It covers absence
+    statements, question echoes, real answers that must still resolve, and the `assess` status.
+  - Local runs (not CI evidence):
+    - discovery: c07 and h07 unresolved; incorrect COMPLETE down by one in every cell; inclusion,
+      fact recall and citations unchanged;
+    - fixture benchmark: unchanged apart from timing.
+  - Incorrect COMPLETE on undiscoverable or cited-primary topics remains; see KNOWN_LIMITATIONS.
+  - **CI on `b393939` (PR #18):** ci 47670139378 passed (all jobs), and benchmarks 47670139395
+    gave VALID_PASS in all 20 reports (fixture, live, live-discovery, load). In the CI discovery
+    report:
+    - c07 and h07 are BUDGET_EXHAUSTED or PARTIAL in all 32 runs, never COMPLETE;
+    - incorrect COMPLETE per cell equals the local run.
+    - `ci_runs` now point at these runs.
+  - **Test flake (not a product defect):** on PR #18 (run 47668630976), macOS
+    `test_cpu_burn_is_stopped` returned the correct `cpu_limit`, but after 14.8 s of wall time,
+    and the test asserted under 10 s. The wall time includes worker start-up on a shared
+    runner. The bound is now under 25 s, still well before the 30 s wall backstop, so the test
+    still shows that the CPU limit, not the wall clock, stopped the burn.
 - Opt-in Office extraction (`feature/v04-office-extraction`, stacked on `feature/v04-pdf-extraction`,
   ADR-0023, V04 §23–§28):
   - `src/dre/evidence/office.py` (standard library only):

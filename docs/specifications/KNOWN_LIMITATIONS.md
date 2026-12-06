@@ -21,9 +21,15 @@ Current as of this branch. Each item links to a requirement ID.
   v1 is kept unchanged for comparability (V03 §20).
 - **Coverage is heuristic** - lexical/stemmed matching plus value "slots" (dates, prices, numbers); it is
   not factual verification and can mark a fact resolved by an irrelevant mention (REQ-BUD-007).
-  - In the v0.4 discovery corpus, both unanswerable topics (c07, h07) come back COMPLETE under every
-    condition. The only page says the value "has not been published", and the fact's terms match
-    (ADR-0020).
+  - REG-025 (fixed): a sentence saying the value is not yet known ("has not been published", "TBD",
+    "no official date has been announced") or one that only repeats the question no longer
+    resolves a fact. The unanswerable topics c07 and h07 are now unresolved (BUDGET_EXHAUSTED)
+    under every condition. The absence and question patterns are English only and are not
+    exhaustive; a paraphrased absence statement ("the figure is still being finalised") can still
+    resolve a fact.
+  - Incorrect COMPLETE remains in the discovery corpus for undiscoverable-primary and cited-primary
+    topics (c04, c08, c12, h08, h11, h12): secondary pages that state the value satisfy coverage.
+    Coverage does not check whether the cited page is the primary source (ADR-0020).
 - **Source discovery is the main primary-source gap, and it is not solved** (ADR-0020, REQ-DISC-001).
   - On the synthetic held-out set, only the oracle diagnostic (the labelled URL as a hint) lifts
     primary inclusion in `quick` mode.
