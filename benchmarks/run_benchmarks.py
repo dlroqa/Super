@@ -173,6 +173,13 @@ async def run(reps: int) -> dict[str, Any]:
                 for n in numerics
                 if any(n in d.path.read_text() for d in engine.fetcher.corpus.docs)
             )
+            # numeric evaluation v2 (V03 §20; the v1 `numeric_recall` above is kept unchanged):
+            # relevant = numbers that are part of an expected answer; irrelevant = labelled
+            # numerics that are not. Only relevant recall is a quality target.
+            relevant = [x for x in exp if any(ch.isdigit() for ch in x)]
+            irrelevant = [n for n in numerics if not any(n in x for x in exp)]
+            num_recall_v2 = (sum(x in passages for x in relevant) / len(relevant)) if relevant else None
+            irrelevant_kept = sum(n in passages for n in irrelevant)
             provider = engine.provider
             assert isinstance(provider, FixtureProvider)
             r = {
@@ -213,6 +220,9 @@ async def run(reps: int) -> dict[str, Any]:
                 "evidence_recall": recall,
                 "citation_correct": citation_ok(cold, engine),
                 "numeric_recall": num_recall,
+                "numeric_recall_relevant_v2": num_recall_v2,
+                "irrelevant_numerics": len(irrelevant),
+                "irrelevant_numerics_retained": irrelevant_kept,
                 "numeric_integrity": numbers_preserved(cold, engine),
                 "forbidden_absent": all(f not in text.casefold() for f in case.get("forbidden", [])),
             }
@@ -249,6 +259,21 @@ async def run(reps: int) -> dict[str, Any]:
             "citation_correctness": sum(r["citation_correct"] for r in results) / len(results),
             "numeric_integrity": sum(r["numeric_integrity"] for r in results) / len(results),
             "numeric_recall": sum(r["numeric_recall"] for r in results) / len(results),
+            "numeric_recall_relevant_v2": (
+                round(statistics.mean(v2), 4)
+                if (
+                    v2 := [
+                        r["numeric_recall_relevant_v2"]
+                        for r in results
+                        if r["numeric_recall_relevant_v2"] is not None
+                    ]
+                )
+                else None
+            ),
+            "irrelevant_numerics_retained_v2": (
+                f"{sum(r['irrelevant_numerics_retained'] for r in results)}/"
+                f"{sum(r['irrelevant_numerics'] for r in results)}"
+            ),
             "cold_ms_p50": round(pct([r["cold_ms"] for r in results], 0.5), 2),
             "cold_ms_p95": round(pct([r["cold_ms"] for r in results], 0.95), 2),
             "warm_ms_p50": round(pct([r["warm_ms_p50"] for r in results], 0.5), 2),

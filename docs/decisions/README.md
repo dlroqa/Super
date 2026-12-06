@@ -21,6 +21,7 @@ also listed in [DEVIATIONS.md](../specifications/DEVIATIONS.md).
 | [0013](ADR-0013-primary-source-preference.md) | Primary-source preference (subject-domain signal) | ranking behaviour | accepted |
 | [0014](ADR-0014-benchmark-validity.md) | Benchmark validity outcomes and verification gate | verification policy | accepted |
 | [0015](ADR-0015-compact-evidence-representation.md) | Compact evidence representation (`dre-compact/1`), opt-in | contract extension (opt-in, backward compatible) | accepted |
+| [0016](ADR-0016-source-hints-proposal.md) | Source hints (design analysis; no contract change) | proposed contract extension | proposed |
 
 Assessments (no decision taken): [Apache-2.0 dependency-license compatibility](LICENSE_ASSESSMENT_APACHE-2.0.md)
 (license choice is the owner's, REQ-GOV-007).

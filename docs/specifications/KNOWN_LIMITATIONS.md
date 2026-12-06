@@ -10,6 +10,15 @@ Current as of this branch. Each item links to a requirement ID.
 - **No LICENSE** - awaiting owner decision; the project must not be redistributed or published until one
   is chosen (REQ-GOV-007). Publishing is not implemented (REQ-GOV-008). An Apache-2.0 compatibility
   assessment exists ([docs/decisions/LICENSE_ASSESSMENT_APACHE-2.0.md](../decisions/LICENSE_ASSESSMENT_APACHE-2.0.md)).
+- **Numeric recall v1 counts irrelevant numbers** - the historical fixture metric `numeric_recall`
+  requires every labelled number in a fetched page to appear in the evidence. For `rel-date` ("When
+  was Quillon 4.2 released?") the labelled numbers are 18% and 2 GB, which have nothing to do with
+  the question. After adaptive sizing (ADR-0012) left out the "2 GB" passage, v1 fell from 1.0 to
+  0.9. Since v0.3 the benchmark also reports evaluation definition v2:
+  - `numeric_recall_relevant_v2`, the share of number-bearing expected answers found (1.0 locally);
+  - `irrelevant_numerics_retained_v2`, for information only.
+
+  v1 is kept unchanged for comparability (V03 §20).
 - **Coverage is heuristic** - lexical/stemmed matching plus value "slots" (dates, prices, numbers); it is
   not factual verification and can mark a fact resolved by an irrelevant mention (REQ-BUD-007).
 - **Token counts are estimates** - conservative bytes/3 over the whole serialized result; no model
@@ -90,8 +99,12 @@ Current as of this branch. Each item links to a requirement ID.
   - It can treat a second subject's domain as primary.
   - It ignores lone acronyms, so an organization known by its acronym (NASA) does not match its
     own domain.
-  - In its first live A/B run it showed no measurable gain: 1/6 with the signal against 2/6
-    without, within live variance.
+  - It has shown no measurable live gain. There are two separate live A/B measurements, both
+    reported as recorded:
+    - benchmarks run 47599575639 (head `09dd9d4`): 1/6 with the signal, 2/6 without;
+    - benchmarks runs 47600433361 (`a7a0e0b`) and 47651806208 (`0fa7359`): 2/6 against 2/6.
+    The earlier "1/6 vs 2/6" and the later "2/6 vs 2/6" are therefore different runs, not a
+    contradiction.
   - Its effect on a real model has not been re-measured (REQ-RANK-004, REQ-RANK-005).
 - **Creator-question signal is a heuristic** - REG-015 added acronym aliasing and an English-only
   pattern for "who created/developed/founded" questions. It can miss other phrasings and other

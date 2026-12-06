@@ -17,6 +17,15 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     (concurrency). They did not fail.
   - `8ffe542` passed (ci 47650698392, documentation 47650698281).
   - Merged v0.2 `main` at `e977c54` is the comparison baseline for v0.3.
+- Evaluation quality (`feature/v03-evaluation-quality`, stacked on compact):
+  - Numeric metric v2 (V03 §20). The v1 fall from 1.0 to 0.9 is `rel-date` leaving out an
+    off-topic "2 GB". Relevant numeric recall v2 is 1.0 (local; CI pending).
+  - Primary-source discrepancy (V03 §18): two separate runs, recorded in KNOWN_LIMITATIONS.
+  - Source hints (V03 §19): ADR-0016, proposed.
+    - Security analysis done.
+    - The benchmark-only evaluation and the discovery-vs-ranking split are **not yet
+      performed**: the engine exposes no candidate URLs to the benchmark, and labels must stay
+      evaluation-only.
 - Compact evidence (`feature/v03-compact-evidence`, stacked on benchmark integrity, ADR-0015,
   REQ-EVD-008/009/010):
   - `dre-compact/1` projection, verification and canonical fallback.

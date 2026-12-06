@@ -4,6 +4,14 @@ All notable changes. Versions follow semantic versioning once released.
 
 ## [Unreleased] - v0.3 development
 
+### Evaluation
+
+- The fixture benchmark adds numeric evaluation definition v2: `numeric_recall_relevant_v2` and
+  `irrelevant_numerics_retained_v2`. v1 `numeric_recall` is unchanged.
+- Primary-source A/B runs reconciled (47599575639: 1/6 vs 2/6; 47600433361 and 47651806208: 2/6
+  vs 2/6).
+- ADR-0016 records a proposed source-hint design. No contract change.
+
 ### Added
 
 - Compact evidence representation `dre-compact/1` (ADR-0015, opt-in; the canonical packet stays
