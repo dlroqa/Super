@@ -5,19 +5,19 @@
 # Status: NOT_STARTED | IN_PROGRESS | IMPLEMENTED | VERIFIED | BLOCKED | DEFERRED_WITH_APPROVAL
 # VERIFIED requires a passing GitHub Actions run recorded in `ci_run`.
 ci_runs:
-  lint: https://github.com/dlroqa/Super/actions/runs/47652922118 (9af91ad)
-  unit: https://github.com/dlroqa/Super/actions/runs/47652922118 (9af91ad)
-  integration: https://github.com/dlroqa/Super/actions/runs/47652922118 (9af91ad)
-  mcp-compliance: https://github.com/dlroqa/Super/actions/runs/47652922118 (9af91ad)
-  security: https://github.com/dlroqa/Super/actions/runs/47652922118 (9af91ad)
-  build: https://github.com/dlroqa/Super/actions/runs/47652922118 (9af91ad)
-  container: https://github.com/dlroqa/Super/actions/runs/47652922118 (9af91ad)
-  markdown: https://github.com/dlroqa/Super/actions/runs/47652922196 (9af91ad)
-  consistency: https://github.com/dlroqa/Super/actions/runs/47652922196 (9af91ad)
-  mermaid: https://github.com/dlroqa/Super/actions/runs/47652922196 (9af91ad)
+  lint: https://github.com/dlroqa/Super/actions/runs/47655545915 (1706d05)
+  unit: https://github.com/dlroqa/Super/actions/runs/47655545915 (1706d05)
+  integration: https://github.com/dlroqa/Super/actions/runs/47655545915 (1706d05)
+  mcp-compliance: https://github.com/dlroqa/Super/actions/runs/47655545915 (1706d05)
+  security: https://github.com/dlroqa/Super/actions/runs/47655545915 (1706d05)
+  build: https://github.com/dlroqa/Super/actions/runs/47655545915 (1706d05)
+  container: https://github.com/dlroqa/Super/actions/runs/47655545915 (1706d05)
+  markdown: https://github.com/dlroqa/Super/actions/runs/47655545940 (1706d05)
+  consistency: https://github.com/dlroqa/Super/actions/runs/47655545940 (1706d05)
+  mermaid: https://github.com/dlroqa/Super/actions/runs/47655545940 (1706d05)
   live-integration: https://github.com/dlroqa/Super/actions/runs/47652925184 (9af91ad)
-  benchmarks: https://github.com/dlroqa/Super/actions/runs/47652925411 (9af91ad) VALID_PASS (all 10 reports incl. representation fixture/live passed the ADR-0014 v2 gate)
-  host-interop: https://github.com/dlroqa/Super/actions/runs/47652922118 (9af91ad)
+  benchmarks: https://github.com/dlroqa/Super/actions/runs/47655546033 (1706d05) VALID_PASS (all 10 reports passed the ADR-0014 v2 gate; default cpu_ms budgets never reached, live cold CPU max 769 ms)
+  host-interop: https://github.com/dlroqa/Super/actions/runs/47655545915 (1706d05)
 requirements:
   # ------------------------------------------------------------------ invariants
   - {id: INV-001, src: MASTER/Invariants, text: Research execution independent of primary LLM, status: VERIFIED, impl: src/dre/orchestration/engine.py, tests: tests/integration/test_engine_fixture.py, ci: [integration]}

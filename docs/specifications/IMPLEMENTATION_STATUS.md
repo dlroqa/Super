@@ -41,11 +41,18 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   - Extraction wait bound (`extraction_timeout_s`, 5 s) and a cap on extraction threads per engine
     (`max_concurrent_extractions`, 4).
   - Cooperative, **not hard**: a running parse is not interrupted (documented in KNOWN_LIMITATIONS).
-  - Local: 310 tests passed (provisional; CI pending).
+  - CI on `1706d05` (PR #9), all passed:
+    - ci 47655545915 and documentation 47655545940;
+    - benchmarks 47655546033: all 10 reports VALID_PASS. No CPU-budget or extraction-timeout
+      note in any packet. Live cold CPU per request: max 769 ms, p50 444 ms, against the 5000 ms
+      standard budget.
+    - live-integration was not run on this PR (no `run-live` label); 9af91ad is the latest.
   - REQ-BUD-004 stays IN_PROGRESS: memory limits and spend estimates are not implemented.
 - Evaluation quality (`feature/v03-evaluation-quality`, stacked on compact):
   - Numeric metric v2 (V03 §20). The v1 fall from 1.0 to 0.9 is `rel-date` leaving out an
-    off-topic "2 GB". Relevant numeric recall v2 is 1.0 (local; CI pending).
+    off-topic "2 GB". Relevant numeric recall v2 is 1.0. CI on `33fc332` (PR #8): ci 47655538579,
+    documentation 47655538574, benchmarks 47655538607 (fixture VALID_PASS; numeric_recall 0.9,
+    numeric_recall_relevant_v2 1.0, irrelevant numerics retained 1/2).
   - Primary-source discrepancy (V03 §18): two separate runs, recorded in KNOWN_LIMITATIONS.
   - Source hints (V03 §19): ADR-0016, proposed.
     - Security analysis done.
@@ -95,6 +102,8 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     its offline link check on this. Fix: the records (sanitized, identifiers redacted) are now
     committed, with a `.gitignore` exception and a regression test that every cited record
     directory is tracked.
+    CI on `5062960` (PR #7), all passed, including the offline link check: ci 47655526747,
+    documentation 47655526714, live-integration 47655526775, benchmarks 47655526730.
 - Benchmark integrity (`feature/v03-benchmark-integrity`, ADR-0014, REQ-BENCH-001, REG-019):
   - Outcomes: VALID_PASS / VALID_TARGET_MISS / INVALID_ENVIRONMENT / INCOMPLETE / EXECUTION_FAILURE.
   - SearXNG provider probe.
