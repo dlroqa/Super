@@ -60,7 +60,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | DOC-001 | VERIFIED | README.md | scripts/check_docs.py | consistency | - |
 | DOC-002 | VERIFIED | .github/pull_request_template.md; CLAUDE.md | - | consistency | - |
 | DOC-003 | VERIFIED | README.md capability table | scripts/check_docs.py | consistency | - |
-| DOC-004 | VERIFIED | README.md Benchmarks; docs/benchmarks | scripts/check_docs.py | consistency | - |
+| DOC-004 | VERIFIED | README.md Benchmarks; docs/benchmarks; .gitignore record exceptions | scripts/check_docs.py; tests/regression/test_cited_records_reg020.py | consistency, unit | REG-020 (2026-12-06): v0.3 pilot records were cited but git-ignored, caught by the offline link check in documentation run 47654149116; records committed and cited record directories must be tracked |
 | DOC-005 | VERIFIED | scripts/run_readme_examples.py; ci build job | - | consistency, build | - |
 | DOC-006 | VERIFIED | .github/workflows/documentation.yml | - | markdown, consistency, mermaid | - |
 | DOC-007 | VERIFIED | generated schema block in README.md | scripts/check_docs.py | consistency | - |
