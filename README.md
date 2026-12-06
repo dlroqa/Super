@@ -535,6 +535,7 @@ check fails the validity gate. It is a bounded workload on one runner, **not a p
 capacity estimate**.
 
 CI run on `a509617` (4 CPUs): 11/11 checks passed, 160 calls, 0 errors, 86 rps, p50 49 ms, p95 241 ms ([benchmarks run](https://github.com/dlroqa/Super/actions/runs/47656700932)).
+
 - Memory: +1.7 MB RSS over 160 cold calls.
 - Shutdown: 8/8 in-flight calls completed, exit 0.
 
