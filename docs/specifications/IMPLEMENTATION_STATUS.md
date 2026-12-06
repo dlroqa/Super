@@ -80,6 +80,28 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   - Accepted and documented: restart resets quotas; no per-peer brute-force throttling (it would
     lock out clients behind a shared proxy; random tokens make guessing infeasible).
   - Production plan recorded. CI is pending.
+- CI evidence for the stack (#2 -> #3 -> #4 -> #5):
+  - All checks passed: ci and documentation 47600513509 / 47600513536 on `8469cf6`; ci,
+    live-integration and benchmarks 47600433326 / 47600433340 / 47600433361 on `a7a0e0b`.
+  - Live: recall 8/8; warm p50 101.9 ms, 16/16 warm runs without a fetch (REG-018 holds).
+  - Sizing: fixture simulation 2 946 -> 2 306 o200k (A-par-full 2 373). Live has no effect
+    (budget-bound).
+  - Primary signal: 2/6 against 2/6, no measurable effect.
+  - `ci_runs` updated. REQ-GOV-001 corrected back to IMPLEMENTED (release never ran).
+- CI evidence for the v0.2 stack (PRs #2–#5, unmerged):
+  - PR #2 on `96374ac`: ci 47598709194, documentation 47598709236, live 47598709208,
+    benchmarks 47598709189. All passed. Live recall was 8/8, including the MCP-creator question
+    (REG-015).
+  - PR #3 on `10a686b`: ci 47598843218, live 47598848364, benchmarks 47598848429. All passed.
+  - PR #4:
+    - on `09dd9d4`: benchmarks 47599575639 passed;
+    - on `69d61e9`: live failed (REG-018, fixed) and the benchmark was void (SearXNG returned no
+      results);
+    - on `a7a0e0b`: ci 47600433326, live 47600433340, benchmarks 47600433361. All passed.
+  - PR #5 on `8469cf6`: ci 47600513509, documentation 47600513536. Both passed.
+  - Recorded in `traceability.yaml` `ci_runs`.
+  - `--promote` wrongly marked REQ-GOV-001 VERIFIED, although the release workflow has never
+    run. It was reverted to IMPLEMENTED, and `release` is now one of its required jobs.
 - Next:
   - ranking-weight calibration on a larger labelled set (REQ-RANK-005);
   - cache recovery for incomplete results;

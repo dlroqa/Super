@@ -52,7 +52,9 @@ Current as of this branch. Each item links to a requirement ID.
 - **Evidence packet size** - in the pilot, DRE's tool result (median 1 864 estimated tokens) was
   larger than what the model chose to read with conventional tools (715). Adaptive sizing
   (ADR-0012) now leaves out weakly relevant passages: on fixtures, results are 30–32% smaller with
-  the same recall and status. Its effect on a real model has not been re-measured. Structure is
+  the same recall and status. On live pages it hardly changes the size (2 522 against 2 508 tokens,
+  run 47600433361), because the budget binds first. Its effect on a real model has not been
+  re-measured. Structure is
   still about two-thirds of a packet (item fields, source metadata, notices), and compacting it
   would be a schema change. The sizing floors are provisional, and lexical scores can leave a
   relevant passage that shares no query term below the floor (REQ-BUD-006).
