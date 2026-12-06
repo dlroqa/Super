@@ -91,7 +91,7 @@ README_GOVERNANCE. Optional capabilities are marked. Status and evidence live in
 | REQ-RANK-002 | MASTER/Ranking | RRF | no |
 | REQ-RANK-003 | MASTER/Ranking | Initial weights .30/.25/.20/.15/.10 with explicit redistribution when semantic off | no |
 | REQ-RANK-004 | MASTER/Ranking | Prefer primary evidence; popularity not authority; preserve contradictions and syndication lineage | no |
-| REQ-RANK-005 | MASTER/Ranking | Weight calibration | no |
+| REQ-RANK-005 | MASTER/Ranking; V04/§14 | Weight calibration | no |
 | REQ-RANK-006 | MASTER/Ranking | Optional semantic rerank | yes |
 | REQ-EXT-001 | MASTER/Extraction | Snippets labeled preliminary (snippet_only) | no |
 | REQ-EXT-002 | MASTER/Extraction | Static HTTP + Trafilatura baseline | no |

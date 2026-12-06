@@ -1,5 +1,5 @@
 {
- "_comment": "Benchmark validity rules (ADR-0014). Targets are provisional engineering targets, not achieved claims; a miss yields VALID_TARGET_MISS, never a hidden result. Objective lists must equal the benchmark workloads (tests/regression/test_benchmark_validity_reg019.py checks this). Validity definition v2 (2026-12-06) adds the representation kinds (and, later the same day, the load kind: one case per reliability check; and the telemetry_overhead kind, ADR-0018; and the source_discovery kind, ADR-0020: one case per topic, mode and condition; and the isolation kind, ADR-0021: one case per HTML document, failed on any thread/process parity mismatch) and requires the B-dre-compact baseline variant; v1 classifications of older runs are recorded in ADR-0014.",
+ "_comment": "Benchmark validity rules (ADR-0014). Targets are provisional engineering targets, not achieved claims; a miss yields VALID_TARGET_MISS, never a hidden result. Objective lists must equal the benchmark workloads (tests/regression/test_benchmark_validity_reg019.py checks this). Validity definition v2 (2026-12-06) adds the representation kinds (and, later the same day, the load kind: one case per reliability check; and the telemetry_overhead kind, ADR-0018; and the source_discovery kind, ADR-0020: one case per topic, mode and condition; and the isolation kind, ADR-0021: one case per HTML document, failed on any thread/process parity mismatch; and the ranking kind, ADR-0024: one case per labelled ranking case, with the default weights) and requires the B-dre-compact baseline variant; v1 classifications of older runs are recorded in ADR-0014.",
  "live": {
   "required_keys": [
    "benchmark",
@@ -404,6 +404,43 @@
     1.0
    ],
    "summary.office_locator_accuracy": [
+    ">=",
+    1.0
+   ]
+  }
+ },
+ "ranking": {
+  "required_keys": [
+   "benchmark",
+   "commit",
+   "summary",
+   "cases"
+  ],
+  "numeric_keys": [
+   "summary.default_heldout_ndcg",
+   "summary.default_heldout_primary_selected",
+   "summary.default_heldout_answerable",
+   "summary.default_heldout_conflict_kept",
+   "summary.default_heldout_comparison_covered"
+  ],
+  "search_backed": false,
+  "objectives": null,
+  "min_cases": 84,
+  "min_valid_cases": 84,
+  "targets": {
+   "summary.default_heldout_primary_selected": [
+    ">=",
+    0.95
+   ],
+   "summary.default_heldout_answerable": [
+    ">=",
+    1.0
+   ],
+   "summary.default_heldout_conflict_kept": [
+    ">=",
+    1.0
+   ],
+   "summary.default_heldout_comparison_covered": [
     ">=",
     1.0
    ]

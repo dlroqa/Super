@@ -8,9 +8,9 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | Status | Count |
 |---|---|
-| VERIFIED | 119 |
+| VERIFIED | 120 |
 | IMPLEMENTED | 3 |
-| IN_PROGRESS | 8 |
+| IN_PROGRESS | 7 |
 | NOT_STARTED | 8 |
 | BLOCKED | 1 |
 | DEFERRED_WITH_APPROVAL | 0 |
@@ -19,19 +19,19 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | CI job | Passing run |
 |---|---|
-| benchmarks | [47670139395](https://github.com/dlroqa/Super/actions/runs/47670139395) (b393939) VALID_PASS (all 20 reports, 8 fixture incl. source_discovery and documents, 6 live, 5 live-discovery conditions, load) |
-| build | [47670139378](https://github.com/dlroqa/Super/actions/runs/47670139378) (b393939) |
-| consistency | [47670139478](https://github.com/dlroqa/Super/actions/runs/47670139478) (b393939) |
-| container | [47670139378](https://github.com/dlroqa/Super/actions/runs/47670139378) (b393939) |
-| host-interop | [47670139378](https://github.com/dlroqa/Super/actions/runs/47670139378) (b393939) |
-| integration | [47670139378](https://github.com/dlroqa/Super/actions/runs/47670139378) (b393939) |
-| lint | [47670139378](https://github.com/dlroqa/Super/actions/runs/47670139378) (b393939) |
+| benchmarks | [47671878499](https://github.com/dlroqa/Super/actions/runs/47671878499) (c23c48b) VALID_PASS (all 21 reports, incl. ranking, source_discovery, documents, 6 live, 5 live-discovery, load) |
+| build | [47671878515](https://github.com/dlroqa/Super/actions/runs/47671878515) (c23c48b) |
+| consistency | [47671878588](https://github.com/dlroqa/Super/actions/runs/47671878588) (c23c48b) |
+| container | [47671878515](https://github.com/dlroqa/Super/actions/runs/47671878515) (c23c48b) |
+| host-interop | [47671878515](https://github.com/dlroqa/Super/actions/runs/47671878515) (c23c48b) |
+| integration | [47671878515](https://github.com/dlroqa/Super/actions/runs/47671878515) (c23c48b) |
+| lint | [47671878515](https://github.com/dlroqa/Super/actions/runs/47671878515) (c23c48b) |
 | live-integration | [47663559712](https://github.com/dlroqa/Super/actions/runs/47663559712) (f442645) (on fcf10d6 run 47667560231 was skipped, label-gated) |
-| markdown | [47670139478](https://github.com/dlroqa/Super/actions/runs/47670139478) (b393939) |
-| mcp-compliance | [47670139378](https://github.com/dlroqa/Super/actions/runs/47670139378) (b393939) |
-| mermaid | [47670139478](https://github.com/dlroqa/Super/actions/runs/47670139478) (b393939) |
-| security | [47670139378](https://github.com/dlroqa/Super/actions/runs/47670139378) (b393939) |
-| unit | [47670139378](https://github.com/dlroqa/Super/actions/runs/47670139378) (b393939) |
+| markdown | [47671878588](https://github.com/dlroqa/Super/actions/runs/47671878588) (c23c48b) |
+| mcp-compliance | [47671878515](https://github.com/dlroqa/Super/actions/runs/47671878515) (c23c48b) |
+| mermaid | [47671878588](https://github.com/dlroqa/Super/actions/runs/47671878588) (c23c48b) |
+| security | [47671878515](https://github.com/dlroqa/Super/actions/runs/47671878515) (c23c48b) |
+| unit | [47671878515](https://github.com/dlroqa/Super/actions/runs/47671878515) (c23c48b) |
 
 ## Matrix
 
@@ -120,7 +120,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-RANK-002 | VERIFIED | ranking/ | tests/unit/test_ranking.py | unit | - |
 | REQ-RANK-003 | VERIFIED | config/ranking.yaml; scoring.effective_weights | tests/unit/test_ranking.py | unit | - |
 | REQ-RANK-004 | VERIFIED | engine._deduplicate_evidence; evidence/dedup.py (origin_order; conflicting) | tests/regression/test_regressions.py; tests/regression/test_integrity_audit.py (REG-004 | integration, unit | Audit found timestamp-only origin choice and merged contradictions (fixed); conflicts now kept and flagged. Verified scope is dedup origin and contradiction handling; the 2026-12-06 host pilot showed live evidence from secondary blogs ranked high by search. Subject-domain primary-source signal added (ADR-0013, REG-016: tests/regression/test_primary_source_reg016.py; CI run 47600433326); live A/B shows no measurable gain yet (2/6 vs 2/6, run 47600433361) |
-| REQ-RANK-005 | IN_PROGRESS | benchmarks/eval_adaptive_sizing.py (calibration fixture_v1 vs held-out pilot requests and REG-015); run_live_benchmark.py (primary_source_in_packet | tests/integration/test_adaptive_sizing.py | integration | Started 2026-12-06: sizing floors chosen on a calibration set and checked on held-out sets; RRF/lexical/authority/freshness/coverage weights not yet calibrated (needs a larger labelled set) |
+| REQ-RANK-005 | VERIFIED | benchmarks/eval_ranking.py; benchmarks/datasets/ranking_v1 (84 labelled cases | tests/unit/test_ranking_calibration.py; tests/regression/test_subject_brand_reg026.py; tests/integration/test_adaptive_sizing.py | unit, integration, benchmarks | ADR-0024: linear weights calibrated on ranking_v1 (synthetic, one author); held-out rule met but engine-level benchmarks regressed, so defaults retained; REG-026 (brand domain as primary) fixed; RRF k and BM25 parameters not calibrated; CI 47671878515 and benchmarks 47671878499 (ranking VALID_PASS) on c23c48b |
 | REQ-RANK-006 | NOT_STARTED | - | - | - | - |
 | REQ-EXT-001 | VERIFIED | engine._extract_evidence | tests/integration/test_engine_fixture.py | integration | - |
 | REQ-EXT-002 | VERIFIED | retrieval/http.py; evidence/extraction.py | tests/unit/test_evidence.py | unit | - |
@@ -162,7 +162,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-TST-003 | VERIFIED | tests/regression (REG-001..011) | tests/regression | integration | - |
 | REQ-TST-004 | VERIFIED | ci.yml unit matrix | - | unit | - |
 | REQ-TST-005 | VERIFIED | benchmarks/run_benchmarks.py; benchmarks/run_live_benchmark.py | - | benchmarks | Label-gated pre-merge run (ADR-0007) |
-| REQ-TST-006 | IN_PROGRESS | benchmarks/run_benchmarks.py (CPU | tests/integration/test_baseline_simulation.py | benchmarks, integration | CPU/memory measured for Baseline B; Baseline A as a labelled simulation (computed tokens, no model inference); real-model Baseline A run as a local 9-objective pilot with Claude Code (docs/benchmarks/HOST_PILOT.md, benchmarks/host_pilot; not CI, cannot run in CI without paid inference); Baseline C and 850-case suite NOT STARTED |
+| REQ-TST-006 | IN_PROGRESS | benchmarks/run_benchmarks.py (CPU | tests/integration/test_baseline_simulation.py | benchmarks, integration | CPU/memory measured for Baseline B; Baseline A as a labelled simulation (computed tokens, no model inference); real-model Baseline A run as a local 9-objective pilot with Claude Code (docs/benchmarks/HOST_PILOT.md, benchmarks/host_pilot; not CI, cannot run in CI without paid inference); v0.4 Bc vs Bcs pilot prepared but blocked (extra-usage billing cannot be ruled out; docs/benchmarks/HOST_PILOT_V04.md); Baseline C and 850-case suite NOT STARTED |
 | REQ-TST-007 | VERIFIED | benchmarks/run_load_test.py (REST | tests/load/test_concurrency.py; tests/load/test_reliability.py; tests/regression/test_graceful_shutdown_reg021.py | integration, unit, benchmarks | V03 §22, 2026-12-06: throughput/latency/error/CPU/RSS, auth, per-client concurrency, rate limit, quota, global cap, cache-scope isolation, disconnect release, memory growth, graceful shutdown; in-process single-flight, shared SQLite, concurrent provider failures, cancellation cleanup. Bounded fixture workload on one runner; not a production capacity estimate. Found REG-021 |
 | REQ-BENCH-001 | VERIFIED | benchmarks/validity.py; benchmarks/validity_spec.json; benchmarks.yml gate steps; scripts/gen_traceability.py (usable_runs) | tests/regression/test_benchmark_validity_reg019.py | integration, benchmarks | ADR-0014; REG-019 replays void run 47600079635 (INVALID_ENVIRONMENT); VERIFIED needs a benchmarks run that passes the new gate |
 | REQ-EVD-008 | VERIFIED | src/dre/contracts/compact.py | tests/integration/test_compact_representation.py | integration, benchmarks | ADR-0015; dre-compact/1; benchmarks/eval_representation.py measures full vs compact on identical canonical evidence |

@@ -1,5 +1,5 @@
 {
- "note": "Matched objectives for the model-driven host pilot. 'expected' substrings must ALL appear in the answer (case-insensitive) for answer_correct; 'sources' are the pages that contain the answer. Fixture objectives use the recorded corpus (tests/fixtures/corpus); answers about the fictional products cannot come from model memory.",
+ "note": "Matched objectives for the model-driven host pilot. 'expected' substrings must ALL appear in the answer (case-insensitive) for answer_correct; 'sources' are the pages that contain the answer. Fixture objectives use the recorded corpus (tests/fixtures/corpus); answers about the fictional products cannot come from model memory. The 'discovery' set (V04 \u00a731, Bc vs Bcs) uses the discovery_v1 corpus given by 'corpus'.",
  "pilot": [
   {
    "id": "rel-date",
@@ -108,6 +108,45 @@
     "python.org",
     "wikipedia.org"
    ]
+  }
+ ],
+ "discovery": [
+  {
+   "id": "disc-h04-cited",
+   "backend": "fixture",
+   "corpus": "benchmarks/datasets/discovery_v1/corpus",
+   "objective": "How fast is the Brightwater aquifer level falling?",
+   "expected": [
+    "0.6 metres per year"
+   ],
+   "sources": [
+    "www.brightwater-institute.example/reports/aquifer-2024"
+   ],
+   "note": "discovery_v1 h04: the only held-out topic where authoritative discovery (S3) changes the fixture result (standard mode)"
+  },
+  {
+   "id": "disc-h05-control",
+   "backend": "fixture",
+   "corpus": "benchmarks/datasets/discovery_v1/corpus",
+   "objective": "Does Solvane 5.0 support Python 3.10?",
+   "expected": [
+    "3.10"
+   ],
+   "expected_any_negation": true,
+   "sources": [
+    "www.solvane.example/changelog/5-0"
+   ],
+   "note": "discovery_v1 h05: control; S0 and S3 give the same fixture result"
+  },
+  {
+   "id": "disc-h07-unanswerable",
+   "backend": "fixture",
+   "corpus": "benchmarks/datasets/discovery_v1/corpus",
+   "objective": "What battery capacity will the Halcyon H3 drone have?",
+   "expected": [],
+   "expect_insufficient": true,
+   "sources": [],
+   "note": "discovery_v1 h07: unanswerable; REG-025 makes the packet non-COMPLETE"
   }
  ]
 }

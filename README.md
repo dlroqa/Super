@@ -56,6 +56,7 @@ job passes and the run is recorded in the
 | REST load and reliability test (fixture backend, loopback; REG-021 graceful shutdown) | VERIFIED | [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47656700932) on `a509617`: `load-test` 11/11 checks VALID_PASS; [ci run](https://github.com/dlroqa/Super/actions/runs/47656700966). Bounded workload, not a capacity estimate |
 | Operational metrics (in-process, low-cardinality) and optional OpenTelemetry bridge | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47657659568) (OTel SDK in-memory reader) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47657659594) on `f108fd8`: overhead +0.07 ms p50 per warm request (ADR-0018). No exporter is bundled |
 | Source-discovery benchmark S0–S3 (labelled calibration/held-out corpus; oracle, wrong and malicious hints) | VERIFIED | ADR-0020; [benchmarks run 47663559754](https://github.com/dlroqa/Super/actions/runs/47663559754) on `f442645`: fixture `source_discovery` and live S0, S1, S2, S3, S1+S3 all VALID_PASS (measurement, not a gate pass for public hints) |
+| Ranking-weight calibration (labelled `ranking_v1` set, calibration vs held-out, engine-level confirmation; defaults retained) | VERIFIED | [ADR-0024](docs/decisions/ADR-0024-ranking-calibration.md); [benchmarks run 47671878499](https://github.com/dlroqa/Super/actions/runs/47671878499) on `c23c48b`: `ranking` VALID_PASS, defaults retained. Synthetic set; REG-026 fixed |
 | Experimental source hints (engine argument only, not in the tool contract) and authoritative discovery (off by default) | EXPERIMENTAL | ADR-0020: V04 §9 gate **not met**; public contract unchanged |
 | Process-isolated HTML extraction (opt-in `defaults.isolation.mode`), hard CPU limit (Linux, macOS) and hard memory limit (Linux) | VERIFIED | [ADR-0021](docs/decisions/ADR-0021-process-isolated-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47664979570) (enforcement tests on Linux, macOS, Windows) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47664979600) on `73763a8`: `isolation` VALID_PASS, 0/75 parity mismatches, CPU limit kill on Linux. Opt-in; Windows has wall-clock kills only |
 | PDF extraction (opt-in, isolated workers only; page attribution `#page=N`; type/signature routing) | VERIFIED | [ADR-0022](docs/decisions/ADR-0022-pdf-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47666363725) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47666364267) on `3cc432f`: `documents` VALID_PASS, fact recall and page attribution 1.0 on 24 generated reports, 9/9 hostile PDFs contained. Generated fixtures only; no OCR; real-world layouts not measured |
@@ -619,6 +620,31 @@ What this shows:
 Details and limitations are in
 [ADR-0020](docs/decisions/ADR-0020-source-discovery-and-hint-experiment.md).
 
+### Ranking-weight calibration (ADR-0024; fixture, CI)
+
+`benchmarks/eval_ranking.py` runs the engine's own fusion, scoring and source selection on
+`ranking_v1`. This is 84 generated cases, 6 for each of the 14 V04 §14 question kinds, split into
+42 calibration and 42 held-out cases with disjoint names, URLs and phrasing. Each case holds
+labelled search results.
+
+- **Metrics:** candidate-level nDCG@k, and selection-level metrics: primary selected,
+  answerable, conflict kept and comparison covered.
+- **Failure split:** each miss is counted as a retrieval failure (nothing answering was returned)
+  or a ranking failure (something answering was returned but not selected).
+- **Calibration:** a grid of 286 weight vectors is scored on calibration only. A rule fixed
+  before the first held-out run decides whether the best vector qualifies on held-out.
+- **Adoption** also requires that the engine-level benchmarks (fixture_v1, discovery_v1) do not
+  regress. Validity kind `ranking`.
+
+Result ([benchmarks run 47671878499](https://github.com/dlroqa/Super/actions/runs/47671878499) on `c23c48b`, `ranking` VALID_PASS, identical to the local run): **the default weights are retained.** Held-out nDCG@k is 0.565 with the defaults and 0.708 with the best calibration vector ([report](https://github.com/dlroqa/Super/actions/runs/47671878499)), but that vector regressed the engine-level benchmarks.
+
+- The calibrated vectors raise candidate-level nDCG on held-out.
+- They regress engine-level discovery or fixture metrics, and they drop the freshness weight to 0.
+- The failure analysis found REG-026: a "Brand Product" subject did not make the brand's domain
+  primary. The fix raises primary selection on both partitions, with no engine-level change.
+
+The figures and the reasons are in [ADR-0024](docs/decisions/ADR-0024-ranking-calibration.md).
+
 ### Model-driven host pilot (Claude Code, A vs B)
 
 **Pilot: 9 matched objectives, one session per condition, run locally (not in CI) under owner
@@ -661,6 +687,18 @@ Compact versus full gave the same answers, citations, calls and rounds, with 20%
 cost, so **no saving over conventional research is shown**. Two sessions with a second DRE
 call, caused by secondary-source evidence, outweighed the encoding gain. Primary-source discovery
 remains the main gap (REQ-RANK-005).
+
+#### v0.4 pilot (Bc vs Bcs): not run, blocked
+
+**No v0.4 session has been run.** V04 §30 requires that additional charges be ruled out before
+inference. The login is a subscription with no API key, but whether extra usage is enabled on
+the account cannot be seen from this environment. The harness is prepared:
+
+- condition `Bcs`;
+- three matched `discovery_v1` objectives;
+- 6 sessions planned out of the 36 authorized.
+
+The blocker and the design are in [HOST_PILOT_V04.md](docs/benchmarks/HOST_PILOT_V04.md).
 
 ### PDF and Office extraction (ADR-0022, ADR-0023)
 
@@ -791,9 +829,10 @@ access and Compose verified only by the label-gated live workflow; no LICENSE ye
 extraction only (no JavaScript; PDF and DOCX/XLSX/PPTX opt-in with isolation; no OCR, no legacy Office); no semantic ranking; foundational auth only — do not expose
 publicly; backend benchmarks use a 10-case fixture suite and an 8-objective live suite; host inference was
 measured only in a 9-objective local pilot, where the evidence packet was too large for simple
-questions and live answers cited secondary sources; the creator-question signal (REG-015) and the
-rule that absence statements and question echoes do not resolve a fact (REG-025) are English-only
-heuristics; the CPU budget is cooperative by default (a running parse is not interrupted). Opt-in
+questions and live answers cited secondary sources; the creator-question signal (REG-015), the
+rule that absence statements and question echoes do not resolve a fact (REG-025) and the brand
+subject rule (REG-026) are English-only heuristics; ranking weights are uncalibrated defaults
+(a synthetic calibration did not justify a change, ADR-0024); the CPU budget is cooperative by default (a running parse is not interrupted). Opt-in
 process isolation adds hard CPU limits on Linux and macOS and hard memory limits on Linux only, and
 is not a security sandbox.
 

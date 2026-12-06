@@ -358,6 +358,7 @@ def main(argv: list[str] | None = None) -> int:
             "source_discovery",
             "isolation",
             "documents",
+            "ranking",
         ],
     )
     g.add_argument("--report", required=True, type=Path)
