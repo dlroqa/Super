@@ -127,7 +127,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-EXT-003 | VERIFIED | retrieval/http.py; extraction.py | tests/security/test_ssrf.py | security | - |
 | REQ-EXT-004 | VERIFIED | evidence/extraction.py | tests/unit/test_evidence.py | unit | - |
 | REQ-EXT-005 | NOT_STARTED | - | - | - | Phase 5 |
-| REQ-EXT-006 | IN_PROGRESS | docs/decisions/ADR-0019-document-extraction-plan.md (plan only) | - | - | Plan 2026-12-06 (V03 §25): process-isolated workers with hard CPU/memory/wall limits, opt-in PDF then DOCX, hostile-file corpus, #page=N attribution without contract change; nothing implemented; only HTML/XHTML/plain text accepted |
+| REQ-EXT-006 | IN_PROGRESS | src/dre/isolation (worker framework | tests/security/test_isolation.py; tests/integration/test_isolation_engine.py | security, integration | Worker framework and isolated HTML done 2026-12-06 (ADR-0021, opt-in); PDF and Office parsers not yet implemented, so the requirement stays in progress |
 | REQ-EVD-001 | VERIFIED | evidence/dedup.py; engine._deduplicate_evidence (clustered) | tests/unit/test_evidence.py; tests/regression/test_integrity_audit.py | unit, integration | Re-verified in CI on 882a92d after REG-004/REG-007/REG-013 |
 | REQ-EVD-002 | VERIFIED | engine._finalize | tests/integration/test_engine_fixture.py | integration | - |
 | REQ-EVD-003 | NOT_STARTED | - | - | - | Not installed (Phase 5) |
@@ -138,7 +138,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-BUD-001 | VERIFIED | config/budgets.yaml | tests/integration/test_engine_fixture.py::test_quick_profile_limits | integration | - |
 | REQ-BUD-002 | VERIFIED | planner.select_profile | tests/unit/test_query.py | unit | - |
 | REQ-BUD-003 | VERIFIED | budget/controller.py | tests/unit/test_budget.py | unit | - |
-| REQ-BUD-004 | IN_PROGRESS | budget/controller.py (cpu_ms | tests/integration/test_cpu_budget.py; tests/unit/test_budget.py | integration, unit | CPU part implemented 2026-12-06 as a cooperative per-thread-measured budget (ADR-0017), not a hard limit; memory limits not implemented; no paid providers, so no spend estimate yet |
+| REQ-BUD-004 | IN_PROGRESS | budget/controller.py (cpu_ms | tests/integration/test_cpu_budget.py; tests/unit/test_budget.py | integration, unit | CPU budget cooperative (ADR-0017); opt-in process isolation (ADR-0021, src/dre/isolation, tests/security/test_isolation.py) adds hard per-document CPU (Linux, macOS) and hard per-worker memory (Linux); not default, not on Windows; no paid providers, so no spend estimate yet |
 | REQ-BUD-005 | VERIFIED | engine._allocate | tests/integration/test_engine_fixture.py | integration | - |
 | REQ-BUD-006 | VERIFIED | engine._retrieve; evidence/sizing.py (marginal-gain evidence packing | tests/integration/test_engine_fixture.py; tests/unit/test_sizing.py; tests/integration/test_adaptive_sizing.py | integration, unit | Retrieval stopping verified earlier; evidence-side marginal-gain sizing (ADR-0012) added 2026-12-06, tests passed in CI run 47600433326; fixture result tokens -32%, live budget-bound (run 47600433361) |
 | REQ-BUD-007 | VERIFIED | evidence/coverage.py; engine._status (creator-question check); ranking/relevance.py | tests/unit/test_evidence.py; tests/regression/test_recall_reg015.py | unit, integration | Independence/freshness not part of coverage score yet. REG-015: creator questions with no passage naming a creator now PARTIAL (heuristic, English only); CI run 47600433326; live recall 8/8 in runs 47597847535 and 47600433361 |

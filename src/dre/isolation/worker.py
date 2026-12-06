@@ -1,0 +1,177 @@
+"""Extraction worker process: ``python -I -m dre.isolation.worker --memory-mb N --cpu-hard-s N``.
+
+Applies its resource limits **before** reading any input, then serves frames from stdin
+(document in) to stdout (extracted text out) until EOF. Nothing else is written to stdout.
+
+Handlers are a closed set keyed by ``kind``. The test-only kinds (prefixed ``_``) exist only
+when the parent passes ``--test-hooks``; no setting or transport can enable that flag.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+import time
+from collections.abc import Callable
+from typing import Any
+
+from dre.isolation.limits import (
+    allow_document_cpu,
+    apply_worker_limits,
+    cpu_used_s,
+    deny_new_processes,
+    die_with_parent,
+)
+from dre.isolation.protocol import (
+    MAX_REQUEST_BYTES,
+    MAX_RESPONSE_BYTES,
+    FrameError,
+    encode,
+    read_frame_sync,
+)
+
+Handler = Callable[[dict[str, Any]], dict[str, Any]]
+
+
+def _disable_sockets() -> None:
+    """Defence in depth: the worker never needs the network (not a containment boundary)."""
+    import socket
+
+    def _refuse(*_a: object, **_k: object) -> Any:
+        raise OSError("network access is disabled in the extraction worker")
+
+    socket.socket = _refuse  # type: ignore[assignment, misc]
+    socket.create_connection = _refuse  # type: ignore[assignment]
+    socket.getaddrinfo = _refuse  # type: ignore[assignment]
+
+
+def _html(req: dict[str, Any]) -> dict[str, Any]:
+    from dre.evidence.extraction import _extract_sync_meta
+
+    text, title, date, canonical = _extract_sync_meta(
+        str(req["html"]), str(req["url"]), int(req.get("max_tree_size", 50_000))
+    )
+    return {"text": text, "title": title, "date": date, "canonical": canonical}
+
+
+HANDLERS: dict[str, Handler] = {"html": _html}
+
+
+def _test_hooks() -> dict[str, Handler]:
+    def burn(req: dict[str, Any]) -> dict[str, Any]:
+        end = cpu_used_s() + float(req.get("seconds", 10))
+        x = 0
+        while cpu_used_s() < end:
+            x += 1
+        return {"text": str(x), "title": "", "date": None, "canonical": None}
+
+    def alloc(req: dict[str, Any]) -> dict[str, Any]:
+        blocks = [bytearray(1024 * 1024) for _ in range(int(req.get("mb", 4096)))]
+        return {"text": str(len(blocks)), "title": "", "date": None, "canonical": None}
+
+    def sleep(req: dict[str, Any]) -> dict[str, Any]:
+        time.sleep(float(req.get("seconds", 10)))
+        return {"text": "slept", "title": "", "date": None, "canonical": None}
+
+    def crash(_req: dict[str, Any]) -> dict[str, Any]:
+        os._exit(70)
+
+    def garbage(_req: dict[str, Any]) -> dict[str, Any]:
+        sys.stdout.buffer.write(b"\x00\x00\x00\x05nope!")
+        sys.stdout.buffer.flush()
+        return {"text": "", "title": "", "date": None, "canonical": None}
+
+    def big(req: dict[str, Any]) -> dict[str, Any]:
+        return {"text": "x" * int(req.get("chars", 1000)), "title": "", "date": None, "canonical": None}
+
+    def probe(req: dict[str, Any]) -> dict[str, Any]:
+        what = str(req.get("what"))
+        try:
+            if what == "net":
+                import socket
+
+                socket.create_connection(("192.0.2.1", 80), timeout=0.1)
+            elif what == "fork":
+                # test hook: proves that fork is denied
+                import subprocess  # nosec B404
+
+                subprocess.run([sys.executable, "-c", "pass"], check=True, timeout=5)  # nosec B603
+            elif what == "write":
+                with open("probe.txt", "wb") as fh:
+                    fh.write(b"x" * 10)
+                    fh.flush()
+            elif what == "env":
+                return {"text": ",".join(sorted(os.environ)), "title": "", "date": None, "canonical": None}
+            outcome = "allowed"
+        except (OSError, MemoryError) as exc:
+            outcome = f"denied:{type(exc).__name__}"
+        return {"text": outcome, "title": "", "date": None, "canonical": None}
+
+    return {
+        "_burn": burn,
+        "_alloc": alloc,
+        "_sleep": sleep,
+        "_crash": crash,
+        "_garbage": garbage,
+        "_big": big,
+        "_probe": probe,
+    }
+
+
+def _write(obj: dict[str, Any]) -> None:
+    try:
+        frame = encode(obj, MAX_RESPONSE_BYTES)
+    except FrameError:
+        frame = encode({"id": obj.get("id"), "ok": False, "error": "output_too_large"}, MAX_RESPONSE_BYTES)
+    sys.stdout.buffer.write(frame)
+    sys.stdout.buffer.flush()
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--memory-mb", type=int, required=True)
+    ap.add_argument("--cpu-hard-s", type=int, required=True)
+    ap.add_argument("--test-hooks", action="store_true")
+    args = ap.parse_args(argv)
+    die_with_parent()
+    applied = apply_worker_limits(memory_bytes=args.memory_mb * 1024 * 1024, cpu_hard_s=args.cpu_hard_s)
+    # warm imports before fork/exec is denied (imports never fork, but some probe for helpers)
+    import trafilatura  # noqa: F401
+
+    from dre.evidence import extraction  # noqa: F401
+
+    if args.test_hooks:
+        HANDLERS.update(_test_hooks())
+    applied["nproc"] = deny_new_processes()
+    _disable_sockets()
+    _write({"ready": True, "pid": os.getpid(), "applied": applied, "kinds": sorted(HANDLERS)})
+    stdin = sys.stdin.buffer
+    while True:
+        try:
+            req = read_frame_sync(stdin, MAX_REQUEST_BYTES)
+        except FrameError:
+            return 2
+        if req is None:
+            return 0
+        rid = req.get("id")
+        handler = HANDLERS.get(str(req.get("kind")))
+        if handler is None:
+            _write({"id": rid, "ok": False, "error": "unsupported_kind"})
+            continue
+        allow_document_cpu(float(req.get("cpu_s", 1.0)))
+        t0 = cpu_used_s()
+        try:
+            out = handler(req)
+            resp: dict[str, Any] = {"id": rid, "ok": True, **out}
+        except MemoryError:
+            _write({"id": rid, "ok": False, "error": "memory_limit"})
+            return 3  # heap state is suspect after MemoryError: let the supervisor replace us
+        except Exception as exc:  # any parser failure becomes an explicit result
+            resp = {"id": rid, "ok": False, "error": "parse_error", "detail": type(exc).__name__[:64]}
+        resp["cpu_ms"] = round((cpu_used_s() - t0) * 1000, 3)
+        _write(resp)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -41,3 +41,17 @@ telemetry:
   log_level: INFO
   metrics_enabled: true    # in-process low-cardinality metrics (ADR-0018)
   otel_enabled: false      # forward to the OpenTelemetry API (env DRE_OTEL=1); exporter is the operator's
+# Process-isolated extraction (ADR-0021). off = v0.3 in-process threads (cooperative CPU budget).
+# process = worker processes with the platform's limits (Linux/macOS: hard CPU per document;
+# Linux: hard memory per worker; all: wall-clock kill). strict = refuse to start without hard CPU
+# and memory limits (Linux only). Env: DRE_ISOLATION.
+isolation:
+  mode: "off"
+  workers: 2
+  memory_mb: 768
+  cpu_s_per_document: 2.0        # hard RLIMIT_CPU allowance per document (1 s granularity)
+  cpu_hard_s_per_worker: 300     # lifetime backstop; workers recycle before reaching it
+  max_documents_per_worker: 50
+  max_restarts: 10               # failure-driven replacements per window, then fail fast
+  restart_window_s: 60
+  max_output_chars: 2000000

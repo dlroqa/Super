@@ -62,6 +62,8 @@ jobs:
         run: uv run python benchmarks/eval_telemetry_overhead.py --out benchmarks/reports/ci/telemetry
       - name: Source discovery and source hints S0-S3 on the labelled discovery corpus (ADR-0020)
         run: uv run python benchmarks/eval_source_discovery.py --out benchmarks/reports/ci/discovery
+      - name: Process-isolated vs in-process HTML extraction (ADR-0021)
+        run: uv run python benchmarks/eval_isolation.py --reps 5 --out benchmarks/reports/ci/isolation
       - run: |
           cat benchmarks/reports/ci/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/ci/baseline/report.md >> "$GITHUB_STEP_SUMMARY"
@@ -70,6 +72,7 @@ jobs:
           cat benchmarks/reports/ci/representation/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/ci/telemetry/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/ci/discovery/report.md >> "$GITHUB_STEP_SUMMARY"
+          cat benchmarks/reports/ci/isolation/report.md >> "$GITHUB_STEP_SUMMARY"
       # Validity gate (ADR-0014): runs even when a step above failed, so every report gets an
       # explicit outcome; fails unless each report is VALID_PASS or VALID_TARGET_MISS.
       - name: Benchmark validity gate
@@ -83,6 +86,7 @@ jobs:
           gate representation benchmarks/reports/ci/representation representation-fixture
           gate telemetry_overhead benchmarks/reports/ci/telemetry telemetry-overhead
           gate source_discovery benchmarks/reports/ci/discovery source-discovery
+          gate isolation benchmarks/reports/ci/isolation isolation
           exit $rc
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

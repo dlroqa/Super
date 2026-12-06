@@ -16,12 +16,15 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import anyio
 
 from dre.ranking.scoring import canonical_url
 from dre.security.content import strip_control_chars
+
+if TYPE_CHECKING:
+    from dre.isolation.pool import WorkerPool
 
 _SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[\"'(\[]?[A-Z0-9])")
 _WS = re.compile(r"[ \t ]+")
@@ -195,6 +198,26 @@ class ExtractionTimeout(TimeoutError):
     killed; it finishes in the background, bounded by ``max_parse_chars``."""
 
 
+class ExtractionFailed(RuntimeError):
+    """Isolated extraction ended without a result that is a property of the page (ADR-0021):
+    CPU or memory limit, crash, malformed or oversized output, parser error. Cached negatively."""
+
+    def __init__(self, kind: str) -> None:
+        super().__init__(kind)
+        self.kind = kind
+
+
+class ExtractionUnavailable(RuntimeError):
+    """Isolated extraction could not run (queue wait, restart limit, shutdown). Not cached."""
+
+    def __init__(self, kind: str) -> None:
+        super().__init__(kind)
+        self.kind = kind
+
+
+_UNAVAILABLE = frozenset({"queue_timeout", "restart_limit", "closed", "start_failed"})
+
+
 class ExtractionSkipped(RuntimeError):
     """The extraction was not started because ``should_start`` said no (spent CPU budget)."""
 
@@ -223,6 +246,8 @@ async def extract_document(
     limiter: anyio.CapacityLimiter | None = None,
     cpu_ms: list[float] | None = None,
     should_start: Callable[[], bool] | None = None,
+    pool: WorkerPool | None = None,
+    cpu_allowance_s: float = 2.0,
 ) -> ExtractedDocument | None:
     """Extract one document. ``cpu_ms`` (if given) receives the CPU time spent, measured per thread.
 
@@ -239,6 +264,35 @@ async def extract_document(
     date: str | None = None
     if content_type == "text/plain":
         text, title, date = raw, "", None
+    elif pool is not None:
+        # ADR-0021: parse in an isolated worker with a hard CPU allowance (POSIX) and a
+        # wall-clock kill; the queue wait and the work share the extraction wait bound
+        from dre.isolation.pool import IsolationError
+
+        if should_start is not None and not should_start():
+            raise ExtractionSkipped(url)
+        wall = timeout_s if timeout_s is not None else 30.0
+        t_w = time.perf_counter()
+        try:
+            res, worker_ms = await pool.run(
+                "html",
+                {"html": raw, "url": url, "max_tree_size": 50_000},
+                cpu_s=cpu_allowance_s,
+                wall_s=wall,
+                queue_s=wall,
+            )
+        except IsolationError as exc:
+            if cpu_ms is not None:  # conservative: a killed parse is charged its elapsed time
+                cpu_ms.append((time.perf_counter() - t_w) * 1000 if exc.kind not in _UNAVAILABLE else 0.0)
+            if exc.kind == "wall_timeout":
+                raise ExtractionTimeout(f"isolated extraction exceeded {wall} s") from exc
+            if exc.kind in _UNAVAILABLE:
+                raise ExtractionUnavailable(exc.kind) from exc
+            raise ExtractionFailed(exc.kind) from exc
+        text, title, date, canonical = res["text"], res["title"], res["date"], res["canonical"]
+        if cpu_ms is not None:
+            cpu_ms.append(worker_ms)
+        t0 = time.thread_time()
     else:
         try:
             with anyio.fail_after(timeout_s):

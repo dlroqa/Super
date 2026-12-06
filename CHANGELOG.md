@@ -25,6 +25,14 @@ All notable changes. Versions follow semantic versioning once released.
   and SSRF guard) and `ranking.authoritative_discovery` (default off): document-type cues and
   citation lineage. The V04 §9 gate for a public `source_hints` field is not met.
 
+### Added (opt-in)
+
+- Process-isolated extraction (ADR-0021): `defaults.isolation.mode` `off` (default), `process`
+  or `strict`; `DRE_ISOLATION`. A worker pool with JSON framing, a sanitized environment, hard
+  CPU (Linux, macOS) and memory (Linux) limits, wall-clock kill, recycling, bounded restarts and
+  kill on cancellation. Isolation failures are explicit limitations and are negatively cached.
+  Benchmark `eval_isolation.py`, validity kind `isolation`.
+
 ### Fixed
 
 - REG-024: a hinted or cue-flagged secondary page could displace the subject-domain source.
