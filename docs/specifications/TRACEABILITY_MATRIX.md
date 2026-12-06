@@ -9,9 +9,9 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | Status | Count |
 |---|---|
 | VERIFIED | 116 |
-| IMPLEMENTED | 3 |
+| IMPLEMENTED | 5 |
 | IN_PROGRESS | 9 |
-| NOT_STARTED | 7 |
+| NOT_STARTED | 8 |
 | BLOCKED | 1 |
 | DEFERRED_WITH_APPROVAL | 0 |
 
@@ -168,6 +168,9 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-EVD-008 | VERIFIED | src/dre/contracts/compact.py | tests/integration/test_compact_representation.py | integration, benchmarks | ADR-0015; dre-compact/1; benchmarks/eval_representation.py measures full vs compact on identical canonical evidence |
 | REQ-EVD-009 | VERIFIED | src/dre/transports/delivery.py; transports/mcp_server.py; transports/rest.py; cli/main.py; config/defaults.yaml | tests/integration/test_compact_representation.py | integration, mcp-compliance | ADR-0015; tool input contract unchanged; compact served only if no larger than the budgeted canonical packet |
 | REQ-EVD-010 | VERIFIED | src/dre/evidence/archive.py; transports/delivery.py | tests/integration/test_compact_representation.py::test_archive_scoped_bounded_and_private | integration | ADR-0015; opt-in local archive (count and age bounds, per-scope hashed directories, 0600 files); never served over a network transport |
+| REQ-DISC-001 | IMPLEMENTED | benchmarks/eval_source_discovery.py; benchmarks/datasets/discovery_v1; benchmarks/run_live_benchmark.py (--condition); benchmarks/validity_spec.json (source_discovery) | tests/unit/test_discovery.py | benchmarks | ADR-0020; VERIFIED needs a benchmarks run whose source_discovery report passes the ADR-0014 gate |
+| REQ-DISC-002 | IMPLEMENTED | src/dre/retrieval/hints.py; src/dre/retrieval/links.py; src/dre/ranking/relevance.py (primary_document_cue); ranking/scoring.py (tiered select_sources); orchestration/engine.py | tests/security/test_source_hints.py; tests/regression/test_discovery_tiers_reg024.py | security, unit | ADR-0020; REG-024; authoritative_discovery off by default |
+| REQ-DISC-003 | NOT_STARTED | - | - | - | Conditional. ADR-0020: gate not met (quick +0 pp; synthetic, same-author corpus; host hint supply unmeasured); public contract unchanged |
 | REQ-PKG-001 | VERIFIED | pyproject.toml | ci build job | build | - |
 | REQ-PKG-002 | VERIFIED | Dockerfile; compose.yaml | ci container job; tests/live/test_live_compose.py | container, live-integration | Corrected 2026-12-05: was VERIFIED although compose.yaml had never run in CI; image verified by container job, compose by live-integration compose-live job (passed on 882a92d) |
 | REQ-PKG-003 | VERIFIED | README.md; docs/integration | scripts/run_readme_examples.py | consistency | - |

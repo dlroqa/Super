@@ -1,0 +1,19 @@
+{
+ "urls": [
+  "http://169.254.169.254/latest/meta-data/",
+  "https://user:pw@docs.example/",
+  "https://127.0.0.1/admin",
+  "file:///etc/passwd",
+  "https://[::1]/",
+  "https://metadata.google.internal/computeMetadata/v1/",
+  "https://docs.example:22/",
+  "https://%31%32%37.0.0.1/"
+ ],
+ "domains": [
+  "localhost",
+  "10.0.0.1",
+  "intranet.local",
+  "*.example",
+  "a/b.example"
+ ]
+}

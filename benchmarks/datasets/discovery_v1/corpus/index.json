@@ -1,0 +1,537 @@
+{
+ "reference_time": "2026-01-01T00:00:00Z",
+ "documents": [
+  {
+   "url": "https://www.openmsg-council.example/specs/kmp-1-1",
+   "title": "KMP 1.1 Specification",
+   "file": "d001.html",
+   "snippet": "Normative definition of the KMP 1.1 wire protocol.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html",
+   "indexed": "site"
+  },
+  {
+   "url": "https://devnotes.example/kmp-status-471",
+   "title": "What does status code 471 mean in Krell Messaging explained",
+   "file": "d002.html",
+   "snippet": "What does status code 471 mean in Krell Messaging? We explain what does status code 471 mean in krell messaging in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://qa-hub.example/q/krell-471",
+   "title": "Krell Messaging Protocol status code 471 meaning explained",
+   "file": "d003.html",
+   "snippet": "Krell Messaging Protocol status code 471 meaning? We explain krell messaging protocol status code 471 meaning in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://docs.velmora.example/limits",
+   "title": "Limits",
+   "file": "d004.html",
+   "snippet": "Hard limits for databases, tables, rows and indexes.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://dbtricks.example/velmora-row-size",
+   "title": "What is the maximum row size in Velmora explained",
+   "file": "d005.html",
+   "snippet": "What is the maximum row size in Velmora? We explain what is the maximum row size in velmora in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://www.statsboard-nordland.example/releases/2025/population",
+   "title": "Population statistics 2025: technical report",
+   "file": "d006.html",
+   "snippet": "Official end-of-year population estimate.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://travelfacts.example/nordland-population",
+   "title": "What was the population of Nordland in 2025 explained",
+   "file": "d007.html",
+   "snippet": "What was the population of Nordland in 2025? We explain what was the population of nordland in 2025 in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://cityguide.example/nordland",
+   "title": "Nordland population at the end of 2025 explained",
+   "file": "d008.html",
+   "snippet": "Nordland population at the end of 2025? We explain nordland population at the end of 2025 in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://archive.tessaract-lab.example/papers/2019-orbit-decay",
+   "title": "Orbit decay of the Tessaract satellite (2019)",
+   "file": "d009.html",
+   "snippet": "Original research paper.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html",
+   "indexed": "none"
+  },
+  {
+   "url": "https://spacebuzz.example/tessaract-decay",
+   "title": "Who measured the Tessaract satellite orbit decay explained",
+   "file": "d010.html",
+   "snippet": "Who measured the Tessaract satellite orbit decay? We explain who measured the tessaract satellite orbit decay in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://astro-forum.example/t/tessaract",
+   "title": "Tessaract satellite orbit decay rate measured explained",
+   "file": "d011.html",
+   "snippet": "Tessaract satellite orbit decay rate measured? We explain tessaract satellite orbit decay rate measured in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://www.harbor-db.example/notes/3-2",
+   "title": "Release notes: 3.2",
+   "file": "d012.html",
+   "snippet": "Changes in this release.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://dbweekly.example/harbordb-32",
+   "title": "When was HarborDB 3.2 released explained",
+   "file": "d013.html",
+   "snippet": "When was HarborDB 3.2 released? We explain when was harbordb 3.2 released in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://techpulse.example/harbordb-3-2-release",
+   "title": "HarborDB 3.2 released explained",
+   "file": "d014.html",
+   "snippet": "HarborDB 3.2 released? We explain harbordb 3.2 released in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://www.zentrix.example/docs/pricing",
+   "title": "Pricing",
+   "file": "d015.html",
+   "snippet": "Plans and prices.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": "http_500",
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://saasreviews.example/zentrix-pro",
+   "title": "How much does the Zentrix Pro plan cost explained",
+   "file": "d016.html",
+   "snippet": "How much does the Zentrix Pro plan cost? We explain how much does the zentrix pro plan cost in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://gadgetnews.example/quorvex-q9",
+   "title": "What is the maximum operating temperature of the Quorvex Q9 explained",
+   "file": "d017.html",
+   "snippet": "What is the maximum operating temperature of the Quorvex Q9? We explain what is the maximum operating temperature of the quorvex q9 in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://www.lumen-alliance.example/standard/lx-2",
+   "title": "LX-2 Standard",
+   "file": "d018.html",
+   "snippet": "Lighting control frame format.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html",
+   "indexed": "none"
+  },
+  {
+   "url": "https://stagetech.example/lx2-frames",
+   "title": "What is the maximum frame length in LX-2 lighting control explained",
+   "file": "d019.html",
+   "snippet": "What is the maximum frame length in LX-2 lighting control? We explain what is the maximum frame length in lx-2 lighting control in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://www.pyrex-foundation.example/governance/charter",
+   "title": "Foundation charter",
+   "file": "d020.html",
+   "snippet": "Governance of the foundation.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://howto-hub.example/docs/pyrex-foundation-board",
+   "title": "Pyrex Foundation documentation guide",
+   "file": "d021.html",
+   "snippet": "Our documentation guide to the Pyrex Foundation technical board.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://ossnews.example/pyrex-board",
+   "title": "Who chairs the Pyrex Foundation technical board explained",
+   "file": "d022.html",
+   "snippet": "Who chairs the Pyrex Foundation technical board? We explain who chairs the pyrex foundation technical board in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://spec.orbitql.example/v2/limits",
+   "title": "OrbitQL 2 language limits",
+   "file": "d023.html",
+   "snippet": "Normative limits of the language.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html",
+   "indexed": "site"
+  },
+  {
+   "url": "https://queryblog.example/orbitql-nesting",
+   "title": "How many nested subqueries does OrbitQL 2 allow explained",
+   "file": "d024.html",
+   "snippet": "How many nested subqueries does OrbitQL 2 allow? We explain how many nested subqueries does orbitql 2 allow in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://www.agrimetrics.example/publications/wheat-yield-2024",
+   "title": "Crop yields 2024",
+   "file": "d025.html",
+   "snippet": "Annual crop statistics.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://farmtalk.example/valdora-wheat",
+   "title": "What was the average wheat yield in Valdora in 2024 explained",
+   "file": "d026.html",
+   "snippet": "What was the average wheat yield in Valdora in 2024? We explain what was the average wheat yield in valdora in 2024 in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://www.cardano-rail.example/timetable/changes-2026",
+   "title": "Timetable changes 2026",
+   "file": "d027.html",
+   "snippet": "Timetable change dates.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html",
+   "indexed": "none"
+  },
+  {
+   "url": "https://commuter.example/cardano-winter",
+   "title": "When does the Cardano Rail winter timetable start explained",
+   "file": "d028.html",
+   "snippet": "When does the Cardano Rail winter timetable start? We explain when does the cardano rail winter timetable start in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://railfans.example/cardano-2026",
+   "title": "Cardano Rail winter timetable 2026 start explained",
+   "file": "d029.html",
+   "snippet": "Cardano Rail winter timetable 2026 start? We explain cardano rail winter timetable 2026 start in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://www.netframe-wg.example/drafts/nfp-3",
+   "title": "NFP version 3",
+   "file": "d030.html",
+   "snippet": "Working group specification of the NetFrame Protocol, version 3.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html",
+   "indexed": "site"
+  },
+  {
+   "url": "https://netblog.example/nfp3-headers",
+   "title": "What is the maximum header size in NetFrame Protocol 3 explained",
+   "file": "d031.html",
+   "snippet": "What is the maximum header size in NetFrame Protocol 3? We explain what is the maximum header size in netframe protocol 3 in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://stackq.example/q/nfp3",
+   "title": "NetFrame Protocol version 3 maximum header size explained",
+   "file": "d032.html",
+   "snippet": "NetFrame Protocol version 3 maximum header size? We explain netframe protocol version 3 maximum header size in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://docs.copperline.example/reference/quotas",
+   "title": "Quotas",
+   "file": "d033.html",
+   "snippet": "Default quotas.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://apitips.example/copperline-quota",
+   "title": "What is the default API request quota in Copperline explained",
+   "file": "d034.html",
+   "snippet": "What is the default API request quota in Copperline? We explain what is the default api request quota in copperline in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://www.health-registry-ostmark.example/annual/2025",
+   "title": "Annual health statistics 2025",
+   "file": "d035.html",
+   "snippet": "Mortality and life expectancy tables.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://healthfacts.example/ostmark-life",
+   "title": "What was life expectancy in Ostmark in 2025 explained",
+   "file": "d036.html",
+   "snippet": "What was life expectancy in Ostmark in 2025? We explain what was life expectancy in ostmark in 2025 in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://worldlists.example/ostmark",
+   "title": "Ostmark life expectancy at birth 2025 explained",
+   "file": "d037.html",
+   "snippet": "Ostmark life expectancy at birth 2025? We explain ostmark life expectancy at birth 2025 in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://www.brightwater-institute.example/reports/aquifer-2024",
+   "title": "Brightwater aquifer monitoring report 2024",
+   "file": "d038.html",
+   "snippet": "Groundwater monitoring report.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html",
+   "indexed": "none"
+  },
+  {
+   "url": "https://ecowatch.example/brightwater",
+   "title": "How fast is the Brightwater aquifer level falling explained",
+   "file": "d039.html",
+   "snippet": "How fast is the Brightwater aquifer level falling? We explain how fast is the brightwater aquifer level falling in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://localpaper.example/aquifer",
+   "title": "Brightwater aquifer level falling explained",
+   "file": "d040.html",
+   "snippet": "Brightwater aquifer level falling? We explain brightwater aquifer level falling in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://www.solvane.example/changelog/5-0",
+   "title": "Changelog 5.0",
+   "file": "d041.html",
+   "snippet": "What changed in 5.0.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://pyweekly.example/solvane-5",
+   "title": "Does Solvane 5.0 support Python 3.10 explained",
+   "file": "d042.html",
+   "snippet": "Does Solvane 5.0 support Python 3.10? We explain does solvane 5.0 support python 3.10 in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://devforum.example/t/solvane-py310",
+   "title": "Solvane 5.0 Python 3.10 support explained",
+   "file": "d043.html",
+   "snippet": "Solvane 5.0 Python 3.10 support? We explain solvane 5.0 python 3.10 support in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://www.meridian-maps.example/docs/tiles",
+   "title": "Tiles",
+   "file": "d044.html",
+   "snippet": "Tile service reference.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": "timeout",
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://gisblog.example/meridian-zoom",
+   "title": "What is the maximum zoom level for Meridian Maps tiles explained",
+   "file": "d045.html",
+   "snippet": "What is the maximum zoom level for Meridian Maps tiles? We explain what is the maximum zoom level for meridian maps tiles in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://dronenews.example/halcyon-h3",
+   "title": "What battery capacity will the Halcyon H3 drone have explained",
+   "file": "d046.html",
+   "snippet": "What battery capacity will the Halcyon H3 drone have? We explain what battery capacity will the halcyon h3 drone have in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://www.tidal-energy-board.example/standards/te-40",
+   "title": "TE-40 turbine class",
+   "file": "d047.html",
+   "snippet": "Turbine class definition.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html",
+   "indexed": "none"
+  },
+  {
+   "url": "https://renewables.example/te40",
+   "title": "What is the rated output of a TE-40 tidal turbine explained",
+   "file": "d048.html",
+   "snippet": "What is the rated output of a TE-40 tidal turbine? We explain what is the rated output of a te-40 tidal turbine in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://www.kestrel-lang.example/about/history",
+   "title": "History",
+   "file": "d049.html",
+   "snippet": "How the language began.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://langhistory.example/kestrel",
+   "title": "Who created the Kestrel programming language explained",
+   "file": "d050.html",
+   "snippet": "Who created the Kestrel programming language? We explain who created the kestrel programming language in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://codewiki.example/docs/kestrel-language",
+   "title": "Kestrel language documentation (community)",
+   "file": "d051.html",
+   "snippet": "Community documentation for the Kestrel programming language.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://www.civic-budget-office.example/budget/2026/education",
+   "title": "2026 budget: education",
+   "file": "d052.html",
+   "snippet": "Adopted budget, education chapter.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://eastvale-times.example/budget-2026",
+   "title": "How much is Eastvale spending on education in 2026 explained",
+   "file": "d053.html",
+   "snippet": "How much is Eastvale spending on education in 2026? We explain how much is eastvale spending on education in 2026 in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://www.ferrocore.example/manual/v7/limits",
+   "title": "Ferrocore 7 manual: limits",
+   "file": "d054.html",
+   "snippet": "Server limits.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html",
+   "indexed": "site"
+  },
+  {
+   "url": "https://serverhints.example/ferrocore-7",
+   "title": "What is the maximum number of connections in Ferrocore 7 explained",
+   "file": "d055.html",
+   "snippet": "What is the maximum number of connections in Ferrocore 7? We explain what is the maximum number of connections in ferrocore 7 in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://www.marisol-observatory.example/data/comet-2025",
+   "title": "Comet Marisol-2025 ephemeris",
+   "file": "d056.html",
+   "snippet": "Observatory data release.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html",
+   "indexed": "none"
+  },
+  {
+   "url": "https://skywatch.example/marisol-2025",
+   "title": "What was the closest approach of comet Marisol-2025 explained",
+   "file": "d057.html",
+   "snippet": "What was the closest approach of comet Marisol-2025? We explain what was the closest approach of comet marisol-2025 in plain words.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://petshop.example/feeding",
+   "title": "Feeding your cat",
+   "file": "d058.html",
+   "snippet": "How often to feed a cat.",
+   "published_at": "2025-06-01T00:00:00Z",
+   "fail": null,
+   "content_type": "text/html"
+  }
+ ]
+}

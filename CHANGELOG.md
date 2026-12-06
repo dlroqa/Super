@@ -11,6 +11,22 @@ All notable changes. Versions follow semantic versioning once released.
   `docs/specifications/V04_DIRECTIVE.md`.
 - Requirement counts reconciled (125 -> 129 mandatory; see IMPLEMENTATION_STATUS).
 
+### Evaluation
+
+- Source-discovery benchmark (ADR-0020): labelled corpus `discovery_v1` (24 fictional topics,
+  calibration and held-out), conditions S0–S3 with oracle, wrong and malicious hints, validity
+  kind `source_discovery`; live `--condition` runs in `quick`.
+
+### Added (experimental, not in the public contract)
+
+- `experimental_hints` engine argument (benchmark-only source hints, untrusted, ordinary budgets
+  and SSRF guard) and `ranking.authoritative_discovery` (default off): document-type cues and
+  citation lineage. The V04 §9 gate for a public `source_hints` field is not met.
+
+### Fixed
+
+- REG-024: a hinted or cue-flagged secondary page could displace the subject-domain source.
+
 ## v0.3 development (merged, not released)
 
 ### Evaluation

@@ -60,6 +60,8 @@ jobs:
         run: uv run python benchmarks/eval_representation.py --out benchmarks/reports/ci/representation
       - name: Telemetry overhead (metrics off / on / OpenTelemetry SDK; ADR-0018)
         run: uv run python benchmarks/eval_telemetry_overhead.py --out benchmarks/reports/ci/telemetry
+      - name: Source discovery and source hints S0-S3 on the labelled discovery corpus (ADR-0020)
+        run: uv run python benchmarks/eval_source_discovery.py --out benchmarks/reports/ci/discovery
       - run: |
           cat benchmarks/reports/ci/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/ci/baseline/report.md >> "$GITHUB_STEP_SUMMARY"
@@ -67,6 +69,7 @@ jobs:
           cat benchmarks/reports/ci/sizing/sizing.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/ci/representation/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/ci/telemetry/report.md >> "$GITHUB_STEP_SUMMARY"
+          cat benchmarks/reports/ci/discovery/report.md >> "$GITHUB_STEP_SUMMARY"
       # Validity gate (ADR-0014): runs even when a step above failed, so every report gets an
       # explicit outcome; fails unless each report is VALID_PASS or VALID_TARGET_MISS.
       - name: Benchmark validity gate
@@ -79,6 +82,7 @@ jobs:
           gate baseline benchmarks/reports/ci/baseline-no-sizing baseline-fixture-no-sizing
           gate representation benchmarks/reports/ci/representation representation-fixture
           gate telemetry_overhead benchmarks/reports/ci/telemetry telemetry-overhead
+          gate source_discovery benchmarks/reports/ci/discovery source-discovery
           exit $rc
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -169,6 +173,16 @@ jobs:
         env:
           DRE_SEARXNG_URL: http://127.0.0.1:8888
         run: uv run python benchmarks/eval_representation.py --backend searxng --reps 20 --out benchmarks/reports/live/representation
+      # ADR-0020 discovery conditions, quick profile (the profile the model chose in every pilot
+      # first call), cold only. S1/S2 hints are author-written host knowledge (they overlap the
+      # evaluation labels); S3 is deterministic discovery without hints.
+      - name: Discovery conditions S0, S1, S2, S3, S1+S3 (quick, cold only; ADR-0020)
+        env:
+          DRE_SEARXNG_URL: http://127.0.0.1:8888
+        run: |
+          for c in S0 S1 S2 S3 S1+S3; do
+            uv run python benchmarks/run_live_benchmark.py --warm 0 --mode quick --condition "$c" --out "benchmarks/reports/live/discovery-$c"
+          done
       - run: |
           cat benchmarks/reports/live/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/live/no-replay/report.md >> "$GITHUB_STEP_SUMMARY"
@@ -176,6 +190,7 @@ jobs:
           cat benchmarks/reports/live/no-sizing/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/live/no-primary/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/live/representation/report.md >> "$GITHUB_STEP_SUMMARY"
+          for c in S0 S1 S2 S3 S1+S3; do cat "benchmarks/reports/live/discovery-$c/report.md" >> "$GITHUB_STEP_SUMMARY"; done
       - name: Benchmark validity gate
         if: always()
         run: |
@@ -188,6 +203,7 @@ jobs:
           gate live benchmarks/reports/live/no-sizing live-no-sizing
           gate live benchmarks/reports/live/no-primary live-no-primary
           gate representation_live benchmarks/reports/live/representation representation-live
+          for c in S0 S1 S2 S3 S1+S3; do gate live "benchmarks/reports/live/discovery-$c" "live-discovery-$c"; done
           exit $rc
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -18,7 +18,9 @@ and a CLI. No generative model runs inside the pipeline.
   Merged on 2026-12-06 (PRs #6–#12, `77d785b`). This is the v0.4 baseline.
 - v0.4 ([directive](docs/specifications/V04_DIRECTIVE.md)): in development on focused `feature/v04-*`
   branches. Planned: source discovery and source-hint experiments, process-isolated extraction with
-  hard CPU and memory limits, and PDF and Office extraction. None of this is implemented yet.
+  hard CPU and memory limits, and PDF and Office extraction.
+  - Implemented so far on a branch: the source-discovery benchmark and experimental, non-public
+    source hints (ADR-0020; the public-field gate is not met).
 
 Fixture behaviour and, through the label-gated `live-integration` workflow, live SearXNG/web operation
 and the Compose deployment are CI-verified. Nothing in this README is production-ready, and remote
@@ -53,6 +55,8 @@ job passes and the run is recorded in the
 | Per-request CPU budget (cooperative), extraction wait bound, extraction thread cap | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47655545915) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47655546033) on `1706d05` (ADR-0017). Not a hard CPU limit; no memory limit |
 | REST load and reliability test (fixture backend, loopback; REG-021 graceful shutdown) | VERIFIED | [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47656700932) on `a509617`: `load-test` 11/11 checks VALID_PASS; [ci run](https://github.com/dlroqa/Super/actions/runs/47656700966). Bounded workload, not a capacity estimate |
 | Operational metrics (in-process, low-cardinality) and optional OpenTelemetry bridge | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47657659568) (OTel SDK in-memory reader) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47657659594) on `f108fd8`: overhead +0.07 ms p50 per warm request (ADR-0018). No exporter is bundled |
+| Source-discovery benchmark S0–S3 (labelled calibration/held-out corpus; oracle, wrong and malicious hints) | IMPLEMENTED | ADR-0020; local diagnostic only, CI benchmark run pending |
+| Experimental source hints (engine argument only, not in the tool contract) and authoritative discovery (off by default) | EXPERIMENTAL | ADR-0020: V04 §9 gate **not met**; public contract unchanged |
 | OAuth/OIDC, distributed limits | PLANNED | Phase 6 |
 | Release publishing | BLOCKED | Needs owner-approved LICENSE and authorization |
 <!-- STATUS-TABLE:END -->
@@ -352,6 +356,15 @@ outcome costs the fetch budget its original attempts cost, so a warm repeat repl
 instead of fetching new pages ([ADR-0009](docs/decisions/ADR-0009-warm-cache-replay-and-negative-ttls.md)).
 Identical concurrent work is coalesced.
 
+Source selection reserves at most one fetch slot for the objective's own domain (ADR-0013,
+`ranking.primary_source_signal`, on). The experimental `ranking.authoritative_discovery` (ADR-0020)
+is **off** by default. When on:
+
+- document-type cues (spec, docs, RFC, release notes) and links that fetched pages cite also
+  qualify a candidate for that slot, but only when no subject-domain candidate exists;
+- the first batch holds that slot back;
+- the fetch budget and scores are unchanged.
+
 ## Telemetry
 
 - Logs go to stderr, with queries redacted by default (`defaults.telemetry.redact_queries`).
@@ -500,6 +513,37 @@ off, in the same job.
   without losing answers ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)).
 - **Primary signal:** no measurable effect on this live sample.
 - **Warm latency:** p50 101.9 ms, p95 213.9 ms; 16 of 16 warm runs made no network fetch ([run](https://github.com/dlroqa/Super/actions/runs/47600433361)).
+
+### v0.4 source discovery and source hints (ADR-0020; fixture, local diagnostic, CI pending)
+
+`benchmarks/eval_source_discovery.py` runs a labelled discovery corpus
+(`benchmarks/datasets/discovery_v1`: 24 fictional topics, 12 calibration and 12 held-out) cold, in
+`quick` and `standard` mode. The conditions are:
+
+- S0: existing discovery.
+- S1: user-supplied domain hints.
+- S2o: **oracle** URL hints, a diagnostic upper bound.
+- S3: deterministic authoritative discovery.
+- S1+S3: both.
+- Wrong and malicious hints.
+
+Held-out primary-source inclusion (11 labelled topics per mode; local run, not yet CI):
+
+| Mode | S0 | S1 | S3 | S1+S3 | S2o (oracle) |
+|---|---:|---:|---:|---:|---:|
+| quick | 0.455 | +0 pp | +0 pp | +0 pp | +45.5 pp |
+| standard | 0.455 | +18.2 pp | +9.1 pp | +27.3 pp | +45.5 pp |
+
+What this shows:
+
+- Wrong and malicious hints left inclusion and fact recall exactly at S0 (REG-024 fixed), and no
+  malicious hint was fetched.
+- The V04 §9 gate for a public `source_hints` field is **not met**: there is no gain in `quick`,
+  and the corpus is synthetic and small. The tool contract is unchanged.
+- The live benchmark runs the same conditions in `quick` (label-gated).
+
+Details and limitations are in
+[ADR-0020](docs/decisions/ADR-0020-source-discovery-and-hint-experiment.md).
 
 ### Model-driven host pilot (Claude Code, A vs B)
 

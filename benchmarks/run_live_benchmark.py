@@ -39,6 +39,7 @@ from dre.cache.store import Cache  # noqa: E402
 from dre.compression.extractive import estimate_tokens  # noqa: E402
 from dre.config.settings import load_settings  # noqa: E402
 from dre.orchestration.factory import create_engine  # noqa: E402
+from dre.retrieval.hints import SourceHints  # noqa: E402
 
 # (objective, expected substrings - any one counts, case-insensitive)
 WORKLOAD: list[tuple[str, list[str]]] = [
@@ -78,6 +79,45 @@ PRIMARY_LABELS: dict[str, list[str] | None] = {
 }
 
 
+# ADR-0020 live conditions. HOST-KNOWLEDGE hints: what a capable host model plausibly knows
+# before searching (written by the benchmark author, not derived from search results). They
+# OVERLAP the evaluation labels above, so S1/S2 results measure "the host knew the right source",
+# not discovery. They are never read by the engine except through `experimental_hints`.
+HOST_HINTS: dict[str, dict[str, list[str]]] = {
+    "What does HTTP status code 429 mean?": {
+        "domains": ["rfc-editor.org"],
+        "urls": ["https://www.rfc-editor.org/rfc/rfc6585"],
+    },
+    "Who created the Model Context Protocol?": {
+        "domains": ["anthropic.com"],
+        "urls": ["https://www.anthropic.com/news/model-context-protocol"],
+    },
+    "What port does HTTPS use by default?": {
+        "domains": ["rfc-editor.org"],
+        "urls": ["https://www.rfc-editor.org/rfc/rfc2818"],
+    },
+    "In what year was the Python programming language first released?": {
+        "domains": ["python.org"],
+        "urls": ["https://docs.python.org/3/license.html"],
+    },
+    "What does the acronym SSRF stand for in web security?": {
+        "domains": ["owasp.org"],
+        "urls": ["https://owasp.org/www-community/attacks/Server_Side_Request_Forgery"],
+    },
+    "What is the speed of light in vacuum in metres per second?": {
+        "domains": ["nist.gov"],
+        "urls": ["https://physics.nist.gov/cgi-bin/cuu/Value?c"],
+    },
+}
+CONDITIONS = {
+    "S0": (None, False),
+    "S1": ("domains", False),
+    "S2": ("urls", False),
+    "S3": (None, True),
+    "S1+S3": ("domains", True),
+}
+
+
 def _on(host: str, domains: list[str]) -> bool:
     host = host.casefold()
     return any(host == d or host.endswith("." + d) for d in domains)
@@ -87,7 +127,12 @@ WARM_DIAG = ("negative_cache_hits", "fetch_failed_", "fetches_cut_by_deadline")
 
 
 async def run(
-    warm_reps: int, mode: str, replay: bool = True, sizing: bool = True, primary: bool = True
+    warm_reps: int,
+    mode: str,
+    replay: bool = True,
+    sizing: bool = True,
+    primary: bool = True,
+    condition: str = "S0",
 ) -> dict[str, Any]:
     # replay=False reproduces the pre-ADR-0009 warm behaviour for an A/B comparison in one job;
     # sizing=False the pre-ADR-0012 packing (fill the allowance)
@@ -98,7 +143,9 @@ async def run(
         cache__replay_cached_attempt_cost=replay,
         defaults__adaptive_sizing={**sizing_cfg, "enabled": sizing},
         ranking__primary_source_signal=primary,
+        ranking__authoritative_discovery=CONDITIONS[condition][1],
     )
+    hint_kind = CONDITIONS[condition][0]
     rows: list[dict[str, Any]] = []
     with tempfile.TemporaryDirectory() as tmp:
         cache = Cache(sqlite_path=Path(tmp) / "live.sqlite3")
@@ -106,8 +153,13 @@ async def run(
         for objective, expected in WORKLOAD:
             req = {"objective": objective, "mode": mode}
             diag: dict[str, int] = {}
+            hint_vals = (HOST_HINTS.get(objective) or {}).get(hint_kind or "", [])
+            hints = SourceHints(**{hint_kind: tuple(hint_vals)}) if hint_kind and hint_vals else None
+            cands: list[str] = []
             c0, t0 = time.process_time(), time.perf_counter()
-            cold = await engine.research(req, diagnostics=diag)
+            cold = await engine.research(
+                req, diagnostics=diag, experimental_hints=hints, candidates_out=cands
+            )
             cold_ms, cold_cpu = (time.perf_counter() - t0) * 1000, (time.process_time() - c0) * 1000
             warm_ms: list[float] = []
             warm_hits: list[int] = []
@@ -116,7 +168,7 @@ async def run(
             for _ in range(warm_reps):
                 wd: dict[str, int] = {}
                 t1 = time.perf_counter()
-                w = await engine.research(req, diagnostics=wd)
+                w = await engine.research(req, diagnostics=wd, experimental_hints=hints)
                 warm_ms.append((time.perf_counter() - t1) * 1000)
                 warm_hits.append(w.metrics.cache_hits)
                 warm_fetched.append(w.metrics.pages_fetched)
@@ -170,6 +222,16 @@ async def run(
                         for k, v in diag.items()
                         if k.startswith(("sizing_kept_", "omitted_", "primary_"))
                     },
+                    "hints_provided": len(hint_vals) if hints else 0,
+                    "hint_limitations": [x for x in cold.limitations if "hint" in x],
+                    "primary_in_candidates": (
+                        None
+                        if not PRIMARY_LABELS.get(objective)
+                        else any(
+                            _on(urlsplit(u).hostname or "", PRIMARY_LABELS[objective] or []) for u in cands
+                        )
+                    ),
+                    "cited_candidates_added": diag.get("cited_candidates_added", 0),
                     "primary_source_in_packet": (
                         None
                         if not PRIMARY_LABELS.get(objective)
@@ -198,6 +260,8 @@ async def run(
         "commit": git_commit(),
         "dre_version": __version__,
         "config_fingerprint": settings.fingerprint(),
+        "discovery_condition": condition,
+        "hint_class": "host-knowledge (author-written; overlaps evaluation labels)" if hint_kind else None,
         "mode": mode,
         "replay_cached_attempt_cost": replay,
         "adaptive_sizing": sizing,
@@ -236,6 +300,9 @@ async def run(
             "primary_source_in_packet": (
                 f"{sum(bool(r['primary_source_in_packet']) for r in labelled)}/{len(labelled)}"
             ),
+            "primary_in_candidates": (
+                f"{sum(bool(r['primary_in_candidates']) for r in labelled)}/{len(labelled)}"
+            ),
         },
         "not_measured": [
             "Baseline A (host-controlled agentic loop) and host inference rounds/tokens/cost",
@@ -259,6 +326,8 @@ def to_markdown(rep: dict[str, Any]) -> str:
         f"replay_cached_attempt_cost `{rep['replay_cached_attempt_cost']}`; "
         f"adaptive_sizing `{rep.get('adaptive_sizing', True)}`; "
         f"primary_source_signal `{rep.get('primary_source_signal', True)}`  ",
+        f"- Discovery condition (ADR-0020): `{rep.get('discovery_condition', 'S0')}`"
+        f"{'; hints: ' + rep['hint_class'] if rep.get('hint_class') else ''}  ",
         f"- Runner: {rep['runner']['platform']}, Python {rep['runner']['python']}, "
         f"{rep['runner']['cpus']} CPUs  ",
         f"- Baseline: {rep['baseline']}. Live web: not reproducible; describes this run only.",
@@ -281,6 +350,9 @@ def main() -> None:
     ap.add_argument(
         "--no-primary-signal", action="store_true", help="search-rank authority only (pre-ADR-0013)"
     )
+    ap.add_argument(
+        "--condition", default="S0", choices=sorted(CONDITIONS), help="ADR-0020 discovery condition"
+    )
     args = ap.parse_args()
     if not os.environ.get("DRE_SEARXNG_URL"):
         raise SystemExit("DRE_SEARXNG_URL is required")
@@ -291,6 +363,7 @@ def main() -> None:
         not args.no_replay,
         not args.no_adaptive_sizing,
         not args.no_primary_signal,
+        args.condition,
     )
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
