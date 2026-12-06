@@ -1,0 +1,9 @@
+flowchart LR
+  REQ["request: mode, max_evidence_tokens"] --> PROF{"mode = auto?"}
+  PROF -- yes --> SEL["deterministic profile selection<br/>(facts, queries, objective cues)"]
+  PROF -- no --> P["quick / standard / deep"]
+  SEL --> P
+  P --> LIM["limits = min(profile, admin ceilings, caller allowance)<br/>minus answer reserve and safety margin"]
+  LIM --> CTRL["BudgetController<br/>atomic reserve-before-work"]
+  CTRL --> Qs["queries"] & PR["provider requests (retries charged)"] & F["page fetches"] & B["bytes"] & R["rounds"] & DL["deadline"]
+  CTRL --> TOK["evidence tokens: whole serialized packet"]

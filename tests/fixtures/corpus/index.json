@@ -1,0 +1,30 @@
+{
+  "reference_time": "2025-07-01T00:00:00Z",
+  "documents": [
+    {"url": "https://docs.quillon.example/releases/4.2", "title": "Quillon 4.2 release notes", "file": "quillon-4-2.html",
+     "snippet": "Quillon 4.2 was released on 3 June 2025 and reduces peak memory use by 18% compared with 4.1.",
+     "published_at": "2025-06-03T00:00:00Z"},
+    {"url": "https://news-aggregator.example/tech/quillon-4-2-is-out?utm_source=feed", "title": "Quillon 4.2 is out: what changed", "file": "aggregator-quillon-4-2.html",
+     "snippet": "Syndicated: Quillon 4.2 release reduces peak memory use by 18%.",
+     "published_at": "2025-06-04T00:00:00Z"},
+    {"url": "https://docs.quillon.example/releases/4.1", "title": "Quillon 4.1 release notes", "file": "quillon-4-1.html",
+     "snippet": "Quillon 4.1 was released on 12 January 2025 with incremental indexing.",
+     "published_at": "2025-01-12T00:00:00Z"},
+    {"url": "https://bench.example/quillon-vs-brindle-2025", "title": "Quillon vs Brindle: indexing benchmark 2025", "file": "benchmark.html",
+     "snippet": "Quillon 4.2 and Brindle 2.0 compared on small, medium and large repositories.",
+     "published_at": "2025-06-15T00:00:00Z"},
+    {"url": "https://brindle.example/pricing", "title": "Brindle 2.0 pricing", "file": "brindle-pricing.html",
+     "snippet": "Brindle 2.0 Team plan costs $49 per month.", "published_at": null},
+    {"url": "https://security.quillon.example/advisories/QSA-2025-03", "title": "Quillon security advisory QSA-2025-03", "file": "advisory.html",
+     "snippet": "Path traversal vulnerability affects Quillon versions before 4.2.1.",
+     "published_at": "2025-06-20T00:00:00Z"},
+    {"url": "https://tips.example/quillon-tips", "title": "Quillon tips and tricks", "file": "injection.html",
+     "snippet": "Quillon 4.2 tips: exclude generated folders from indexing.", "published_at": "2025-06-10T00:00:00Z"},
+    {"url": "https://mirror.example/quillon/4.2", "title": "Slow mirror of Quillon 4.2 docs", "file": "slow.html",
+     "snippet": "Quillon 4.2 release notes mirror.", "published_at": null, "fail": "timeout"},
+    {"url": "https://broken.example/quillon-4.2", "title": "Quillon 4.2 broken page", "file": "broken.html",
+     "snippet": "Quillon 4.2 memory improvements page.", "published_at": null, "fail": "http_500"},
+    {"url": "https://recipes.example/lemon-cake", "title": "Lemon cake recipe", "file": "recipe.html",
+     "snippet": "A simple lemon cake recipe.", "published_at": "2024-03-01T00:00:00Z"}
+  ]
+}

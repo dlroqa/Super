@@ -1,0 +1,98 @@
+# Changelog
+
+All notable changes. Versions follow semantic versioning once released.
+
+## [Unreleased] - 0.1.0.dev0
+
+### Added
+
+- Deterministic research engine with explicit state machine, budgets, query planning, ranking,
+  extraction, deduplication, coverage and extractive compression.
+- Providers: SearXNG (live) and a deterministic fixture backend.
+- SSRF-guarded HTTP retrieval; untrusted-content handling.
+- L1 + SQLite cache with scoped keys, TTL, negative caching, single-flight, conditional requests.
+- Interfaces: MCP (`dre-mcp`, stdio and Streamable HTTP), REST (`dre serve`), CLI (`dre research`),
+  Python SDK.
+- Docker image and compose deployment; GitHub Actions workflows; traceability and ADRs.
+
+### Added (MVP verification and integrity audit, 2026-12-05)
+
+- Content-aware cache freshness: TTL by content class (live, prices, products, news, docs,
+  publications, historical, static) plus a per-request max age by freshness and for volatile
+  objectives (`src/dre/cache/freshness.py`, `config/cache.yaml`).
+- Pre-merge live validation: `live-integration` and `benchmarks` also run on PRs from this
+  repository carrying the `run-live` / `run-benchmarks` label (ADR-0007). The live suite now
+  covers connectivity, retrieval, grounded evidence, deadlines, cache cold/warm/max-age,
+  serialized size, MCP over Streamable HTTP incl. cancellation, provider outage and recovery,
+  and the Docker Compose stack.
+- Live benchmark (`benchmarks/run_live_benchmark.py`); the fixture benchmark now also records CPU
+  time, peak heap, max RSS, search/fetch counts, dedup and compression statistics, and BPE
+  token counts (optional `bench` dependency group: tiktoken).
+- Out-of-band `diagnostics` argument to `ResearchEngine.research()`; never part of the packet.
+- Apache-2.0 dependency-license assessment (no license selected).
+
+### Added (security, 2026-12-05; ADR-0010)
+
+- Per-client access control for REST and MCP Streamable HTTP. Covers client tokens registered by
+  SHA-256 in `DRE_CLIENTS_FILE`, a per-client cache scope, rate limit, concurrency limit and daily
+  quota, and a JSON audit log (`dre.audit`, `DRE_AUDIT_LOG`) without tokens or objective text.
+  Process-local; not OAuth/OIDC.
+- Optional capability policy (ADR-0011): Crawl4AI, semantic rankers and LLMLingua stay disabled
+  until each meets its own configuration, budget, test and benchmark criteria.
+
+### Changed (warm cache, 2026-12-05; ADR-0009)
+
+- REG-014: warm repeats fetched pages the cold request never attempted, because cached outcomes
+  did not charge the page-fetch budget. Cached outcomes now cost the attempts they originally
+  cost (`cache.replay_cached_attempt_cost`), so a warm repeat replays the cold plan.
+- Failure-specific negative TTLs (`cache.negative_ttl_by_kind`, cap `negative_ttl_max_s`).
+  Pages with no extractable text are now negatively cached. Cached failures obey the request's
+  max age. Fetches cut by the deadline are never cached.
+- Diagnostics: `negative_cache_hits`, `fetch_failed_<kind>`, `fetches_cut_by_deadline`. The live
+  benchmark records warm fetches and runs a no-replay A/B variant in the same job.
+- Host interoperability job `ci / host-interop`: the MCP Inspector CLI (Node.js, pinned by
+  lockfile) as an independent MCP client over stdio and Streamable HTTP (discovery, invocation,
+  structured result, citations, duplicate-injection control, context budget, errors, bearer token).
+- Simulated Baseline A vs B comparison (`benchmarks/run_baseline_comparison.py`): a scripted
+  host loop over conventional search/fetch tools against one DRE call, same objectives and
+  access. Labelled simulation; computed token figures, no model inference, no paid API.
+- `scripts/check_docs.py` rejects statements that say live or benchmark evidence is missing when
+  a run is recorded.
+
+### Fixed (integrity audit, 2026-12-05; regression tests in `tests/regression/test_integrity_audit.py`)
+
+- REG-004: syndication origin was chosen by earliest timestamp alone; now canonical links and
+  self-declared syndication come first, dates only when every copy is dated.
+- REG-005: the prompt-injection filter dropped legitimate technical text ("system prompt",
+  quoted attack strings, "act as an assistant ... should").
+- REG-006: extractive compression could drop a sentence that negated or conditioned a kept
+  sentence; tables could lose their header row.
+- REG-007: near-duplicate passage dedup merged passages that disagreed on numbers or negation;
+  both are now kept and flagged as a possible conflict.
+- REG-008: a cached document could be served to a request needing fresher evidence (TTL fixed
+  at write time by the first request; no age check at read time).
+- REG-009: SSRF syntactic checks accepted trailing-dot and percent-encoded hosts and `fec0::/10`
+  (the connect-time check already blocked the resolved addresses).
+- REG-010: over Streamable HTTP an abandoned MCP tool call kept running until its deadline
+  (SDK JSON-response mode does not watch for disconnects); SSE responses are now used.
+- REG-013: passage dedup was quadratic in the whole pool and re-tokenized both passages per pair,
+  synchronously (the deadline could not interrupt it): three long pages took > 100 s in a 5 s
+  profile. Now tokenized once, size-prefiltered, signatures cached, bounded to the top 600
+  passages (3.5 s on the same adversarial input, including extraction).
+- REG-012: the final token count serialized the real `elapsed_ms`, so its digit count could change
+  which passages fit (found on Windows CI by the REG-011 test). The reported `evidence_tokens` is
+  now an upper bound (at most 3 tokens above the actual estimate); the integration test that allowed
+  only +/-2 became flaky and now asserts the bound.
+- REG-011: which candidate received the last page-fetch budget depended on network completion
+  order, so identical requests could return different packets.
+- Benchmark: the metric reported as "numeric integrity" measured recall of listed numbers; it is
+  now `numeric_recall`, and `numeric_integrity` checks that every number in every passage occurs
+  in its cited source.
+
+### Fixed (during initial implementation; regression tests added)
+
+- REG-001: extraction failed with trafilatura 2.x (`max_tree_size` keyword removed).
+- REG-002: syndicated copy cited instead of the earlier-published origin.
+- REG-003: passage about a different version tied with the requested version.
+- Single-flight followers received untyped cached results (crash under concurrent identical requests).
+- Minimum evidence allowance (256 tokens) could be exceeded by metadata.

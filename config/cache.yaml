@@ -1,0 +1,41 @@
+# Cache policy (MASTER_SPECIFICATION "Cache"). L1 memory + persistent SQLite.
+enabled: true
+sqlite_path: null          # null -> platform cache dir (~/.cache/dre-mcp/cache.sqlite3); override DRE_CACHE_PATH
+l1_max_entries: 2048
+negative_ttl_s: 60         # cached fetch/search failure, when no kind-specific TTL applies
+negative_ttl_by_kind:      # failure-specific TTLs (ADR-0009); each is also capped by the request's max age
+  timeout: 60
+  network: 60
+  http_429: 30             # rate limited / overloaded: retry soon
+  http_5xx: 30
+  http_4xx: 600            # 403/404/410...: unlikely to change within minutes
+  content_type: 1800       # not HTML/text
+  too_large: 1800
+  redirects: 1800
+  no_extractable_text: 1800
+  blocked: 300             # SSRF policy refusal; re-resolved after expiry
+negative_ttl_max_s: 3600   # hard cap on any cached failure
+replay_cached_attempt_cost: true   # warm repeats replay the cold plan instead of fetching more
+search_ttl_s:              # keyed by requested freshness
+  day: 300
+  week: 1800
+  month: 21600
+  year: 86400
+  any: 86400
+document_ttl_s:            # keyed by content class (src/dre/cache/freshness.py), not by request
+  default: 21600           # unclassified (6h)
+  live: 120                # live blogs / live updates (1-5 min)
+  prices: 60               # pricing pages (15-60 s)
+  products: 900            # product pages (15 min)
+  news: 1800               # news / dated articles (30 min)
+  software_docs: 21600     # documentation, release notes (6h)
+  publications: 86400      # papers / DOIs (24h)
+  historical: 604800       # dated more than 2 years ago (7d)
+  static: 1209600          # static documents, RFCs (14d)
+document_max_age_s:        # by requested freshness: oldest cached document a request accepts
+  day: 3600
+  week: 86400
+  month: 604800
+  year: 2592000
+  any: null                # no request cap; content TTL applies
+volatile_max_age_s: 900    # objectives about prices/today/live/latest/current accept <= 15 min

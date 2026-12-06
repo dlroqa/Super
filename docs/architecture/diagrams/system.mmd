@@ -1,0 +1,36 @@
+flowchart LR
+  classDef impl fill:#e6f4ea,stroke:#1e7d32,color:#000
+  classDef planned fill:#fff,stroke:#888,stroke-dasharray:5 5,color:#555
+  subgraph EXT["External intelligence plane"]
+    HOST["Host LLM / MCP client<br/>decides, interprets, answers"]
+  end
+  subgraph ADAPT["Thin transport adapters (dre.transports, dre.cli)"]
+    MCPS["MCP stdio"]:::impl
+    MCPH["MCP streamable-http"]:::impl
+    REST["REST POST /api/v1/research"]:::impl
+    CLI["CLI: dre research"]:::impl
+    SDK["Python SDK"]:::impl
+  end
+  subgraph CORE["Deterministic control plane (core, no LLM)"]
+    ENG["ResearchEngine<br/>state machine"]:::impl
+    BUD["Budget controller"]:::impl
+    QP["Query planner"]:::impl
+    RANK["Fusion + ranking"]:::impl
+    EVD["Extraction, dedup,<br/>coverage, compression"]:::impl
+  end
+  subgraph DATA["Pluggable retrieval / data plane"]
+    SX["SearXNG provider"]:::impl
+    FX["Fixture provider"]:::impl
+    OPT["Brave / Firecrawl / custom"]:::planned
+    HTTP["SSRF-guarded HTTP fetcher"]:::impl
+    BR["Crawl4AI browser fallback"]:::planned
+    C1["L1 memory cache"]:::impl
+    C2["SQLite cache"]:::impl
+    L2["Redis/Valkey L2"]:::planned
+  end
+  HOST --> MCPS & MCPH
+  MCPS & MCPH & REST & CLI & SDK --> ENG
+  ENG --> BUD & QP & RANK & EVD
+  ENG --> SX & FX & HTTP
+  ENG --> C1 --> C2
+  ENG -.-> OPT & BR & L2

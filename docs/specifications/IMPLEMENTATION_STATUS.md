@@ -1,0 +1,101 @@
+# Implementation status
+
+Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
+
+## 2026-12-05 - MVP acceptance and optimization (branch `feature/dre-mcp-mvp`)
+
+- Documentation: stale statements corrected. These were "live not verified in CI", "benchmarks cover
+  fixtures only", "CI evidence pending" in the plan, and the pre-ADR-0007 "blocked" note.
+  `scripts/check_docs.py` now rejects such statements while a matching CI run is recorded
+  (`tests/unit/test_doc_checks.py`).
+- Warm cache (REG-014, ADR-0009):
+  - Cached outcomes charge their original fetch budget, so warm repeats replay the cold plan.
+  - Failure-specific negative TTLs, bounded by the request's max age.
+  - Live warm p50 1719 ms -> 90.4 ms (run 47566012958) and 223.2 ms (run 47566421027), with no warm
+    fetches in either run.
+- Baseline A: deterministic *simulation* of a host loop (`benchmarks/run_baseline_comparison.py`), run
+  in both benchmark jobs (run 47566421027). Token figures are computed, not measured inference.
+- Host interoperability: `ci / host-interop` runs the MCP Inspector CLI, an independent client, over
+  stdio and HTTP. Model-driven hosts are PENDING (manual procedure in MCP_HOSTS.md).
+- Phase 6 security (ADR-0010): per-client tokens stored as hashes, per-client cache scope, rate limit,
+  concurrency limit, daily quota and a JSON audit log, for REST and MCP HTTP. Not OAuth/OIDC; limits
+  are process-local.
+- Optional capabilities: policy in ADR-0011. Nothing is enabled and the baseline is unchanged.
+- Blockers: the LICENSE (owner decision); merge (owner authorization); model-driven host and
+  real-model baselines (need inference authorization).
+
+## 2026-12-05 - MVP verification, integrity audit, pre-merge live validation (branch `feature/dre-mcp-mvp`)
+
+- PR #1 checks before this work: all green on `c02116c` (ci 47539412718, documentation 47539412865).
+- Status reconciliation: REQ-PKG-002 corrected VERIFIED -> IMPLEMENTED (compose never ran in CI).
+  INV-009, REQ-EVD-001, REQ-EVD-004, REQ-RANK-004, REQ-CACHE-005, REQ-PRV-006, REQ-SEC-001 and
+  REQ-SEC-007 were set back to IMPLEMENTED because the audit found defects in them; they return to
+  VERIFIED only after the next passing `ci` run.
+- Audit defects fixed with regression tests REG-004 to REG-011 (see CHANGELOG, ADR-0008).
+  REG-011 (completion-order-dependent fetch budgeting) was found while measuring benchmark
+  variance; REG-010 (HTTP cancellation ignored) was found by the new cancellation test.
+- Pre-merge validation: label-gated `pull_request` triggers for `live-integration` and
+  `benchmarks` (ADR-0007). The live suite was expanded, a live benchmark was added, and the fixture
+  benchmark now records CPU, memory, dedup, compression and tokenizer calibration.
+- Content-aware cache freshness implemented (REQ-CACHE-006).
+- Apache-2.0 dependency-license assessment written; no license applied.
+- Found during CI verification: REG-012 (token count depended on elapsed-time digits; Windows
+  runner) and REG-013 (quadratic passage dedup; live benchmark CPU). Both are fixed with regression tests.
+- CI: `ci`, `live-integration` and `benchmarks` green on `882a92d`; `documentation` green on
+  `4605c40` (on `882a92d` it failed only on a markdownlint blank line, fixed in the evidence commit).
+  110 of 132 requirements are VERIFIED. REQ-GOV-001 is held at IMPLEMENTED (release workflow never run).
+- Measured: see README "Benchmarks" (fixture and live backend; no inference savings claimed).
+
+## 2026-12-05 - Phase 0 through Phase 4 implementation (branch `feature/dre-mcp-mvp`)
+
+- Phase 0: handoff ZIP verified (6/6 files byte-identical) and removed; specifications committed;
+  traceability (132 requirement IDs), ADRs, CI/documentation/benchmark/live/release workflows,
+  Dependabot, PR checklist.
+- Phases 1-4: contracts, state machine, budgets, query planning, SearXNG + fixture providers,
+  SSRF-guarded fetching, ranking, extraction, dedup, coverage, extractive compression, caches,
+  MCP stdio/HTTP, REST, SDK, CLI, Docker/compose.
+- Defects found and fixed during implementation (regression tests in `tests/regression`):
+  REG-001 trafilatura 2.x `max_tree_size` kwarg removed; REG-002 syndicated copy cited instead of
+  origin; REG-003 wrong-version passage tied with the answer; single-flight followers received
+  untyped cached data (covered by `tests/load`); minimum allowance (256 tokens) exceeded by metadata.
+- Local runs (provisional, not verification): 150 tests passed; ruff and mypy --strict clean.
+- CI: green on `43bb87f` ([ci](https://github.com/dlroqa/Super/actions/runs/47539232122), [documentation](https://github.com/dlroqa/Super/actions/runs/47539232171)); 104 requirements promoted to VERIFIED.
+- Blocked (superseded by ADR-0007, which added the `run-live` / `run-benchmarks` PR labels; both
+  workflows have since run on PR #1): `benchmarks` and `live-integration` were `workflow_dispatch` only.
+
+### CI runs
+
+| Date | Workflow | Run | Result |
+|---|---|---|---|
+| 2026-12-05 | ci | [47538953647](https://github.com/dlroqa/Super/actions/runs/47538953647) | failure: 10/11 jobs passed (lint/types, unit x5 incl. macOS+Windows, integration, mcp-compliance, build, container); `security` failed on a pip-audit flag misconfiguration (`--disable-pip` needs `--no-deps`), fixed |
+| 2026-12-05 | documentation | [47538953606](https://github.com/dlroqa/Super/actions/runs/47538953606) | failure: consistency passed; markdownlint (blank lines in CLAUDE.md/AGENTS.md) and Mermaid (`;` in a sequence-diagram message) failed, both fixed |
+| 2026-12-05 | ci | [47539085560](https://github.com/dlroqa/Super/actions/runs/47539085560) | failure: only `security` failed. pip-audit: **no known vulnerabilities**; bandit B311 on retry-jitter RNG (false positive, annotated inline) |
+| 2026-12-05 | documentation | [47539085564](https://github.com/dlroqa/Super/actions/runs/47539085564) | failure: Mermaid rendered all 7 diagrams; markdownlint MD012 (double blank line) fixed |
+| 2026-12-05 | ci | [47539232122](https://github.com/dlroqa/Super/actions/runs/47539232122) | **success**, 11/11 jobs on `43bb87f` |
+| 2026-12-05 | documentation | [47539232171](https://github.com/dlroqa/Super/actions/runs/47539232171) | **success** (markdown, offline links, Mermaid, consistency, README examples) on `43bb87f` |
+| 2026-12-05 | ci | [47549227669](https://github.com/dlroqa/Super/actions/runs/47549227669) | **success** on `c3f1d2e` (audit fixes) |
+| 2026-12-05 | documentation | [47549227743](https://github.com/dlroqa/Super/actions/runs/47549227743) | failure: markdownlint MD004 (asterisk bullets), fixed |
+| 2026-12-05 | ci | [47549353339](https://github.com/dlroqa/Super/actions/runs/47549353339) | failure: 10/11; Windows unit failed REG-011 determinism test -> found REG-012, fixed |
+| 2026-12-05 | live-integration | [47549353427](https://github.com/dlroqa/Super/actions/runs/47549353427) | failure: compose 2/2, recovery 1/1, live 6/7; cache test reused a closed cache (test bug), fixed |
+| 2026-12-05 | benchmarks | [47549353442](https://github.com/dlroqa/Super/actions/runs/47549353442) | **success**: first fixture + live benchmark reports; live warm p50 1853 ms -> found REG-013 |
+| 2026-12-05 | ci | [47549879933](https://github.com/dlroqa/Super/actions/runs/47549879933) | **success** on `4605c40` |
+| 2026-12-05 | documentation | [47549879981](https://github.com/dlroqa/Super/actions/runs/47549879981) | **success** on `4605c40` |
+| 2026-12-05 | live-integration | [47549879978](https://github.com/dlroqa/Super/actions/runs/47549879978) | **success** on `4605c40` (live 7/7, recovery, compose 2/2) |
+| 2026-12-05 | benchmarks | [47549879934](https://github.com/dlroqa/Super/actions/runs/47549879934) | **success** on `4605c40` |
+| 2026-12-05 | ci | [47550525448](https://github.com/dlroqa/Super/actions/runs/47550525448) | **success**, 11/11 jobs on `882a92d` |
+| 2026-12-05 | live-integration | [47550525641](https://github.com/dlroqa/Super/actions/runs/47550525641) | **success** on `882a92d` |
+| 2026-12-05 | benchmarks | [47550525481](https://github.com/dlroqa/Super/actions/runs/47550525481) | **success** on `882a92d`; figures cited in README |
+| 2026-12-05 | documentation | [47550525463](https://github.com/dlroqa/Super/actions/runs/47550525463) | failure: MD012 double blank line in KNOWN_LIMITATIONS.md, fixed |
+| 2026-12-05 | ci (push) | [47550972582](https://github.com/dlroqa/Super/actions/runs/47550972582) | failure on `cd98206`: `test_whole_result_within_token_budget` flaky after REG-012 (+3 vs +/-2 tolerance, depends on elapsed digits); PR run [47550978747](https://github.com/dlroqa/Super/actions/runs/47550978747) on the same commit passed. Test now asserts the documented upper bound |
+| 2026-12-05 | ci | [47566008865](https://github.com/dlroqa/Super/actions/runs/47566008865) | **success** on `40cb308` (REG-014, stale-claim doc check) |
+| 2026-12-05 | documentation | [47566008945](https://github.com/dlroqa/Super/actions/runs/47566008945) | **success** on `40cb308` |
+| 2026-12-05 | live-integration | [47566012936](https://github.com/dlroqa/Super/actions/runs/47566012936) | **success** on `40cb308` |
+| 2026-12-05 | benchmarks | [47566012958](https://github.com/dlroqa/Super/actions/runs/47566012958) | **success** on `40cb308`: live warm p50 90.4 ms (was 1719 ms); A/B no-replay variant in same job |
+| 2026-12-05 | ci | [47566420978](https://github.com/dlroqa/Super/actions/runs/47566420978) | **success** on `a20bf09` |
+| 2026-12-05 | documentation | [47566421118](https://github.com/dlroqa/Super/actions/runs/47566421118) | **success** on `a20bf09` |
+| 2026-12-05 | benchmarks | [47566421027](https://github.com/dlroqa/Super/actions/runs/47566421027) | **success** on `a20bf09`: first simulated Baseline A/B reports (fixture, live); live warm p50 223.2 ms; expected-fact recall 7/8 (live variation, no cache involvement) |
+| 2026-12-05 | ci | [47566869497](https://github.com/dlroqa/Super/actions/runs/47566869497) | **success** on `ea54474`, 12/12 jobs incl. new `host-interop` (7/7 Inspector tests ran, 0 skipped) |
+| 2026-12-05 | documentation | [47566869484](https://github.com/dlroqa/Super/actions/runs/47566869484) | **success** on `ea54474` |
+| 2026-12-05 | ci | [47567391892](https://github.com/dlroqa/Super/actions/runs/47567391892) | **success** on `fc39c8b`, 12/12 jobs (per-client access control, ADR-0010) |
+| 2026-12-05 | documentation | [47567391891](https://github.com/dlroqa/Super/actions/runs/47567391891) | **success** on `fc39c8b` |
+| 2026-12-05 | live-integration | [47567403669](https://github.com/dlroqa/Super/actions/runs/47567403669) | **success** on `fc39c8b`: live suite and Compose stack (shared token through the new client middleware) |

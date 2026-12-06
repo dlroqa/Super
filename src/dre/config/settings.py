@@ -1,0 +1,227 @@
+"""Configuration loading. YAML files under ``config/`` are the single source of defaults.
+
+Resolution order for the config directory:
+1. ``DRE_CONFIG_DIR`` environment variable (administrator supplied)
+2. ``dre/_config`` bundled in the wheel
+3. ``<repo>/config`` for source checkouts
+
+Selected environment overrides (administrative only, never caller-controlled):
+``DRE_PROVIDER``, ``DRE_SEARXNG_URL``, ``DRE_CACHE_PATH``, ``DRE_CACHE_ENABLED``.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from pathlib import Path
+from typing import Any
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class SchedulingConfig(_Strict):
+    max_concurrent_queries: int = Field(4, ge=1, le=64)
+    max_concurrent_fetches: int = Field(6, ge=1, le=64)
+    max_fetches_per_domain: int = Field(2, ge=1, le=16)
+    search_timeout_s: float = Field(4.0, gt=0, le=60)
+    static_fetch_timeout_s: float = Field(5.0, gt=0, le=60)
+    browser_timeout_s: float = Field(10.0, gt=0, le=120)
+    retries: int = Field(1, ge=0, le=3)
+    backoff_base_s: float = Field(0.2, ge=0, le=5)
+    backoff_max_s: float = Field(1.5, ge=0, le=10)
+
+
+class TelemetryConfig(_Strict):
+    redact_queries: bool = True
+    log_level: str = "INFO"
+
+
+class DefaultsConfig(_Strict):
+    pipeline_version: str
+    schema_version: str
+    default_mode: str = "auto"
+    default_max_evidence_tokens: int = Field(3000, ge=256, le=8000)
+    answer_reserve_tokens: int = Field(0, ge=0)
+    safety_margin_ratio: float = Field(0.05, ge=0, le=0.5)
+    max_passages_per_source: int = Field(4, ge=1, le=20)
+    min_passage_chars: int = Field(40, ge=1)
+    max_passage_chars: int = Field(1200, ge=100)
+    scheduling: SchedulingConfig = Field(default_factory=SchedulingConfig)
+    telemetry: TelemetryConfig = Field(default_factory=TelemetryConfig)
+
+
+class ProfileBudget(_Strict):
+    queries: int = Field(ge=1)
+    candidates: int = Field(ge=1)
+    page_fetches: int = Field(ge=0)
+    target_sources_min: int = Field(ge=1)
+    target_sources_max: int = Field(ge=1)
+    evidence_tokens: int = Field(ge=256)
+    rounds: int = Field(ge=1, le=5)
+    deadline_s: float = Field(gt=0)
+    provider_requests: int = Field(ge=1)
+    bytes: int = Field(ge=0)
+    browser_calls: int = Field(ge=0)
+
+
+class AdminCeilings(_Strict):
+    max_evidence_tokens: int = 8000
+    max_queries: int = 6
+    max_deadline_s: float = 45
+
+
+class BudgetsConfig(_Strict):
+    profiles: dict[str, ProfileBudget]
+    admin_ceilings: AdminCeilings = Field(default_factory=AdminCeilings)
+
+
+class CircuitBreakerConfig(_Strict):
+    failure_threshold: int = Field(5, ge=1)
+    reset_after_s: float = Field(30, gt=0)
+
+
+class SearxngConfig(_Strict):
+    base_url: str
+    categories: str = "general"
+    safesearch: int = Field(1, ge=0, le=2)
+    rate_limit_per_s: float = Field(5, gt=0)
+    circuit_breaker: CircuitBreakerConfig = Field(default_factory=CircuitBreakerConfig)
+
+
+class FixtureConfig(_Strict):
+    corpus_dir: str | None = None
+
+
+class ProvidersConfig(_Strict):
+    default: str = "searxng"
+    searxng: SearxngConfig
+    fixture: FixtureConfig = Field(default_factory=FixtureConfig)
+
+
+class Bm25Config(_Strict):
+    k1: float = 1.2
+    b: float = 0.75
+
+
+class RankingConfig(_Strict):
+    weights: dict[str, float]
+    semantic_enabled: bool = False
+    rrf_k: int = 60
+    bm25: Bm25Config = Field(default_factory=Bm25Config)
+    authority_overrides: dict[str, float] = Field(default_factory=dict)
+
+
+class CacheConfig(_Strict):
+    enabled: bool = True
+    sqlite_path: str | None = None
+    l1_max_entries: int = Field(2048, ge=0)
+    negative_ttl_s: float = Field(60, ge=0)
+    # failure-specific TTLs for cached fetch failures (ADR-0009); unknown kinds use negative_ttl_s
+    negative_ttl_by_kind: dict[str, float] = Field(default_factory=dict)
+    negative_ttl_max_s: float = Field(3600, ge=0)
+    # a cached outcome costs the page-fetch budget its original attempts cost (ADR-0009)
+    replay_cached_attempt_cost: bool = True
+    search_ttl_s: dict[str, float]
+    document_ttl_s: dict[str, float]
+    document_max_age_s: dict[str, float | None] = Field(default_factory=dict)
+    volatile_max_age_s: float = Field(900, ge=0)
+
+
+class ClientLimitsConfig(_Strict):
+    rate_per_minute: float = Field(60, gt=0)
+    burst: int = Field(10, ge=1)
+    max_concurrent: int = Field(4, ge=1)
+    daily_quota: int = Field(2000, ge=1)
+
+
+class HttpSecurityConfig(_Strict):
+    max_request_body_bytes: int = Field(65536, ge=1024, le=1_048_576)
+    require_token_for_remote_bind: bool = True
+    client_limits: ClientLimitsConfig = Field(default_factory=ClientLimitsConfig)
+
+
+class SecurityConfig(_Strict):
+    allowed_schemes: list[str]
+    allowed_ports: list[int]
+    max_redirects: int = Field(5, ge=0, le=10)
+    max_download_bytes: int = Field(ge=1024)
+    max_decompressed_bytes: int = Field(ge=1024)
+    max_parse_chars: int = Field(ge=1024)
+    allowed_content_types: list[str]
+    block_private_networks: bool = True
+    http: HttpSecurityConfig = Field(default_factory=HttpSecurityConfig)
+
+
+class Settings(_Strict):
+    defaults: DefaultsConfig
+    budgets: BudgetsConfig
+    providers: ProvidersConfig
+    ranking: RankingConfig
+    cache: CacheConfig
+    security: SecurityConfig
+    config_dir: str
+
+    def fingerprint(self) -> str:
+        """Stable fingerprint of the effective configuration (recorded for reproducibility)."""
+        data = self.model_dump(exclude={"config_dir"})
+        return hashlib.sha256(json.dumps(data, sort_keys=True, default=str).encode()).hexdigest()[:16]
+
+    def provider_fingerprint(self, provider: str) -> str:
+        data: Any = self.providers.model_dump().get(provider, {})
+        raw = json.dumps({"provider": provider, "cfg": data}, sort_keys=True, default=str)
+        return hashlib.sha256(raw.encode()).hexdigest()[:16]
+
+
+def _candidate_dirs() -> list[Path]:
+    dirs: list[Path] = []
+    env = os.environ.get("DRE_CONFIG_DIR")
+    if env:
+        dirs.append(Path(env))
+    here = Path(__file__).resolve()
+    dirs.append(here.parent.parent / "_config")  # wheel: dre/_config
+    dirs.append(here.parents[3] / "config")  # source checkout: <repo>/config
+    return dirs
+
+
+def find_config_dir() -> Path:
+    for d in _candidate_dirs():
+        if (d / "defaults.yaml").is_file():
+            return d
+    raise FileNotFoundError("DRE configuration directory not found; set DRE_CONFIG_DIR")
+
+
+def _read_yaml(path: Path) -> dict[str, Any]:
+    with path.open("r", encoding="utf-8") as fh:
+        data = yaml.safe_load(fh) or {}
+    if not isinstance(data, dict):
+        raise ValueError(f"{path.name} must contain a mapping")
+    return data
+
+
+def load_settings(config_dir: str | Path | None = None, **overrides: Any) -> Settings:
+    """Load and validate all configuration files, then apply administrative env overrides."""
+    base = Path(config_dir) if config_dir else find_config_dir()
+    raw: dict[str, Any] = {
+        name: _read_yaml(base / f"{name}.yaml")
+        for name in ("defaults", "budgets", "providers", "ranking", "cache", "security")
+    }
+    if p := os.environ.get("DRE_PROVIDER"):
+        raw["providers"]["default"] = p
+    if u := os.environ.get("DRE_SEARXNG_URL"):
+        raw["providers"]["searxng"]["base_url"] = u
+    if c := os.environ.get("DRE_CACHE_PATH"):
+        raw["cache"]["sqlite_path"] = c
+    if (e := os.environ.get("DRE_CACHE_ENABLED")) is not None:
+        raw["cache"]["enabled"] = e.strip().lower() in {"1", "true", "yes", "on"}
+    for dotted, value in overrides.items():
+        section, _, key = dotted.partition("__")
+        if not key:
+            raise ValueError(f"override must be 'section__key': {dotted}")
+        raw[section][key] = value
+    return Settings(config_dir=str(base), **raw)

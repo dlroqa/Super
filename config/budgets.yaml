@@ -1,0 +1,43 @@
+# Per-profile hard limits (MASTER_SPECIFICATION "Budgets"). Provisional defaults.
+profiles:
+  quick:
+    queries: 1
+    candidates: 10
+    page_fetches: 3
+    target_sources_min: 2
+    target_sources_max: 3
+    evidence_tokens: 1000
+    rounds: 1
+    deadline_s: 5
+    provider_requests: 2      # includes retries (retries are charged)
+    bytes: 6000000
+    browser_calls: 0
+  standard:
+    queries: 3
+    candidates: 30
+    page_fetches: 8
+    target_sources_min: 4
+    target_sources_max: 6
+    evidence_tokens: 3000
+    rounds: 2
+    deadline_s: 15
+    provider_requests: 8
+    bytes: 16000000
+    browser_calls: 0
+  deep:
+    queries: 6
+    candidates: 60
+    page_fetches: 20
+    target_sources_min: 8
+    target_sources_max: 12
+    evidence_tokens: 8000
+    rounds: 3
+    deadline_s: 45
+    provider_requests: 18
+    bytes: 40000000
+    browser_calls: 0
+# Administrative ceilings: caller-supplied limits can never exceed these.
+admin_ceilings:
+  max_evidence_tokens: 8000
+  max_queries: 6
+  max_deadline_s: 45

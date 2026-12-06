@@ -1,0 +1,101 @@
+# Documentation validation (README governance, DOC-001..010). Never depends on live websites;
+# external links are checked separately (scheduled / manual, bounded).
+name: documentation
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1" # weekly external link check
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_FROZEN: "1"
+  DRE_CACHE_ENABLED: "0"
+
+jobs:
+  markdown:
+    name: markdown lint + internal links
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
+        with:
+          globs: |
+            *.md
+            docs/**/*.md
+            .github/**/*.md
+      - name: Internal links (offline)
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --offline --no-progress --include-fragments './**/*.md'
+          fail: true
+
+  consistency:
+    name: contract / status / examples consistency
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+          save-cache: ${{ github.event_name != 'pull_request' }}
+      - run: uv sync --group dev
+      - name: README/specs consistency, generated sections, JSON/YAML examples
+        run: uv run python scripts/check_docs.py
+      - name: Traceability matrix is regenerated from traceability.yaml
+        run: uv run python scripts/gen_traceability.py --check
+      - name: Execute README quick-start examples (fixture backend)
+        run: uv run python scripts/run_readme_examples.py
+
+  mermaid:
+    name: mermaid render
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Render every diagram (fails on syntax errors)
+        run: |
+          echo '{"args":["--no-sandbox"]}' > /tmp/puppeteer.json
+          mkdir -p rendered
+          failed=0
+          for f in docs/architecture/diagrams/*.mmd; do
+            if ! npx --yes @mermaid-js/mermaid-cli@12.2.0 -p /tmp/puppeteer.json -i "$f" -o "rendered/$(basename "$f" .mmd).svg"; then
+              echo "::error file=$f::Mermaid render failed"; failed=1
+            fi
+          done
+          ls -la rendered
+          exit $failed
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: rendered-diagrams, path: rendered/, retention-days: 30 }
+
+  external-links:
+    name: external links (bounded)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --no-progress --max-concurrency 4 --timeout 20 --max-retries 1 --exclude '\.example' './**/*.md'
+          fail: true

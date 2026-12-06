@@ -1,0 +1,10 @@
+flowchart TD
+  HTML["fetched HTML (bounded)"] --> TR["Trafilatura (in worker thread)<br/>drops nav/ads/scripts/cookie banners"]
+  TR --> SEG["verbatim passages: headings attached,<br/>tables with headers, long paragraphs split at sentences"]
+  SEG --> INJ["injection heuristic filter (defense in depth)"]
+  INJ --> SC["BM25 (stemmed) + source score + fact coverage<br/>protected-identifier penalty"]
+  SC --> DD["dedup: doc SHA-256 / SimHash / passage overlap<br/>earliest-published copy kept as origin; lineage disclosed"]
+  DD --> DIV["diversity ordering (per-source cap)"]
+  DIV --> PACK["token packing; extractive compression (verbatim sentences, '[...]')"]
+  PACK --> INT["integrity: every segment verbatim in source, no new numerals"]
+  INT --> PKT["EvidencePacket: evidence, sources, coverage, limitations, metrics"]

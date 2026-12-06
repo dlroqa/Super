@@ -1,0 +1,262 @@
+"""Per-client identity, rate limits, quotas and audit logging for HTTP transports (Phase 6).
+
+Adapter-layer only: the research core never sees credentials, only the cache ``scope``
+derived here (INV-004). What this provides, and what it does not:
+
+* **Identity.** Each client is registered with an id and the SHA-256 of its bearer token in a
+  clients file (``DRE_CLIENTS_FILE``, YAML or JSON). Plaintext tokens are never stored or
+  logged. A presented token is hashed and compared in constant time against *every*
+  registered hash. The legacy single ``DRE_AUTH_TOKEN`` maps to one client, ``shared``.
+* **Isolation.** Each client gets its own cache scope (``client:<id>``), so private query
+  results are never served across clients. Public documents remain shared, as before.
+* **Limits.** Per-client token-bucket rate limit, per-client concurrent calls, and a per-client
+  daily request quota (UTC day). Limits are **process-local and in memory**: they reset on
+  restart and are not shared between replicas.
+* **Audit.** One JSON line per security-relevant event on the ``dre.audit`` logger (optionally
+  a file, ``DRE_AUDIT_LOG``): authentication failures, denials, and research start/finish with
+  client id, transport, request id, status and duration. Objectives are recorded only as a
+  SHA-256 prefix; tokens never.
+
+Not provided: OAuth/OIDC, token expiry or rotation workflow, role-based authorization (every
+client may call the one read-only tool), distributed limits, TLS (terminate at a proxy).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import logging
+import os
+import re
+import time
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+_ID = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,62}$")
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
+
+
+class ClientsFileError(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class Limits:
+    rate_per_minute: float = 60.0
+    burst: int = 10
+    max_concurrent: int = 4
+    daily_quota: int = 2000
+
+
+@dataclass(frozen=True)
+class Client:
+    id: str
+    token_sha256: str
+    limits: Limits
+
+    @property
+    def scope(self) -> str:
+        return f"client:{self.id}"
+
+
+LOCAL = Client("local", "", Limits(rate_per_minute=1e9, burst=10**6, max_concurrent=10**6, daily_quota=10**9))
+
+
+def token_digest(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+class ClientRegistry:
+    def __init__(self, clients: list[Client]) -> None:
+        ids = [c.id for c in clients]
+        if len(set(ids)) != len(ids):
+            raise ClientsFileError("duplicate client id")
+        if len({c.token_sha256 for c in clients}) != len(clients):
+            raise ClientsFileError("two clients share a token")
+        self.clients = clients
+
+    @property
+    def enabled(self) -> bool:
+        return bool(self.clients)
+
+    def authenticate(self, authorization: bytes | str | None) -> Client | None:
+        """Return the client whose token matches ``Authorization: Bearer <token>``.
+
+        Every registered hash is compared (no early exit), each in constant time."""
+        if isinstance(authorization, bytes):
+            authorization = authorization.decode("latin-1")
+        if not authorization or not authorization.startswith("Bearer "):
+            return None
+        presented = token_digest(authorization[7:]).encode()
+        found: Client | None = None
+        for c in self.clients:
+            if hmac.compare_digest(presented, c.token_sha256.encode()):
+                found = c
+        return found
+
+    @classmethod
+    def from_file(cls, path: str | Path, defaults: Limits) -> ClientRegistry:
+        p = Path(path)
+        try:
+            raw = p.read_text(encoding="utf-8")
+            data = json.loads(raw) if p.suffix == ".json" else yaml.safe_load(raw)
+        except (OSError, ValueError, yaml.YAMLError) as exc:
+            raise ClientsFileError(f"cannot read clients file {p}: {exc}") from exc
+        if not isinstance(data, dict) or not isinstance(data.get("clients"), list):
+            raise ClientsFileError("clients file must contain a 'clients' list")
+        out = []
+        for i, item in enumerate(data["clients"]):
+            if not isinstance(item, dict):
+                raise ClientsFileError(f"clients[{i}] must be a mapping")
+            if "token" in item:
+                raise ClientsFileError(f"clients[{i}]: store token_sha256, never a plaintext token")
+            unknown = set(item) - {"id", "token_sha256", *Limits.__dataclass_fields__}
+            if unknown:
+                raise ClientsFileError(f"clients[{i}]: unknown keys {sorted(unknown)}")
+            cid, digest = str(item.get("id", "")), str(item.get("token_sha256", "")).lower()
+            if not _ID.match(cid) or cid in ("local", "shared"):
+                raise ClientsFileError(f"clients[{i}]: invalid or reserved id {cid!r}")
+            if not _HEX64.match(digest):
+                raise ClientsFileError(f"clients[{i}]: token_sha256 must be 64 hex characters")
+            lim = {k: item[k] for k in Limits.__dataclass_fields__ if k in item}
+            try:
+                limits = Limits(**{**defaults.__dict__, **lim})
+            except TypeError as exc:
+                raise ClientsFileError(f"clients[{i}]: {exc}") from exc
+            counts = (limits.burst, limits.max_concurrent, limits.daily_quota)
+            if limits.rate_per_minute <= 0 or min(counts) < 1:
+                raise ClientsFileError(f"clients[{i}]: limits must be positive")
+            out.append(Client(cid, digest, limits))
+        return cls(out)
+
+    @classmethod
+    def from_env(cls, defaults: Limits) -> ClientRegistry:
+        """``DRE_CLIENTS_FILE`` wins; else a single ``DRE_AUTH_TOKEN`` client; else none."""
+        path = os.environ.get("DRE_CLIENTS_FILE", "").strip()
+        if path:
+            return cls.from_file(path, defaults)
+        tok = os.environ.get("DRE_AUTH_TOKEN", "").strip()
+        return cls([Client("shared", token_digest(tok), defaults)] if tok else [])
+
+
+@dataclass
+class _State:
+    tokens: float
+    updated: float
+    active: int = 0
+    day: str = ""
+    used_today: int = 0
+
+
+@dataclass
+class Decision:
+    ok: bool
+    reason: str = ""
+    retry_after_s: int = 0
+
+
+@dataclass
+class AccessController:
+    """Process-local per-client limiter. ``acquire`` before a research call, ``release`` after."""
+
+    clock: Any = time.monotonic
+    today: Any = field(default=lambda: datetime.now(UTC).strftime("%Y-%m-%d"))
+    _state: dict[str, _State] = field(default_factory=dict)
+
+    def acquire(self, client: Client) -> Decision:
+        lim = client.limits
+        now = self.clock()
+        st = self._state.setdefault(client.id, _State(tokens=float(lim.burst), updated=now))
+        st.tokens = min(float(lim.burst), st.tokens + (now - st.updated) * lim.rate_per_minute / 60.0)
+        st.updated = now
+        day = self.today()
+        if st.day != day:
+            st.day, st.used_today = day, 0
+        if st.used_today >= lim.daily_quota:
+            return Decision(False, "daily quota exhausted", _seconds_to_utc_midnight())
+        if st.active >= lim.max_concurrent:
+            return Decision(False, "too many concurrent requests", 1)
+        if st.tokens < 1.0:
+            wait = (1.0 - st.tokens) * 60.0 / lim.rate_per_minute
+            return Decision(False, "rate limit exceeded", max(1, int(wait + 0.999)))
+        st.tokens -= 1.0
+        st.used_today += 1
+        st.active += 1
+        return Decision(True)
+
+    def release(self, client: Client) -> None:
+        st = self._state.get(client.id)
+        if st is not None and st.active > 0:
+            st.active -= 1
+
+
+def _seconds_to_utc_midnight() -> int:
+    now = datetime.now(UTC)
+    return max(1, 86400 - (now.hour * 3600 + now.minute * 60 + now.second))
+
+
+_audit = logging.getLogger("dre.audit")
+
+
+def configure_audit() -> None:
+    path = os.environ.get("DRE_AUDIT_LOG", "").strip()
+    if path and not any(isinstance(h, logging.FileHandler) for h in _audit.handlers):
+        h = logging.FileHandler(path, encoding="utf-8")
+        h.setFormatter(logging.Formatter("%(message)s"))
+        _audit.addHandler(h)
+    _audit.setLevel(logging.INFO)
+
+
+def audit(event: str, *, client: str, transport: str, **fields: Any) -> None:
+    """Write one JSON audit record. Callers pass ids and outcomes, never secrets or objectives."""
+    rec = {"ts": datetime.now(UTC).isoformat(timespec="milliseconds"), "event": event,
+           "client": client, "transport": transport, **fields}  # fmt: skip
+    _audit.info(json.dumps(rec, separators=(",", ":"), default=str))
+
+
+def objective_fingerprint(objective: str) -> str:
+    return hashlib.sha256(objective.encode()).hexdigest()[:12]
+
+
+class ClientAuthMiddleware:
+    """Authenticate every HTTP request against the registry; attach the client to the ASGI scope.
+
+    With an empty registry (loopback, no token configured) requests run as ``local``."""
+
+    def __init__(
+        self,
+        app: Any,
+        registry: ClientRegistry,
+        *,
+        transport: str,
+        exempt_paths: frozenset[str] = frozenset(),
+    ) -> None:
+        self.app = app
+        self.registry = registry
+        self.transport = transport
+        self.exempt = exempt_paths
+
+    async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
+        if scope["type"] != "http" or scope.get("path") in self.exempt:
+            await self.app(scope, receive, send)
+            return
+        if not self.registry.enabled:
+            scope["dre.client"] = LOCAL
+            await self.app(scope, receive, send)
+            return
+        header = next((v for k, v in scope.get("headers", []) if k == b"authorization"), None)
+        client = self.registry.authenticate(header)
+        if client is None:
+            peer = scope.get("client") or ("?", 0)
+            audit("auth_failed", client="-", transport=self.transport, path=scope.get("path"), peer=peer[0])
+            from dre.transports.http_security import _send_json
+
+            await _send_json(send, 401, {"error": "unauthorized"}, [(b"www-authenticate", b"Bearer")])
+            return
+        scope["dre.client"] = client
+        await self.app(scope, receive, send)
