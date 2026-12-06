@@ -134,6 +134,14 @@ which applies to PDF too.
   - Office fact recall 1.0 and locator accuracy 1.0;
   - 17/17 hostile documents contained, PDF and Office together;
   - Office p50 1.1 ms.
+- **CI:** [ci run 47667560140](https://github.com/dlroqa/Super/actions/runs/47667560140) and
+  [benchmarks run 47667560204](https://github.com/dlroqa/Super/actions/runs/47667560204) on
+  `fcf10d6` (Linux, 4 CPUs, 3 reps). `documents` is VALID_PASS:
+  - Office fact recall 1.0 and locator accuracy 1.0;
+  - 17/17 hostile documents contained;
+  - Office p50 0.54 ms.
+  - In the same workflow, the live-discovery job was INVALID_ENVIRONMENT because the provider
+    probe returned no results. That job does not exercise document extraction.
 
 ## Limitations
 

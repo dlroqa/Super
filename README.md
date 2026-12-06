@@ -59,7 +59,7 @@ job passes and the run is recorded in the
 | Experimental source hints (engine argument only, not in the tool contract) and authoritative discovery (off by default) | EXPERIMENTAL | ADR-0020: V04 §9 gate **not met**; public contract unchanged |
 | Process-isolated HTML extraction (opt-in `defaults.isolation.mode`), hard CPU limit (Linux, macOS) and hard memory limit (Linux) | VERIFIED | [ADR-0021](docs/decisions/ADR-0021-process-isolated-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47664979570) (enforcement tests on Linux, macOS, Windows) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47664979600) on `73763a8`: `isolation` VALID_PASS, 0/75 parity mismatches, CPU limit kill on Linux. Opt-in; Windows has wall-clock kills only |
 | PDF extraction (opt-in, isolated workers only; page attribution `#page=N`; type/signature routing) | VERIFIED | [ADR-0022](docs/decisions/ADR-0022-pdf-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47666363725) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47666364267) on `3cc432f`: `documents` VALID_PASS, fact recall and page attribution 1.0 on 24 generated reports, 9/9 hostile PDFs contained. Generated fixtures only; no OCR; real-world layouts not measured |
-| DOCX, XLSX and PPTX extraction (opt-in per format, isolated workers; ZIP/XML containment; `#section=N`, `#sheet=Name`, `#slide=N`; formulas never evaluated) | IMPLEMENTED | [ADR-0023](docs/decisions/ADR-0023-office-extraction.md); local tests and benchmark only, CI pending. Legacy binary and macro-enabled formats refused |
+| DOCX, XLSX and PPTX extraction (opt-in per format, isolated workers; ZIP/XML containment; `#section=N`, `#sheet=Name`, `#slide=N`; formulas never evaluated) | VERIFIED | [ADR-0023](docs/decisions/ADR-0023-office-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47667560140) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47667560204) on `fcf10d6` (`documents` VALID_PASS). Generated fixtures only. Legacy binary and macro-enabled formats refused |
 | OAuth/OIDC, distributed limits | PLANNED | Phase 6 |
 | Release publishing | BLOCKED | Needs owner-approved LICENSE and authorization |
 <!-- STATUS-TABLE:END -->
@@ -686,8 +686,20 @@ The fixtures are generated, single-column text, so accuracy on real-world layout
 
 The Office part of the same benchmark covers 24 generated DOCX, XLSX and PPTX files (fact in a
 known section, sheet or slide) and 8 hostile Office files: a ZIP bomb, billion laughs, XXE, path
-traversal, an encrypted entry, a macro project, a DOCX served as XLSX, and active content. Its CI
-results are pending, and one local run is recorded in [ADR-0023](docs/decisions/ADR-0023-office-extraction.md) (not evidence).
+traversal, an encrypted entry, a macro project, a DOCX served as XLSX, and active content.
+
+CI ([benchmarks run 47667560204](https://github.com/dlroqa/Super/actions/runs/47667560204) on `fcf10d6`, Linux, 4 CPUs, 3 reps; `documents` VALID_PASS):
+
+| Metric | Value |
+|---|---|
+| Office fact recall, locator accuracy ([report](https://github.com/dlroqa/Super/actions/runs/47667560204)) | 1.0, 1.0 (24 files) |
+| Hostile documents contained, PDF and Office ([report](https://github.com/dlroqa/Super/actions/runs/47667560204)) | 17/17 |
+| Office extraction p50 ([report](https://github.com/dlroqa/Super/actions/runs/47667560204)) | 0.54 ms |
+
+The same run's PDF timings ([report](https://github.com/dlroqa/Super/actions/runs/47667560204)) are
+slower than in run 47666364267 for the same code. Both are shared runners, so this is treated as
+runner variance. Office fixtures are
+minimal generated packages; files produced by real Office applications are not measured.
 
 ### Load and reliability test (REST, fixture backend)
 

@@ -24,6 +24,12 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   - Tests: 23 unit, 2 worker and 4 engine tests, plus the extended `documents` benchmark (65
     cases). Local gate VALID_PASS.
   - REQ-EXT-006 moves to IMPLEMENTED. It may become VERIFIED only from CI on this branch.
+  - **CI on `fcf10d6` (PR #17):** ci 47667560140 passed (all jobs) and benchmarks 47667560204 gave
+    15 VALID_PASS reports, `documents` among them (Office fact recall 1.0, locator accuracy 1.0,
+    17/17 hostile contained). The 5 live-discovery conditions were INVALID_ENVIRONMENT (provider
+    probe returned no results), so the workflow concluded `failure`. This is an environment
+    outcome, not a code defect. `ci_runs` now point at these runs, and REQ-EXT-006 is VERIFIED
+    (119 VERIFIED).
 - Opt-in PDF extraction (`feature/v04-pdf-extraction`, stacked on `feature/v04-parser-isolation`,
   ADR-0022, V04 §22, §24–§28):
   - Parser: pypdf 6.21 (BSD-3-Clause, no dependencies) as the `pdf` extra. Selection criteria

@@ -8,8 +8,8 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | Status | Count |
 |---|---|
-| VERIFIED | 118 |
-| IMPLEMENTED | 4 |
+| VERIFIED | 119 |
+| IMPLEMENTED | 3 |
 | IN_PROGRESS | 8 |
 | NOT_STARTED | 8 |
 | BLOCKED | 1 |
@@ -19,19 +19,19 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | CI job | Passing run |
 |---|---|
-| benchmarks | [47663559754](https://github.com/dlroqa/Super/actions/runs/47663559754) (f442645) VALID_PASS (all 18 reports incl. source_discovery and the 5 live-discovery conditions passed the ADR-0014 gate) |
-| build | [47663559768](https://github.com/dlroqa/Super/actions/runs/47663559768) (f442645) |
-| consistency | [47663559706](https://github.com/dlroqa/Super/actions/runs/47663559706) (f442645) |
-| container | [47663559768](https://github.com/dlroqa/Super/actions/runs/47663559768) (f442645) |
-| host-interop | [47663559768](https://github.com/dlroqa/Super/actions/runs/47663559768) (f442645) |
-| integration | [47663559768](https://github.com/dlroqa/Super/actions/runs/47663559768) (f442645) |
-| lint | [47663559768](https://github.com/dlroqa/Super/actions/runs/47663559768) (f442645) |
-| live-integration | [47663559712](https://github.com/dlroqa/Super/actions/runs/47663559712) (f442645) |
-| markdown | [47663559706](https://github.com/dlroqa/Super/actions/runs/47663559706) (f442645) |
-| mcp-compliance | [47663559768](https://github.com/dlroqa/Super/actions/runs/47663559768) (f442645) |
-| mermaid | [47663559706](https://github.com/dlroqa/Super/actions/runs/47663559706) (f442645) |
-| security | [47663559768](https://github.com/dlroqa/Super/actions/runs/47663559768) (f442645) |
-| unit | [47663559768](https://github.com/dlroqa/Super/actions/runs/47663559768) (f442645) |
+| benchmarks | [47667560204](https://github.com/dlroqa/Super/actions/runs/47667560204) (fcf10d6) VALID_PASS for all 15 fixture, live and load reports incl. documents (PDF and Office) and source_discovery; the 5 live-discovery conditions were INVALID_ENVIRONMENT (provider probe returned no results), so the workflow concluded failure and those conditions are evidenced only by 47663559754 (f442645) |
+| build | [47667560140](https://github.com/dlroqa/Super/actions/runs/47667560140) (fcf10d6) |
+| consistency | [47667560121](https://github.com/dlroqa/Super/actions/runs/47667560121) (fcf10d6) |
+| container | [47667560140](https://github.com/dlroqa/Super/actions/runs/47667560140) (fcf10d6) |
+| host-interop | [47667560140](https://github.com/dlroqa/Super/actions/runs/47667560140) (fcf10d6) |
+| integration | [47667560140](https://github.com/dlroqa/Super/actions/runs/47667560140) (fcf10d6) |
+| lint | [47667560140](https://github.com/dlroqa/Super/actions/runs/47667560140) (fcf10d6) |
+| live-integration | [47663559712](https://github.com/dlroqa/Super/actions/runs/47663559712) (f442645) (on fcf10d6 run 47667560231 was skipped, label-gated) |
+| markdown | [47667560121](https://github.com/dlroqa/Super/actions/runs/47667560121) (fcf10d6) |
+| mcp-compliance | [47667560140](https://github.com/dlroqa/Super/actions/runs/47667560140) (fcf10d6) |
+| mermaid | [47667560121](https://github.com/dlroqa/Super/actions/runs/47667560121) (fcf10d6) |
+| security | [47667560140](https://github.com/dlroqa/Super/actions/runs/47667560140) (fcf10d6) |
+| unit | [47667560140](https://github.com/dlroqa/Super/actions/runs/47667560140) (fcf10d6) |
 
 ## Matrix
 
@@ -127,7 +127,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-EXT-003 | VERIFIED | retrieval/http.py; extraction.py | tests/security/test_ssrf.py | security | - |
 | REQ-EXT-004 | VERIFIED | evidence/extraction.py | tests/unit/test_evidence.py | unit | - |
 | REQ-EXT-005 | NOT_STARTED | - | - | - | Phase 5 |
-| REQ-EXT-006 | IMPLEMENTED | src/dre/isolation (worker framework); src/dre/evidence/documents.py (routing | tests/security/test_isolation.py; tests/security/test_pdf_isolation.py; tests/security/test_office_isolation.py; tests/unit/test_documents.py; tests/unit/test_office.py; tests/integration/test_pdf_engine.py; tests/integration/test_office_engine.py | security, unit, integration | Isolated workers (ADR-0021), opt-in PDF (ADR-0022) and DOCX/XLSX/PPTX (ADR-0023) with part locators; legacy binary Office refused by design; VERIFIED only after CI on the branch that adds Office (do not --promote against older ci_runs) |
+| REQ-EXT-006 | VERIFIED | src/dre/isolation (worker framework); src/dre/evidence/documents.py (routing | tests/security/test_isolation.py; tests/security/test_pdf_isolation.py; tests/security/test_office_isolation.py; tests/unit/test_documents.py; tests/unit/test_office.py; tests/integration/test_pdf_engine.py; tests/integration/test_office_engine.py | security, unit, integration | Isolated workers (ADR-0021), opt-in PDF (ADR-0022) and DOCX/XLSX/PPTX (ADR-0023) with part locators; legacy binary Office refused by design; CI 47667560140 and benchmarks 47667560204 (documents VALID_PASS incl. Office) on fcf10d6 |
 | REQ-EVD-001 | VERIFIED | evidence/dedup.py; engine._deduplicate_evidence (clustered) | tests/unit/test_evidence.py; tests/regression/test_integrity_audit.py | unit, integration | Re-verified in CI on 882a92d after REG-004/REG-007/REG-013 |
 | REQ-EVD-002 | VERIFIED | engine._finalize | tests/integration/test_engine_fixture.py | integration | - |
 | REQ-EVD-003 | NOT_STARTED | - | - | - | Not installed (Phase 5) |
