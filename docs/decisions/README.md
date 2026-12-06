@@ -22,9 +22,14 @@ also listed in [DEVIATIONS.md](../specifications/DEVIATIONS.md).
 | [0014](ADR-0014-benchmark-validity.md) | Benchmark validity outcomes and verification gate | verification policy | accepted |
 | [0015](ADR-0015-compact-evidence-representation.md) | Compact evidence representation (`dre-compact/1`), opt-in | contract extension (opt-in, backward compatible) | accepted |
 | [0016](ADR-0016-source-hints-proposal.md) | Source hints (design analysis; no contract change) | proposed contract extension | proposed |
-| [0019](ADR-0019-document-extraction-plan.md) | Plan for isolated, bounded document extraction (PDF, Office); nothing implemented | REQ-EXT-006 | proposed |
+| [0019](ADR-0019-document-extraction-plan.md) | Plan for isolated, bounded document extraction (PDF, Office) | REQ-EXT-006 | plan; phases 1–3 implemented (ADR-0021–0023) |
 | [0018](ADR-0018-telemetry-metrics.md) | Operational metrics (low-cardinality, in-process) and optional OpenTelemetry bridge | REQ-TEL-001 | accepted |
 | [0017](ADR-0017-cpu-time-budget.md) | Per-request CPU-time budget (cooperative), extraction wait bound and thread cap | REQ-BUD-004 (CPU part) | accepted |
+| [0020](ADR-0020-source-discovery-and-hint-experiment.md) | Source-discovery experiment, experimental source hints, authoritative discovery | REQ-DISC-001, REQ-DISC-002 | accepted as experimental |
+| [0021](ADR-0021-process-isolated-extraction.md) | Process-isolated extraction with platform resource limits | architecture decision (opt-in) | accepted |
+| [0022](ADR-0022-pdf-extraction.md) | Opt-in PDF extraction in isolated workers, format routing, page attribution | REQ-EXT-006 | accepted |
+| [0023](ADR-0023-office-extraction.md) | Opt-in DOCX, XLSX and PPTX extraction with ZIP and XML containment | REQ-EXT-006 | accepted |
+| [0024](ADR-0024-ranking-calibration.md) | Ranking-weight calibration on a labelled candidate set; defaults retained; REG-026 | REQ-RANK-005 | accepted |
 
 Assessments (no decision taken): [Apache-2.0 dependency-license compatibility](LICENSE_ASSESSMENT_APACHE-2.0.md)
 (license choice is the owner's, REQ-GOV-007).

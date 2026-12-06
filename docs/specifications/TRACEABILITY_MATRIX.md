@@ -9,8 +9,8 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | Status | Count |
 |---|---|
 | VERIFIED | 119 |
-| IMPLEMENTED | 3 |
-| IN_PROGRESS | 8 |
+| IMPLEMENTED | 4 |
+| IN_PROGRESS | 7 |
 | NOT_STARTED | 8 |
 | BLOCKED | 1 |
 | DEFERRED_WITH_APPROVAL | 0 |
@@ -120,7 +120,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-RANK-002 | VERIFIED | ranking/ | tests/unit/test_ranking.py | unit | - |
 | REQ-RANK-003 | VERIFIED | config/ranking.yaml; scoring.effective_weights | tests/unit/test_ranking.py | unit | - |
 | REQ-RANK-004 | VERIFIED | engine._deduplicate_evidence; evidence/dedup.py (origin_order; conflicting) | tests/regression/test_regressions.py; tests/regression/test_integrity_audit.py (REG-004 | integration, unit | Audit found timestamp-only origin choice and merged contradictions (fixed); conflicts now kept and flagged. Verified scope is dedup origin and contradiction handling; the 2026-12-06 host pilot showed live evidence from secondary blogs ranked high by search. Subject-domain primary-source signal added (ADR-0013, REG-016: tests/regression/test_primary_source_reg016.py; CI run 47600433326); live A/B shows no measurable gain yet (2/6 vs 2/6, run 47600433361) |
-| REQ-RANK-005 | IN_PROGRESS | benchmarks/eval_adaptive_sizing.py (calibration fixture_v1 vs held-out pilot requests and REG-015); run_live_benchmark.py (primary_source_in_packet | tests/integration/test_adaptive_sizing.py | integration | Started 2026-12-06: sizing floors chosen on a calibration set and checked on held-out sets; RRF/lexical/authority/freshness/coverage weights not yet calibrated (needs a larger labelled set) |
+| REQ-RANK-005 | IMPLEMENTED | benchmarks/eval_ranking.py; benchmarks/datasets/ranking_v1 (84 labelled cases | tests/unit/test_ranking_calibration.py; tests/regression/test_subject_brand_reg026.py; tests/integration/test_adaptive_sizing.py | unit, integration, benchmarks | ADR-0024: linear weights calibrated on ranking_v1 (synthetic, one author); held-out rule met but engine-level benchmarks regressed, so defaults retained; REG-026 (brand domain as primary) fixed; RRF k and BM25 parameters not calibrated |
 | REQ-RANK-006 | NOT_STARTED | - | - | - | - |
 | REQ-EXT-001 | VERIFIED | engine._extract_evidence | tests/integration/test_engine_fixture.py | integration | - |
 | REQ-EXT-002 | VERIFIED | retrieval/http.py; evidence/extraction.py | tests/unit/test_evidence.py | unit | - |

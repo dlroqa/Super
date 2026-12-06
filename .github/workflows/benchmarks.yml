@@ -66,6 +66,8 @@ jobs:
         run: uv run python benchmarks/eval_isolation.py --reps 5 --out benchmarks/reports/ci/isolation
       - name: Opt-in PDF and Office extraction in isolated workers, generated and hostile documents (ADR-0022, ADR-0023)
         run: uv run python benchmarks/eval_documents.py --reps 3 --out benchmarks/reports/ci/documents
+      - name: Ranking-weight calibration on the labelled candidate set, calibration vs held-out (ADR-0024)
+        run: uv run python benchmarks/eval_ranking.py --out benchmarks/reports/ci/ranking
       - run: |
           cat benchmarks/reports/ci/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/ci/baseline/report.md >> "$GITHUB_STEP_SUMMARY"
@@ -76,6 +78,7 @@ jobs:
           cat benchmarks/reports/ci/discovery/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/ci/isolation/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/ci/documents/report.md >> "$GITHUB_STEP_SUMMARY"
+          cat benchmarks/reports/ci/ranking/report.md >> "$GITHUB_STEP_SUMMARY"
       # Validity gate (ADR-0014): runs even when a step above failed, so every report gets an
       # explicit outcome; fails unless each report is VALID_PASS or VALID_TARGET_MISS.
       - name: Benchmark validity gate
@@ -91,6 +94,7 @@ jobs:
           gate source_discovery benchmarks/reports/ci/discovery source-discovery
           gate isolation benchmarks/reports/ci/isolation isolation
           gate documents benchmarks/reports/ci/documents documents
+          gate ranking benchmarks/reports/ci/ranking ranking
           exit $rc
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

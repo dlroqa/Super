@@ -4,6 +4,30 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 
+- Ranking calibration (`feature/v04-ranking-calibration`, stacked on `feature/v04-coverage-absence`,
+  ADR-0024, V04 §14):
+  - Labelled candidate set `benchmarks/datasets/ranking_v1`:
+    - 84 generated cases, 6 per V04 §14 category;
+    - calibration and held-out partitions with disjoint names, URLs and templates (checked by
+      the builder and a unit test).
+  - `benchmarks/eval_ranking.py`:
+    - candidate-level nDCG@k, plus selection-level primary selected, answerable, conflict kept
+      and comparison covered;
+    - each miss classed as a retrieval or a ranking failure;
+    - a 286-vector grid on calibration, and a held-out rule fixed before the first held-out run.
+  - Validity kind `ranking` added, with a CI step in `benchmarks.yml`.
+  - Run 1 (pre-registered): the held-out rule was met (+0.093 nDCG). The engine-level check
+    failed (discovery_v1 fact recall and inclusion fell; fixture_v1 mixed), so the weights were
+    **not adopted**.
+  - **Defect REG-026, found on calibration:** "Brand Product" subjects did not make the brand
+    domain primary. It caused all 5 calibration ranking failures. Fixed in
+    `src/dre/ranking/relevance.py`, with `tests/regression/test_subject_brand_reg026.py`.
+    - Effect with the default weights: primary selected 0.861 -> 1.0 (calibration) and 0.972
+      (held-out).
+    - fixture_v1 and discovery_v1 quality metrics are unchanged.
+  - Run 2 (after the fix, a diagnostic only): the new best vector still regressed held-out
+    discovery inclusion. Defaults retained.
+  - REQ-RANK-005 moves to IMPLEMENTED. Local runs only; CI pending.
 - Coverage fix REG-025 (`feature/v04-coverage-absence`, stacked on `feature/v04-office-extraction`):
   - **Defect:** a passage saying the value "has not been published" (or TBD, or "no official date
     has been announced"), or one only repeating the question, resolved the fact. Both
