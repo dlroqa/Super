@@ -17,6 +17,49 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     (concurrency). They did not fail.
   - `8ffe542` passed (ci 47650698392, documentation 47650698281).
   - Merged v0.2 `main` at `e977c54` is the comparison baseline for v0.3.
+- Compact evidence (`feature/v03-compact-evidence`, stacked on benchmark integrity, ADR-0015,
+  REQ-EVD-008/009/010):
+  - `dre-compact/1` projection, verification and canonical fallback.
+  - Selection per transport. The tool input contract is unchanged; the default is `full`.
+  - MCP compact mode puts the compact form in `structuredContent`, because Claude Code reads
+    structured content instead of text.
+  - Opt-in bounded per-scope canonical archive.
+  - Format evaluation on the fixtures (o200k tokens, median reduction):
+    - compact JSON: 43.8%;
+    - citation text: about 5 points more, rejected (it cannot be `structuredContent`);
+    - positional and code formats: rejected as opaque.
+  - Deterministic comparison (local diagnostic; CI pending), on identical canonical evidence:
+    - B2 -> B3: 43.8% median reduction; 0 projection errors and 0 fallbacks across 20 packets;
+      citations, numbers, status and unresolved facts preserved 20/20;
+    - encoding: 101 µs p50, 0.3% of backend time.
+  - Simulated host transcript, cumulative input o200k p50: A-par-full 2 373, B-dre 2 308,
+    B-dre-compact 1 848.
+  - Validity definition v2 adds the representation gates. v1 classifications of old runs are
+    kept in ADR-0014.
+  - CI on `9af91ad` (PR #7), all passed:
+    - ci 47652922118 and documentation 47652922196;
+    - live-integration 47652925184;
+    - benchmarks 47652925411: all 10 reports VALID_PASS under validity v2.
+  - Fixture CI: B2 -> B3 median reduction 43.82% (o200k). Live CI: 33.36% (o200k), 26.56% by
+    the bytes/3 estimate (misses 30%). 0 projection errors and 0 fallbacks; preservation 20/20
+    (fixture) and 16/16 (live).
+  - Simulated cumulative input, o200k p50:
+    - fixture: A-par-full 2 373, B-dre 2 304, B-dre-compact 1 843;
+    - live: A-par-full 12 382, B-dre 3 184, B-dre-compact 2 587.
+  - REQ-EVD-008/009/010 promoted to VERIFIED.
+  - Bounded real-model pilot (V03 §14), 18 sessions = 6 objectives × {A, B, Bc}. Details in
+    [HOST_PILOT_V03.md](../benchmarks/HOST_PILOT_V03.md).
+    - Bc vs B: equal correctness (6/6) and primary citations (5/6); cache creation −20.2%; total
+      input −5.7%; estimated cost −16.3%.
+    - Bc vs A: total input −12.2%; cache creation and estimated cost at parity; A cited primary
+      sources 6/6.
+    - One second-call session per DRE condition; the model always chose `quick`.
+    - `apiKeySource: none` in all 18 sessions.
+  - REG-020: the pilot records cited in README and HOST_PILOT_V03 had not been committed, because
+    `.gitignore` excluded `benchmarks/reports/*`. The PR #8 documentation run 47654149116 failed
+    its offline link check on this. Fix: the records (sanitized, identifiers redacted) are now
+    committed, with a `.gitignore` exception and a regression test that every cited record
+    directory is tracked.
 - Benchmark integrity (`feature/v03-benchmark-integrity`, ADR-0014, REQ-BENCH-001, REG-019):
   - Outcomes: VALID_PASS / VALID_TARGET_MISS / INVALID_ENVIRONMENT / INCOMPLETE / EXECUTION_FAILURE.
   - SearXNG provider probe.

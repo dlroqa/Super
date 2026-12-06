@@ -17,6 +17,15 @@ nothing is sent to CI). Every metric in the report is labelled:
 * UNAVAILABLE - not exposed by the CLI (e.g. reasoning tokens when not reported)
 
 Raw stream records are kept per run, with the local user, paths and session ids removed.
+
+Conditions: ``A`` conventional ``web_search``/``web_fetch``; ``B`` DRE, canonical packet;
+``Bc`` DRE, ``dre-compact/1`` (ADR-0015; same pipeline, ``DRE_REPRESENTATION=compact``).
+For B and Bc the DRE backend time comes from the server's per-session audit log
+(``DRE_AUDIT_LOG``), which also records the representation served.
+
+Authorization guard (V03 §14): a session whose init event reports an ``apiKeySource`` other than
+``none`` (i.e. API-key billing rather than the existing subscription login) stops the run.
+Existing raw records are never overwritten.
 """
 
 from __future__ import annotations
@@ -60,7 +69,7 @@ _PROGRESS = ("id", "condition", "answer_correct", "tool_invocations", "inference
              "total_input_tokens", "output_tokens", "duration_ms", "is_error")  # fmt: skip
 
 
-def mcp_config(condition: str, backend: str) -> dict[str, Any]:
+def mcp_config(condition: str, backend: str, audit_log: str | None = None) -> dict[str, Any]:
     py = sys.executable
     env = {"PYTHONPATH": str(REPO / "src"), "DRE_CACHE_ENABLED": "0"}
     if backend == "searxng":
@@ -68,10 +77,13 @@ def mcp_config(condition: str, backend: str) -> dict[str, Any]:
     if os.environ.get("PILOT_TOOL_LOG"):
         env["PILOT_TOOL_LOG"] = os.environ["PILOT_TOOL_LOG"]
     corpus = ["--fixture-dir", str(REPO / "tests/fixtures/corpus")] if backend == "fixture" else []
-    if condition == "B":
+    if condition in ("B", "Bc"):
         args = ["-m", "dre.transports.mcp_server", "--transport", "stdio", "--backend", backend,
                 "--no-cache", *corpus]  # fmt: skip
         env["DRE_MCP_TEXT_CONTENT"] = os.environ.get("PILOT_DRE_TEXT_CONTENT", "json")
+        env["DRE_REPRESENTATION"] = "compact" if condition == "Bc" else "full"
+        if audit_log:
+            env["DRE_AUDIT_LOG"] = audit_log
     else:
         server = str(REPO / "benchmarks/host_pilot/conventional_tools_server.py")
         args = [server, "--backend", backend, *corpus]
@@ -79,7 +91,7 @@ def mcp_config(condition: str, backend: str) -> dict[str, Any]:
 
 
 def allowed(condition: str) -> str:
-    if condition == "B":
+    if condition in ("B", "Bc"):
         return "mcp__research__dre_web_research"
     return "mcp__research__web_search,mcp__research__web_fetch"
 
@@ -94,7 +106,8 @@ def run_one(claude: str, model: str, item: dict[str, Any], condition: str, raw_d
             max_turns: int, timeout_s: int) -> dict[str, Any]:  # fmt: skip
     cwd = tempfile.mkdtemp(prefix="dre-pilot-")
     cfg = Path(cwd) / "mcp.json"
-    cfg.write_text(json.dumps(mcp_config(condition, item["backend"])))
+    audit_log = str(Path(cwd) / "audit.jsonl")
+    cfg.write_text(json.dumps(mcp_config(condition, item["backend"], audit_log)))
     env = {k: v for k, v in os.environ.items() if not STRIP_ENV.match(k)}
     cmd = [claude, "-p", PROMPT.format(objective=item["objective"]), "--model", model,
            "--output-format", "stream-json", "--verbose", "--no-session-persistence",
@@ -110,10 +123,25 @@ def run_one(claude: str, model: str, item: dict[str, Any], condition: str, raw_d
         err, rc = "timeout", -1
     wall_ms = (time.perf_counter() - t0) * 1000
     raw = raw_dir / f"{item['id']}-{condition}.jsonl"
+    if raw.exists():
+        raise SystemExit(f"refusing to overwrite existing raw record {raw}")
     raw.write_text(sanitize(out, cwd))
+    audit = []
+    if Path(audit_log).is_file():
+        for line in Path(audit_log).read_text(encoding="utf-8").splitlines():
+            try:
+                rec = json.loads(line)
+            except ValueError:
+                continue
+            if rec.get("event") == "research":
+                audit.append({k: rec.get(k) for k in ("status", "duration_ms", "representation")})
     shutil.rmtree(cwd, ignore_errors=True)
     row = parse(out, item, condition)
     row.update(wall_ms=round(wall_ms, 1), exit_code=rc, stderr_tail=sanitize(err[-400:], cwd))
+    if condition in ("B", "Bc"):
+        # MEASURED (DRE audit log): backend duration of each research call and the form served
+        row["dre_calls_audited"] = audit
+        row["dre_backend_ms_audit"] = sum(int(a["duration_ms"] or 0) for a in audit) if audit else None
     return row
 
 
@@ -161,7 +189,7 @@ def parse(stream: str, item: dict[str, Any], condition: str) -> dict[str, Any]:
         correct = bool(_INSUFFICIENT.search(low))
     nums = [n for n in NUM.findall(URL.sub(" ", answer)) if len(n) > 1 or n not in "0123456789"]
     dre_ms = None
-    if condition == "B":
+    if condition in ("B", "Bc"):
         for t in tool_results:
             m = re.search(r'"elapsed_ms":\s*(\d+)', t)
             if m:
@@ -206,7 +234,15 @@ def parse(stream: str, item: dict[str, Any], condition: str) -> dict[str, Any]:
             all(_base(u) in seen or _base(u) in fetched for u in cited) if cited else None
         ),
         "answer_numbers_grounded": all(n in seen for n in nums) if nums else None,
-        "dre_backend_ms": dre_ms,
+        "dre_backend_ms": dre_ms,  # from the canonical packet's metrics; absent in compact form
+        # COMPUTED: which representation reached the model (V03 §10: verify, do not assume)
+        "tool_result_forms": [
+            ("compact" if '"format":"dre-compact/1"' in t else "")
+            + ("full" if '"schema_version"' in t else "")
+            or "other"
+            for t in tool_results
+        ],
+        "api_key_source": init.get("apiKeySource"),
         "answer": answer[:1500],
     }
 
@@ -245,6 +281,8 @@ def main() -> None:
             row["order"] = conds.index(c)
             rows.append(row)
             print(json.dumps({k: row[k] for k in _PROGRESS}), flush=True)
+            if row.get("api_key_source") != "none":  # unverifiable or API-key billing: stop
+                raise SystemExit(f"apiKeySource={row.get('api_key_source')!r}: not verified as the login")
     rep = {
         "kind": "MODEL-DRIVEN PILOT (real Claude Code sessions); small sample, not statistically conclusive",
         "date": datetime.now(UTC).isoformat(timespec="seconds"),

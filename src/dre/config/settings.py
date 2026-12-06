@@ -15,7 +15,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
@@ -50,6 +50,25 @@ class AdaptiveSizingConfig(_Strict):
     coverage_floor: float = Field(0.1, ge=0, le=1)
 
 
+class CanonicalArchiveConfig(_Strict):
+    """Bounded on-disk retention of canonical packets served in compact form (ADR-0015).
+
+    Disabled when ``dir`` is null (default). One sub-directory per access scope; pruned by count
+    and age on every write; files are written owner-only. Never served over a network transport.
+    """
+
+    dir: str | None = None
+    max_packets_per_scope: int = Field(200, ge=1, le=100_000)
+    max_age_s: float = Field(86_400, gt=0, le=30 * 86_400)
+
+
+class RepresentationConfig(_Strict):
+    """Model-facing representation (ADR-0015). ``full`` is the canonical packet (default)."""
+
+    default: Literal["full", "compact"] = "full"
+    canonical_archive: CanonicalArchiveConfig = Field(default_factory=CanonicalArchiveConfig)
+
+
 class DefaultsConfig(_Strict):
     pipeline_version: str
     schema_version: str
@@ -63,6 +82,7 @@ class DefaultsConfig(_Strict):
     adaptive_sizing: AdaptiveSizingConfig = Field(default_factory=AdaptiveSizingConfig)
     scheduling: SchedulingConfig = Field(default_factory=SchedulingConfig)
     telemetry: TelemetryConfig = Field(default_factory=TelemetryConfig)
+    representation: RepresentationConfig = Field(default_factory=RepresentationConfig)
 
 
 class ProfileBudget(_Strict):
@@ -230,6 +250,12 @@ def load_settings(config_dir: str | Path | None = None, **overrides: Any) -> Set
         raw["cache"]["sqlite_path"] = c
     if (e := os.environ.get("DRE_CACHE_ENABLED")) is not None:
         raw["cache"]["enabled"] = e.strip().lower() in {"1", "true", "yes", "on"}
+    rep = raw["defaults"].setdefault("representation", {}) or {}
+    raw["defaults"]["representation"] = rep
+    if r := os.environ.get("DRE_REPRESENTATION"):
+        rep["default"] = r.strip().lower()
+    if a := os.environ.get("DRE_CANONICAL_ARCHIVE_DIR"):
+        rep.setdefault("canonical_archive", {})["dir"] = a
     for dotted, value in overrides.items():
         section, _, key = dotted.partition("__")
         if not key:

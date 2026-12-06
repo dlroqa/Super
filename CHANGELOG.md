@@ -4,8 +4,31 @@ All notable changes. Versions follow semantic versioning once released.
 
 ## [Unreleased] - v0.3 development
 
+### Added
+
+- Compact evidence representation `dre-compact/1` (ADR-0015, opt-in; the canonical packet stays
+  the default).
+  - A deterministic, verified projection of the canonical packet, with canonical fallback.
+  - Selected with `dre-mcp --representation`, `DRE_REPRESENTATION`, the REST
+    `?representation=compact` query parameter, or `dre research --representation`; in the SDK
+    with `dre.contracts.compact.render`.
+  - Optional bounded per-client canonical archive (`DRE_CANONICAL_ARCHIVE_DIR`).
+  - `benchmarks/eval_representation.py` compares full and compact on identical canonical
+    evidence (B1/B1c/B2/B3).
+  - The simulated host comparison gains a `B-dre-compact` variant.
+  - The benchmark validity definition is now v2, adding representation reports.
+- Bounded real-model pilot v0.3 ([HOST_PILOT_V03.md](docs/benchmarks/HOST_PILOT_V03.md)):
+  - 18 Claude Code sessions, A vs B-full vs B-compact.
+  - The harness gains the `Bc` condition, a stop when `apiKeySource` is not `none`, a guard
+    against overwriting raw records, per-session DRE audit timing, and detection of which
+    representation reached the model.
+  - The token-aggregation audit reproduces the v0.2 reference table exactly.
+
 ### Fixed
 
+- REG-020: the v0.3 host-pilot records cited in the docs were git-ignored and missing from the
+  repository. They are now committed, and a regression test checks that cited record directories
+  are tracked.
 - Benchmark integrity (REG-019, ADR-0014): the benchmarks workflow could pass while SearXNG
   returned no results (run 47600079635).
   - Each report now gets a validity outcome (VALID_PASS, VALID_TARGET_MISS, INVALID_ENVIRONMENT,

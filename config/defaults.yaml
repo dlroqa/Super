@@ -26,6 +26,14 @@ scheduling:
   retries: 1
   backoff_base_s: 0.2
   backoff_max_s: 1.5
+# Model-facing representation (ADR-0015): full = canonical packet (default); compact =
+# dre-compact/1 projection of the same packet. Env: DRE_REPRESENTATION, DRE_CANONICAL_ARCHIVE_DIR.
+representation:
+  default: full
+  canonical_archive:          # canonical copies of packets served compact; disabled while dir is null
+    dir: null
+    max_packets_per_scope: 200
+    max_age_s: 86400
 telemetry:
   redact_queries: true
   log_level: INFO

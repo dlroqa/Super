@@ -8,7 +8,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | Status | Count |
 |---|---|
-| VERIFIED | 111 |
+| VERIFIED | 114 |
 | IMPLEMENTED | 3 |
 | IN_PROGRESS | 9 |
 | NOT_STARTED | 9 |
@@ -19,19 +19,19 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | CI job | Passing run |
 |---|---|
-| benchmarks | [47651806208](https://github.com/dlroqa/Super/actions/runs/47651806208) (0fa7359) VALID_PASS (all 8 reports passed the ADR-0014 gate; probe 20 results) |
-| build | [47651804804](https://github.com/dlroqa/Super/actions/runs/47651804804) (0fa7359) |
-| consistency | [47651804697](https://github.com/dlroqa/Super/actions/runs/47651804697) (0fa7359) |
-| container | [47651804804](https://github.com/dlroqa/Super/actions/runs/47651804804) (0fa7359) |
-| host-interop | [47651804804](https://github.com/dlroqa/Super/actions/runs/47651804804) (0fa7359) |
-| integration | [47651804804](https://github.com/dlroqa/Super/actions/runs/47651804804) (0fa7359) |
-| lint | [47651804804](https://github.com/dlroqa/Super/actions/runs/47651804804) (0fa7359) |
-| live-integration | [47600433340](https://github.com/dlroqa/Super/actions/runs/47600433340) (a7a0e0b) |
-| markdown | [47651804697](https://github.com/dlroqa/Super/actions/runs/47651804697) (0fa7359) |
-| mcp-compliance | [47651804804](https://github.com/dlroqa/Super/actions/runs/47651804804) (0fa7359) |
-| mermaid | [47651804697](https://github.com/dlroqa/Super/actions/runs/47651804697) (0fa7359) |
-| security | [47651804804](https://github.com/dlroqa/Super/actions/runs/47651804804) (0fa7359) |
-| unit | [47651804804](https://github.com/dlroqa/Super/actions/runs/47651804804) (0fa7359) |
+| benchmarks | [47652925411](https://github.com/dlroqa/Super/actions/runs/47652925411) (9af91ad) VALID_PASS (all 10 reports incl. representation fixture/live passed the ADR-0014 v2 gate) |
+| build | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
+| consistency | [47652922196](https://github.com/dlroqa/Super/actions/runs/47652922196) (9af91ad) |
+| container | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
+| host-interop | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
+| integration | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
+| lint | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
+| live-integration | [47652925184](https://github.com/dlroqa/Super/actions/runs/47652925184) (9af91ad) |
+| markdown | [47652922196](https://github.com/dlroqa/Super/actions/runs/47652922196) (9af91ad) |
+| mcp-compliance | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
+| mermaid | [47652922196](https://github.com/dlroqa/Super/actions/runs/47652922196) (9af91ad) |
+| security | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
+| unit | [47652922118](https://github.com/dlroqa/Super/actions/runs/47652922118) (9af91ad) |
 
 ## Matrix
 
@@ -60,7 +60,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | DOC-001 | VERIFIED | README.md | scripts/check_docs.py | consistency | - |
 | DOC-002 | VERIFIED | .github/pull_request_template.md; CLAUDE.md | - | consistency | - |
 | DOC-003 | VERIFIED | README.md capability table | scripts/check_docs.py | consistency | - |
-| DOC-004 | VERIFIED | README.md Benchmarks; docs/benchmarks | scripts/check_docs.py | consistency | - |
+| DOC-004 | VERIFIED | README.md Benchmarks; docs/benchmarks; .gitignore record exceptions | scripts/check_docs.py; tests/regression/test_cited_records_reg020.py | consistency, unit | REG-020 (2026-12-06): v0.3 pilot records were cited but git-ignored, caught by the offline link check in documentation run 47654149116; records committed and cited record directories must be tracked |
 | DOC-005 | VERIFIED | scripts/run_readme_examples.py; ci build job | - | consistency, build | - |
 | DOC-006 | VERIFIED | .github/workflows/documentation.yml | - | markdown, consistency, mermaid | - |
 | DOC-007 | VERIFIED | generated schema block in README.md | scripts/check_docs.py | consistency | - |
@@ -165,6 +165,9 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-TST-006 | IN_PROGRESS | benchmarks/run_benchmarks.py (CPU | tests/integration/test_baseline_simulation.py | benchmarks, integration | CPU/memory measured for Baseline B; Baseline A as a labelled simulation (computed tokens, no model inference); real-model Baseline A run as a local 9-objective pilot with Claude Code (docs/benchmarks/HOST_PILOT.md, benchmarks/host_pilot; not CI, cannot run in CI without paid inference); Baseline C and 850-case suite NOT STARTED |
 | REQ-TST-007 | IN_PROGRESS | tests/load | tests/load | integration | Small concurrency test only |
 | REQ-BENCH-001 | VERIFIED | benchmarks/validity.py; benchmarks/validity_spec.json; benchmarks.yml gate steps; scripts/gen_traceability.py (usable_runs) | tests/regression/test_benchmark_validity_reg019.py | integration, benchmarks | ADR-0014; REG-019 replays void run 47600079635 (INVALID_ENVIRONMENT); VERIFIED needs a benchmarks run that passes the new gate |
+| REQ-EVD-008 | VERIFIED | src/dre/contracts/compact.py | tests/integration/test_compact_representation.py | integration, benchmarks | ADR-0015; dre-compact/1; benchmarks/eval_representation.py measures full vs compact on identical canonical evidence |
+| REQ-EVD-009 | VERIFIED | src/dre/transports/delivery.py; transports/mcp_server.py; transports/rest.py; cli/main.py; config/defaults.yaml | tests/integration/test_compact_representation.py | integration, mcp-compliance | ADR-0015; tool input contract unchanged; compact served only if no larger than the budgeted canonical packet |
+| REQ-EVD-010 | VERIFIED | src/dre/evidence/archive.py; transports/delivery.py | tests/integration/test_compact_representation.py::test_archive_scoped_bounded_and_private | integration | ADR-0015; opt-in local archive (count and age bounds, per-scope hashed directories, 0600 files); never served over a network transport |
 | REQ-PKG-001 | VERIFIED | pyproject.toml | ci build job | build | - |
 | REQ-PKG-002 | VERIFIED | Dockerfile; compose.yaml | ci container job; tests/live/test_live_compose.py | container, live-integration | Corrected 2026-12-05: was VERIFIED although compose.yaml had never run in CI; image verified by container job, compose by live-integration compose-live job (passed on 882a92d) |
 | REQ-PKG-003 | VERIFIED | README.md; docs/integration | scripts/run_readme_examples.py | consistency | - |

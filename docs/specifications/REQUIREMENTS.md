@@ -136,6 +136,9 @@ README_GOVERNANCE. Optional capabilities are marked. Status and evidence live in
 | REQ-TST-006 | MASTER/Benchmarks | Baselines A and C; host inference rounds/tokens; CPU/memory; 850-case suite | no |
 | REQ-TST-007 | MASTER/Testing | Load tests | no |
 | REQ-BENCH-001 | V03/§5 | Benchmark validity outcomes (VALID_PASS, VALID_TARGET_MISS, INVALID_ENVIRONMENT, INCOMPLETE, EXECUTION_FAILURE); provider probe; minimum samples; invalid runs fail the gate and cannot verify requirements | no |
+| REQ-EVD-008 | V03/§7-9;§12 | Opt-in compact evidence representation derived deterministically from validated canonical evidence; verbatim passages, citations, dates, numbers, flags, unresolved facts and material limitations preserved; verified projection with canonical fallback | no |
+| REQ-EVD-009 | V03/§10-11 | Representation selection per transport (MCP, REST, CLI, SDK) with canonical default; exactly one representation per result; allowance holds for the served representation; no extra retrieval in compact mode | no |
+| REQ-EVD-010 | V03/§9 | Canonical evidence retained and accessible with bounded storage, tenant isolation, access control and retention policy; no cross-client retrieval; no extra model tool call | no |
 | REQ-PKG-001 | DAY_ONE/MVP | Wheel/sdist build and install smoke | no |
 | REQ-PKG-002 | DAY_ONE/MVP | Docker packaging (non-root | no |
 | REQ-PKG-003 | DAY_ONE/MVP | Installation and integration docs | no |

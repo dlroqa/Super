@@ -55,6 +55,7 @@ from run_live_benchmark import WORKLOAD  # noqa: E402
 from dre import __version__  # noqa: E402
 from dre.compression.extractive import estimate_tokens  # noqa: E402
 from dre.config.settings import load_settings  # noqa: E402
+from dre.contracts.compact import render  # noqa: E402
 from dre.contracts.models import tool_input_schema  # noqa: E402
 from dre.evidence.extraction import extract_document  # noqa: E402
 from dre.orchestration.factory import create_engine  # noqa: E402
@@ -203,7 +204,7 @@ async def baseline_a(engine: Any, objective: str, *, parallel: bool, cap: int | 
     }
 
 
-async def baseline_b(engine: Any, objective: str) -> dict[str, Any]:
+async def baseline_b(engine: Any, objective: str, representation: str = "full") -> dict[str, Any]:
     tool = {"name": TOOL_NAME, "description": TOOL_DESCRIPTION, "input_schema": tool_input_schema()}
     tr = Transcript([tool], objective)
     tr.infer()  # round 1: the model calls the research tool
@@ -211,7 +212,7 @@ async def baseline_b(engine: Any, objective: str) -> dict[str, Any]:
     t0 = time.perf_counter()
     packet = await engine.research({"objective": objective, "mode": "standard"}, diagnostics=diag)
     backend_ms = (time.perf_counter() - t0) * 1000
-    raw = packet.to_compact_json()
+    raw = render(packet, representation).text  # the one form the host would see (ADR-0015)
     tr.call(TOOL_NAME, {"objective": objective, "mode": "standard"}, raw)
     tr.infer()  # round 2: the answer
     return {
@@ -245,6 +246,7 @@ async def run(backend: str, sizing: bool = True) -> dict[str, Any]:
         "A-seq-5k": lambda e, o: baseline_a(e, o, parallel=False, cap=FETCH_CAP_CHARS),
         "A-par-full": lambda e, o: baseline_a(e, o, parallel=True, cap=None),
         "B-dre": baseline_b,
+        "B-dre-compact": lambda e, o: baseline_b(e, o, representation="compact"),
     }
     rows: list[dict[str, Any]] = []
     kw: dict[str, Any] = {"fixture_dir": CORPUS} if backend == "fixture" else {}
@@ -294,7 +296,7 @@ async def run(backend: str, sizing: bool = True) -> dict[str, Any]:
             "peak_heap_mb_p50": med("peak_heap_mb"),
         }
     b_total = summary["B-dre"]["cumulative_input_tokens_est_total"]
-    for name in ("A-seq-5k", "A-par-full"):
+    for name in ("A-seq-5k", "A-par-full", "B-dre-compact"):
         a_total = summary[name]["cumulative_input_tokens_est_total"]
         summary[name]["computed_input_token_ratio_vs_B"] = round(a_total / b_total, 2) if b_total else None
     return {

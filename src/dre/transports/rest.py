@@ -27,6 +27,7 @@ from dre.transports.access import (
     objective_fingerprint,
     token_digest,
 )
+from dre.transports.delivery import archive_from_settings, deliver, resolve_representation
 from dre.transports.http_security import HostCheckMiddleware, default_allowed_hosts
 
 DEFAULT_MAX_CONCURRENT = 8
@@ -47,6 +48,7 @@ def build_rest_app(
     if registry is None:
         registry = ClientRegistry([Client("shared", token_digest(token), Limits())] if token else [])
     access = access or AccessController()
+    archive = archive_from_settings(engine.settings)
 
     async def research(request: Request) -> Response:
         ctype = request.headers.get("content-type", "").split(";", 1)[0].strip().casefold()
@@ -63,6 +65,12 @@ def build_rest_app(
             return JSONResponse({"error": "invalid JSON"}, status_code=400)
         if not isinstance(payload, dict):
             return JSONResponse({"error": "body must be a JSON object"}, status_code=400)
+        # ADR-0015: ?representation=full|compact (server default from config); not a body field,
+        # so the shared research contract is unchanged
+        try:
+            rep = resolve_representation(request.query_params.get("representation"), engine.settings)
+        except ValueError as exc:
+            return JSONResponse({"error": str(exc)}, status_code=400)
         try:
             req = ResearchRequest.model_validate(payload)
         except ValidationError as exc:
@@ -97,8 +105,14 @@ def build_rest_app(
             status=packet.status.value,
             duration_ms=round((time.monotonic() - t0) * 1000),
             objective_hmac=objective_fingerprint(req.objective),
+            representation=rep,
         )
-        return Response(packet.to_compact_json(), media_type="application/json")
+        rendered = deliver(packet, rep, scope=scope if client is LOCAL else client.scope, archive=archive)
+        return Response(
+            rendered.text,
+            media_type="application/json",
+            headers={"x-dre-representation": rendered.representation},
+        )
 
     async def health(_: Request) -> Response:
         return JSONResponse({"status": "ok", "version": __version__, "backend": engine.provider.name})

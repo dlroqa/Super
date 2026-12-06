@@ -40,6 +40,7 @@ job passes and the run is recorded in the
 | `compose.yaml` stack (dre + SearXNG, bearer token) | VERIFIED | [live run](https://github.com/dlroqa/Super/actions/runs/47550525641): `compose-live` (unauthenticated requests rejected; MCP research through the stack) |
 | Fixture and live backend benchmarks | VERIFIED | [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47566012958): reports as artifacts; see Benchmarks |
 | Benchmark validity gate (VALID_PASS / VALID_TARGET_MISS / INVALID_ENVIRONMENT / INCOMPLETE / EXECUTION_FAILURE) | VERIFIED | [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47651806208) on `0fa7359`: probe 20 results, all 8 reports VALID_PASS; REG-019 in [ci run](https://github.com/dlroqa/Super/actions/runs/47651804804); void run 47600079635 classifies as INVALID_ENVIRONMENT (ADR-0014) |
+| Compact evidence representation `dre-compact/1` (opt-in; MCP, REST, CLI, SDK) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47652922118) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47652925411) on `9af91ad` (ADR-0015). Model effect: small local pilot only, EXPERIMENTAL for model use ([HOST_PILOT_V03.md](docs/benchmarks/HOST_PILOT_V03.md)) |
 | Browser fallback (Crawl4AI), semantic ranking/dedup, LLMLingua-2 | PLANNED | Phase 5, optional |
 | MCP interoperability with an independent client (MCP Inspector CLI, stdio + HTTP) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47566869497): `host-interop` |
 | v0.2 (merged, `e977c54`): adaptive evidence sizing, primary-source signal, access-control review fixes, REG-015–REG-018 | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47600513509) on `8469cf6`; live and benchmarks in [run](https://github.com/dlroqa/Super/actions/runs/47600433340) and [run](https://github.com/dlroqa/Super/actions/runs/47600433361) on `a7a0e0b` |
@@ -155,6 +156,34 @@ The result is a versioned evidence packet: `schema_version`, `request_id`, `stat
 `snippet_only`), `sources[]` (`id`, `url`, `title`, `published_at`, `retrieved_at`, `content_hash`),
 `coverage` (`resolved_facts`, `unresolved_facts`), `limitations[]` and `metrics` (`queries_executed`,
 `pages_fetched`, `cache_hits`, `evidence_tokens`, `elapsed_ms`). Full JSON schemas: `dre schema`.
+
+### Evidence representations: canonical (default) and compact (opt-in)
+
+Status: VERIFIED in CI (ADR-0015). It stays opt-in and EXPERIMENTAL for model use: a 6-objective
+local pilot is not conclusive. The canonical packet above is the default on every transport and is unchanged. An operator
+can select `dre-compact/1`, a deterministic projection of the same canonical packet. It copies
+passages, URLs, titles, dates, flags, unresolved facts and material limitations verbatim, keeps the
+same `e*`/`s*` ids, and leaves out structure: content hashes, scores, metrics, repeated timestamps
+and three operational notes.
+
+| Transport | Select compact |
+|---|---|
+| MCP (stdio, Streamable HTTP) | `dre-mcp --representation compact` or `DRE_REPRESENTATION=compact` |
+| REST | `POST /api/v1/research?representation=compact` (response header `x-dre-representation`) |
+| CLI | `dre research ... --representation compact` |
+| Python SDK | `dre.contracts.compact.render(packet, "compact")` (the engine returns the canonical packet) |
+
+Each result carries one representation only. A projection that fails verification against its
+canonical packet is replaced by the canonical packet. Compact mode does not fetch or keep more
+evidence: the engine budgets the canonical packet, and the compact form is never larger than it. For
+audit, an operator can keep canonical copies of compact results in a bounded per-client local
+archive (`DRE_CANONICAL_ARCHIVE_DIR`; off by default; never served over a network).
+
+<!-- ci-example -->
+```bash
+uv run dre research "When was Quillon 4.2 released?" --backend fixture \
+  --fixture-dir tests/fixtures/corpus --no-cache --representation compact
+```
 
 ## System requirements
 
@@ -457,6 +486,26 @@ results and metric classes: [HOST_PILOT.md](docs/benchmarks/HOST_PILOT.md).
 DRE reduced tool calls and rounds, but its evidence packet is larger than what the model chose to read
 for simple questions, so the cost estimate was higher. On live questions it cited secondary sources.
 Adaptive evidence sizing and a primary-source preference are the v0.2 responses.
+
+#### v0.3 pilot: conventional vs DRE full vs DRE compact
+
+Local, owner-authorized. Claude Code 2.1.337 with `claude-sonnet-5-5` on the subscription login
+(`apiKeySource: none`). 6 objectives (3 captured, 3 live) × 3 conditions = 18 sessions, one per
+condition. **Not statistically conclusive.** Details and raw records:
+[HOST_PILOT_V03.md](docs/benchmarks/HOST_PILOT_V03.md).
+
+| Sum over 6 objectives | A conventional | B DRE full | Bc DRE compact |
+|---|---:|---:|---:|
+| Correct / primary cited | 6/6 / 6/6 | 6/6 / 5/6 | 6/6 / 5/6 |
+| Median calls / rounds | 2 / 3 | 1 / 2 | 1 / 2 |
+| Cache-creation input (MEASURED) | 24,369 | 30,083 | 24,002 |
+| Total input incl. cache reads (COMPUTED) | 76,909 | 71,644 | 67,558 |
+| Cost estimate (ESTIMATED, not billing) | $0.135 | $0.158 | $0.133 |
+
+Compact versus full gave the same answers, citations, calls and rounds, with 20% less cache-creation input ([records](benchmarks/reports/host_pilot_v03), [report](docs/benchmarks/HOST_PILOT_V03.md)). Compact versus conventional was at parity on cache creation and estimated
+cost, so **no saving over conventional research is shown**. Two sessions with a second DRE
+call, caused by secondary-source evidence, outweighed the encoding gain. Primary-source discovery
+remains the main gap (REQ-RANK-005).
 
 ## GitHub Actions
 

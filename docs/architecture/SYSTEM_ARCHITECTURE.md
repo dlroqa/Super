@@ -116,7 +116,7 @@ sequenceDiagram
   else valid
     A->>E: research(request, scope)
     E-->>A: EvidencePacket
-    A-->>H: structuredContent = packet, text = JSON or one-line summary
+    A-->>H: structuredContent = selected representation (full or compact), text = same JSON or one-line summary
   end
   Note over H,A: unknown tool name gives JSON-RPC error INVALID_PARAMS
 ```
@@ -178,6 +178,10 @@ flowchart TD
   DIV --> PACK["token packing; extractive compression (verbatim sentences, '[...]')"]
   PACK --> INT["integrity: every segment verbatim in source, no new numerals"]
   INT --> PKT["EvidencePacket: evidence, sources, coverage, limitations, metrics"]
+  PKT --> REP{"representation (ADR-0015)"}
+  REP -->|"full (default)"| FULL["canonical packet"]
+  REP -->|"compact (opt-in)"| CMP["dre-compact/1 projection<br/>verified against canonical; else canonical sent"]
+  CMP -.->|"if configured"| ARC["bounded per-scope canonical archive (never served)"]
 ```
 
 ## Network security
