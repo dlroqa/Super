@@ -92,7 +92,9 @@ async def test_cpu_burn_is_stopped() -> None:
         if CAPS.hard_cpu:
             # hard limit: SIGXCPU after allowance + up to 1 s rounding; the wall bound is far away
             assert await _kind(pool, "_burn", {"seconds": 60}, cpu_s=1, wall_s=30) == "cpu_limit"
-            assert time.perf_counter() - t0 < 10
+            # stopped by the CPU limit well before the 30 s wall bound; the wall time also covers
+            # worker start-up, which took 14.8 s on a shared macOS runner (PR #18, run 47668630976)
+            assert time.perf_counter() - t0 < 25
         else:
             # documented fallback: wall-clock kill only
             assert await _kind(pool, "_burn", {"seconds": 60}, cpu_s=1, wall_s=2) == "wall_timeout"

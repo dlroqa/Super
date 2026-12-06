@@ -18,6 +18,11 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
       fact recall and citations unchanged;
     - fixture benchmark: unchanged apart from timing.
   - Incorrect COMPLETE on undiscoverable or cited-primary topics remains; see KNOWN_LIMITATIONS.
+  - **Test flake (not a product defect):** on PR #18 (run 47668630976), macOS
+    `test_cpu_burn_is_stopped` returned the correct `cpu_limit`, but after 14.8 s of wall time,
+    and the test asserted under 10 s. The wall time includes worker start-up on a shared
+    runner. The bound is now under 25 s, still well before the 30 s wall backstop, so the test
+    still shows that the CPU limit, not the wall clock, stopped the burn.
 - Opt-in Office extraction (`feature/v04-office-extraction`, stacked on `feature/v04-pdf-extraction`,
   ADR-0023, V04 §23–§28):
   - `src/dre/evidence/office.py` (standard library only):
