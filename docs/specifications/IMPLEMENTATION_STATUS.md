@@ -4,6 +4,30 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 
+- Opt-in PDF extraction (`feature/v04-pdf-extraction`, stacked on `feature/v04-parser-isolation`,
+  ADR-0022, V04 §22, §24–§28):
+  - Parser: pypdf 6.21 (BSD-3-Clause, no dependencies) as the `pdf` extra. Selection criteria
+    and unmeasured alternatives are in ADR-0022.
+  - `dre.evidence.documents.route`: the content type and the signature must agree. Archives,
+    generic and Office types are refused.
+  - The fetcher has a separate document ceiling and keeps bytes for documents.
+  - `extract_pdf_sync` runs only in workers, with decoder caps, no `jbig2dec`, page and
+    character caps, and explicit outcomes (`encrypted`, `no_text_layer`, `signature_mismatch`,
+    `parse_error`).
+  - Page attribution: per-page segmentation, and `sources[].url#page=N` (RFC 8118) without a
+    schema change. The cache keeps the page spans.
+  - Tests: 27 unit, 17 security (worker), 6 fetch and 9 engine integration. Full suite: 452
+    passed locally.
+  - Local benchmark (`eval_documents.py`, not CI evidence): fact recall 1.0, page attribution
+    1.0, 9/9 hostile contained, PDF p50 6.1 ms against 3.0 ms for the same text as HTML.
+  - CI on `3cc432f` (PR #16): ci 47666363725, documentation 47666363724 and benchmarks
+    47666364267 all succeeded, with 34 checks passing.
+    - `documents` VALID_PASS: fact recall 1.0, page attribution 1.0, 9/9 hostile contained, PDF
+      p50 2.38 ms against 1.28 ms for the same text as HTML.
+  - Not done:
+    - Office formats (V04 §23);
+    - a live A/B on PDF primary sources (no such live objective exists);
+    - real-world layout accuracy.
 - Process-isolated extraction (`feature/v04-parser-isolation`, stacked on
   `feature/v04-source-discovery`, ADR-0021, V04 §16–§21, §27, §28):
   - `src/dre/isolation/`: frame protocol (JSON, no pickle), platform capabilities and limits,

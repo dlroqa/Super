@@ -32,6 +32,11 @@ All notable changes. Versions follow semantic versioning once released.
   CPU (Linux, macOS) and memory (Linux) limits, wall-clock kill, recycling, bounded restarts and
   kill on cancellation. Isolation failures are explicit limitations and are negatively cached.
   Benchmark `eval_isolation.py`, validity kind `isolation`.
+- Opt-in PDF extraction (ADR-0022): `security.documents.formats: [pdf]` (`DRE_DOCUMENT_FORMATS`),
+  `pdf` extra (pypdf, BSD-3-Clause). It runs only in isolated workers. Format routing requires
+  the content type and file signature to agree. Each cited page is cited as `url#page=N`, with
+  no schema change. Encrypted, image-only, malformed and partial PDFs are disclosed. Benchmark
+  `eval_documents.py`, validity kind `documents`.
 
 ### Fixed
 

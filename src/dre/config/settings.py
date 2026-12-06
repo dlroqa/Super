@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class _Strict(BaseModel):
@@ -211,6 +211,20 @@ class HttpSecurityConfig(_Strict):
     client_limits: ClientLimitsConfig = Field(default_factory=ClientLimitsConfig)
 
 
+class DocumentsConfig(_Strict):
+    """Opt-in document formats beyond HTML and plain text (ADR-0022).
+
+    Every format listed here is parsed only in isolated workers, so it requires
+    ``defaults.isolation.mode`` ``process`` or ``strict`` (checked when settings load).
+    """
+
+    formats: list[Literal["pdf"]] = Field(default_factory=list)
+    max_document_bytes: int = Field(10_000_000, ge=1024, le=100_000_000)
+    pdf_max_pages: int = Field(200, ge=1, le=5000)
+    pdf_max_chars: int = Field(1_000_000, ge=1000, le=2_000_000)
+    pdf_max_stream_bytes: int = Field(50_000_000, ge=100_000, le=500_000_000)
+
+
 class SecurityConfig(_Strict):
     allowed_schemes: list[str]
     allowed_ports: list[int]
@@ -221,6 +235,7 @@ class SecurityConfig(_Strict):
     allowed_content_types: list[str]
     block_private_networks: bool = True
     http: HttpSecurityConfig = Field(default_factory=HttpSecurityConfig)
+    documents: DocumentsConfig = Field(default_factory=DocumentsConfig)
 
 
 class Settings(_Strict):
@@ -231,6 +246,15 @@ class Settings(_Strict):
     cache: CacheConfig
     security: SecurityConfig
     config_dir: str
+
+    @model_validator(mode="after")
+    def _documents_need_isolation(self) -> Settings:
+        if self.security.documents.formats and self.defaults.isolation.mode == "off":
+            raise ValueError(
+                "security.documents.formats requires defaults.isolation.mode process or strict "
+                "(document parsers never run in the server process; ADR-0022)"
+            )
+        return self
 
     def fingerprint(self) -> str:
         """Stable fingerprint of the effective configuration (recorded for reproducibility)."""
@@ -294,6 +318,10 @@ def load_settings(config_dir: str | Path | None = None, **overrides: Any) -> Set
         iso = raw["defaults"].setdefault("isolation", {}) or {}
         raw["defaults"]["isolation"] = iso
         iso["mode"] = i.strip().lower()
+    if f := os.environ.get("DRE_DOCUMENT_FORMATS"):
+        docs = raw["security"].setdefault("documents", {}) or {}
+        raw["security"]["documents"] = docs
+        docs["formats"] = [x.strip().lower() for x in f.split(",") if x.strip()]
     if o := os.environ.get("DRE_OTEL"):
         tel = raw["defaults"].setdefault("telemetry", {}) or {}
         raw["defaults"]["telemetry"] = tel

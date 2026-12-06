@@ -37,8 +37,9 @@ Current as of this branch. Each item links to a requirement ID.
 - **Token counts are estimates** - conservative bytes/3 over the whole serialized result; no model
   tokenizer at runtime. Benchmarks record OpenAI BPE (tiktoken) counts for calibration; Claude and
   Gemini tokenizers are not available offline and are NOT MEASURED (REQ-EVD-007).
-- **Static extraction only** - no JavaScript rendering, no PDF/Office parsing; such pages fall back to
-  search snippets (`snippet_only: true`) (REQ-EXT-005, REQ-EXT-006).
+- **Static extraction only** - no JavaScript rendering and no Office parsing. PDF is opt-in (see
+  below). Pages that cannot be extracted fall back to search snippets (`snippet_only: true`)
+  (REQ-EXT-005, REQ-EXT-006).
 - **No semantic ranking/dedup or LLMLingua** - optional Phase 5 features (REQ-RANK-006, REQ-QRY-005,
   REQ-EVD-003). Ranking weights are uncalibrated (REQ-RANK-005).
 - **Authority signal is provisional** - cross-query agreement or admin overrides, not source quality
@@ -147,8 +148,14 @@ Current as of this branch. Each item links to a requirement ID.
   `extraction_timeout_s` each (SECURITY_REVIEW_V03 finding 10). With
   `defaults.isolation.mode: process` (ADR-0021) the stuck worker is killed at that bound instead,
   but the mode is opt-in and off by default.
-- **No PDF or Office extraction**: only HTML, XHTML and plain text. The isolated parser plan
-  (ADR-0019, REQ-EXT-006) has its worker framework (ADR-0021), but no PDF or Office parser yet.
+- **PDF is opt-in and limited; no Office formats** ([ADR-0022](../decisions/ADR-0022-pdf-extraction.md)).
+  - Only the text layer is read (pypdf), and only in isolated workers.
+  - There is no OCR, so scanned PDFs are skipped as `no_text_layer`. Encrypted PDFs with a user
+    password are skipped.
+  - Accuracy was measured on generated single-column documents only. Multi-column layouts,
+    CID fonts and tables drawn as graphics are not evaluated, and tables come out as text lines.
+  - The live benefit for primary sources is not measured.
+  - DOCX, XLSX and PPTX are not implemented (REQ-EXT-006 stays in progress).
 - **CPU budget is cooperative, not hard** ([ADR-0017](../decisions/ADR-0017-cpu-time-budget.md)).
   Per-request CPU time is measured per thread (`time.thread_time`) and limited by `cpu_ms` per
   profile. Once the budget is spent, no new fetch or extraction starts. But a running parse cannot

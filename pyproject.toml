@@ -31,6 +31,10 @@ dependencies = [
   "uvicorn>=0.35",
 ]
 
+[project.optional-dependencies]
+# opt-in PDF extraction (ADR-0022): parsed only in isolated workers (ADR-0021)
+pdf = ["pypdf>=6.21,<7"]
+
 [project.scripts]
 dre = "dre.cli.main:main"
 dre-mcp = "dre.transports.mcp_server:main"
@@ -45,6 +49,8 @@ dev = [
   # tests only: in-memory reader for the optional OpenTelemetry bridge (ADR-0018); the runtime
   # needs only opentelemetry-api, which the MCP SDK already depends on
   "opentelemetry-sdk>=1.30",
+  # tests only: the opt-in PDF extractor (ADR-0022) and its generated fixtures
+  "pypdf>=6.21,<7",
 ]
 security = [
   "pip-audit>=2.9",

@@ -18,3 +18,11 @@ http:
     burst: 10
     max_concurrent: 4
     daily_quota: 2000       # research calls per UTC day
+# Opt-in document formats (ADR-0022). Parsed only in isolated workers, so a non-empty list
+# requires defaults.isolation.mode: process or strict. Env: DRE_DOCUMENT_FORMATS=pdf
+documents:
+  formats: []                    # [pdf] to enable
+  max_document_bytes: 10000000   # download ceiling for document formats (HTML keeps max_download_bytes)
+  pdf_max_pages: 200             # pages read; more is a partial extraction, disclosed
+  pdf_max_chars: 1000000         # extracted text cap
+  pdf_max_stream_bytes: 50000000 # per-stream decompression cap inside the parser
