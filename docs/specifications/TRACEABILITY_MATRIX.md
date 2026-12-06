@@ -20,18 +20,18 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | CI job | Passing run |
 |---|---|
 | benchmarks | [47657659594](https://github.com/dlroqa/Super/actions/runs/47657659594) (f108fd8) VALID_PASS (all 12 reports incl. load and telemetry_overhead passed the ADR-0014 gate) |
-| build | [47657659568](https://github.com/dlroqa/Super/actions/runs/47657659568) (f108fd8) |
-| consistency | [47657659669](https://github.com/dlroqa/Super/actions/runs/47657659669) (f108fd8) |
-| container | [47657659568](https://github.com/dlroqa/Super/actions/runs/47657659568) (f108fd8) |
-| host-interop | [47657659568](https://github.com/dlroqa/Super/actions/runs/47657659568) (f108fd8) |
-| integration | [47657659568](https://github.com/dlroqa/Super/actions/runs/47657659568) (f108fd8) |
-| lint | [47657659568](https://github.com/dlroqa/Super/actions/runs/47657659568) (f108fd8) |
+| build | [47658205682](https://github.com/dlroqa/Super/actions/runs/47658205682) (2eadf52) |
+| consistency | [47658205663](https://github.com/dlroqa/Super/actions/runs/47658205663) (2eadf52) |
+| container | [47658205682](https://github.com/dlroqa/Super/actions/runs/47658205682) (2eadf52) |
+| host-interop | [47658205682](https://github.com/dlroqa/Super/actions/runs/47658205682) (2eadf52) |
+| integration | [47658205682](https://github.com/dlroqa/Super/actions/runs/47658205682) (2eadf52) |
+| lint | [47658205682](https://github.com/dlroqa/Super/actions/runs/47658205682) (2eadf52) |
 | live-integration | [47652925184](https://github.com/dlroqa/Super/actions/runs/47652925184) (9af91ad) |
-| markdown | [47657659669](https://github.com/dlroqa/Super/actions/runs/47657659669) (f108fd8) |
-| mcp-compliance | [47657659568](https://github.com/dlroqa/Super/actions/runs/47657659568) (f108fd8) |
-| mermaid | [47657659669](https://github.com/dlroqa/Super/actions/runs/47657659669) (f108fd8) |
-| security | [47657659568](https://github.com/dlroqa/Super/actions/runs/47657659568) (f108fd8) |
-| unit | [47657659568](https://github.com/dlroqa/Super/actions/runs/47657659568) (f108fd8) |
+| markdown | [47658205663](https://github.com/dlroqa/Super/actions/runs/47658205663) (2eadf52) |
+| mcp-compliance | [47658205682](https://github.com/dlroqa/Super/actions/runs/47658205682) (2eadf52) |
+| mermaid | [47658205663](https://github.com/dlroqa/Super/actions/runs/47658205663) (2eadf52) |
+| security | [47658205682](https://github.com/dlroqa/Super/actions/runs/47658205682) (2eadf52) |
+| unit | [47658205682](https://github.com/dlroqa/Super/actions/runs/47658205682) (2eadf52) |
 
 ## Matrix
 

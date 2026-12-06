@@ -33,6 +33,9 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     REG-022 test forced a sweep with `_last_sweep = 0.0`, which assumes `time.monotonic()` > 60 s.
     On Linux that clock counts from boot, so a fresh runner is below it. The test now sets the
     interval relative to the clock, and the archive's "never swept" sentinel is `-inf`.
+  - CI on `2eadf52` (PR #12), all passed: ci 47658205682 (REG-022 and REG-023 on Linux and macOS;
+    REG-023 skipped on Windows) and documentation 47658205663. The benchmarks were not run (no
+    label; this PR changes no benchmarked code path).
 - Telemetry (`feature/v03-telemetry`, stacked on load testing, ADR-0018, REQ-TEL-001, V03 §23):
   - `dre.telemetry.metrics`: an in-process registry with a closed catalogue of 15 instruments
     and closed label names. Values that are not short identifiers become `other`, so URLs,
