@@ -33,6 +33,11 @@ from dre.transports.http_security import HostCheckMiddleware, default_allowed_ho
 DEFAULT_MAX_CONCURRENT = 8
 
 
+def _reason(text: str) -> str:
+    """Access-decision text as a metric label ("rate limit exceeded" -> "rate_limit_exceeded")."""
+    return text.replace(" ", "_")
+
+
 def build_rest_app(
     engine: ResearchEngine,
     *,
@@ -82,10 +87,14 @@ def build_rest_app(
         client: Client = request.scope.get("dre.client", LOCAL)
         if limiter.value == 0:
             audit("denied", client=client.id, transport="rest", reason="server busy")
+            engine.metrics.add("dre.transport.denied", 1, {"transport": "rest", "reason": "server_busy"})
             return JSONResponse({"error": "server busy"}, status_code=429, headers={"retry-after": "1"})
         decision = access.acquire(client)
         if not decision.ok:
             audit("denied", client=client.id, transport="rest", reason=decision.reason)
+            engine.metrics.add(
+                "dre.transport.denied", 1, {"transport": "rest", "reason": _reason(decision.reason)}
+            )
             return JSONResponse(
                 {"error": decision.reason},
                 status_code=429,
@@ -107,7 +116,13 @@ def build_rest_app(
             objective_hmac=objective_fingerprint(req.objective),
             representation=rep,
         )
-        rendered = deliver(packet, rep, scope=scope if client is LOCAL else client.scope, archive=archive)
+        rendered = deliver(
+            packet,
+            rep,
+            scope=scope if client is LOCAL else client.scope,
+            archive=archive,
+            metrics=engine.metrics,
+        )
         return Response(
             rendered.text,
             media_type="application/json",

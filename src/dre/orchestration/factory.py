@@ -89,4 +89,9 @@ def create_engine(
         cache = Cache(
             sqlite_path=path if cc.enabled else None, l1_max_entries=cc.l1_max_entries, enabled=cc.enabled
         )
-    return ResearchEngine(settings, provider, fetcher, cache=cache)
+    engine = ResearchEngine(settings, provider, fetcher, cache=cache)
+    if settings.defaults.telemetry.otel_enabled:
+        from dre.telemetry.otel import attach
+
+        attach(engine.metrics)
+    return engine

@@ -50,7 +50,11 @@ Current as of this branch. Each item links to a requirement ID.
 - **Token strength is not checked** - only the length of `DRE_AUTH_TOKEN` is checked (at least 24
   characters). Clients-file tokens are stored as unsalted SHA-256, which is safe only for random
   tokens. Generate them with `secrets.token_urlsafe(32)` (REQ-SEC-009).
-- **Telemetry** - stderr logs only; no OpenTelemetry export (REQ-TEL-001).
+- **Telemetry** ([ADR-0018](../decisions/ADR-0018-telemetry-metrics.md)): metrics are in-process
+  totals per server process, with fixed histogram buckets. DRE bundles no exporter: with
+  `DRE_OTEL=1` they go to the OpenTelemetry API, and the operator must install and configure
+  an SDK and exporter. There are no traces and no metrics HTTP endpoint. Log and metric
+  retention are the operator's (collector) configuration.
 - **Benchmark validity is structural** - since ADR-0014 a benchmark run is valid only with the
   required objectives, enough cases with search results and finite metrics. The gate cannot tell
   whether results that look plausible are relevant (for example, a provider returning spam).

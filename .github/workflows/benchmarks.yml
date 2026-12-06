@@ -58,12 +58,15 @@ jobs:
         run: uv run python benchmarks/eval_adaptive_sizing.py --out benchmarks/reports/ci/sizing
       - name: Full vs compact representation on identical canonical evidence (ADR-0015)
         run: uv run python benchmarks/eval_representation.py --out benchmarks/reports/ci/representation
+      - name: Telemetry overhead (metrics off / on / OpenTelemetry SDK; ADR-0018)
+        run: uv run python benchmarks/eval_telemetry_overhead.py --out benchmarks/reports/ci/telemetry
       - run: |
           cat benchmarks/reports/ci/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/ci/baseline/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/ci/baseline-no-sizing/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/ci/sizing/sizing.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/ci/representation/report.md >> "$GITHUB_STEP_SUMMARY"
+          cat benchmarks/reports/ci/telemetry/report.md >> "$GITHUB_STEP_SUMMARY"
       # Validity gate (ADR-0014): runs even when a step above failed, so every report gets an
       # explicit outcome; fails unless each report is VALID_PASS or VALID_TARGET_MISS.
       - name: Benchmark validity gate
@@ -75,6 +78,7 @@ jobs:
           gate baseline benchmarks/reports/ci/baseline baseline-fixture
           gate baseline benchmarks/reports/ci/baseline-no-sizing baseline-fixture-no-sizing
           gate representation benchmarks/reports/ci/representation representation-fixture
+          gate telemetry_overhead benchmarks/reports/ci/telemetry telemetry-overhead
           exit $rc
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

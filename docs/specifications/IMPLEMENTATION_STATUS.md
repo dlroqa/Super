@@ -17,6 +17,23 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     (concurrency). They did not fail.
   - `8ffe542` passed (ci 47650698392, documentation 47650698281).
   - Merged v0.2 `main` at `e977c54` is the comparison baseline for v0.3.
+- Telemetry (`feature/v03-telemetry`, stacked on load testing, ADR-0018, REQ-TEL-001, V03 §23):
+  - `dre.telemetry.metrics`: an in-process registry with a closed catalogue of 15 instruments
+    and closed label names. Values that are not short identifiers become `other`, so URLs,
+    objectives and ids cannot become series; a test checks this against a real request.
+  - Instrumented: request, stage, search, fetch, extraction and encoding durations; cache
+    lookups; provider errors; budget limits; in-flight requests (cancellation counted as
+    ABANDONED); evidence tokens; dedup; transport denials.
+  - Optional `dre.telemetry.otel` bridge (`DRE_OTEL=1`) to the OpenTelemetry API, which is
+    already a dependency through `mcp`. No exporter is bundled. It is tested with the SDK
+    `InMemoryMetricReader` (`opentelemetry-sdk` added to the dev group only).
+  - CI on `f108fd8` (PR #11), all passed: ci 47657659568 (the OTel SDK test ran on Linux and
+    macOS, with no skips there), documentation 47657659669, benchmarks 47657659594 (all 12
+    reports VALID_PASS).
+  - Overhead in CI (`telemetry_overhead`, 200 warm fixture requests per configuration): warm p50
+    7.71 ms with metrics off; +0.073 ms with metrics on; +0.419 ms with the OTel SDK attached.
+    32.2 records per request at 1.18 µs each (6.39 µs with the SDK).
+  - REQ-TEL-001 promoted to VERIFIED.
 - Load testing (`feature/v03-load-testing`, stacked on CPU budget, REQ-TST-007, V03 §22):
   - `benchmarks/run_load_test.py` starts the real REST server (`dre serve`) as a subprocess on
     loopback with the fixture backend. No public service is contacted.

@@ -8,11 +8,14 @@ canonical packet is retained there, scoped to the caller.
 
 from __future__ import annotations
 
+import time
+
 from dre.config.settings import Settings
 from dre.contracts.compact import REPRESENTATIONS, Rendered, render
 from dre.contracts.models import EvidencePacket
 from dre.evidence.archive import CanonicalArchive
 from dre.telemetry import get_logger
+from dre.telemetry.metrics import Metrics
 
 
 def resolve_representation(value: str | None, settings: Settings) -> str:
@@ -35,8 +38,19 @@ def deliver(
     *,
     scope: str,
     archive: CanonicalArchive | None = None,
+    metrics: Metrics | None = None,
 ) -> Rendered:
+    t0 = time.perf_counter()
     rendered = render(packet, representation)
+    if metrics is not None:
+        metrics.observe(
+            "dre.encoding.duration",
+            (time.perf_counter() - t0) * 1000,
+            {
+                "representation": rendered.representation,
+                "outcome": "fallback" if rendered.fallback_reason else "ok",
+            },
+        )
     if rendered.fallback_reason:
         get_logger().warning(
             "request=%s compact projection rejected (%s); canonical packet sent",

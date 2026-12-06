@@ -22,6 +22,7 @@ also listed in [DEVIATIONS.md](../specifications/DEVIATIONS.md).
 | [0014](ADR-0014-benchmark-validity.md) | Benchmark validity outcomes and verification gate | verification policy | accepted |
 | [0015](ADR-0015-compact-evidence-representation.md) | Compact evidence representation (`dre-compact/1`), opt-in | contract extension (opt-in, backward compatible) | accepted |
 | [0016](ADR-0016-source-hints-proposal.md) | Source hints (design analysis; no contract change) | proposed contract extension | proposed |
+| [0018](ADR-0018-telemetry-metrics.md) | Operational metrics (low-cardinality, in-process) and optional OpenTelemetry bridge | REQ-TEL-001 | accepted |
 | [0017](ADR-0017-cpu-time-budget.md) | Per-request CPU-time budget (cooperative), extraction wait bound and thread cap | REQ-BUD-004 (CPU part) | accepted |
 
 Assessments (no decision taken): [Apache-2.0 dependency-license compatibility](LICENSE_ASSESSMENT_APACHE-2.0.md)

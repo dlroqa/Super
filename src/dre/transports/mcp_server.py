@@ -138,6 +138,11 @@ def build_server(
         decision = access.acquire(client)
         if not decision.ok:
             audit("denied", client=client.id, transport=transport, reason=decision.reason)
+            engine.metrics.add(
+                "dre.transport.denied",
+                1,
+                {"transport": transport, "reason": decision.reason.replace(" ", "_")},
+            )
             msg = f"{decision.reason}; retry after {decision.retry_after_s} s"
             return types.CallToolResult(content=[types.TextContent(type="text", text=msg)], is_error=True)
         t0 = time.monotonic()
@@ -164,7 +169,13 @@ def build_server(
             representation=rep,
         )
         stats["completed"] += 1
-        rendered = deliver(packet, rep, scope=scope if client is LOCAL else client.scope, archive=archive)
+        rendered = deliver(
+            packet,
+            rep,
+            scope=scope if client is LOCAL else client.scope,
+            archive=archive,
+            metrics=engine.metrics,
+        )
         data = rendered.data
         if text_mode == "json":
             text = rendered.text

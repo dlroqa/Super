@@ -1,5 +1,5 @@
 {
-  "_comment": "Benchmark validity rules (ADR-0014). Targets are provisional engineering targets, not achieved claims; a miss yields VALID_TARGET_MISS, never a hidden result. Objective lists must equal the benchmark workloads (tests/regression/test_benchmark_validity_reg019.py checks this). Validity definition v2 (2026-12-06) adds the representation kinds (and, later the same day, the load kind: one case per reliability check) and requires the B-dre-compact baseline variant; v1 classifications of older runs are recorded in ADR-0014.",
+  "_comment": "Benchmark validity rules (ADR-0014). Targets are provisional engineering targets, not achieved claims; a miss yields VALID_TARGET_MISS, never a hidden result. Objective lists must equal the benchmark workloads (tests/regression/test_benchmark_validity_reg019.py checks this). Validity definition v2 (2026-12-06) adds the representation kinds (and, later the same day, the load kind: one case per reliability check; and the telemetry_overhead kind, ADR-0018) and requires the B-dre-compact baseline variant; v1 classifications of older runs are recorded in ADR-0014.",
   "live": {
     "required_keys": [
       "benchmark",
@@ -270,6 +270,37 @@
       "summary.p95_ms": [
         "<=",
         1000
+      ]
+    }
+  },
+  "telemetry_overhead": {
+    "required_keys": [
+      "benchmark",
+      "commit",
+      "summary",
+      "cases"
+    ],
+    "numeric_keys": [
+      "summary.overhead_ms_p50_metrics_on",
+      "summary.records_per_request",
+      "summary.estimated_cost_ms_per_request"
+    ],
+    "search_backed": false,
+    "objectives": [
+      "metrics_off",
+      "metrics_on",
+      "metrics_otel_sdk"
+    ],
+    "min_cases": 3,
+    "min_valid_cases": 3,
+    "targets": {
+      "summary.overhead_ms_p50_metrics_on": [
+        "<=",
+        1.0
+      ],
+      "summary.estimated_cost_ms_per_request": [
+        "<=",
+        0.5
       ]
     }
   }

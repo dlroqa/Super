@@ -14,6 +14,12 @@ All notable changes. Versions follow semantic versioning once released.
 
 ### Added
 
+- Operational metrics (ADR-0018, REQ-TEL-001).
+  - 15 low-cardinality instruments: request, stage, search, fetch, extraction and encoding
+    durations; cache lookups; provider errors; budget limits; in-flight requests; evidence
+    tokens; dedup; transport denials.
+  - An optional OpenTelemetry API bridge (`DRE_OTEL=1`; no bundled exporter).
+  - An overhead benchmark (`benchmarks/eval_telemetry_overhead.py`).
 - Bounded load and reliability test (REQ-TST-007).
   - `benchmarks/run_load_test.py`: REST, fixture backend, loopback.
   - Validity kind `load`, and a label-gated `load-test` job.

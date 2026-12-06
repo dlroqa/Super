@@ -5,19 +5,19 @@
 # Status: NOT_STARTED | IN_PROGRESS | IMPLEMENTED | VERIFIED | BLOCKED | DEFERRED_WITH_APPROVAL
 # VERIFIED requires a passing GitHub Actions run recorded in `ci_run`.
 ci_runs:
-  lint: https://github.com/dlroqa/Super/actions/runs/47656700966 (a509617)
-  unit: https://github.com/dlroqa/Super/actions/runs/47656700966 (a509617)
-  integration: https://github.com/dlroqa/Super/actions/runs/47656700966 (a509617)
-  mcp-compliance: https://github.com/dlroqa/Super/actions/runs/47656700966 (a509617)
-  security: https://github.com/dlroqa/Super/actions/runs/47656700966 (a509617)
-  build: https://github.com/dlroqa/Super/actions/runs/47656700966 (a509617)
-  container: https://github.com/dlroqa/Super/actions/runs/47656700966 (a509617)
-  markdown: https://github.com/dlroqa/Super/actions/runs/47656700913 (a509617)
-  consistency: https://github.com/dlroqa/Super/actions/runs/47656700913 (a509617)
-  mermaid: https://github.com/dlroqa/Super/actions/runs/47656700913 (a509617)
+  lint: https://github.com/dlroqa/Super/actions/runs/47657659568 (f108fd8)
+  unit: https://github.com/dlroqa/Super/actions/runs/47657659568 (f108fd8)
+  integration: https://github.com/dlroqa/Super/actions/runs/47657659568 (f108fd8)
+  mcp-compliance: https://github.com/dlroqa/Super/actions/runs/47657659568 (f108fd8)
+  security: https://github.com/dlroqa/Super/actions/runs/47657659568 (f108fd8)
+  build: https://github.com/dlroqa/Super/actions/runs/47657659568 (f108fd8)
+  container: https://github.com/dlroqa/Super/actions/runs/47657659568 (f108fd8)
+  markdown: https://github.com/dlroqa/Super/actions/runs/47657659669 (f108fd8)
+  consistency: https://github.com/dlroqa/Super/actions/runs/47657659669 (f108fd8)
+  mermaid: https://github.com/dlroqa/Super/actions/runs/47657659669 (f108fd8)
   live-integration: https://github.com/dlroqa/Super/actions/runs/47652925184 (9af91ad)
-  benchmarks: https://github.com/dlroqa/Super/actions/runs/47656700932 (a509617) VALID_PASS (all 11 reports incl. load 11/11 checks passed the ADR-0014 gate)
-  host-interop: https://github.com/dlroqa/Super/actions/runs/47656700966 (a509617)
+  benchmarks: https://github.com/dlroqa/Super/actions/runs/47657659594 (f108fd8) VALID_PASS (all 12 reports incl. load and telemetry_overhead passed the ADR-0014 gate)
+  host-interop: https://github.com/dlroqa/Super/actions/runs/47657659568 (f108fd8)
 requirements:
   # ------------------------------------------------------------------ invariants
   - {id: INV-001, src: MASTER/Invariants, text: Research execution independent of primary LLM, status: VERIFIED, impl: src/dre/orchestration/engine.py, tests: tests/integration/test_engine_fixture.py, ci: [integration]}
@@ -153,7 +153,7 @@ requirements:
   - {id: REQ-SEC-011, src: MASTER/Security, text: Threat model documented, status: VERIFIED, impl: docs/architecture/THREAT_MODEL.md, tests: '-', ci: [markdown]}
   - {id: REQ-SEC-012, src: MASTER/Phase 6, text: Remote multi-tenant auth, tenant/global limits, audit, recovery, status: IN_PROGRESS, impl: transports/access.py (per-client identity, cache scope, limits, quotas, audit log), tests: tests/security/test_access_control.py; tests/regression/test_graceful_shutdown_reg021.py, ci: [security, unit], notes: 'Static per-client tokens, process-local limits; no OAuth/OIDC, RBAC, distributed limits or audit retention (ADR-0010). Reviewed 2026-12-06 with production plan in docs/architecture/SECURITY_REVIEW_2026-12.md. No public deployment until security gates pass. REG-021 (2026-12-06): SIGTERM killed the HTTP servers before the engine closed (uvicorn re-raised the signal); fixed with transports.http_security.serve_http'}
   # ------------------------------------------------------------------ telemetry
-  - {id: REQ-TEL-001, src: MASTER/Telemetry, text: Request ID, stage transitions, counters; redaction by default, status: IN_PROGRESS, impl: telemetry/; StateMachine history, tests: tests/unit/test_state.py, ci: [unit], notes: OpenTelemetry export and retention config not implemented}
+  - {id: REQ-TEL-001, src: MASTER/Telemetry, text: Request ID, stage transitions, counters; redaction by default, status: VERIFIED, impl: telemetry/__init__.py (logs, redaction); telemetry/metrics.py (low-cardinality registry); telemetry/otel.py (optional bridge); engine and transports instrumentation, tests: tests/unit/test_state.py; tests/unit/test_telemetry_metrics.py, ci: [unit, benchmarks], notes: 'ADR-0018 (V03 §23): 15 instruments, closed label names, values sanitized; optional OpenTelemetry API bridge (DRE_OTEL=1), no bundled exporter; tested with the SDK in-memory reader; overhead measured by benchmarks/eval_telemetry_overhead.py. No traces; retention is the collector''s'}
   # ------------------------------------------------------------------ testing & benchmarks
   - {id: REQ-TST-001, src: MASTER/Testing, text: Deterministic fixtures and mock providers for routine tests; live separately triggered, status: VERIFIED, impl: tests/fixtures; providers/fixture.py, tests: tests/, ci: [unit, integration]}
   - {id: REQ-TST-002, src: MASTER/Testing, text: Test categories (schemas, normalization, ranking, cache, failures, budgets, dedup, compression, termination, MCP, REST/SDK/CLI, SSRF, isolation, injection, exhaustion), status: VERIFIED, impl: tests/, tests: tests/, ci: [unit, integration, mcp-compliance, security]}
