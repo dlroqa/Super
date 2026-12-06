@@ -40,9 +40,15 @@ def main() -> None:
     for r in sorted(rows, key=lambda r: (r["backend"], r["id"], r["condition"])):
         print(f"| {r['id']} | {r['condition']} | " + " | ".join(str(r[c]) for c in COLS) + " |")
     print()
-    for c in ("A", "B"):
-        rs = [r for r in rows if r["condition"] == c]
+    order = ["A", "B", "Bc"]
+    conds = sorted({r["condition"] for r in rows}, key=lambda c: order.index(c) if c in order else 99)
+    groups = [(c, b) for b in ("all", "fixture", "searxng") for c in conds]
+    for c, backend in groups:
+        rs = [r for r in rows if r["condition"] == c and backend in ("all", r["backend"])]
         n = len(rs)
+        if not n:
+            continue
+        print(f"[{backend}] ", end="")
 
         def med(k: str, rs: list = rs) -> float:
             return st.median([r[k] for r in rs])

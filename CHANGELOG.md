@@ -17,6 +17,12 @@ All notable changes. Versions follow semantic versioning once released.
     evidence (B1/B1c/B2/B3).
   - The simulated host comparison gains a `B-dre-compact` variant.
   - The benchmark validity definition is now v2, adding representation reports.
+- Bounded real-model pilot v0.3 ([HOST_PILOT_V03.md](docs/benchmarks/HOST_PILOT_V03.md)):
+  - 18 Claude Code sessions, A vs B-full vs B-compact.
+  - The harness gains the `Bc` condition, a stop when `apiKeySource` is not `none`, a guard
+    against overwriting raw records, per-session DRE audit timing, and detection of which
+    representation reached the model.
+  - The token-aggregation audit reproduces the v0.2 reference table exactly.
 
 ### Fixed
 

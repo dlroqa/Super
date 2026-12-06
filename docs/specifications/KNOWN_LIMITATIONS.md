@@ -64,14 +64,22 @@ Current as of this branch. Each item links to a requirement ID.
   still about two-thirds of a packet (item fields, source metadata, notices), and compacting it
   would be a schema change. The sizing floors are provisional, and lexical scores can leave a
   relevant passage that shares no query term below the floor (REQ-BUD-006).
-- **Compact representation is opt-in and its model effect is unmeasured** - `dre-compact/1`
-  (ADR-0015) removes structure, not evidence. On the fixtures it is 43.8% smaller than the canonical
-  packet (o200k tokens, median, local diagnostic). It does not use the space saved to carry more
+- **Compact representation is opt-in and its model effect is only piloted** - `dre-compact/1`
+  (ADR-0015) removes structure, not evidence. It is 43.8% smaller than the canonical packet on the
+  fixtures and 33.4% smaller on live packets (o200k tokens, median; benchmarks run 47652925411). By
+  the bytes/3 estimate it is 26.6% smaller live, which misses the 30% target. It does not use the space saved to carry more
   passages, because evidence selection is still budgeted on the canonical form. Hashes, scores and
   metrics are available only from the canonical packet: through REST, the CLI or the SDK in `full`
   mode, or from the operator's opt-in local archive, which is not reachable over a network. The
-  bounded real-model pilot decides whether a model answers as well from it (REQ-EVD-008,
+  6-objective local pilot showed equal answers and citations with 20% less cache-creation input
+  than the full packet. That is too small to be conclusive, and it shows no saving over
+  conventional research ([HOST_PILOT_V03.md](../benchmarks/HOST_PILOT_V03.md); REQ-EVD-008,
   REQ-EVD-009, REQ-EVD-010).
+- **Model picks the quick profile; conventional agents fetch known URLs** - in the v0.3 pilot,
+  Claude chose `mode: quick` (at most 3 page fetches) for every first DRE call. Secondary-source
+  packets then led to a second call in 2 of 12 DRE sessions. Conventional agents can fetch an
+  authoritative URL they already know (RFC 6585, MDN), and DRE has no such input; a source-hint
+  design is under evaluation (REQ-RANK-005).
 - **Secondary sources on live questions** - in 3 of 3 pilot live objectives, DRE's evidence came from
   high-ranked blogs rather than the primary source (MDN/RFC, anthropic.com, python.org). The answers
   were still correct.

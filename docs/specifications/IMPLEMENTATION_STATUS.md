@@ -36,6 +36,25 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     B-dre-compact 1 848.
   - Validity definition v2 adds the representation gates. v1 classifications of old runs are
     kept in ADR-0014.
+  - CI on `9af91ad` (PR #7), all passed:
+    - ci 47652922118 and documentation 47652922196;
+    - live-integration 47652925184;
+    - benchmarks 47652925411: all 10 reports VALID_PASS under validity v2.
+  - Fixture CI: B2 -> B3 median reduction 43.82% (o200k). Live CI: 33.36% (o200k), 26.56% by
+    the bytes/3 estimate (misses 30%). 0 projection errors and 0 fallbacks; preservation 20/20
+    (fixture) and 16/16 (live).
+  - Simulated cumulative input, o200k p50:
+    - fixture: A-par-full 2 373, B-dre 2 304, B-dre-compact 1 843;
+    - live: A-par-full 12 382, B-dre 3 184, B-dre-compact 2 587.
+  - REQ-EVD-008/009/010 promoted to VERIFIED.
+  - Bounded real-model pilot (V03 §14), 18 sessions = 6 objectives × {A, B, Bc}. Details in
+    [HOST_PILOT_V03.md](../benchmarks/HOST_PILOT_V03.md).
+    - Bc vs B: equal correctness (6/6) and primary citations (5/6); cache creation −20.2%; total
+      input −5.7%; estimated cost −16.3%.
+    - Bc vs A: total input −12.2%; cache creation and estimated cost at parity; A cited primary
+      sources 6/6.
+    - One second-call session per DRE condition; the model always chose `quick`.
+    - `apiKeySource: none` in all 18 sessions.
 - Benchmark integrity (`feature/v03-benchmark-integrity`, ADR-0014, REQ-BENCH-001, REG-019):
   - Outcomes: VALID_PASS / VALID_TARGET_MISS / INVALID_ENVIRONMENT / INCOMPLETE / EXECUTION_FAILURE.
   - SearXNG provider probe.

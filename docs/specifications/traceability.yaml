@@ -5,19 +5,19 @@
 # Status: NOT_STARTED | IN_PROGRESS | IMPLEMENTED | VERIFIED | BLOCKED | DEFERRED_WITH_APPROVAL
 # VERIFIED requires a passing GitHub Actions run recorded in `ci_run`.
 ci_runs:
-  lint: https://github.com/dlroqa/Super/actions/runs/47651804804 (0fa7359)
-  unit: https://github.com/dlroqa/Super/actions/runs/47651804804 (0fa7359)
-  integration: https://github.com/dlroqa/Super/actions/runs/47651804804 (0fa7359)
-  mcp-compliance: https://github.com/dlroqa/Super/actions/runs/47651804804 (0fa7359)
-  security: https://github.com/dlroqa/Super/actions/runs/47651804804 (0fa7359)
-  build: https://github.com/dlroqa/Super/actions/runs/47651804804 (0fa7359)
-  container: https://github.com/dlroqa/Super/actions/runs/47651804804 (0fa7359)
-  markdown: https://github.com/dlroqa/Super/actions/runs/47651804697 (0fa7359)
-  consistency: https://github.com/dlroqa/Super/actions/runs/47651804697 (0fa7359)
-  mermaid: https://github.com/dlroqa/Super/actions/runs/47651804697 (0fa7359)
-  live-integration: https://github.com/dlroqa/Super/actions/runs/47600433340 (a7a0e0b)
-  benchmarks: https://github.com/dlroqa/Super/actions/runs/47651806208 (0fa7359) VALID_PASS (all 8 reports passed the ADR-0014 gate; probe 20 results)
-  host-interop: https://github.com/dlroqa/Super/actions/runs/47651804804 (0fa7359)
+  lint: https://github.com/dlroqa/Super/actions/runs/47652922118 (9af91ad)
+  unit: https://github.com/dlroqa/Super/actions/runs/47652922118 (9af91ad)
+  integration: https://github.com/dlroqa/Super/actions/runs/47652922118 (9af91ad)
+  mcp-compliance: https://github.com/dlroqa/Super/actions/runs/47652922118 (9af91ad)
+  security: https://github.com/dlroqa/Super/actions/runs/47652922118 (9af91ad)
+  build: https://github.com/dlroqa/Super/actions/runs/47652922118 (9af91ad)
+  container: https://github.com/dlroqa/Super/actions/runs/47652922118 (9af91ad)
+  markdown: https://github.com/dlroqa/Super/actions/runs/47652922196 (9af91ad)
+  consistency: https://github.com/dlroqa/Super/actions/runs/47652922196 (9af91ad)
+  mermaid: https://github.com/dlroqa/Super/actions/runs/47652922196 (9af91ad)
+  live-integration: https://github.com/dlroqa/Super/actions/runs/47652925184 (9af91ad)
+  benchmarks: https://github.com/dlroqa/Super/actions/runs/47652925411 (9af91ad) VALID_PASS (all 10 reports incl. representation fixture/live passed the ADR-0014 v2 gate)
+  host-interop: https://github.com/dlroqa/Super/actions/runs/47652922118 (9af91ad)
 requirements:
   # ------------------------------------------------------------------ invariants
   - {id: INV-001, src: MASTER/Invariants, text: Research execution independent of primary LLM, status: VERIFIED, impl: src/dre/orchestration/engine.py, tests: tests/integration/test_engine_fixture.py, ci: [integration]}
@@ -164,9 +164,9 @@ requirements:
   - {id: REQ-TST-007, src: MASTER/Testing, text: Load tests, status: IN_PROGRESS, impl: tests/load, tests: tests/load, ci: [integration], notes: Small concurrency test only}
   # ------------------------------------------------------------------ v0.3 directive (docs/specifications/V03_DIRECTIVE.md)
   - {id: REQ-BENCH-001, src: V03/§5, text: 'Benchmark validity outcomes (VALID_PASS, VALID_TARGET_MISS, INVALID_ENVIRONMENT, INCOMPLETE, EXECUTION_FAILURE); provider probe; minimum samples; invalid runs fail the gate and cannot verify requirements', status: VERIFIED, impl: benchmarks/validity.py; benchmarks/validity_spec.json; benchmarks.yml gate steps; scripts/gen_traceability.py (usable_runs), tests: tests/regression/test_benchmark_validity_reg019.py, ci: [integration, benchmarks], notes: 'ADR-0014; REG-019 replays void run 47600079635 (INVALID_ENVIRONMENT); VERIFIED needs a benchmarks run that passes the new gate'}
-  - {id: REQ-EVD-008, src: V03/§7-9;§12, text: 'Opt-in compact evidence representation derived deterministically from validated canonical evidence; verbatim passages, citations, dates, numbers, flags, unresolved facts and material limitations preserved; verified projection with canonical fallback', status: IMPLEMENTED, impl: src/dre/contracts/compact.py, tests: tests/integration/test_compact_representation.py, ci: [integration, benchmarks], notes: 'ADR-0015; dre-compact/1; benchmarks/eval_representation.py measures full vs compact on identical canonical evidence'}
-  - {id: REQ-EVD-009, src: V03/§10-11, text: 'Representation selection per transport (MCP, REST, CLI, SDK) with canonical default; exactly one representation per result; allowance holds for the served representation; no extra retrieval in compact mode', status: IMPLEMENTED, impl: src/dre/transports/delivery.py; transports/mcp_server.py; transports/rest.py; cli/main.py; config/defaults.yaml, tests: tests/integration/test_compact_representation.py, ci: [integration, mcp-compliance], notes: 'ADR-0015; tool input contract unchanged; compact served only if no larger than the budgeted canonical packet'}
-  - {id: REQ-EVD-010, src: V03/§9, text: 'Canonical evidence retained and accessible with bounded storage, tenant isolation, access control and retention policy; no cross-client retrieval; no extra model tool call', status: IMPLEMENTED, impl: src/dre/evidence/archive.py; transports/delivery.py, tests: tests/integration/test_compact_representation.py::test_archive_scoped_bounded_and_private, ci: [integration], notes: 'ADR-0015; opt-in local archive (count and age bounds, per-scope hashed directories, 0600 files); never served over a network transport'}
+  - {id: REQ-EVD-008, src: V03/§7-9;§12, text: 'Opt-in compact evidence representation derived deterministically from validated canonical evidence; verbatim passages, citations, dates, numbers, flags, unresolved facts and material limitations preserved; verified projection with canonical fallback', status: VERIFIED, impl: src/dre/contracts/compact.py, tests: tests/integration/test_compact_representation.py, ci: [integration, benchmarks], notes: 'ADR-0015; dre-compact/1; benchmarks/eval_representation.py measures full vs compact on identical canonical evidence'}
+  - {id: REQ-EVD-009, src: V03/§10-11, text: 'Representation selection per transport (MCP, REST, CLI, SDK) with canonical default; exactly one representation per result; allowance holds for the served representation; no extra retrieval in compact mode', status: VERIFIED, impl: src/dre/transports/delivery.py; transports/mcp_server.py; transports/rest.py; cli/main.py; config/defaults.yaml, tests: tests/integration/test_compact_representation.py, ci: [integration, mcp-compliance], notes: 'ADR-0015; tool input contract unchanged; compact served only if no larger than the budgeted canonical packet'}
+  - {id: REQ-EVD-010, src: V03/§9, text: 'Canonical evidence retained and accessible with bounded storage, tenant isolation, access control and retention policy; no cross-client retrieval; no extra model tool call', status: VERIFIED, impl: src/dre/evidence/archive.py; transports/delivery.py, tests: tests/integration/test_compact_representation.py::test_archive_scoped_bounded_and_private, ci: [integration], notes: 'ADR-0015; opt-in local archive (count and age bounds, per-scope hashed directories, 0600 files); never served over a network transport'}
   # ------------------------------------------------------------------ packaging
   - {id: REQ-PKG-001, src: DAY_ONE/MVP, text: Wheel/sdist build and install smoke, status: VERIFIED, impl: pyproject.toml, tests: ci build job, ci: [build]}
   - {id: REQ-PKG-002, src: DAY_ONE/MVP, text: Docker packaging (non-root, CPU-only) and compose, status: VERIFIED, impl: Dockerfile; compose.yaml, tests: ci container job; tests/live/test_live_compose.py, ci: [container, live-integration], notes: 'Corrected 2026-12-05: was VERIFIED although compose.yaml had never run in CI; image verified by container job, compose by live-integration compose-live job (passed on 882a92d)'}
