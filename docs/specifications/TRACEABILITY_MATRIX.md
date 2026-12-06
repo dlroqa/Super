@@ -19,19 +19,19 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | CI job | Passing run |
 |---|---|
-| benchmarks | [47671878499](https://github.com/dlroqa/Super/actions/runs/47671878499) (c23c48b) VALID_PASS (all 21 reports, incl. ranking, source_discovery, documents, 6 live, 5 live-discovery, load) |
-| build | [47671878515](https://github.com/dlroqa/Super/actions/runs/47671878515) (c23c48b) |
-| consistency | [47671878588](https://github.com/dlroqa/Super/actions/runs/47671878588) (c23c48b) |
-| container | [47671878515](https://github.com/dlroqa/Super/actions/runs/47671878515) (c23c48b) |
-| host-interop | [47671878515](https://github.com/dlroqa/Super/actions/runs/47671878515) (c23c48b) |
-| integration | [47671878515](https://github.com/dlroqa/Super/actions/runs/47671878515) (c23c48b) |
-| lint | [47671878515](https://github.com/dlroqa/Super/actions/runs/47671878515) (c23c48b) |
+| benchmarks | [47672323607](https://github.com/dlroqa/Super/actions/runs/47672323607) (3b27714) VALID_PASS (all 21 reports, incl. isolation with no_new_descriptors, documents, ranking, 6 live, 5 live-discovery, load) |
+| build | [47672323666](https://github.com/dlroqa/Super/actions/runs/47672323666) (3b27714) |
+| consistency | [47672323669](https://github.com/dlroqa/Super/actions/runs/47672323669) (3b27714) |
+| container | [47672323666](https://github.com/dlroqa/Super/actions/runs/47672323666) (3b27714) |
+| host-interop | [47672323666](https://github.com/dlroqa/Super/actions/runs/47672323666) (3b27714) |
+| integration | [47672323666](https://github.com/dlroqa/Super/actions/runs/47672323666) (3b27714) |
+| lint | [47672323666](https://github.com/dlroqa/Super/actions/runs/47672323666) (3b27714) |
 | live-integration | [47663559712](https://github.com/dlroqa/Super/actions/runs/47663559712) (f442645) (on fcf10d6 run 47667560231 was skipped, label-gated) |
-| markdown | [47671878588](https://github.com/dlroqa/Super/actions/runs/47671878588) (c23c48b) |
-| mcp-compliance | [47671878515](https://github.com/dlroqa/Super/actions/runs/47671878515) (c23c48b) |
-| mermaid | [47671878588](https://github.com/dlroqa/Super/actions/runs/47671878588) (c23c48b) |
-| security | [47671878515](https://github.com/dlroqa/Super/actions/runs/47671878515) (c23c48b) |
-| unit | [47671878515](https://github.com/dlroqa/Super/actions/runs/47671878515) (c23c48b) |
+| markdown | [47672323669](https://github.com/dlroqa/Super/actions/runs/47672323669) (3b27714) |
+| mcp-compliance | [47672323666](https://github.com/dlroqa/Super/actions/runs/47672323666) (3b27714) |
+| mermaid | [47672323669](https://github.com/dlroqa/Super/actions/runs/47672323669) (3b27714) |
+| security | [47672323666](https://github.com/dlroqa/Super/actions/runs/47672323666) (3b27714) |
+| unit | [47672323666](https://github.com/dlroqa/Super/actions/runs/47672323666) (3b27714) |
 
 ## Matrix
 
@@ -155,7 +155,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-SEC-009 | IN_PROGRESS | REST concurrency cap; transports/access.py (per-client token bucket | tests/security; tests/security/test_access_control.py | security | Per-client limits are process-local (ADR-0010). 2026-12-06 review: keyed audit fingerprint, auth-failure audit sampling, cross-client cap for MCP HTTP (CI run 47600513509) |
 | REQ-SEC-010 | VERIFIED | HostCheckMiddleware; SDK TransportSecuritySettings | tests/security/test_http_transport_security.py | security | - |
 | REQ-SEC-011 | VERIFIED | docs/architecture/THREAT_MODEL.md | - | markdown | - |
-| REQ-SEC-012 | IN_PROGRESS | transports/access.py (per-client identity | tests/security/test_access_control.py; tests/regression/test_graceful_shutdown_reg021.py; tests/regression/test_security_review_v03.py; tests/regression/test_security_review_v04.py; tests/security/test_audit_chain.py | security, unit | Static per-client tokens, process-local limits; no OAuth/OIDC, RBAC, distributed limits or audit retention (ADR-0010). Reviewed 2026-12-06 with production plan in docs/architecture/SECURITY_REVIEW_2026-12.md. No public deployment until security gates pass. REG-021 (2026-12-06): SIGTERM killed the HTTP servers before the engine closed (uvicorn re-raised the signal); fixed with transports.http_security.serve_http. v0.3 review (docs/architecture/SECURITY_REVIEW_V03.md): REG-022 archive expiry across scopes and restarts, REG-023 audit log follows rotation, dre token generator. v0.4 review (docs/architecture/SECURITY_REVIEW_V04.md): REG-027 worker RLIMIT_NOFILE (no file reads or sockets), opt-in audit hash chain (DRE_AUDIT_CHAIN, dre audit-verify), production path evaluated |
+| REQ-SEC-012 | IN_PROGRESS | transports/access.py (per-client identity | tests/security/test_access_control.py; tests/regression/test_graceful_shutdown_reg021.py; tests/regression/test_security_review_v03.py; tests/regression/test_security_review_v04.py; tests/security/test_audit_chain.py | security, unit | Static per-client tokens, process-local limits; no OAuth/OIDC, RBAC, distributed limits or audit retention (ADR-0010). Reviewed 2026-12-06 with production plan in docs/architecture/SECURITY_REVIEW_2026-12.md. No public deployment until security gates pass. REG-021 (2026-12-06): SIGTERM killed the HTTP servers before the engine closed (uvicorn re-raised the signal); fixed with transports.http_security.serve_http. v0.3 review (docs/architecture/SECURITY_REVIEW_V03.md): REG-022 archive expiry across scopes and restarts, REG-023 audit log follows rotation, dre token generator. v0.4 review (docs/architecture/SECURITY_REVIEW_V04.md): REG-027 worker RLIMIT_NOFILE (no file reads or sockets), opt-in audit hash chain (DRE_AUDIT_CHAIN, dre audit-verify), production path evaluated; CI 47672323666 and benchmarks 47672323607 on 3b27714 |
 | REQ-TEL-001 | VERIFIED | telemetry/__init__.py (logs | tests/unit/test_state.py; tests/unit/test_telemetry_metrics.py | unit, benchmarks | ADR-0018 (V03 §23): 15 instruments, closed label names, values sanitized; optional OpenTelemetry API bridge (DRE_OTEL=1), no bundled exporter; tested with the SDK in-memory reader; overhead measured by benchmarks/eval_telemetry_overhead.py. No traces; retention is the collector's |
 | REQ-TST-001 | VERIFIED | tests/fixtures; providers/fixture.py | tests/ | unit, integration | - |
 | REQ-TST-002 | VERIFIED | tests/ | tests/ | unit, integration, mcp-compliance, security | - |

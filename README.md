@@ -471,7 +471,8 @@ is **off** by default. When on:
   HMAC chain, and `dre audit-verify` detects modified, removed, inserted or reordered records.
   Truncation of a chain's tail needs an external anchor ([DEPLOYMENT.md](docs/integration/DEPLOYMENT.md)).
 - Isolated extraction workers (opt-in) cannot write files, fork, open files or open sockets on
-  Linux and macOS. The last two are kernel-enforced through `RLIMIT_NOFILE` (REG-027). This is
+  Linux and macOS. The last two are kernel-enforced through `RLIMIT_NOFILE` (REG-027;
+  [benchmarks run 47672323607](https://github.com/dlroqa/Super/actions/runs/47672323607): isolation parity 0/75, 17/17 hostile documents contained). This is
   still not a sandbox, and it does not make public deployment safe
   ([v0.4 review](docs/architecture/SECURITY_REVIEW_V04.md)).
 - Details: [THREAT_MODEL.md](docs/architecture/THREAT_MODEL.md), [SECURITY.md](SECURITY.md).

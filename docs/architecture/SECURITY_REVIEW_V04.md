@@ -32,6 +32,11 @@
 | 9 | Worker IPC | JSON frames only (no pickle). Request and response frames are capped, and every response field is validated as untrusted, including locator spans and the locator syntax | None | Unchanged (ADR-0021 to ADR-0023 tests) |
 | 10 | Worktree provenance | No unexplained changes appeared during v0.4 work | None | No action |
 
+CI evidence for findings 1–3 comes from [ci run 47672323666](https://github.com/dlroqa/Super/actions/runs/47672323666) (Linux, macOS and Windows unit and
+security jobs) and [benchmarks run 47672323607](https://github.com/dlroqa/Super/actions/runs/47672323607) on `3b27714`. All 21 reports are VALID_PASS.
+The isolation report lists `no_new_descriptors: true` with 0/75 parity mismatches, and
+`documents` contained 17/17 hostile documents.
+
 ## Production path (V04 §29): evaluated, not implemented
 
 None of the following is part of the lightweight baseline. Each would be an optional component.

@@ -24,6 +24,16 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     passed. Together with the 14.8 s case on PR #18, this shows `RLIMIT_CPU` is unreliable on
     shared macOS runners. The test now accepts the wall-clock kill on macOS only, and ADR-0021
     and KNOWN_LIMITATIONS no longer claim a reliable hard CPU kill there.
+  - **CI on `3b27714` (PR #20, after the rebase):** ci 47672323666 passed (all jobs, macOS
+    included), and benchmarks 47672323607 gave VALID_PASS in all 21 reports.
+    - The isolation report lists `no_new_descriptors: true`, with parity 0/75 and the Linux CPU
+      kill at 1879 ms.
+    - `documents`: 17/17 hostile documents contained.
+    - Load: 11/11 checks passed.
+    - Worker cold start was 515 ms, against 310 ms on PR #15. Part of that comes from pypdf
+      being imported in workers since PR #16 (worker RSS 117.6 MB, already 117.5 MB on PR #17),
+      and part from the REG-027 warm-up (+57 ms locally).
+    - `ci_runs` now point at these runs.
   - CI on `7227fca` (PR #20): benchmarks 47671885127, 15/21 reports VALID_PASS (`documents` and
     `isolation` among them, with REG-027). The 6 live reports were INVALID_ENVIRONMENT (provider
     probe returned no results).
