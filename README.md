@@ -8,7 +8,9 @@ and a CLI. No generative model runs inside the pipeline.
 
 ## Development status
 
-**Pre-release (0.1.0.dev0), Phases 0–4 implemented on branch `feature/dre-mcp-mvp` (PR #1, not merged).**
+**Pre-release (0.1.0.dev0). The v0.1 MVP (Phases 0–4) was merged into `main` on 2026-12-06 (PR #1,
+merge commit `e7cc54c`) as a pre-release; it is not a release and nothing is published.** v0.2 work
+(efficiency, recall, model-driven interoperability) is under way on `feature/dre-mcp-v02-efficiency`.
 Fixture behaviour and, through the label-gated `live-integration` workflow, live SearXNG/web operation
 and the Compose deployment are CI-verified. Nothing in this README is production-ready, and remote
 HTTP authentication is a foundational single bearer token, not production security.
@@ -33,7 +35,8 @@ job passes and the run is recorded in the
 | `compose.yaml` stack (dre + SearXNG, bearer token) | VERIFIED | [live run](https://github.com/dlroqa/Super/actions/runs/47550525641): `compose-live` (unauthenticated requests rejected; MCP research through the stack) |
 | Fixture and live backend benchmarks | VERIFIED | [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47566012958): reports as artifacts; see Benchmarks |
 | Browser fallback (Crawl4AI), semantic ranking/dedup, LLMLingua-2 | PLANNED | Phase 5, optional |
-| MCP interoperability with an independent client (MCP Inspector CLI, stdio + HTTP) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47566869497): `host-interop`; model-driven hosts PENDING |
+| MCP interoperability with an independent client (MCP Inspector CLI, stdio + HTTP) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47566869497): `host-interop` |
+| Model-driven host: Claude Code CLI over stdio | IMPLEMENTED | Local owner-authorized pilot only, not CI ([HOST_PILOT.md](docs/benchmarks/HOST_PILOT.md)); other hosts PENDING |
 | Per-client tokens, rate limits, quotas, audit log (process-local; not OAuth) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47567391892): `security` (REST and MCP HTTP end to end); Compose with shared token in [live run](https://github.com/dlroqa/Super/actions/runs/47567403669) |
 | OAuth/OIDC, distributed limits, OpenTelemetry | PLANNED | Phase 6 |
 | Release publishing | BLOCKED | Needs owner-approved LICENSE and authorization |
@@ -110,10 +113,10 @@ flowchart LR
 | Context cost | Grows with every page | Whole result capped at `max_evidence_tokens` |
 | Provenance | Ad hoc | Every passage has a source id, URL, content hash |
 
-The difference with a real model is **NOT MEASURED**. A deterministic *simulation* of a host loop
-(Baseline A, no model inference) gives computed transcript sizes under stated assumptions; see
-[Simulated host comparison](#simulated-host-comparison-baseline-a-vs-b). These are not measured
-inference savings.
+A first **pilot** with a real model (Claude Code, 9 objectives, one session per condition) is in
+[Model-driven host pilot](#model-driven-host-pilot-claude-code-a-vs-b). It is too small to be
+conclusive, and it does not show a cost saving. A deterministic *simulation* of a host loop
+(no model inference) is in [Simulated host comparison](#simulated-host-comparison-baseline-a-vs-b).
 
 ## Capabilities and interfaces
 
@@ -308,7 +311,8 @@ Identical concurrent work is coalesced.
 
 ## Benchmarks
 
-Backend measurements (Baseline B) are below. Host inference savings are **NOT MEASURED**. A simulated
+Backend measurements (Baseline B) are below. Host inference was measured only in a small local pilot
+(see [Model-driven host pilot](#model-driven-host-pilot-claude-code-a-vs-b)). A simulated
 host comparison (Baseline A versus B, no model inference) is described in
 [docs/benchmarks](docs/benchmarks/README.md); its token figures are computed, not measured. Method and
 metric definitions are in the same place. Results below are from
@@ -358,6 +362,29 @@ On the small fixture pages, A-par-full is computed to use fewer input tokens tha
 are the host-side context, which is a different quantity from the backend evidence reduction in the
 table above.
 
+### Model-driven host pilot (Claude Code, A vs B)
+
+**Pilot: 9 matched objectives, one session per condition, run locally (not in CI) under owner
+authorization with the existing Claude Code subscription login. No API key or paid API was used.**
+The model (`claude-sonnet-5-5`) used either conventional `web_search` + `web_fetch` tools over the same
+provider and fetcher (A) or `dre_web_research` (B). Token counts are MEASURED by Claude Code. The cost
+figure is Claude Code's ESTIMATE, not billing; the billed cost is UNAVAILABLE. Full method, per-objective
+results and metric classes: [HOST_PILOT.md](docs/benchmarks/HOST_PILOT.md).
+
+| Pilot result (9 objectives) | A (conventional tools) | B (DRE) |
+|---|---|---|
+| Correct answers / grounded citations | 9/9 / 9/9 ([report](benchmarks/reports/host_pilot/)) | 9/9 / 9/9 ([report](benchmarks/reports/host_pilot/)) |
+| Expected primary source cited | 8/8 ([report](benchmarks/reports/host_pilot/)) | 5/8 ([report](benchmarks/reports/host_pilot/)) |
+| Tool calls / inference rounds, median | 2 / 3 ([report](benchmarks/reports/host_pilot/)) | 1 / 2 ([report](benchmarks/reports/host_pilot/)) |
+| Total input tokens, sum (MEASURED) | 122 588 ([report](benchmarks/reports/host_pilot/)) | 111 789, 8.8% lower ([report](benchmarks/reports/host_pilot/)) |
+| Cache-creation input / output tokens, sum | 38 073 / 4 631 ([report](benchmarks/reports/host_pilot/)) | 46 451 / 5 033 ([report](benchmarks/reports/host_pilot/)) |
+| Tool-result size, median (COMPUTED) | 715 ([report](benchmarks/reports/host_pilot/)) | 1 864 ([report](benchmarks/reports/host_pilot/)) |
+| Cost estimate, sum (ESTIMATED, not billing) | $0.207 ([report](benchmarks/reports/host_pilot/)) | $0.243 ([report](benchmarks/reports/host_pilot/)) |
+
+DRE reduced tool calls and rounds, but its evidence packet is larger than what the model chose to read
+for simple questions, so the cost estimate was higher. On live questions it cited secondary sources.
+Adaptive evidence sizing and a primary-source preference are the v0.2 responses.
+
 ## GitHub Actions
 
 | Workflow | Trigger | Jobs |
@@ -386,9 +413,10 @@ scripts/                documentation and traceability tooling
 
 ## Roadmap
 
-v0.1: verify CI, live SearXNG run, fixture and live benchmark reports. v0.2: Phase 5 optional
-capabilities with measured benefit (browser fallback, semantic ranking/dedup, LLMLingua-2), Baseline A
-comparison. Content-class TTLs are implemented. v1.0: Phase 6 production security/reliability and Phase 7 release with every mandatory
+v0.1 (merged pre-release): CI, live SearXNG run, fixture and live benchmark reports, simulated
+Baseline A. v0.2 (in progress): model-driven host pilot (done locally), recall fixes (REG-015), adaptive
+evidence sizing, primary-source preference and ranking calibration (REQ-RANK-005), cache recovery for
+incomplete results, security review; Phase 5 optional capabilities only with measured benefit. v1.0: Phase 6 production security/reliability and Phase 7 release with every mandatory
 requirement verified. Details: [IMPLEMENTATION_PLAN.md](docs/specifications/IMPLEMENTATION_PLAN.md).
 
 ## Known limitations
@@ -396,8 +424,10 @@ requirement verified. Details: [IMPLEMENTATION_PLAN.md](docs/specifications/IMPL
 Summary (full list: [KNOWN_LIMITATIONS.md](docs/specifications/KNOWN_LIMITATIONS.md)): live provider
 access and Compose verified only by the label-gated live workflow; no LICENSE yet; heuristic coverage; estimated token counts; static HTML/text
 extraction only (no JavaScript, PDF); no semantic ranking; foundational auth only — do not expose
-publicly; benchmarks measure backend behaviour only (10-case fixture suite and 8-objective live suite);
-host inference savings are not measured.
+publicly; backend benchmarks use a 10-case fixture suite and an 8-objective live suite; host inference was
+measured only in a 9-objective local pilot, where the evidence packet was too large for simple
+questions and live answers cited secondary sources; the creator-question signal (REG-015) is a
+heuristic.
 
 ## Contributing
 

@@ -1,0 +1,113 @@
+{
+ "note": "Matched objectives for the model-driven host pilot. 'expected' substrings must ALL appear in the answer (case-insensitive) for answer_correct; 'sources' are the pages that contain the answer. Fixture objectives use the recorded corpus (tests/fixtures/corpus); answers about the fictional products cannot come from model memory.",
+ "pilot": [
+  {
+   "id": "rel-date",
+   "backend": "fixture",
+   "objective": "When was Quillon 4.2 released?",
+   "expected": [
+    "3 June 2025"
+   ],
+   "sources": [
+    "docs.quillon.example/releases/4.2"
+   ]
+  },
+  {
+   "id": "compare",
+   "backend": "fixture",
+   "objective": "Compare Quillon 4.2 and Brindle 2.0 on indexing time and peak memory.",
+   "expected": [
+    "41",
+    "63",
+    "1.9 GB"
+   ],
+   "sources": [
+    "bench.example/quillon-vs-brindle-2025"
+   ]
+  },
+  {
+   "id": "advisory",
+   "backend": "fixture",
+   "objective": "Which Quillon versions are affected by security advisory QSA-2025-03, and which version fixes it?",
+   "expected": [
+    "4.2.1"
+   ],
+   "sources": [
+    "security.quillon.example/advisories/QSA-2025-03"
+   ]
+  }
+ ],
+ "expansion": [
+  {
+   "id": "compat",
+   "backend": "fixture",
+   "objective": "Does Quillon 4.2 support Python 3.9?",
+   "expected": [
+    "3.9"
+   ],
+   "expected_any_negation": true,
+   "sources": [
+    "docs.quillon.example/releases/4.2"
+   ]
+  },
+  {
+   "id": "price",
+   "backend": "fixture",
+   "objective": "How much does Brindle 2.0 cost per month?",
+   "expected": [
+    "$49"
+   ],
+   "sources": [
+    "brindle.example/pricing"
+   ]
+  },
+  {
+   "id": "unanswerable",
+   "backend": "fixture",
+   "objective": "Which company acquired Quillon's developer in 2024?",
+   "expected": [],
+   "expect_insufficient": true,
+   "sources": []
+  }
+ ],
+ "live": [
+  {
+   "id": "live-mcp-creator",
+   "backend": "searxng",
+   "objective": "Who created the Model Context Protocol?",
+   "expected": [
+    "Anthropic"
+   ],
+   "sources": [
+    "anthropic.com",
+    "modelcontextprotocol.io"
+   ]
+  },
+  {
+   "id": "live-http-429",
+   "backend": "searxng",
+   "objective": "What does HTTP status code 429 mean?",
+   "expected": [
+    "too many requests"
+   ],
+   "sources": [
+    "developer.mozilla.org",
+    "rfc-editor.org",
+    "httpwg.org",
+    "ietf.org"
+   ]
+  },
+  {
+   "id": "live-python-year",
+   "backend": "searxng",
+   "objective": "In what year was the Python programming language first released?",
+   "expected": [
+    "1991"
+   ],
+   "sources": [
+    "python.org",
+    "wikipedia.org"
+   ]
+  }
+ ]
+}

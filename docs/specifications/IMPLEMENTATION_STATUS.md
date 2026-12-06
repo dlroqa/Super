@@ -2,6 +2,43 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-06 - v0.1 merged; v0.2 started (branch `feature/dre-mcp-v02-efficiency`)
+
+- Owner authorization (2026-12-06): merge PR #1 as the v0.1 pre-release MVP, continue past the MVP,
+  and run bounded model-driven benchmarks with the existing Claude Code login only. Still not
+  authorized: a LICENSE, publishing, deployment, paid API use, new credentials.
+- Merge: PR #1 merged into `main` as `e7cc54c` after all checks passed. Post-merge CI on `main`: ci
+  47596133532 and documentation 47596133583, both passed.
+- Model-driven host pilot (local, not CI; [HOST_PILOT.md](../benchmarks/HOST_PILOT.md)):
+  - Claude Code CLI 2.1.337 with `claude-sonnet-5-5` over stdio.
+  - 9 matched objectives (3 pilot, 3 expansion, 3 live) x 2 conditions, plus 2 probes and 1
+    failure-handling session: 21 sessions in total, within the directive's limit of 10 objectives.
+  - Results:
+    - Both conditions answered 9/9 correctly.
+    - B: 1 call and 2 rounds (median); total input 8.8% lower.
+    - B: cache-creation +22%; cost estimate higher ($0.243 vs $0.207, ESTIMATED, not billing).
+    - B cited the primary source in 5/8 objectives, A in 8/8.
+  - No API key, paid API or CI inference. Records are sanitized.
+- REG-015 ("Who created the Model Context Protocol?" missed in live run 47566421027):
+  - Root cause: evidence selection and coverage, not search or extraction. The answer sentence used
+    only the initialism (MCP) and ranked below tutorial passages about "creating". With no required
+    facts, coverage reported COMPLETE.
+  - Fix (`src/dre/ranking/relevance.py`):
+    - acronym aliases, added only when a fetched page uses them;
+    - a small answer-type boost for passages that name a creator;
+    - PARTIAL with a limitation note when a creator question has no such passage.
+  - Offline fixture `tests/fixtures/corpus_reg015` and `tests/regression/test_recall_reg015.py`. The
+    test also reproduces the old behaviour with the signals disabled.
+  - In a local live probe the answer passage rose from rank 22 to rank 6.
+- Test flake: `test_ttl_expiry_never_served_fresh` used a real 50 ms TTL and failed on slow
+  runners (PR #2 runs 47597827603 and 47597841872, one Python version each). It now uses a
+  controlled clock.
+- Next:
+  - adaptive evidence sizing (the packet was too large for simple questions in the pilot);
+  - primary-source preference and calibration (REQ-RANK-005);
+  - cache recovery for incomplete results;
+  - security review.
+
 ## 2026-12-05 - MVP acceptance and optimization (branch `feature/dre-mcp-mvp`)
 
 - Documentation: stale statements corrected. These were "live not verified in CI", "benchmarks cover

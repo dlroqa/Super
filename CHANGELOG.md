@@ -2,7 +2,20 @@
 
 All notable changes. Versions follow semantic versioning once released.
 
-## [Unreleased] - 0.1.0.dev0
+## [Unreleased] - v0.2 development
+
+### Added
+
+- Model-driven host pilot harness (`benchmarks/host_pilot/`): Claude Code with conventional
+  `web_search`/`web_fetch` tools (A) vs `dre_web_research` (B), with sanitized raw records and
+  per-metric classes ([docs/benchmarks/HOST_PILOT.md](docs/benchmarks/HOST_PILOT.md)).
+
+### Fixed
+
+- REG-015: creator questions answered only by an acronym sentence lost the answer and were still
+  reported COMPLETE. Added acronym aliasing, an answer-type signal and an honest PARTIAL verdict.
+
+## 0.1.0.dev0 - v0.1 pre-release MVP, merged to `main` 2026-12-06 (PR #1, `e7cc54c`; not published)
 
 ### Added
 

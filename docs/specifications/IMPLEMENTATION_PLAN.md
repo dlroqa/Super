@@ -17,8 +17,21 @@ Status per requirement: [TRACEABILITY_MATRIX.md](TRACEABILITY_MATRIX.md). Progre
 
 ## Next milestones
 
-1. Real-model Baseline A and Baseline C (REQ-TST-006) once inference is authorized.
-2. Load tests beyond the small concurrency test (REQ-TST-007).
-3. Model-driven MCP host verification (manual procedure in MCP_HOSTS.md; needs owner authorization).
-4. Phase 6 security: OAuth/OIDC, distributed limits, audit retention, telemetry export (REQ-SEC-012, REQ-TEL-001).
-5. Phase 7 is blocked on the owner's LICENSE decision and release authorization (REQ-GOV-007).
+v0.1 was merged into `main` on 2026-12-06 as a pre-release (`e7cc54c`). The v0.2 work is on
+`feature/dre-mcp-v02-efficiency`, in focused PRs and in the directive's priority order:
+
+1. Model-driven interoperability: Claude Code pilot done locally ([HOST_PILOT.md](../benchmarks/HOST_PILOT.md)).
+   Other hosts still need manual checks.
+2. Evidence accuracy and recall:
+   - REG-015 fixed;
+   - primary-source preference;
+   - ranking-weight calibration with separate calibration and held-out sets (REQ-RANK-005).
+3. Primary-LLM context: adaptive evidence sizing for simple versus complex objectives (REQ-BUD-006).
+4. End-to-end efficiency: re-measure against the pilot once 2–3 are in.
+5. Deterministic resource use: CPU-time budget (REQ-BUD-004); load tests (REQ-TST-007).
+6. Reliability and security:
+   - cache recovery for incomplete cold results;
+   - access-control review;
+   - telemetry export (REQ-TEL-001);
+   - OAuth/OIDC and distributed limits (REQ-SEC-012).
+7. Phase 7 is blocked on the owner's LICENSE decision and release authorization (REQ-GOV-007).

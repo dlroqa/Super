@@ -8,11 +8,12 @@ Two kinds of MCP client are tested in CI:
   [package-lock.json](../../tests/host_interop/package-lock.json)). It is an independent client
   that does not use the Python SDK.
 
-Model-driven desktop and IDE hosts (Claude Desktop, Claude Code, IDE agents) have **not** been
-verified. Verification with one is **PENDING**: it needs an account and generative inference,
-which this project does not run without owner authorization. The configurations below follow the
-standard MCP server configuration format. To verify a host yourself, see the manual procedure at
-the end of this page.
+A model-driven host has been verified: **Claude Code 2.1.337** (CLI, stdio), in an
+owner-authorized local pilot on 2026-12-06 with 21 sessions
+([HOST_PILOT.md](../benchmarks/HOST_PILOT.md)). That pilot used real model inference, which CI
+cannot reproduce without credentials, so its evidence is the sanitized session records, not a CI
+run. Other hosts (Claude Desktop, IDE agents and others) remain **PENDING**; the manual procedure
+is at the end of this page.
 
 ## stdio (local)
 
@@ -52,16 +53,19 @@ For non-loopback binding set `DRE_AUTH_TOKEN` (>= 24 chars); clients must send
 
 ## Host interoperability evidence
 
-| Check | Inspector CLI (CI) | SDK client (CI) | Model-driven host |
-|---|---|---|---|
-| Discovery: one tool with input and output schemas, read-only annotation | yes (stdio, HTTP) | yes | PENDING |
-| Invocation and structured result (`structuredContent` validates as `EvidencePacket`) | yes | yes | PENDING |
-| Citations: every `source_id` resolves to a source | yes | yes | PENDING |
-| No duplicate injection (`DRE_MCP_TEXT_CONTENT=summary`) | yes | yes | PENDING |
-| Context budgeting (`max_evidence_tokens` 512 and 1500) | yes | engine-level tests only | PENDING |
-| Errors: missing argument, unknown field, unknown tool | yes | yes | PENDING |
-| Bearer token over Streamable HTTP; unauthenticated request rejected | yes | raw HTTP probe (401) | PENDING |
-| Cancellation | no (the Inspector CLI cannot abandon a call) | yes (stdio, HTTP, live) | PENDING |
+| Check | Inspector CLI (CI) | SDK client (CI) | Claude Code 2.1.337 (local pilot) | Other model-driven hosts |
+|---|---|---|---|---|
+| Discovery: one tool with input and output schemas, read-only annotation | yes (stdio, HTTP) | yes | yes: tool offered, MCP server `connected` | PENDING |
+| Tool selection and objective construction by the model | n/a | n/a | yes: chose the tool in 9 of 9 objectives; added its own `queries` and `required_facts` | PENDING |
+| Invocation and structured result (`structuredContent` validates as `EvidencePacket`) | yes | yes | yes: answers built from the packet; 9 of 9 correct | PENDING |
+| Citations | `source_id` resolves | yes | yes: cited URLs grounded in the packet, 9 of 9 | PENDING |
+| No duplicate injection | yes (`summary` mode) | yes | yes: the packet is sent once. Claude Code passes `structuredContent` to the model *instead of* the text content, in both text modes | PENDING |
+| Unnecessary duplicate calls | n/a | n/a | 1 call in 8 of 9 objectives; 2 for the unanswerable one | PENDING |
+| Incomplete evidence | n/a | n/a | yes: the unanswerable question was reported as insufficient | PENDING |
+| Tool failure | yes (error results) | yes | yes: retried once, then reported the failure without answering from memory | PENDING |
+| Context budgeting (`max_evidence_tokens` 512 and 1500) | yes | engine-level tests only | the model did not pass `max_evidence_tokens`; the server default applied | PENDING |
+| Bearer token over Streamable HTTP; unauthenticated request rejected | yes | raw HTTP probe (401) | not tested (stdio only) | PENDING |
+| Cancellation | no (the Inspector CLI cannot abandon a call) | yes (stdio, HTTP, live) | not tested | PENDING |
 
 Reproduce the Inspector checks locally:
 
@@ -70,7 +74,28 @@ Reproduce the Inspector checks locally:
 uv run pytest tests/host_interop
 ```
 
-## Manual verification with a model-driven host (pending)
+## Claude Code setup (as used in the pilot)
+
+```bash
+cat > /tmp/dre-mcp.json <<'JSON'
+{"mcpServers": {"research": {
+  "command": "/path/to/repo/.venv/bin/python",
+  "args": ["-m", "dre.transports.mcp_server", "--transport", "stdio",
+           "--backend", "fixture", "--fixture-dir", "/path/to/repo/tests/fixtures/corpus", "--no-cache"],
+  "env": {"PYTHONPATH": "/path/to/repo/src"}}}}
+JSON
+claude -p "When was Quillon 4.2 released? Cite sources." \
+  --strict-mcp-config --mcp-config /tmp/dre-mcp.json --tools "" \
+  --allowedTools mcp__research__dre_web_research --no-session-persistence --max-turns 8
+```
+
+For live research, use `--backend searxng` and set `"DRE_SEARXNG_URL"` in `env`. The MCP server
+gets only the environment given in `env` plus what Claude Code passes. It exposes one read-only
+tool, with no file, shell or network-administration capability, and over stdio it opens no
+listening port. Run `benchmarks/host_pilot/run_host_pilot.py` to repeat the pilot with the same
+isolation.
+
+## Manual verification with another model-driven host (pending)
 
 1. Register DRE with the host. Use the stdio configuration above and add
    `"DRE_MCP_TEXT_CONTENT": "summary"` to `env`, and use the fixture backend

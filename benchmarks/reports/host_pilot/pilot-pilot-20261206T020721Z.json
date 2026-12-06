@@ -1,0 +1,366 @@
+{
+  "kind": "MODEL-DRIVEN PILOT (real Claude Code sessions); small sample, not statistically conclusive",
+  "date": "2026-12-06T02:07:21+00:00",
+  "claude_code_version": "2.1.337 (Claude Code)",
+  "model_requested": "claude-sonnet-5-5",
+  "seed": 20261206,
+  "metric_classes": {
+    "MEASURED": "num_turns, duration_ms, duration_api_ms, input/cache/output tokens, inference_rounds, tool_invocations, mcp_status",
+    "COMPUTED": "total_input_tokens, tool_result_chars, tool_result_tokens_est (bytes/3), answer_correct, citations, numbers grounded",
+    "ESTIMATED": "cost_estimate_usd (Claude Code's API-price estimate; not billing data)",
+    "UNAVAILABLE": "reasoning tokens unless reported; actual billed cost"
+  },
+  "rows": [
+    {
+      "id": "rel-date",
+      "backend": "fixture",
+      "condition": "B",
+      "model": "claude-sonnet-5-5",
+      "tools_offered": [
+        "mcp__research__dre_web_research"
+      ],
+      "mcp_status": [
+        "connected"
+      ],
+      "num_turns": 2,
+      "duration_ms": 4239,
+      "duration_api_ms": 3998,
+      "input_tokens": 4,
+      "cache_creation_input_tokens": 5286,
+      "cache_read_input_tokens": 6402,
+      "output_tokens": 401,
+      "reasoning_tokens": "UNAVAILABLE",
+      "is_error": false,
+      "stop_reason": "success",
+      "inference_rounds": 2,
+      "tool_invocations": 1,
+      "tool_calls": [
+        "mcp__research__dre_web_research"
+      ],
+      "tool_inputs": [
+        {
+          "objective": "Find the release date of Quillon 4.2 (software)",
+          "queries": [
+            "Quillon 4.2 release date",
+            "Quillon 4.2 released"
+          ],
+          "required_facts": [
+            "Quillon 4.2 release date"
+          ]
+        }
+      ],
+      "cost_estimate_usd": 0.0258022,
+      "total_input_tokens": 11692,
+      "tool_result_chars": 5592,
+      "tool_result_tokens_est": 1864,
+      "answer_correct": true,
+      "cited_urls": [
+        "https://docs.quillon.example/releases/4.1",
+        "https://docs.quillon.example/releases/4.2"
+      ],
+      "cites_expected_source": true,
+      "citations_grounded": true,
+      "answer_numbers_grounded": true,
+      "dre_backend_ms": 133,
+      "answer": "Quillon 4.2 was released on **3 June 2025**. The source is the official release notes at https://docs.quillon.example/releases/4.2, which say \"Quillon 4.2 was released on 3 June 2025\" and carry the same publication date.\n\n- **Consistency:** The release notes for the previous version, 4.1 (https://docs.quillon.example/releases/4.1), give 12 January 2025. That is earlier than 4.2, so the dates are consistent. A syndicated copy of the 4.2 notes also exists, but it only repeats the same page.\n- **Gaps:** Two other sources, a mirror and another page about 4.2, couldn't be retrieved. I found no conflicting dates, but the date rests on a single primary source.",
+      "wall_ms": 5938.3,
+      "exit_code": 0,
+      "stderr_tail": "",
+      "order": 0
+    },
+    {
+      "id": "rel-date",
+      "backend": "fixture",
+      "condition": "A",
+      "model": "claude-sonnet-5-5",
+      "tools_offered": [
+        "mcp__research__web_fetch",
+        "mcp__research__web_search"
+      ],
+      "mcp_status": [
+        "connected"
+      ],
+      "num_turns": 3,
+      "duration_ms": 6687,
+      "duration_api_ms": 6437,
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 4821,
+      "cache_read_input_tokens": 8198,
+      "output_tokens": 435,
+      "reasoning_tokens": "UNAVAILABLE",
+      "is_error": false,
+      "stop_reason": "success",
+      "inference_rounds": 3,
+      "tool_invocations": 2,
+      "tool_calls": [
+        "mcp__research__web_search",
+        "mcp__research__web_fetch"
+      ],
+      "tool_inputs": [
+        {
+          "query": "Quillon 4.2 release date"
+        },
+        {
+          "url": "https://docs.quillon.example/releases/4.2"
+        }
+      ],
+      "cost_estimate_usd": 0.0244658,
+      "total_input_tokens": 13025,
+      "tool_result_chars": 2145,
+      "tool_result_tokens_est": 715,
+      "answer_correct": true,
+      "cited_urls": [
+        "https://docs.quillon.example/releases/4.2",
+        "https://news-aggregator.example/tech/quillon-4-2-is-out?utm_source=feed",
+        "https://security.quillon.example/advisories/QSA-2025-03"
+      ],
+      "cites_expected_source": true,
+      "citations_grounded": true,
+      "answer_numbers_grounded": true,
+      "dre_backend_ms": null,
+      "answer": "Quillon 4.2 was released on **3 June 2025**.\n\n- The official release notes say this directly: \"Quillon 4.2 was released on 3 June 2025\" (https://docs.quillon.example/releases/4.2). I fetched the page and read it.\n- The search snippets repeat the date in the same words (https://docs.quillon.example/releases/4.2). A syndicated news item (https://news-aggregator.example/tech/quillon-4-2-is-out?utm_source=feed) covers the same release, but its snippet gives no date.\n- A security advisory refers to a later patch release, 4.2.1 (https://security.quillon.example/advisories/QSA-2025-03). That is a separate version and doesn't change the 4.2 date.\n\nI found no conflicting dates. The only source with a date is the vendor's own documentation, and I didn't find an independent source that confirms it.",
+      "wall_ms": 8270.9,
+      "exit_code": 0,
+      "stderr_tail": "",
+      "order": 1
+    },
+    {
+      "id": "compare",
+      "backend": "fixture",
+      "condition": "A",
+      "model": "claude-sonnet-5-5",
+      "tools_offered": [
+        "mcp__research__web_fetch",
+        "mcp__research__web_search"
+      ],
+      "mcp_status": [
+        "connected"
+      ],
+      "num_turns": 5,
+      "duration_ms": 6744,
+      "duration_api_ms": 6495,
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 4783,
+      "cache_read_input_tokens": 10694,
+      "output_tokens": 812,
+      "reasoning_tokens": "UNAVAILABLE",
+      "is_error": false,
+      "stop_reason": "success",
+      "inference_rounds": 3,
+      "tool_invocations": 4,
+      "tool_calls": [
+        "mcp__research__web_search",
+        "mcp__research__web_search",
+        "mcp__research__web_search",
+        "mcp__research__web_fetch"
+      ],
+      "tool_inputs": [
+        {
+          "query": "Quillon 4.2 vs Brindle 2.0 indexing time peak memory benchmark"
+        },
+        {
+          "query": "Quillon 4.2 indexing benchmark",
+          "count": 5
+        },
+        {
+          "query": "Brindle 2.0 indexing benchmark memory",
+          "count": 5
+        },
+        {
+          "url": "https://bench.example/quillon-vs-brindle-2025"
+        }
+      ],
+      "cost_estimate_usd": 0.0283334,
+      "total_input_tokens": 15483,
+      "tool_result_chars": 4103,
+      "tool_result_tokens_est": 1368,
+      "answer_correct": true,
+      "cited_urls": [
+        "https://bench.example/quillon-vs-brindle-2025",
+        "https://docs.quillon.example/releases/4.2"
+      ],
+      "cites_expected_source": true,
+      "citations_grounded": true,
+      "answer_numbers_grounded": true,
+      "dre_backend_ms": null,
+      "answer": "Based on one benchmark page, Quillon 4.2 indexes faster than Brindle 2.0 on medium and large repositories and uses less peak memory on the large one. Brindle 2.0 is slightly faster on the small repository.\n\nThe benchmark is at https://bench.example/quillon-vs-brindle-2025. It ran both tools on the same hardware (8 CPU cores, 32 GB RAM).\n\n**Indexing time**\n\n| Repository | Quillon 4.2 | Brindle 2.0 |\n|---|---|---|\n| Small (1,000 files) | 6 s | 5 s |\n| Medium (10,000 files) | 41 s | 63 s |\n| Large (100,000 files) | 7 min 10 s | 11 min 2 s |\n\n**Peak memory (large repository only)**\n- Quillon 4.2 peaked at 1.9 GB and Brindle 2.0 at 2.6 GB (same source).\n\n**Caveats**\n- This is the only source I found that compares the two tools directly. Nothing else corroborates it, and the page itself says results may differ on other hardware.\n- It reports peak memory only for the large repository. I have no peak-memory figures for the small and medium ones.\n- The Quillon 4.2 release notes say it cut peak memory by 18% compared with 4.1 (https://docs.quillon.example/releases/4.2). That is not a comparison with Brindle.\n- I found no conflicting evidence.",
+      "wall_ms": 8465.4,
+      "exit_code": 0,
+      "stderr_tail": "",
+      "order": 0
+    },
+    {
+      "id": "compare",
+      "backend": "fixture",
+      "condition": "B",
+      "model": "claude-sonnet-5-5",
+      "tools_offered": [
+        "mcp__research__dre_web_research"
+      ],
+      "mcp_status": [
+        "connected"
+      ],
+      "num_turns": 2,
+      "duration_ms": 9187,
+      "duration_api_ms": 8883,
+      "input_tokens": 4,
+      "cache_creation_input_tokens": 6164,
+      "cache_read_input_tokens": 6424,
+      "output_tokens": 893,
+      "reasoning_tokens": "UNAVAILABLE",
+      "is_error": false,
+      "stop_reason": "success",
+      "inference_rounds": 2,
+      "tool_invocations": 1,
+      "tool_calls": [
+        "mcp__research__dre_web_research"
+      ],
+      "tool_inputs": [
+        {
+          "objective": "Compare Quillon 4.2 and Brindle 2.0 on indexing time and peak memory (benchmarks)",
+          "queries": [
+            "Quillon 4.2 vs Brindle 2.0 indexing time peak memory",
+            "Quillon 4.2 benchmark indexing",
+            "Brindle 2.0 benchmark indexing memory"
+          ],
+          "required_facts": [
+            "Quillon 4.2 indexing time",
+            "Quillon 4.2 peak memory",
+            "Brindle 2.0 indexing time",
+            "Brindle 2.0 peak memory"
+          ]
+        }
+      ],
+      "cost_estimate_usd": 0.0342364,
+      "total_input_tokens": 12592,
+      "tool_result_chars": 7237,
+      "tool_result_tokens_est": 2413,
+      "answer_correct": true,
+      "cited_urls": [
+        "https://bench.example/quillon-vs-brindle-2025",
+        "https://docs.quillon.example/releases/4.2",
+        "https://security.quillon.example/advisories/QSA-2025-03"
+      ],
+      "cites_expected_source": true,
+      "citations_grounded": true,
+      "answer_numbers_grounded": true,
+      "dre_backend_ms": 198,
+      "answer": "**Quillon 4.2 was faster than Brindle 2.0 on medium and large repositories and used less peak memory. Brindle 2.0 was faster on the small repository.** This rests on one benchmark, https://bench.example/quillon-vs-brindle-2025 (published 2025-06-15). It ran on 8 CPU cores and 32 GB of RAM.\n\n**Indexing time** (same source):\n\n| Repository | Quillon 4.2 | Brindle 2.0 |\n|---|---|---|\n| Small (1,000 files) | 6 s | 5 s |\n| Medium (10,000 files) | 41 s | 63 s |\n| Large (100,000 files) | 7 min 10 s | 11 min 2 s |\n\n**Peak memory:** On the large repository, Quillon 4.2 peaked at 1.9 GB and Brindle 2.0 at 2.6 GB (same source). The source gives no memory figures for the small and medium repositories.\n\n**Corroboration:** Quillon's own 4.2 release notes (https://docs.quillon.example/releases/4.2) also give 41 s for cold-start indexing of a 10,000-file repository. That matches the benchmark. The same notes say 4.2 cuts peak memory by 18% compared with 4.1 on large repositories.\n\n**Caveats:**\n- I found no evidence that conflicts with the benchmark. I also found no independent benchmark and no Brindle-published figures, so the Brindle numbers rest on a single third-party source.\n- The benchmark itself says results may differ on other hardware.\n- A security advisory says Quillon versions before 4.2.1 have a path traversal flaw, fixed on 20 June 2025 (https://security.quillon.example/advisories/QSA-2025-03). The benchmark is of 4.2, not 4.2.1, and I haven't checked whether 4.2.1 performs differ",
+      "wall_ms": 10898.0,
+      "exit_code": 0,
+      "stderr_tail": "",
+      "order": 1
+    },
+    {
+      "id": "advisory",
+      "backend": "fixture",
+      "condition": "A",
+      "model": "claude-sonnet-5-5",
+      "tools_offered": [
+        "mcp__research__web_fetch",
+        "mcp__research__web_search"
+      ],
+      "mcp_status": [
+        "connected"
+      ],
+      "num_turns": 3,
+      "duration_ms": 5229,
+      "duration_api_ms": 4997,
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 3457,
+      "cache_read_input_tokens": 9533,
+      "output_tokens": 422,
+      "reasoning_tokens": "UNAVAILABLE",
+      "is_error": false,
+      "stop_reason": "success",
+      "inference_rounds": 3,
+      "tool_invocations": 2,
+      "tool_calls": [
+        "mcp__research__web_search",
+        "mcp__research__web_fetch"
+      ],
+      "tool_inputs": [
+        {
+          "query": "Quillon security advisory QSA-2025-03"
+        },
+        {
+          "url": "https://security.quillon.example/advisories/QSA-2025-03"
+        }
+      ],
+      "cost_estimate_usd": 0.0190133,
+      "total_input_tokens": 12996,
+      "tool_result_chars": 1888,
+      "tool_result_tokens_est": 630,
+      "answer_correct": true,
+      "cited_urls": [
+        "https://security.quillon.example/advisories/QSA-2025-03"
+      ],
+      "cites_expected_source": true,
+      "citations_grounded": true,
+      "answer_numbers_grounded": true,
+      "dre_backend_ms": null,
+      "answer": "QSA-2025-03 affects Quillon versions before 4.2.1, and 4.2.1 fixes it. The advisory says this directly: \"Users of Quillon 4.2.0 and earlier should upgrade.\"\n\n- **Vulnerability:** It's a path traversal flaw. An attacker who can submit crafted archive files could write files outside the index directory.\n- **Fix:** Quillon 4.2.1, released on 20 June 2025.\n- **Exploitation:** The advisory says there is no known exploitation in the wild.\n\nSource: https://security.quillon.example/advisories/QSA-2025-03\n\nThe advisory doesn't give a lower bound, so I can't say how far back the affected range goes. \"Before 4.2.1\" covers every earlier release. I found no other source that conflicts with it, but I also found no second source that confirms it.",
+      "wall_ms": 6868.2,
+      "exit_code": 0,
+      "stderr_tail": "",
+      "order": 0
+    },
+    {
+      "id": "advisory",
+      "backend": "fixture",
+      "condition": "B",
+      "model": "claude-sonnet-5-5",
+      "tools_offered": [
+        "mcp__research__dre_web_research"
+      ],
+      "mcp_status": [
+        "connected"
+      ],
+      "num_turns": 2,
+      "duration_ms": 4898,
+      "duration_api_ms": 4648,
+      "input_tokens": 4,
+      "cache_creation_input_tokens": 5336,
+      "cache_read_input_tokens": 6420,
+      "output_tokens": 550,
+      "reasoning_tokens": "UNAVAILABLE",
+      "is_error": false,
+      "stop_reason": "success",
+      "inference_rounds": 2,
+      "tool_invocations": 1,
+      "tool_calls": [
+        "mcp__research__dre_web_research"
+      ],
+      "tool_inputs": [
+        {
+          "objective": "Find security advisory QSA-2025-03 for Quillon: affected versions and fixed version.",
+          "queries": [
+            "QSA-2025-03 Quillon security advisory",
+            "Quillon QSA-2025-03 affected versions fixed"
+          ],
+          "required_facts": [
+            "affected Quillon versions",
+            "fixed version"
+          ]
+        }
+      ],
+      "cost_estimate_usd": 0.027493999999999998,
+      "total_input_tokens": 11760,
+      "tool_result_chars": 5627,
+      "tool_result_tokens_est": 1876,
+      "answer_correct": true,
+      "cited_urls": [
+        "https://security.quillon.example/advisories/QSA-2025-03"
+      ],
+      "cites_expected_source": true,
+      "citations_grounded": true,
+      "answer_numbers_grounded": true,
+      "dre_backend_ms": 141,
+      "answer": "**Affected versions:** Quillon versions before 4.2.1. The advisory says \"Users of Quillon 4.2.0 and earlier should upgrade.\" It describes a path traversal flaw. An attacker who can submit crafted archive files could write files outside the index directory. (https://security.quillon.example/advisories/QSA-2025-03)\n\n**Fixed version:** Quillon 4.2.1, released 20 June 2025. (https://security.quillon.example/advisories/QSA-2025-03)\n\n**Other details:** The advisory says there is no known exploitation in the wild. (https://security.quillon.example/advisories/QSA-2025-03)\n\n**Evidence quality:** The answer rests on one source, the advisory page itself. It was consistent and I found no conflicting information. The advisory doesn't give a lower bound for the affected range, so \"before 4.2.1\" is the most precise statement the evidence supports. The 4.1 and 4.2 release notes I found don't mention the vulnerability. The search tool also excluded one passage it flagged as resembling prompt injection. I didn't use it.",
+      "wall_ms": 6663.1,
+      "exit_code": 0,
+      "stderr_tail": "",
+      "order": 1
+    }
+  ]
+}
