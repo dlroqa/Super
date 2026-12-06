@@ -59,7 +59,19 @@ FAILURE_KINDS = frozenset(
     }
 )
 # document rejections (ADR-0022) are explicit outcomes, as stable as the document itself
-DOCUMENT_REJECTIONS = frozenset({"encrypted", "no_text_layer", "signature_mismatch"})
+DOCUMENT_REJECTIONS = frozenset(
+    {
+        "encrypted",
+        "no_text_layer",
+        "no_text",
+        "signature_mismatch",
+        "unsafe_xml",
+        "unsafe_path",
+        "archive_limits",
+        "malformed_container",
+        "macro_enabled",
+    }
+)
 _WORKER_ERRORS = (
     frozenset({"parse_error", "memory_limit", "unsupported_kind", "output_too_large"}) | DOCUMENT_REJECTIONS
 )

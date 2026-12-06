@@ -8,7 +8,7 @@ from pathlib import Path
 
 from dre.cache.store import Cache
 from dre.config.settings import Settings, load_settings
-from dre.evidence.documents import PDF_TYPES
+from dre.evidence.documents import BINARY_FORMATS
 from dre.orchestration.engine import ResearchEngine
 from dre.providers.base import ProviderError, SearchProvider
 from dre.providers.fixture import FixtureCorpus, FixtureFetcher, FixtureProvider
@@ -45,7 +45,7 @@ def fetch_limits(settings: Settings) -> FetchLimits:
         max_download_bytes=sec.max_download_bytes,
         max_decompressed_bytes=sec.max_decompressed_bytes,
         allowed_content_types=frozenset(sec.allowed_content_types),
-        document_types=frozenset(PDF_TYPES if "pdf" in sec.documents.formats else ()),
+        document_types=frozenset(t for t, k in BINARY_FORMATS.items() if k in sec.documents.formats),
         max_document_bytes=sec.documents.max_document_bytes,
     )
 

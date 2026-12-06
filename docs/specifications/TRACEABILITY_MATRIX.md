@@ -9,8 +9,8 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | Status | Count |
 |---|---|
 | VERIFIED | 118 |
-| IMPLEMENTED | 3 |
-| IN_PROGRESS | 9 |
+| IMPLEMENTED | 4 |
+| IN_PROGRESS | 8 |
 | NOT_STARTED | 8 |
 | BLOCKED | 1 |
 | DEFERRED_WITH_APPROVAL | 0 |
@@ -127,7 +127,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-EXT-003 | VERIFIED | retrieval/http.py; extraction.py | tests/security/test_ssrf.py | security | - |
 | REQ-EXT-004 | VERIFIED | evidence/extraction.py | tests/unit/test_evidence.py | unit | - |
 | REQ-EXT-005 | NOT_STARTED | - | - | - | Phase 5 |
-| REQ-EXT-006 | IN_PROGRESS | src/dre/isolation (worker framework | tests/security/test_isolation.py; tests/security/test_pdf_isolation.py; tests/unit/test_documents.py; tests/integration/test_pdf_engine.py | security, unit, integration | Worker framework and isolated HTML (ADR-0021) and opt-in PDF with page attribution (ADR-0022) done 2026-12-06; Office formats (V04 §23) not implemented, so the requirement stays in progress |
+| REQ-EXT-006 | IMPLEMENTED | src/dre/isolation (worker framework); src/dre/evidence/documents.py (routing | tests/security/test_isolation.py; tests/security/test_pdf_isolation.py; tests/security/test_office_isolation.py; tests/unit/test_documents.py; tests/unit/test_office.py; tests/integration/test_pdf_engine.py; tests/integration/test_office_engine.py | security, unit, integration | Isolated workers (ADR-0021), opt-in PDF (ADR-0022) and DOCX/XLSX/PPTX (ADR-0023) with part locators; legacy binary Office refused by design; VERIFIED only after CI on the branch that adds Office (do not --promote against older ci_runs) |
 | REQ-EVD-001 | VERIFIED | evidence/dedup.py; engine._deduplicate_evidence (clustered) | tests/unit/test_evidence.py; tests/regression/test_integrity_audit.py | unit, integration | Re-verified in CI on 882a92d after REG-004/REG-007/REG-013 |
 | REQ-EVD-002 | VERIFIED | engine._finalize | tests/integration/test_engine_fixture.py | integration | - |
 | REQ-EVD-003 | NOT_STARTED | - | - | - | Not installed (Phase 5) |

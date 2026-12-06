@@ -4,6 +4,26 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 
+- Opt-in Office extraction (`feature/v04-office-extraction`, stacked on `feature/v04-pdf-extraction`,
+  ADR-0023, V04 §23–§28):
+  - `src/dre/evidence/office.py` (standard library only):
+    - ZIP pre-checks from the central directory: entries, sizes, ratio, traversal, encryption
+      and macro project;
+    - bounded actual reads;
+    - DTD and entity refusal;
+    - internal relationships only.
+  - DOCX sections, tables and notes; XLSX sheets and cells, with cached formula results
+    labelled and never evaluated; PPTX slides.
+  - Locators were generalized: `Passage.locator` and `ExtractedDocument.spans`. PDF moved from
+    `page_spans` to `page=N` spans. The source URL fragment is `#section=N`, `#sheet=Name` or
+    `#slide=N`.
+  - **Defect found and fixed during development:** the fixture provider returned raw bytes only
+    for `application/pdf`, so Office documents arrived empty and were rejected as
+    `signature_mismatch`. It now uses the shared document-type set. Covered by
+    `tests/integration/test_office_engine.py`.
+  - Tests: 23 unit, 2 worker and 4 engine tests, plus the extended `documents` benchmark (65
+    cases). Local gate VALID_PASS.
+  - REQ-EXT-006 moves to IMPLEMENTED. It may become VERIFIED only from CI on this branch.
 - Opt-in PDF extraction (`feature/v04-pdf-extraction`, stacked on `feature/v04-parser-isolation`,
   ADR-0022, V04 §22, §24–§28):
   - Parser: pypdf 6.21 (BSD-3-Clause, no dependencies) as the `pdf` extra. Selection criteria

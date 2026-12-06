@@ -64,7 +64,7 @@ jobs:
         run: uv run python benchmarks/eval_source_discovery.py --out benchmarks/reports/ci/discovery
       - name: Process-isolated vs in-process HTML extraction (ADR-0021)
         run: uv run python benchmarks/eval_isolation.py --reps 5 --out benchmarks/reports/ci/isolation
-      - name: Opt-in PDF extraction in isolated workers, generated and hostile documents (ADR-0022)
+      - name: Opt-in PDF and Office extraction in isolated workers, generated and hostile documents (ADR-0022, ADR-0023)
         run: uv run python benchmarks/eval_documents.py --reps 3 --out benchmarks/reports/ci/documents
       - run: |
           cat benchmarks/reports/ci/report.md >> "$GITHUB_STEP_SUMMARY"

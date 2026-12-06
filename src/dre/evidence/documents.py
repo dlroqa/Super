@@ -17,6 +17,16 @@ from datetime import UTC, datetime
 from typing import Any
 
 PDF_TYPES = frozenset({"application/pdf"})
+# modern, non-macro OOXML only (ADR-0023); macro-enabled and legacy binary types are refused
+OOXML_TYPES = {
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation": "pptx",
+}
+# declared content type -> worker kind, for every binary document format
+BINARY_FORMATS = {**dict.fromkeys(PDF_TYPES, "pdf"), **OOXML_TYPES}
+DOCUMENT_TYPES = frozenset(BINARY_FORMATS)
+_ZIP_MAGIC = b"PK\x03\x04"
 TEXT_TYPES = frozenset({"text/html", "application/xhtml+xml", "text/plain"})
 _PDF_MAGIC = b"%PDF-"
 # signatures of binary containers that must never be read as text (ZIP/OOXML, OLE2, gzip, PE/ELF)
@@ -33,7 +43,7 @@ class DocumentRejected(ValueError):
 
 
 def route(content_type: str, head: bytes, enabled: frozenset[str]) -> str:
-    """Return the extraction route ("html", "text" or "pdf") or raise :class:`DocumentRejected`.
+    """Return the route ("html", "text", "pdf", "docx", "xlsx", "pptx") or raise :class:`DocumentRejected`.
 
     ``head`` is the first bytes of the body (at least 1024 when available). PDF readers accept
     the header anywhere in the first 1024 bytes, so the signature is searched there.
@@ -46,6 +56,13 @@ def route(content_type: str, head: bytes, enabled: frozenset[str]) -> str:
         if not is_pdf_sig:
             raise DocumentRejected("signature_mismatch")
         return "pdf"
+    if ctype in OOXML_TYPES:
+        fmt = OOXML_TYPES[ctype]
+        if fmt not in enabled:
+            raise DocumentRejected("format_disabled")
+        if not head.startswith(_ZIP_MAGIC):  # e.g. an encrypted (OLE2) or legacy file
+            raise DocumentRejected("signature_mismatch")
+        return fmt
     if ctype in TEXT_TYPES:
         # contradictory metadata: a binary document served as text is rejected, not guessed
         if is_pdf_sig or head.lstrip()[:8].startswith(_BINARY_MAGIC):

@@ -56,12 +56,11 @@ def _html(req: dict[str, Any]) -> dict[str, Any]:
 
 
 def _pdf(req: dict[str, Any]) -> dict[str, Any]:
-    """Text layer of a PDF (ADR-0022). Pages are joined by a blank line; ``page_spans`` gives
-    each page's ``[number, start, end]`` in the joined text, so passages keep their page."""
+    """Text layer of a PDF (ADR-0022). Pages are joined by a blank line; ``spans`` gives each
+    page's ``["page=N", start, end]`` in the joined text, so passages keep their page."""
     import base64
 
     from dre.evidence.documents import extract_pdf_sync
-    from dre.security.content import strip_control_chars
 
     data = base64.b64decode(str(req["data"]), validate=True)
     out = extract_pdf_sync(
@@ -70,31 +69,67 @@ def _pdf(req: dict[str, Any]) -> dict[str, Any]:
         max_chars=int(req["max_chars"]),
         max_stream_bytes=int(req["max_stream_bytes"]),
     )
-    parts: list[str] = []
-    spans: list[list[int]] = []
-    pos = 0
-    for number, text in out["pages"]:
-        clean = strip_control_chars(text).strip()
-        if not clean:
-            continue
-        if parts:
-            pos += 2  # the "\n\n" separator
-        spans.append([int(number), pos, pos + len(clean)])
-        parts.append(clean)
-        pos += len(clean)
+    text, spans = _join([(f"page={int(n)}", t) for n, t in out["pages"]])
     return {
-        "text": "\n\n".join(parts),
+        "text": text,
         "title": out["title"],
         "date": out["date"],
         "canonical": None,
-        "page_spans": spans,
-        "page_count": out["page_count"],
-        "pages_read": out["pages_read"],
+        "spans": spans,
+        "parts_total": out["page_count"],
+        "parts_read": out["pages_read"],
         "truncated": out["truncated"],
     }
 
 
-HANDLERS: dict[str, Handler] = {"html": _html}
+def _join(parts: list[tuple[str, str]]) -> tuple[str, list[list[Any]]]:
+    """Join part texts with a blank line; return the text and ``[locator, start, end]`` spans."""
+    from dre.security.content import strip_control_chars
+
+    texts: list[str] = []
+    spans: list[list[Any]] = []
+    pos = 0
+    for loc, raw in parts:
+        clean = strip_control_chars(raw).strip()
+        if not clean:
+            continue
+        if texts:
+            pos += 2  # the "\n\n" separator
+        spans.append([loc, pos, pos + len(clean)])
+        texts.append(clean)
+        pos += len(clean)
+    return "\n\n".join(texts), spans
+
+
+def _office(kind: str) -> Handler:
+    def handler(req: dict[str, Any]) -> dict[str, Any]:
+        import base64
+
+        from dre.evidence.office import extract_office_sync
+
+        data = base64.b64decode(str(req["data"]), validate=True)
+        out = extract_office_sync(kind, data, {k: int(v) for k, v in req.items() if k.startswith("max_")})
+        text, spans = _join(out["parts"])
+        return {
+            "text": text,
+            "title": out["title"],
+            "date": out["date"],
+            "canonical": None,
+            "spans": spans,
+            "parts_total": out["parts_total"],
+            "parts_read": out["parts_read"],
+            "truncated": out["truncated"],
+        }
+
+    return handler
+
+
+HANDLERS: dict[str, Handler] = {
+    "html": _html,
+    "docx": _office("docx"),
+    "xlsx": _office("xlsx"),
+    "pptx": _office("pptx"),
+}
 
 
 def _test_hooks() -> dict[str, Handler]:
@@ -178,7 +213,7 @@ def main(argv: list[str] | None = None) -> int:
     # warm imports before fork/exec is denied (imports never fork, but some probe for helpers)
     import trafilatura  # noqa: F401
 
-    from dre.evidence import documents, extraction  # noqa: F401
+    from dre.evidence import documents, extraction, office  # noqa: F401
 
     try:  # optional extra (`pdf`): the kind exists only when the parser is installed
         import pypdf  # noqa: F401
