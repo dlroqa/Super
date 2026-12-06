@@ -43,7 +43,11 @@ For non-loopback binding set `DRE_AUTH_TOKEN` (>= 24 chars); clients must send
 
 ## Result shape and context use
 
-- `structuredContent` always carries the evidence packet (matches `outputSchema`).
+- `structuredContent` carries the selected representation: the canonical evidence packet (default),
+  or, with `--representation compact` / `DRE_REPRESENTATION=compact`, its `dre-compact/1` projection
+  (ADR-0015). It always matches the advertised `outputSchema`. A result never carries both forms.
+- Claude Code 2.1.337 gives the model `structuredContent` instead of the text content. The
+  representation in `structuredContent` is therefore the one the model reads.
 - Text content mirrors the packet as compact JSON by default (MCP backwards compatibility). Hosts that
   inject both text and structured content into the model context can set `DRE_MCP_TEXT_CONTENT=summary`
   so the text is a one-line summary and the packet is injected once.

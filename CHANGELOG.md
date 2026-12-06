@@ -4,6 +4,20 @@ All notable changes. Versions follow semantic versioning once released.
 
 ## [Unreleased] - v0.3 development
 
+### Added
+
+- Compact evidence representation `dre-compact/1` (ADR-0015, opt-in; the canonical packet stays
+  the default).
+  - A deterministic, verified projection of the canonical packet, with canonical fallback.
+  - Selected with `dre-mcp --representation`, `DRE_REPRESENTATION`, the REST
+    `?representation=compact` query parameter, or `dre research --representation`; in the SDK
+    with `dre.contracts.compact.render`.
+  - Optional bounded per-client canonical archive (`DRE_CANONICAL_ARCHIVE_DIR`).
+  - `benchmarks/eval_representation.py` compares full and compact on identical canonical
+    evidence (B1/B1c/B2/B3).
+  - The simulated host comparison gains a `B-dre-compact` variant.
+  - The benchmark validity definition is now v2, adding representation reports.
+
 ### Fixed
 
 - Benchmark integrity (REG-019, ADR-0014): the benchmarks workflow could pass while SearXNG

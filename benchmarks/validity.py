@@ -45,7 +45,7 @@ INCOMPLETE = "INCOMPLETE"
 EXECUTION_FAILURE = "EXECUTION_FAILURE"
 OUTCOMES = (VALID_PASS, VALID_TARGET_MISS, INVALID_ENVIRONMENT, INCOMPLETE, EXECUTION_FAILURE)
 GATE_PASSING = (VALID_PASS, VALID_TARGET_MISS)
-VALIDITY_VERSION = "1"
+VALIDITY_VERSION = "2"
 
 SPEC_PATH = Path(__file__).with_name("validity_spec.json")
 
@@ -189,6 +189,13 @@ def _decide(
         a.reasons.append(f"{env_bad} case(s) without usable search results (excluded from valid samples)")
 
 
+def _environment_first(a: Assessment, classes: list[str]) -> None:
+    """An incomplete report whose every executed case lacked search results is an environment failure."""
+    if classes and all(c in ENV_CASE_CLASSES for c in classes):
+        a.outcome = INVALID_ENVIRONMENT
+        a.reasons.append(f"all {len(classes)} executed cases had no usable search results")
+
+
 # ------------------------------------------------------------------ report kinds
 def assess(
     kind: str,
@@ -234,6 +241,7 @@ def assess(
                 classes.append("ok")
         if a.outcome == INCOMPLETE:
             a.case_classes, a.samples_total = _count(classes), len(classes)
+            _environment_first(a, classes)
             return a
         per_variant_min = spec["min_valid_cases_per_variant"]
         a.samples_required = per_variant_min * len(variants)
@@ -263,6 +271,7 @@ def assess(
         if a.outcome == INCOMPLETE:
             a.case_classes, a.samples_total = _count(classes), len(classes)
             a.samples_valid = sum(cl in VALID_CASE_CLASSES for cl in classes)
+            _environment_first(a, classes)
             return a
         _decide(a, classes, min_valid=spec.get("min_valid_cases", len(cases)), probe=probe)
 
@@ -334,7 +343,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--url", required=True)
     p.add_argument("--out", required=True, type=Path)
     g = sub.add_parser("gate")
-    g.add_argument("--kind", required=True, choices=["live", "fixture", "baseline", "baseline_live"])
+    g.add_argument(
+        "--kind",
+        required=True,
+        choices=["live", "fixture", "baseline", "baseline_live", "representation", "representation_live"],
+    )
     g.add_argument("--report", required=True, type=Path)
     g.add_argument("--probe", type=Path)
     g.add_argument("--out", required=True, type=Path)

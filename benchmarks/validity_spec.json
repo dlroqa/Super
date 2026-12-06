@@ -1,8 +1,17 @@
 {
-  "_comment": "Benchmark validity rules (ADR-0014). Targets are provisional engineering targets, not achieved claims; a miss yields VALID_TARGET_MISS, never a hidden result. Objective lists must equal the benchmark workloads (tests/unit/test_benchmark_validity.py checks this).",
+  "_comment": "Benchmark validity rules (ADR-0014). Targets are provisional engineering targets, not achieved claims; a miss yields VALID_TARGET_MISS, never a hidden result. Objective lists must equal the benchmark workloads (tests/regression/test_benchmark_validity_reg019.py checks this). Validity definition v2 (2026-12-06) adds the representation kinds and requires the B-dre-compact baseline variant; v1 classifications of older runs are recorded in ADR-0014.",
   "live": {
-    "required_keys": ["benchmark", "commit", "summary", "cases"],
-    "numeric_keys": ["summary.cold_ms_p50", "summary.warm_ms_p50", "summary.expected_fact_recall"],
+    "required_keys": [
+      "benchmark",
+      "commit",
+      "summary",
+      "cases"
+    ],
+    "numeric_keys": [
+      "summary.cold_ms_p50",
+      "summary.warm_ms_p50",
+      "summary.expected_fact_recall"
+    ],
     "search_backed": true,
     "objectives": [
       "What does HTTP status code 429 mean?",
@@ -17,13 +26,27 @@
     "min_cases": 8,
     "min_valid_cases": 6,
     "targets": {
-      "summary.expected_fact_recall": [">=", 0.75],
-      "summary.cold_ms_p95": ["<=", 15000],
-      "summary.warm_ms_p50": ["<=", 500]
+      "summary.expected_fact_recall": [
+        ">=",
+        0.75
+      ],
+      "summary.cold_ms_p95": [
+        "<=",
+        15000
+      ],
+      "summary.warm_ms_p50": [
+        "<=",
+        500
+      ]
     }
   },
   "fixture": {
-    "required_keys": ["benchmark", "commit", "summary", "cases"],
+    "required_keys": [
+      "benchmark",
+      "commit",
+      "summary",
+      "cases"
+    ],
     "numeric_keys": [
       "summary.mean_evidence_recall",
       "summary.citation_correctness",
@@ -35,23 +58,48 @@
     "min_cases": 10,
     "min_valid_cases": 10,
     "targets": {
-      "summary.citation_correctness": [">=", 1.0],
-      "summary.numeric_integrity": [">=", 1.0],
-      "summary.mean_evidence_recall": [">=", 0.95],
-      "summary.warm_ms_p50": ["<=", 500]
+      "summary.citation_correctness": [
+        ">=",
+        1.0
+      ],
+      "summary.numeric_integrity": [
+        ">=",
+        1.0
+      ],
+      "summary.mean_evidence_recall": [
+        ">=",
+        0.95
+      ],
+      "summary.warm_ms_p50": [
+        "<=",
+        500
+      ]
     }
   },
   "baseline": {
-    "required_keys": ["benchmark", "summary", "cases"],
+    "required_keys": [
+      "benchmark",
+      "summary",
+      "cases"
+    ],
     "numeric_keys": [],
     "search_backed": true,
     "objectives": null,
-    "variants": ["A-seq-5k", "A-par-full", "B-dre"],
+    "variants": [
+      "A-seq-5k",
+      "A-par-full",
+      "B-dre",
+      "B-dre-compact"
+    ],
     "min_valid_cases_per_variant": 9,
     "targets": {}
   },
   "baseline_live": {
-    "required_keys": ["benchmark", "summary", "cases"],
+    "required_keys": [
+      "benchmark",
+      "summary",
+      "cases"
+    ],
     "numeric_keys": [],
     "search_backed": true,
     "objectives": [
@@ -64,8 +112,122 @@
       "What does the acronym SSRF stand for in web security?",
       "What is the speed of light in vacuum in metres per second?"
     ],
-    "variants": ["A-seq-5k", "A-par-full", "B-dre"],
+    "variants": [
+      "A-seq-5k",
+      "A-par-full",
+      "B-dre",
+      "B-dre-compact"
+    ],
     "min_valid_cases_per_variant": 6,
     "targets": {}
+  },
+  "representation": {
+    "required_keys": [
+      "benchmark",
+      "commit",
+      "summary",
+      "cases"
+    ],
+    "numeric_keys": [
+      "summary.median_reduction_B2_to_B3",
+      "summary.projection_errors"
+    ],
+    "search_backed": false,
+    "objectives": null,
+    "min_cases": 10,
+    "min_valid_cases": 10,
+    "targets": {
+      "summary.median_reduction_B2_to_B3": [
+        ">=",
+        0.3
+      ],
+      "summary.projection_errors": [
+        "<=",
+        0
+      ],
+      "summary.fallbacks": [
+        "<=",
+        0
+      ],
+      "summary.citation_reconstruction": [
+        ">=",
+        1.0
+      ],
+      "summary.numbers_preserved": [
+        ">=",
+        1.0
+      ],
+      "summary.status_preserved": [
+        ">=",
+        1.0
+      ],
+      "summary.unresolved_preserved": [
+        ">=",
+        1.0
+      ],
+      "summary.encode_share_of_backend_p50": [
+        "<=",
+        0.01
+      ]
+    }
+  },
+  "representation_live": {
+    "required_keys": [
+      "benchmark",
+      "commit",
+      "summary",
+      "cases"
+    ],
+    "numeric_keys": [
+      "summary.median_reduction_B2_to_B3",
+      "summary.projection_errors"
+    ],
+    "search_backed": true,
+    "objectives": [
+      "What does HTTP status code 429 mean?",
+      "Who created the Model Context Protocol?",
+      "What is the boiling point of water at sea level in Celsius?",
+      "What port does HTTPS use by default?",
+      "What is the chemical symbol for gold?",
+      "In what year was the Python programming language first released?",
+      "What does the acronym SSRF stand for in web security?",
+      "What is the speed of light in vacuum in metres per second?"
+    ],
+    "min_cases": 8,
+    "min_valid_cases": 6,
+    "targets": {
+      "summary.median_reduction_B2_to_B3": [
+        ">=",
+        0.3
+      ],
+      "summary.projection_errors": [
+        "<=",
+        0
+      ],
+      "summary.fallbacks": [
+        "<=",
+        0
+      ],
+      "summary.citation_reconstruction": [
+        ">=",
+        1.0
+      ],
+      "summary.numbers_preserved": [
+        ">=",
+        1.0
+      ],
+      "summary.status_preserved": [
+        ">=",
+        1.0
+      ],
+      "summary.unresolved_preserved": [
+        ">=",
+        1.0
+      ],
+      "summary.encode_share_of_backend_p50": [
+        "<=",
+        0.01
+      ]
+    }
   }
 }

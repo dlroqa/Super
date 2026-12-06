@@ -9,7 +9,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | Status | Count |
 |---|---|
 | VERIFIED | 111 |
-| IMPLEMENTED | 3 |
+| IMPLEMENTED | 6 |
 | IN_PROGRESS | 9 |
 | NOT_STARTED | 9 |
 | BLOCKED | 1 |
@@ -165,6 +165,9 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-TST-006 | IN_PROGRESS | benchmarks/run_benchmarks.py (CPU | tests/integration/test_baseline_simulation.py | benchmarks, integration | CPU/memory measured for Baseline B; Baseline A as a labelled simulation (computed tokens, no model inference); real-model Baseline A run as a local 9-objective pilot with Claude Code (docs/benchmarks/HOST_PILOT.md, benchmarks/host_pilot; not CI, cannot run in CI without paid inference); Baseline C and 850-case suite NOT STARTED |
 | REQ-TST-007 | IN_PROGRESS | tests/load | tests/load | integration | Small concurrency test only |
 | REQ-BENCH-001 | VERIFIED | benchmarks/validity.py; benchmarks/validity_spec.json; benchmarks.yml gate steps; scripts/gen_traceability.py (usable_runs) | tests/regression/test_benchmark_validity_reg019.py | integration, benchmarks | ADR-0014; REG-019 replays void run 47600079635 (INVALID_ENVIRONMENT); VERIFIED needs a benchmarks run that passes the new gate |
+| REQ-EVD-008 | IMPLEMENTED | src/dre/contracts/compact.py | tests/integration/test_compact_representation.py | integration, benchmarks | ADR-0015; dre-compact/1; benchmarks/eval_representation.py measures full vs compact on identical canonical evidence |
+| REQ-EVD-009 | IMPLEMENTED | src/dre/transports/delivery.py; transports/mcp_server.py; transports/rest.py; cli/main.py; config/defaults.yaml | tests/integration/test_compact_representation.py | integration, mcp-compliance | ADR-0015; tool input contract unchanged; compact served only if no larger than the budgeted canonical packet |
+| REQ-EVD-010 | IMPLEMENTED | src/dre/evidence/archive.py; transports/delivery.py | tests/integration/test_compact_representation.py::test_archive_scoped_bounded_and_private | integration | ADR-0015; opt-in local archive (count and age bounds, per-scope hashed directories, 0600 files); never served over a network transport |
 | REQ-PKG-001 | VERIFIED | pyproject.toml | ci build job | build | - |
 | REQ-PKG-002 | VERIFIED | Dockerfile; compose.yaml | ci container job; tests/live/test_live_compose.py | container, live-integration | Corrected 2026-12-05: was VERIFIED although compose.yaml had never run in CI; image verified by container job, compose by live-integration compose-live job (passed on 882a92d) |
 | REQ-PKG-003 | VERIFIED | README.md; docs/integration | scripts/run_readme_examples.py | consistency | - |

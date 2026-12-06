@@ -40,6 +40,7 @@ job passes and the run is recorded in the
 | `compose.yaml` stack (dre + SearXNG, bearer token) | VERIFIED | [live run](https://github.com/dlroqa/Super/actions/runs/47550525641): `compose-live` (unauthenticated requests rejected; MCP research through the stack) |
 | Fixture and live backend benchmarks | VERIFIED | [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47566012958): reports as artifacts; see Benchmarks |
 | Benchmark validity gate (VALID_PASS / VALID_TARGET_MISS / INVALID_ENVIRONMENT / INCOMPLETE / EXECUTION_FAILURE) | VERIFIED | [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47651806208) on `0fa7359`: probe 20 results, all 8 reports VALID_PASS; REG-019 in [ci run](https://github.com/dlroqa/Super/actions/runs/47651804804); void run 47600079635 classifies as INVALID_ENVIRONMENT (ADR-0014) |
+| Compact evidence representation `dre-compact/1` (opt-in; MCP, REST, CLI, SDK) | IMPLEMENTED | ADR-0015; tests in `tests/integration/test_compact_representation.py`; awaiting CI; model effect not yet measured |
 | Browser fallback (Crawl4AI), semantic ranking/dedup, LLMLingua-2 | PLANNED | Phase 5, optional |
 | MCP interoperability with an independent client (MCP Inspector CLI, stdio + HTTP) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47566869497): `host-interop` |
 | v0.2 (merged, `e977c54`): adaptive evidence sizing, primary-source signal, access-control review fixes, REG-015–REG-018 | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47600513509) on `8469cf6`; live and benchmarks in [run](https://github.com/dlroqa/Super/actions/runs/47600433340) and [run](https://github.com/dlroqa/Super/actions/runs/47600433361) on `a7a0e0b` |
@@ -155,6 +156,34 @@ The result is a versioned evidence packet: `schema_version`, `request_id`, `stat
 `snippet_only`), `sources[]` (`id`, `url`, `title`, `published_at`, `retrieved_at`, `content_hash`),
 `coverage` (`resolved_facts`, `unresolved_facts`), `limitations[]` and `metrics` (`queries_executed`,
 `pages_fetched`, `cache_hits`, `evidence_tokens`, `elapsed_ms`). Full JSON schemas: `dre schema`.
+
+### Evidence representations: canonical (default) and compact (opt-in)
+
+Status: IMPLEMENTED (ADR-0015); EXPERIMENTAL for model use until the bounded real-model pilot is
+analysed. The canonical packet above is the default on every transport and is unchanged. An operator
+can select `dre-compact/1`, a deterministic projection of the same canonical packet. It copies
+passages, URLs, titles, dates, flags, unresolved facts and material limitations verbatim, keeps the
+same `e*`/`s*` ids, and leaves out structure: content hashes, scores, metrics, repeated timestamps
+and three operational notes.
+
+| Transport | Select compact |
+|---|---|
+| MCP (stdio, Streamable HTTP) | `dre-mcp --representation compact` or `DRE_REPRESENTATION=compact` |
+| REST | `POST /api/v1/research?representation=compact` (response header `x-dre-representation`) |
+| CLI | `dre research ... --representation compact` |
+| Python SDK | `dre.contracts.compact.render(packet, "compact")` (the engine returns the canonical packet) |
+
+Each result carries one representation only. A projection that fails verification against its
+canonical packet is replaced by the canonical packet. Compact mode does not fetch or keep more
+evidence: the engine budgets the canonical packet, and the compact form is never larger than it. For
+audit, an operator can keep canonical copies of compact results in a bounded per-client local
+archive (`DRE_CANONICAL_ARCHIVE_DIR`; off by default; never served over a network).
+
+<!-- ci-example -->
+```bash
+uv run dre research "When was Quillon 4.2 released?" --backend fixture \
+  --fixture-dir tests/fixtures/corpus --no-cache --representation compact
+```
 
 ## System requirements
 

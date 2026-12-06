@@ -17,6 +17,7 @@ from pydantic import ValidationError
 
 from dre import __version__
 from dre.config.settings import load_settings
+from dre.contracts.compact import render
 from dre.contracts.models import (
     EvidencePacket,
     ResearchRequest,
@@ -52,6 +53,12 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--language", default=None)
     r.add_argument("--region", default=None)
     r.add_argument("--format", choices=["json", "text"], default="json")
+    r.add_argument(
+        "--representation",
+        choices=["full", "compact"],
+        default=None,
+        help="JSON form: canonical packet (full) or dre-compact/1 projection (default: config; ADR-0015)",
+    )
     _common_backend_args(r)
 
     s = sub.add_parser("serve", help="serve the REST API (POST /api/v1/research)")
@@ -105,7 +112,14 @@ def _cmd_research(args: argparse.Namespace) -> int:
             return await engine.research(req)
 
     packet = anyio.run(run)
-    print(packet.to_compact_json() if args.format == "json" else render_text(packet))
+    if args.format == "json":
+        rep = args.representation or settings.defaults.representation.default
+        rendered = render(packet, rep)
+        if rendered.fallback_reason:
+            print(f"compact projection rejected: {rendered.fallback_reason}", file=sys.stderr)
+        print(rendered.text)
+    else:
+        print(render_text(packet))
     return 1 if packet.status is ResearchStatus.FAILED else 0
 
 

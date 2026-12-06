@@ -12,6 +12,6 @@ sequenceDiagram
   else valid
     A->>E: research(request, scope)
     E-->>A: EvidencePacket
-    A-->>H: structuredContent = packet, text = JSON or one-line summary
+    A-->>H: structuredContent = selected representation (full or compact), text = same JSON or one-line summary
   end
   Note over H,A: unknown tool name gives JSON-RPC error INVALID_PARAMS

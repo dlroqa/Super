@@ -11,6 +11,12 @@ Result shape: ``structuredContent`` carries the evidence packet (matching the ad
 * ``json`` (default) - the same packet as compact JSON, for clients that only read text
   content (the MCP spec recommends this for backwards compatibility);
 * ``summary`` - a one-line summary only, to avoid hosts injecting the packet twice.
+
+Representation (ADR-0015, ``--representation`` / ``DRE_REPRESENTATION``): ``full`` (default)
+sends the canonical packet; ``compact`` sends its ``dre-compact/1`` projection as both the
+structured content and (in ``json`` text mode) the text content, never both forms. In compact
+mode the advertised ``outputSchema`` accepts either form, because a projection that fails
+verification falls back to the canonical packet.
 """
 
 from __future__ import annotations
@@ -31,7 +37,8 @@ from pydantic import ValidationError
 
 from dre import __version__
 from dre.config.settings import load_settings
-from dre.contracts.models import ResearchRequest, tool_input_schema, tool_output_schema
+from dre.contracts.compact import CompactPacket
+from dre.contracts.models import EvidencePacket, ResearchRequest, tool_input_schema, tool_output_schema
 from dre.orchestration.engine import ResearchEngine
 from dre.orchestration.factory import BACKENDS, create_engine
 from dre.telemetry import configure_logging, get_logger
@@ -46,6 +53,7 @@ from dre.transports.access import (
     configure_audit,
     objective_fingerprint,
 )
+from dre.transports.delivery import archive_from_settings, deliver, resolve_representation
 from dre.transports.http_security import check_bind, default_allowed_hosts
 
 TOOL_NAME = "dre_web_research"
@@ -70,19 +78,30 @@ def format_validation_error(exc: ValidationError) -> str:
     return "Invalid arguments: " + "; ".join(parts)
 
 
+def compact_mode_output_schema() -> dict[str, object]:
+    """Object schema accepting a dre-compact/1 packet or, on fallback, the canonical packet."""
+    from pydantic import TypeAdapter
+
+    union = TypeAdapter(CompactPacket | EvidencePacket).json_schema()
+    return {"type": "object", **union}
+
+
 def build_server(
     engine: ResearchEngine,
     *,
     scope: str = "local",
     text_mode: str | None = None,
     access: AccessController | None = None,
+    representation: str | None = None,
 ) -> Server[Any]:
     access = access or AccessController()
+    rep = resolve_representation(representation or os.environ.get("DRE_REPRESENTATION"), engine.settings)
+    archive = archive_from_settings(engine.settings) if rep == "compact" else None
     text_mode = text_mode or os.environ.get("DRE_MCP_TEXT_CONTENT", "json")
     if text_mode not in ("json", "summary"):
         raise ValueError("DRE_MCP_TEXT_CONTENT must be 'json' or 'summary'")
     input_schema = tool_input_schema()
-    output_schema = tool_output_schema()
+    output_schema = compact_mode_output_schema() if rep == "compact" else tool_output_schema()
     tool = types.Tool(
         name=TOOL_NAME,
         title="Deterministic web research",
@@ -142,11 +161,13 @@ def build_server(
             status=packet.status.value,
             duration_ms=round((time.monotonic() - t0) * 1000),
             objective_hmac=objective_fingerprint(req.objective),
+            representation=rep,
         )
         stats["completed"] += 1
-        data = packet.model_dump(mode="json")
+        rendered = deliver(packet, rep, scope=scope if client is LOCAL else client.scope, archive=archive)
+        data = rendered.data
         if text_mode == "json":
-            text = packet.to_compact_json()
+            text = rendered.text
         else:
             text = (
                 f"{packet.status.value}: {len(packet.evidence)} evidence passages from "
@@ -219,6 +240,12 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--backend", choices=BACKENDS, default=None, help="search backend (default: config)")
     parser.add_argument("--fixture-dir", default=None, help="corpus directory for --backend fixture")
     parser.add_argument("--no-cache", action="store_true", help="disable the persistent cache")
+    parser.add_argument(
+        "--representation",
+        choices=["full", "compact"],
+        default=None,
+        help="model-facing result form (default: DRE_REPRESENTATION or config; ADR-0015)",
+    )
     parser.add_argument("--version", action="version", version=f"dre-mcp {__version__}")
     args = parser.parse_args(argv)
 
@@ -236,7 +263,7 @@ def main(argv: list[str] | None = None) -> None:
     access = AccessController(
         max_total=http.max_concurrent_total if args.transport == "streamable-http" else None
     )
-    server = build_server(engine, access=access)
+    server = build_server(engine, access=access, representation=args.representation)
 
     async def run() -> None:
         async with _closing(engine):

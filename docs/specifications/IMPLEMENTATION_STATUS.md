@@ -17,6 +17,25 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     (concurrency). They did not fail.
   - `8ffe542` passed (ci 47650698392, documentation 47650698281).
   - Merged v0.2 `main` at `e977c54` is the comparison baseline for v0.3.
+- Compact evidence (`feature/v03-compact-evidence`, stacked on benchmark integrity, ADR-0015,
+  REQ-EVD-008/009/010):
+  - `dre-compact/1` projection, verification and canonical fallback.
+  - Selection per transport. The tool input contract is unchanged; the default is `full`.
+  - MCP compact mode puts the compact form in `structuredContent`, because Claude Code reads
+    structured content instead of text.
+  - Opt-in bounded per-scope canonical archive.
+  - Format evaluation on the fixtures (o200k tokens, median reduction):
+    - compact JSON: 43.8%;
+    - citation text: about 5 points more, rejected (it cannot be `structuredContent`);
+    - positional and code formats: rejected as opaque.
+  - Deterministic comparison (local diagnostic; CI pending), on identical canonical evidence:
+    - B2 -> B3: 43.8% median reduction; 0 projection errors and 0 fallbacks across 20 packets;
+      citations, numbers, status and unresolved facts preserved 20/20;
+    - encoding: 101 µs p50, 0.3% of backend time.
+  - Simulated host transcript, cumulative input o200k p50: A-par-full 2 373, B-dre 2 308,
+    B-dre-compact 1 848.
+  - Validity definition v2 adds the representation gates. v1 classifications of old runs are
+    kept in ADR-0014.
 - Benchmark integrity (`feature/v03-benchmark-integrity`, ADR-0014, REQ-BENCH-001, REG-019):
   - Outcomes: VALID_PASS / VALID_TARGET_MISS / INVALID_ENVIRONMENT / INCOMPLETE / EXECUTION_FAILURE.
   - SearXNG provider probe.

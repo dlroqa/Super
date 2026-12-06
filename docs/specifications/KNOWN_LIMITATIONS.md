@@ -64,6 +64,14 @@ Current as of this branch. Each item links to a requirement ID.
   still about two-thirds of a packet (item fields, source metadata, notices), and compacting it
   would be a schema change. The sizing floors are provisional, and lexical scores can leave a
   relevant passage that shares no query term below the floor (REQ-BUD-006).
+- **Compact representation is opt-in and its model effect is unmeasured** - `dre-compact/1`
+  (ADR-0015) removes structure, not evidence. On the fixtures it is 43.8% smaller than the canonical
+  packet (o200k tokens, median, local diagnostic). It does not use the space saved to carry more
+  passages, because evidence selection is still budgeted on the canonical form. Hashes, scores and
+  metrics are available only from the canonical packet: through REST, the CLI or the SDK in `full`
+  mode, or from the operator's opt-in local archive, which is not reachable over a network. The
+  bounded real-model pilot decides whether a model answers as well from it (REQ-EVD-008,
+  REQ-EVD-009, REQ-EVD-010).
 - **Secondary sources on live questions** - in 3 of 3 pilot live objectives, DRE's evidence came from
   high-ranked blogs rather than the primary source (MDN/RFC, anthropic.com, python.org). The answers
   were still correct.
