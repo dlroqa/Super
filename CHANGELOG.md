@@ -2,7 +2,26 @@
 
 All notable changes. Versions follow semantic versioning once released.
 
-## [Unreleased] - v0.2 development
+## [Unreleased] - v0.3 development
+
+### Fixed
+
+- Benchmark integrity (REG-019, ADR-0014): the benchmarks workflow could pass while SearXNG
+  returned no results (run 47600079635).
+  - Each report now gets a validity outcome (VALID_PASS, VALID_TARGET_MISS, INVALID_ENVIRONMENT,
+    INCOMPLETE or EXECUTION_FAILURE) from `benchmarks/validity.py`.
+  - A provider probe runs before the live benchmark.
+  - An always-run gate step fails the job unless every report is VALID_*.
+  - `scripts/gen_traceability.py` no longer accepts a benchmark run without a recorded VALID_*
+    outcome.
+  - The engine diagnostic `search_results` is recorded per case.
+
+### Documentation
+
+- The v0.3 directive is persisted as `docs/specifications/V03_DIRECTIVE.md`.
+- The v0.2 stack (PRs #2–#5) was merged into `main` at `e977c54`.
+
+## [Unreleased] - v0.2 (merged into main 2026-12-06)
 
 ### Added
 

@@ -238,6 +238,8 @@ class ResearchEngine:
             run.diag.update(
                 search_attempts=run.search_attempts,
                 search_failures=run.search_failures,
+                # results returned by search (live or cached); 0 marks an empty provider answer
+                search_results=sum(len(lst) for lst in run.result_lists),
                 queries_executed=len(run.executed_queries),
                 queries_deduplicated=sum(1 for d in run.query_decisions if d.decision != "retain"),
                 pages_fetched=run.pages_fetched,

@@ -1,0 +1,762 @@
+{
+  "benchmark": "live_v1",
+  "baseline": "B (deterministic DRE, live SearXNG + live web)",
+  "date": "2026-12-06T02:53:25.413318+00:00",
+  "commit": "ed5b1e68829302191e309cfa377a9310154c9296",
+  "dre_version": "0.1.0.dev0",
+  "config_fingerprint": "3acfa1646e3481ec",
+  "mode": "standard",
+  "replay_cached_attempt_cost": true,
+  "adaptive_sizing": true,
+  "primary_source_signal": true,
+  "runner": {
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "cpus": 4
+  },
+  "summary": {
+    "objectives": 8,
+    "statuses": {
+      "COMPLETE": 7,
+      "PARTIAL": 1
+    },
+    "cold_ms_p50": 2857.4,
+    "cold_ms_p95": 4589.4,
+    "warm_ms_p50": 101.9,
+    "warm_ms_p95": 213.9,
+    "warm_pages_fetched_total": 0,
+    "warm_runs_without_network_fetch": 16,
+    "cpu_ms_cold_p50": 502.4,
+    "process_max_rss_mb": 259.3,
+    "searches_total": 8,
+    "search_failures_total": 0,
+    "pages_fetched_total": 46,
+    "duplicate_documents_total": 0,
+    "passages_removed_by_dedup": 0,
+    "conflicts_kept_total": 1,
+    "integrity_failures_total": 0,
+    "evidence_tokens_est_p50": 2522.0,
+    "evidence_tokens_est_max": 2607,
+    "token_estimate_over_o200k_mean": 1.224,
+    "mean_evidence_text_reduction": 0.9013,
+    "expected_fact_recall": 1.0,
+    "primary_source_in_packet": "2/6"
+  },
+  "not_measured": [
+    "Baseline A (host-controlled agentic loop) and host inference rounds/tokens/cost",
+    "Baseline C (auxiliary models)",
+    "verified inference savings",
+    "citation correctness against ground truth (live pages change; integrity is checked in-pipeline)",
+    "Claude/Gemini tokenizer counts"
+  ],
+  "cases": [
+    {
+      "objective": "What does HTTP status code 429 mean?",
+      "status": "COMPLETE",
+      "cold_ms": 3544.3,
+      "cpu_ms_cold": 580.9,
+      "warm_ms": [
+        60.6,
+        60.1
+      ],
+      "warm_cache_hits": [
+        7,
+        7
+      ],
+      "warm_pages_fetched": [
+        0,
+        0
+      ],
+      "warm_diagnostics": [
+        {
+          "negative_cache_hits": 2
+        },
+        {
+          "negative_cache_hits": 2
+        }
+      ],
+      "cold_fetch_outcomes": {
+        "fetch_failed_http": 2
+      },
+      "searches": 1,
+      "search_failures": 0,
+      "pages_fetched": 6,
+      "documents": 6,
+      "duplicate_documents": 0,
+      "passages_before_dedup": 80,
+      "passages_after_dedup": 80,
+      "conflicts_kept": 0,
+      "integrity_failures": 0,
+      "evidence_items": 16,
+      "fetched_items": 15,
+      "serialized_bytes": 7453,
+      "evidence_tokens_est": 2485,
+      "evidence_tokens_tiktoken": {
+        "o200k_base": 2042,
+        "cl100k_base": 2046
+      },
+      "compression_ratio": null,
+      "evidence_text_reduction": 0.8954,
+      "expected_fact_found": true,
+      "source_domains": [
+        "www.olostep.com",
+        "www.freecodecamp.org",
+        "www.firecrawl.dev",
+        "developer.mozilla.org",
+        "safeguard.sh",
+        "www.reddit.com"
+      ],
+      "evidence_scores": [
+        1.0,
+        0.968,
+        0.923,
+        0.904,
+        0.8374,
+        0.9725,
+        0.9574,
+        0.6701,
+        0.5642,
+        0.8296,
+        0.5417,
+        0.6213,
+        0.5129,
+        0.5068,
+        0.3719,
+        0.3257
+      ],
+      "answer_scores": [
+        1.0,
+        0.923,
+        0.904,
+        0.9574
+      ],
+      "selection_diagnostics": {
+        "primary_candidates": 0,
+        "omitted_low_gain": 0,
+        "sizing_kept_top": 1,
+        "sizing_kept_relevance": 19,
+        "omitted_for_budget": 4
+      },
+      "primary_source_in_packet": true
+    },
+    {
+      "objective": "Who created the Model Context Protocol?",
+      "status": "COMPLETE",
+      "cold_ms": 951.0,
+      "cpu_ms_cold": 502.4,
+      "warm_ms": [
+        139.8,
+        144.2
+      ],
+      "warm_cache_hits": [
+        7,
+        7
+      ],
+      "warm_pages_fetched": [
+        0,
+        0
+      ],
+      "warm_diagnostics": [
+        {
+          "negative_cache_hits": 1
+        },
+        {
+          "negative_cache_hits": 1
+        }
+      ],
+      "cold_fetch_outcomes": {
+        "fetch_failed_http": 1
+      },
+      "searches": 1,
+      "search_failures": 0,
+      "pages_fetched": 6,
+      "documents": 6,
+      "duplicate_documents": 0,
+      "passages_before_dedup": 215,
+      "passages_after_dedup": 215,
+      "conflicts_kept": 1,
+      "integrity_failures": 0,
+      "evidence_items": 14,
+      "fetched_items": 14,
+      "serialized_bytes": 7523,
+      "evidence_tokens_est": 2508,
+      "evidence_tokens_tiktoken": {
+        "o200k_base": 2003,
+        "cl100k_base": 2013
+      },
+      "compression_ratio": null,
+      "evidence_text_reduction": 0.9499,
+      "expected_fact_found": true,
+      "source_domains": [
+        "zylo.com",
+        "blog.modelcontextprotocol.io",
+        "en.wikipedia.org",
+        "www.anthropic.com",
+        "devblogs.microsoft.com",
+        "modelcontextprotocol.io"
+      ],
+      "evidence_scores": [
+        1.0,
+        0.8415,
+        0.9292,
+        0.9199,
+        0.9984,
+        0.9033,
+        0.763,
+        0.8394,
+        0.9714,
+        0.9004,
+        0.5953,
+        0.8215,
+        0.9508,
+        0.6409
+      ],
+      "answer_scores": [
+        0.8415,
+        0.9292,
+        0.9984,
+        0.9004
+      ],
+      "selection_diagnostics": {
+        "primary_candidates": 3,
+        "primary_passage_promoted": 1,
+        "omitted_low_gain": 0,
+        "sizing_kept_top": 1,
+        "sizing_kept_relevance": 24,
+        "omitted_for_budget": 11
+      },
+      "primary_source_in_packet": true
+    },
+    {
+      "objective": "What is the boiling point of water at sea level in Celsius?",
+      "status": "COMPLETE",
+      "cold_ms": 4589.4,
+      "cpu_ms_cold": 290.4,
+      "warm_ms": [
+        36.8,
+        36.9
+      ],
+      "warm_cache_hits": [
+        7,
+        7
+      ],
+      "warm_pages_fetched": [
+        0,
+        0
+      ],
+      "warm_diagnostics": [
+        {
+          "negative_cache_hits": 2
+        },
+        {
+          "negative_cache_hits": 2
+        }
+      ],
+      "cold_fetch_outcomes": {
+        "fetch_failed_http": 1,
+        "fetch_failed_no_extractable_text": 1
+      },
+      "searches": 1,
+      "search_failures": 0,
+      "pages_fetched": 7,
+      "documents": 6,
+      "duplicate_documents": 0,
+      "passages_before_dedup": 53,
+      "passages_after_dedup": 53,
+      "conflicts_kept": 0,
+      "integrity_failures": 0,
+      "evidence_items": 10,
+      "fetched_items": 10,
+      "serialized_bytes": 7810,
+      "evidence_tokens_est": 2604,
+      "evidence_tokens_tiktoken": {
+        "o200k_base": 2132,
+        "cl100k_base": 2135
+      },
+      "compression_ratio": null,
+      "evidence_text_reduction": 0.7769,
+      "expected_fact_found": true,
+      "source_domains": [
+        "www.usatoday.com",
+        "rechneronline.de",
+        "www.sciencing.com",
+        "salinity.oceansciences.org",
+        "www.livescience.com",
+        "www.webel.com.au"
+      ],
+      "evidence_scores": [
+        1.0,
+        0.8882,
+        0.8614,
+        0.843,
+        0.7064,
+        0.7862,
+        0.6248,
+        0.547,
+        0.75,
+        0.5323
+      ],
+      "answer_scores": [
+        1.0,
+        0.8882,
+        0.7064,
+        0.7862,
+        0.547,
+        0.75,
+        0.5323
+      ],
+      "selection_diagnostics": {
+        "primary_candidates": 0,
+        "omitted_low_gain": 1,
+        "sizing_kept_top": 1,
+        "sizing_kept_relevance": 23,
+        "omitted_for_budget": 14
+      },
+      "primary_source_in_packet": null
+    },
+    {
+      "objective": "What port does HTTPS use by default?",
+      "status": "COMPLETE",
+      "cold_ms": 1674.2,
+      "cpu_ms_cold": 314.6,
+      "warm_ms": [
+        80.1,
+        84.1
+      ],
+      "warm_cache_hits": [
+        5,
+        5
+      ],
+      "warm_pages_fetched": [
+        0,
+        0
+      ],
+      "warm_diagnostics": [
+        {
+          "negative_cache_hits": 4
+        },
+        {
+          "negative_cache_hits": 4
+        }
+      ],
+      "cold_fetch_outcomes": {
+        "fetch_failed_http": 4
+      },
+      "searches": 1,
+      "search_failures": 0,
+      "pages_fetched": 4,
+      "documents": 4,
+      "duplicate_documents": 0,
+      "passages_before_dedup": 115,
+      "passages_after_dedup": 115,
+      "conflicts_kept": 0,
+      "integrity_failures": 0,
+      "evidence_items": 14,
+      "fetched_items": 12,
+      "serialized_bytes": 7564,
+      "evidence_tokens_est": 2522,
+      "evidence_tokens_tiktoken": {
+        "o200k_base": 2078,
+        "cl100k_base": 2083
+      },
+      "compression_ratio": null,
+      "evidence_text_reduction": 0.9223,
+      "expected_fact_found": true,
+      "source_domains": [
+        "en.wikipedia.org",
+        "blog.sucuri.net",
+        "www.gdata.de",
+        "www.qcecuring.com",
+        "medium.com",
+        "superuser.com"
+      ],
+      "evidence_scores": [
+        1.0,
+        0.5631,
+        0.6561,
+        0.5022,
+        0.4972,
+        0.5594,
+        0.627,
+        0.5236,
+        0.6083,
+        0.4105,
+        0.3482,
+        0.3048,
+        0.3559,
+        0.4908
+      ],
+      "answer_scores": [
+        0.5631,
+        0.5022,
+        0.4972,
+        0.5594,
+        0.627,
+        0.4105,
+        0.3048,
+        0.4908
+      ],
+      "selection_diagnostics": {
+        "primary_candidates": 0,
+        "omitted_low_gain": 2,
+        "sizing_kept_top": 1,
+        "sizing_kept_relevance": 17,
+        "omitted_for_budget": 4
+      },
+      "primary_source_in_packet": false
+    },
+    {
+      "objective": "What is the chemical symbol for gold?",
+      "status": "PARTIAL",
+      "cold_ms": 2165.6,
+      "cpu_ms_cold": 241.4,
+      "warm_ms": [
+        29.1,
+        29.1
+      ],
+      "warm_cache_hits": [
+        5,
+        5
+      ],
+      "warm_pages_fetched": [
+        0,
+        0
+      ],
+      "warm_diagnostics": [
+        {
+          "negative_cache_hits": 4
+        },
+        {
+          "negative_cache_hits": 4
+        }
+      ],
+      "cold_fetch_outcomes": {
+        "fetch_failed_http": 3,
+        "fetch_failed_no_extractable_text": 1
+      },
+      "searches": 1,
+      "search_failures": 0,
+      "pages_fetched": 5,
+      "documents": 4,
+      "duplicate_documents": 0,
+      "passages_before_dedup": 66,
+      "passages_after_dedup": 66,
+      "conflicts_kept": 0,
+      "integrity_failures": 0,
+      "evidence_items": 15,
+      "fetched_items": 12,
+      "serialized_bytes": 6696,
+      "evidence_tokens_est": 2232,
+      "evidence_tokens_tiktoken": {
+        "o200k_base": 1890,
+        "cl100k_base": 1895
+      },
+      "compression_ratio": null,
+      "evidence_text_reduction": 0.8203,
+      "expected_fact_found": true,
+      "source_domains": [
+        "testbook.com",
+        "www.ltfinance.com",
+        "www.bullionbypost.eu",
+        "quizlet.com",
+        "www.facebook.com",
+        "www.quora.com"
+      ],
+      "evidence_scores": [
+        1.0,
+        0.8287,
+        0.8173,
+        0.8568,
+        0.8254,
+        0.8128,
+        0.7709,
+        0.5066,
+        0.7932,
+        0.4849,
+        0.7556,
+        0.395,
+        0.3955,
+        0.3859,
+        0.3541
+      ],
+      "answer_scores": [
+        0.8287,
+        0.8173,
+        0.8568,
+        0.8254,
+        0.8128,
+        0.5066,
+        0.7932,
+        0.4849,
+        0.395
+      ],
+      "selection_diagnostics": {
+        "primary_candidates": 0,
+        "omitted_low_gain": 0,
+        "sizing_kept_top": 1,
+        "sizing_kept_relevance": 14,
+        "omitted_for_budget": 0
+      },
+      "primary_source_in_packet": null
+    },
+    {
+      "objective": "In what year was the Python programming language first released?",
+      "status": "COMPLETE",
+      "cold_ms": 3314.2,
+      "cpu_ms_cold": 753.4,
+      "warm_ms": [
+        216.9,
+        213.9
+      ],
+      "warm_cache_hits": [
+        7,
+        7
+      ],
+      "warm_pages_fetched": [
+        0,
+        0
+      ],
+      "warm_diagnostics": [
+        {
+          "negative_cache_hits": 2
+        },
+        {
+          "negative_cache_hits": 2
+        }
+      ],
+      "cold_fetch_outcomes": {
+        "fetch_failed_http": 1,
+        "fetch_failed_no_extractable_text": 1
+      },
+      "searches": 1,
+      "search_failures": 0,
+      "pages_fetched": 7,
+      "documents": 6,
+      "duplicate_documents": 0,
+      "passages_before_dedup": 329,
+      "passages_after_dedup": 329,
+      "conflicts_kept": 0,
+      "integrity_failures": 0,
+      "evidence_items": 11,
+      "fetched_items": 11,
+      "serialized_bytes": 7682,
+      "evidence_tokens_est": 2561,
+      "evidence_tokens_tiktoken": {
+        "o200k_base": 2045,
+        "cl100k_base": 2047
+      },
+      "compression_ratio": null,
+      "evidence_text_reduction": 0.9583,
+      "expected_fact_found": true,
+      "source_domains": [
+        "www.cwi.nl",
+        "www.udacity.com",
+        "en.wikipedia.org",
+        "geckodynamics.com",
+        "www.judge.com"
+      ],
+      "evidence_scores": [
+        1.0,
+        0.8564,
+        0.7998,
+        0.7492,
+        0.8537,
+        0.6699,
+        0.7478,
+        0.648,
+        0.6059,
+        0.667,
+        0.6399
+      ],
+      "answer_scores": [
+        1.0,
+        0.8564,
+        0.7492
+      ],
+      "selection_diagnostics": {
+        "primary_candidates": 0,
+        "omitted_low_gain": 1,
+        "sizing_kept_top": 1,
+        "sizing_kept_relevance": 20,
+        "omitted_for_budget": 10
+      },
+      "primary_source_in_packet": false
+    },
+    {
+      "objective": "What does the acronym SSRF stand for in web security?",
+      "status": "COMPLETE",
+      "cold_ms": 2857.4,
+      "cpu_ms_cold": 265.8,
+      "warm_ms": [
+        103.3,
+        101.9
+      ],
+      "warm_cache_hits": [
+        7,
+        7
+      ],
+      "warm_pages_fetched": [
+        0,
+        0
+      ],
+      "warm_diagnostics": [
+        {
+          "negative_cache_hits": 1
+        },
+        {
+          "negative_cache_hits": 1
+        }
+      ],
+      "cold_fetch_outcomes": {
+        "fetch_failed_content_type": 1
+      },
+      "searches": 1,
+      "search_failures": 0,
+      "pages_fetched": 6,
+      "documents": 6,
+      "duplicate_documents": 0,
+      "passages_before_dedup": 143,
+      "passages_after_dedup": 143,
+      "conflicts_kept": 0,
+      "integrity_failures": 0,
+      "evidence_items": 13,
+      "fetched_items": 13,
+      "serialized_bytes": 7515,
+      "evidence_tokens_est": 2505,
+      "evidence_tokens_tiktoken": {
+        "o200k_base": 1952,
+        "cl100k_base": 1951
+      },
+      "compression_ratio": null,
+      "evidence_text_reduction": 0.9279,
+      "expected_fact_found": true,
+      "source_domains": [
+        "www.sonatype.com",
+        "portswigger.net",
+        "www.f5.com",
+        "developer.mozilla.org",
+        "www.intigriti.com"
+      ],
+      "evidence_scores": [
+        1.0,
+        0.7623,
+        0.6637,
+        0.7254,
+        0.6803,
+        0.4748,
+        0.6411,
+        0.4404,
+        0.532,
+        0.6254,
+        0.4378,
+        0.4138,
+        0.3817
+      ],
+      "answer_scores": [
+        1.0,
+        0.7623,
+        0.6637,
+        0.6803,
+        0.4404,
+        0.532,
+        0.4378
+      ],
+      "selection_diagnostics": {
+        "primary_candidates": 0,
+        "omitted_low_gain": 4,
+        "sizing_kept_top": 1,
+        "sizing_kept_relevance": 16,
+        "omitted_for_budget": 4
+      },
+      "primary_source_in_packet": false
+    },
+    {
+      "objective": "What is the speed of light in vacuum in metres per second?",
+      "status": "COMPLETE",
+      "cold_ms": 1982.0,
+      "cpu_ms_cold": 766.2,
+      "warm_ms": [
+        193.8,
+        194.1
+      ],
+      "warm_cache_hits": [
+        5,
+        5
+      ],
+      "warm_pages_fetched": [
+        0,
+        0
+      ],
+      "warm_diagnostics": [
+        {
+          "negative_cache_hits": 4
+        },
+        {
+          "negative_cache_hits": 4
+        }
+      ],
+      "cold_fetch_outcomes": {
+        "fetch_failed_http": 3,
+        "fetch_failed_no_extractable_text": 1
+      },
+      "searches": 1,
+      "search_failures": 0,
+      "pages_fetched": 5,
+      "documents": 4,
+      "duplicate_documents": 0,
+      "passages_before_dedup": 184,
+      "passages_after_dedup": 184,
+      "conflicts_kept": 0,
+      "integrity_failures": 0,
+      "evidence_items": 12,
+      "fetched_items": 11,
+      "serialized_bytes": 7820,
+      "evidence_tokens_est": 2607,
+      "evidence_tokens_tiktoken": {
+        "o200k_base": 2225,
+        "cl100k_base": 2236
+      },
+      "compression_ratio": 0.4,
+      "evidence_text_reduction": 0.9598,
+      "expected_fact_found": true,
+      "source_domains": [
+        "www.has.org.nz",
+        "physicsfundamentals.org",
+        "www.sciencealert.com",
+        "en.wikipedia.org",
+        "www.britannica.com"
+      ],
+      "evidence_scores": [
+        1.0,
+        0.957,
+        0.9258,
+        0.9061,
+        0.9531,
+        0.8254,
+        0.7472,
+        0.7723,
+        0.746,
+        0.5293,
+        0.5572,
+        0.5241
+      ],
+      "answer_scores": [
+        0.957,
+        0.9258,
+        0.9061,
+        0.9531,
+        0.7472,
+        0.7723,
+        0.5293
+      ],
+      "selection_diagnostics": {
+        "primary_candidates": 0,
+        "omitted_low_gain": 0,
+        "sizing_kept_top": 1,
+        "sizing_kept_relevance": 17,
+        "omitted_for_budget": 6
+      },
+      "primary_source_in_packet": false
+    }
+  ]
+}

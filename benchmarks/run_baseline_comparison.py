@@ -195,6 +195,7 @@ async def baseline_a(engine: Any, objective: str, *, parallel: bool, cap: int | 
     return {
         **tr.summary(),
         "searches": 1,
+        "search_results": len(results),
         "fetch_attempts": attempts,
         "pages_with_text": fetched_ok,
         "backend_ms": round(backend_ms, 1),
@@ -216,6 +217,8 @@ async def baseline_b(engine: Any, objective: str) -> dict[str, Any]:
     return {
         **tr.summary(),
         "searches": diag.get("search_attempts", 0),
+        "search_failures": diag.get("search_failures", 0),
+        "search_results": diag.get("search_results", 0),
         "fetch_attempts": None,
         "pages_with_text": diag.get("documents", 0),
         "pages_fetched": packet.metrics.pages_fetched,

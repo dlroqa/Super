@@ -8,9 +8,14 @@ and a CLI. No generative model runs inside the pipeline.
 
 ## Development status
 
-**Pre-release (0.1.0.dev0). The v0.1 MVP (Phases 0–4) was merged into `main` on 2026-12-06 (PR #1,
-merge commit `e7cc54c`) as a pre-release; it is not a release and nothing is published.** v0.2 work
-(efficiency, recall, model-driven interoperability) is under way on `feature/dre-mcp-v02-efficiency`.
+**Pre-release (0.1.0.dev0). Nothing is released or published.**
+
+- v0.1 MVP (Phases 0–4): merged into `main` on 2026-12-06 (PR #1, `e7cc54c`).
+- v0.2 (adaptive sizing, primary-source signal, access-control fixes): merged on 2026-12-06
+  (PRs #2–#5, `e977c54`). This is the v0.3 comparison baseline.
+- v0.3 ([directive](docs/specifications/V03_DIRECTIVE.md)): in development on focused `feature/v03-*`
+  branches, starting with benchmark validity (ADR-0014).
+
 Fixture behaviour and, through the label-gated `live-integration` workflow, live SearXNG/web operation
 and the Compose deployment are CI-verified. Nothing in this README is production-ready, and remote
 HTTP authentication is a foundational single bearer token, not production security.
@@ -34,9 +39,10 @@ job passes and the run is recorded in the
 | Docker image | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47550525448): `container` (build, non-root, fixture research, insecure-bind refusal) |
 | `compose.yaml` stack (dre + SearXNG, bearer token) | VERIFIED | [live run](https://github.com/dlroqa/Super/actions/runs/47550525641): `compose-live` (unauthenticated requests rejected; MCP research through the stack) |
 | Fixture and live backend benchmarks | VERIFIED | [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47566012958): reports as artifacts; see Benchmarks |
+| Benchmark validity gate (VALID_PASS / VALID_TARGET_MISS / INVALID_ENVIRONMENT / INCOMPLETE / EXECUTION_FAILURE) | VERIFIED | [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47651806208) on `0fa7359`: probe 20 results, all 8 reports VALID_PASS; REG-019 in [ci run](https://github.com/dlroqa/Super/actions/runs/47651804804); void run 47600079635 classifies as INVALID_ENVIRONMENT (ADR-0014) |
 | Browser fallback (Crawl4AI), semantic ranking/dedup, LLMLingua-2 | PLANNED | Phase 5, optional |
 | MCP interoperability with an independent client (MCP Inspector CLI, stdio + HTTP) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47566869497): `host-interop` |
-| v0.2 (unmerged branch): adaptive evidence sizing, primary-source signal, access-control review fixes, REG-015–REG-018 | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47600513509) on `8469cf6`; live and benchmarks in [run](https://github.com/dlroqa/Super/actions/runs/47600433340) and [run](https://github.com/dlroqa/Super/actions/runs/47600433361) on `a7a0e0b` |
+| v0.2 (merged, `e977c54`): adaptive evidence sizing, primary-source signal, access-control review fixes, REG-015–REG-018 | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47600513509) on `8469cf6`; live and benchmarks in [run](https://github.com/dlroqa/Super/actions/runs/47600433340) and [run](https://github.com/dlroqa/Super/actions/runs/47600433361) on `a7a0e0b` |
 | Model-driven host: Claude Code CLI over stdio | IMPLEMENTED | Local owner-authorized pilot only, not CI ([HOST_PILOT.md](docs/benchmarks/HOST_PILOT.md)); other hosts PENDING |
 | Per-client tokens, rate limits, quotas, audit log (process-local; not OAuth) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47567391892): `security` (REST and MCP HTTP end to end); Compose with shared token in [live run](https://github.com/dlroqa/Super/actions/runs/47567403669) |
 | OAuth/OIDC, distributed limits, OpenTelemetry | PLANNED | Phase 6 |
@@ -334,6 +340,12 @@ metric definitions are in the same place. Results below are from
 [benchmarks run 47566012958](https://github.com/dlroqa/Super/actions/runs/47566012958) on `40cb308`, on GitHub-hosted `ubuntu-24.04` (4 CPUs, Python 3.13).
 Reports are in the run's artifacts.
 
+**Benchmark validity (ADR-0014).** Benchmark runs from before v0.3 had no validity gate: run
+47600079635 passed although SearXNG returned no results. Every report now gets an outcome, and only
+VALID_PASS or VALID_TARGET_MISS can be cited or used as verification. Every run this README cites was
+reclassified from its archived artifacts: 47566012958, 47566421027 and 47600433361 are VALID_PASS
+for every report. Run 47600079635 is INVALID_ENVIRONMENT for its live reports.
+
 | Measured | Fixture suite (10 cases, reproducible) | Live suite (8 objectives, live web, this run only) |
 |---|---|---|
 | Cold latency p50 / p95 | 24.4 / 230.8 ms ([run](https://github.com/dlroqa/Super/actions/runs/47566012958)) | 3271 / 5243 ms ([run](https://github.com/dlroqa/Super/actions/runs/47566012958)) |
@@ -452,7 +464,7 @@ Adaptive evidence sizing and a primary-source preference are the v0.2 responses.
 |---|---|---|
 | `ci` | push, PR | format/lint/types; unit (Linux py3.11–3.13, macOS, Windows); integration; mcp-compliance; host-interop (MCP Inspector CLI); security (pip-audit, bandit, tests); build (wheel/sdist + clean install smoke); container (build + smoke) |
 | `documentation` | push, PR, weekly | markdown lint, offline links, Mermaid render, contract/status consistency, README examples; external links weekly |
-| `benchmarks` | manual; PR label `run-benchmarks` (same-repo PRs only) | fixture benchmark + live SearXNG benchmark report artifacts |
+| `benchmarks` | manual; PR label `run-benchmarks` (same-repo PRs only) | fixture benchmark + live SearXNG benchmark report artifacts; SearXNG probe and validity gate (ADR-0014): the job fails unless every report is VALID_PASS or VALID_TARGET_MISS |
 | `live-integration` | manual; PR label `run-live` (same-repo PRs only) | private SearXNG container: search, grounded evidence, deadlines, cache freshness, serialized size, MCP over HTTP incl. cancellation, provider outage/recovery; `docker compose` stack with bearer auth |
 | `release` | tag / manual | build artifacts + checksums (no publishing) |
 

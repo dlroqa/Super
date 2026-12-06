@@ -42,6 +42,12 @@ Current as of this branch. Each item links to a requirement ID.
   characters). Clients-file tokens are stored as unsalted SHA-256, which is safe only for random
   tokens. Generate them with `secrets.token_urlsafe(32)` (REQ-SEC-009).
 - **Telemetry** - stderr logs only; no OpenTelemetry export (REQ-TEL-001).
+- **Benchmark validity is structural** - since ADR-0014 a benchmark run is valid only with the
+  required objectives, enough cases with search results and finite metrics. The gate cannot tell
+  whether results that look plausible are relevant (for example, a provider returning spam).
+  Expected-fact recall is the only signal for that. Targets and minimum sample counts are
+  provisional (`benchmarks/validity_spec.json`). Run 47600079635 is kept on GitHub as "success",
+  but its live reports are classified INVALID_ENVIRONMENT and are not used (REQ-BENCH-001).
 - **Benchmarks** - 10-case fixture suite and 8-objective live suite measuring backend behaviour.
   Baseline A in CI is a scripted *simulation* of a host loop, whose rounds and tokens are computed,
   not measured from a model. Real-model inference was measured only in a local 9-objective pilot

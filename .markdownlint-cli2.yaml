@@ -3,6 +3,7 @@ ignores:
   - docs/specifications/MASTER_SPECIFICATION.md
   - docs/specifications/DAY_ONE_DIRECTIVE.md
   - docs/specifications/README_GOVERNANCE.md
+  - docs/specifications/V03_DIRECTIVE.md
   - START_HERE.md
   - .venv/**
 config:
