@@ -127,9 +127,10 @@ def subject_names(objective: str) -> set[str]:
             run.append(w)
             continue
         if run:
-            names.add(re.sub(r"[^a-z0-9]", "", "".join(run).casefold()))
-            if len(run) > 1:
-                names.update(re.sub(r"[^a-z0-9]", "", x.casefold()) for x in run if x.isupper())
+            # a lone acronym ("HTTP", "SSRF") names a technology, not an owner with a domain:
+            # live run 47599575639 treated http.dev as HTTP's primary source
+            if not (len(run) == 1 and run[0].isupper()):
+                names.add(re.sub(r"[^a-z0-9]", "", "".join(run).casefold()))
             run = []
     return {n for n in names if len(n) >= 3}
 

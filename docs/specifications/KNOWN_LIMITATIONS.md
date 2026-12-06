@@ -59,6 +59,10 @@ Current as of this branch. Each item links to a requirement ID.
   - It does not find standards or reference bodies whose names differ from the subject (MDN,
     IETF, OWASP, BIPM).
   - It can treat a second subject's domain as primary.
+  - It ignores lone acronyms, so an organization known by its acronym (NASA) does not match its
+    own domain.
+  - In its first live A/B run it showed no measurable gain: 1/6 with the signal against 2/6
+    without, within live variance.
   - Its effect on a real model has not been re-measured (REQ-RANK-004, REQ-RANK-005).
 - **Creator-question signal is a heuristic** - REG-015 added acronym aliasing and an English-only
   pattern for "who created/developed/founded" questions. It can miss other phrasings and other

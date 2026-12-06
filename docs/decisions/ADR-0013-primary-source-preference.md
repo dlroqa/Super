@@ -33,7 +33,8 @@ A generic, deterministic signal. There is no domain list, and the names come onl
 objective.
 
 1. **Subject names**, `ranking.relevance.subject_names`: the proper names and multi-word proper
-   phrases in the objective, as compact lower-case strings. Examples: "Python" -> `python`, and
+   phrases in the objective, as compact lower-case strings. A lone acronym is not a subject (see
+   the live measurement below). Examples: "Python" -> `python`, and
    "Model Context Protocol" -> `modelcontextprotocol`. Question words and stop words are excluded.
 2. **Primary candidate**, `names_subject`: a domain label, or a hyphen-separated part of one,
    equals a subject name. Public suffixes and `www` are ignored, so `python.org`,
@@ -72,6 +73,22 @@ reads them. The signal can only help where a subject has its own domain. With th
 that is two of the six labelled objectives (python.org, modelcontextprotocol.io). Standards
 bodies (MDN, IETF, OWASP, BIPM) are not named after the question's subject, and this signal does
 not find them.
+
+## First live measurement (run 47599575639)
+
+| Variant | `primary_source_in_packet` | Notes |
+|---|---|---|
+| Signal on | 1/6 | Model Context Protocol: modelcontextprotocol.io promoted. HTTP 429: **http.dev** (a third-party site) promoted as "primary", a false positive |
+| Signal off (cold A/B) | 2/6 | httpwg.org came from search in this run. Live variance is larger than the effect |
+
+- No python.org candidate was among the search results, so the signal could not help that
+  question.
+- **Correction:** a lone acronym (HTTP, SSRF) names a technology, not an owner with a domain, so
+  it no longer counts as a subject. Trade-off: an organization known by its acronym (NASA) no
+  longer matches its own domain.
+- **Conclusion:** the signal fixes REG-016 offline. On this live sample it shows no measurable
+  gain. It stays on, because it is bounded and leaves the evidence intact, and it will be
+  re-measured.
 
 ## Consequences and limits
 

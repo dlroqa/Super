@@ -54,6 +54,9 @@ def test_subject_names_and_domains_are_generic() -> None:
     assert subject_names("Who created the Model Context Protocol?") == {"modelcontextprotocol"}
     assert subject_names("What is the chemical symbol for gold?") == set()
     assert subject_names("Compare Quillon 4.2 and Brindle 2.0") == {"quillon", "brindle"}
+    # lone acronyms are technologies, not owners (http.dev false positive, run 47599575639)
+    assert subject_names("What does HTTP status code 429 mean?") == set()
+    assert subject_names("What does the acronym SSRF stand for in web security?") == set()
     mcp = subject_names("Who created the Model Context Protocol?")
     assert names_subject("modelcontextprotocol.io", mcp)
     assert names_subject("model-context-protocol.org", mcp)

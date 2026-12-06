@@ -158,6 +158,12 @@ async def run(
                     "expected_fact_found": any(x in passages for x in expected),
                     "source_domains": [urlsplit(s.url).hostname or "" for s in cold.sources],
                     "evidence_scores": [e.relevance_score for e in cold.evidence],
+                    # where the answer sits: relevance of passages containing an expected string
+                    "answer_scores": [
+                        e.relevance_score
+                        for e in cold.evidence
+                        if any(x in e.passage.casefold() for x in expected)
+                    ],
                     "selection_diagnostics": {
                         k: v
                         for k, v in diag.items()
