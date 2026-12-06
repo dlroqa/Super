@@ -54,7 +54,7 @@ from dre.transports.access import (
     objective_fingerprint,
 )
 from dre.transports.delivery import archive_from_settings, deliver, resolve_representation
-from dre.transports.http_security import check_bind, default_allowed_hosts
+from dre.transports.http_security import check_bind, default_allowed_hosts, serve_http
 
 TOOL_NAME = "dre_web_research"
 TOOL_DESCRIPTION = (
@@ -271,8 +271,6 @@ def main(argv: list[str] | None = None) -> None:
                 log.info("dre-mcp %s on stdio (backend=%s)", __version__, engine.provider.name)
                 await _run_stdio(server)
             else:
-                import uvicorn
-
                 app = build_http_app(
                     server,
                     host=args.host,
@@ -280,10 +278,7 @@ def main(argv: list[str] | None = None) -> None:
                     max_body=http.max_request_body_bytes,
                 )
                 log.info("dre-mcp %s on http://%s:%d/mcp", __version__, args.host, args.port)
-                config = uvicorn.Config(
-                    app, host=args.host, port=args.port, log_level="warning", lifespan="on"
-                )
-                await uvicorn.Server(config).serve()
+                await serve_http(app, host=args.host, port=args.port, lifespan="on")
 
     try:
         anyio.run(run)

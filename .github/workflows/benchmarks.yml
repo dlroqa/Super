@@ -80,6 +80,37 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: benchmark-report, path: benchmarks/reports/ci/, retention-days: 90 }
 
+  load-test:
+    # Bounded REST load and reliability test (REQ-TST-007): fixture backend, loopback only,
+    # no public search service or website is contacted. Not a production capacity estimate.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.pull_request.labels.*.name, 'run-benchmarks') &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: benchmarks-load-test-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { python-version: "3.13", enable-cache: true, cache-dependency-glob: uv.lock, save-cache: false }
+      - run: uv sync
+      - name: Record runner
+        run: uv run python -c "import platform,sys;print(platform.platform(), sys.version)"; nproc; free -m
+      - name: Run (8 workers, 3 clients, 160 calls; limits, disconnect, shutdown, admission)
+        run: uv run python benchmarks/run_load_test.py --out benchmarks/reports/load
+      - if: always()
+        run: cat benchmarks/reports/load/report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Benchmark validity gate
+        if: always()
+        run: python3 benchmarks/validity.py gate --kind load --report benchmarks/reports/load/report.json --out benchmarks/reports/load/validity.json --label load >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: load-report, path: benchmarks/reports/load/, retention-days: 90 }
+
   live-benchmark:
     if: >-
       github.event_name == 'workflow_dispatch' ||

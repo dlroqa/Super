@@ -514,13 +514,32 @@ cost, so **no saving over conventional research is shown**. Two sessions with a 
 call, caused by secondary-source evidence, outweighed the encoding gain. Primary-source discovery
 remains the main gap (REQ-RANK-005).
 
+### Load and reliability test (REST, fixture backend)
+
+`benchmarks/run_load_test.py` starts the real REST server on loopback with the fixture backend
+and authenticated test clients. Their tokens are random per run and never written to the report.
+It runs 11 checks:
+
+- authentication;
+- per-client cache-scope isolation;
+- per-client concurrency, rate limit and daily quota;
+- global admission cap;
+- release of the slot when a client disconnects;
+- graceful shutdown with calls in flight;
+- memory growth over rounds of cold calls;
+- throughput, latency, error rate, CPU and RSS under 8 concurrent workers.
+
+It runs in the label-gated `load-test` job of the `benchmarks` workflow. A missing or failed
+check fails the validity gate. It is a bounded workload on one runner, **not a production
+capacity estimate**. CI results are recorded in IMPLEMENTATION_STATUS once available.
+
 ## GitHub Actions
 
 | Workflow | Trigger | Jobs |
 |---|---|---|
 | `ci` | push, PR | format/lint/types; unit (Linux py3.11–3.13, macOS, Windows); integration; mcp-compliance; host-interop (MCP Inspector CLI); security (pip-audit, bandit, tests); build (wheel/sdist + clean install smoke); container (build + smoke) |
 | `documentation` | push, PR, weekly | markdown lint, offline links, Mermaid render, contract/status consistency, README examples; external links weekly |
-| `benchmarks` | manual; PR label `run-benchmarks` (same-repo PRs only) | fixture benchmark + live SearXNG benchmark report artifacts; SearXNG probe and validity gate (ADR-0014): the job fails unless every report is VALID_PASS or VALID_TARGET_MISS |
+| `benchmarks` | manual; PR label `run-benchmarks` (same-repo PRs only) | fixture benchmark, live SearXNG benchmark and REST load test (fixture backend) report artifacts; SearXNG probe and validity gate (ADR-0014): the job fails unless every report is VALID_PASS or VALID_TARGET_MISS |
 | `live-integration` | manual; PR label `run-live` (same-repo PRs only) | private SearXNG container: search, grounded evidence, deadlines, cache freshness, serialized size, MCP over HTTP incl. cancellation, provider outage/recovery; `docker compose` stack with bearer auth |
 | `release` | tag / manual | build artifacts + checksums (no publishing) |
 

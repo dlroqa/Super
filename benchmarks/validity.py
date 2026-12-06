@@ -346,7 +346,15 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument(
         "--kind",
         required=True,
-        choices=["live", "fixture", "baseline", "baseline_live", "representation", "representation_live"],
+        choices=[
+            "live",
+            "fixture",
+            "baseline",
+            "baseline_live",
+            "representation",
+            "representation_live",
+            "load",
+        ],
     )
     g.add_argument("--report", required=True, type=Path)
     g.add_argument("--probe", type=Path)

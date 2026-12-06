@@ -17,6 +17,22 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     (concurrency). They did not fail.
   - `8ffe542` passed (ci 47650698392, documentation 47650698281).
   - Merged v0.2 `main` at `e977c54` is the comparison baseline for v0.3.
+- Load testing (`feature/v03-load-testing`, stacked on CPU budget, REQ-TST-007, V03 §22):
+  - `benchmarks/run_load_test.py` starts the real REST server (`dre serve`) as a subprocess on
+    loopback with the fixture backend. No public service is contacted.
+  - It runs 11 checks: authentication, cache-scope isolation, throughput without errors, memory
+    rounds, per-client concurrency, disconnect releasing its slot, rate limit, daily quota,
+    graceful shutdown with calls in flight, global admission cap, no server tracebacks.
+  - It reports throughput, latency percentiles, error rate, and server CPU and RSS.
+  - New validity kind `load`: one case per check, so a missing or failed check fails the gate.
+  - New label-gated `load-test` job in `benchmarks.yml`.
+  - In-process tests (`tests/load/test_reliability.py`): single-flight, two engines on one SQLite
+    file, concurrent provider failures, cleanup after mass cancellation.
+  - Defect found: **REG-021**. `dre serve` and `dre-mcp --transport streamable-http` died from
+    SIGTERM before closing the engine, because uvicorn re-raises the captured signal. Fixed by
+    `serve_http`; a regression test covers both transports.
+  - Local run (4 CPUs, provisional; CI pending): 11/11 checks, 0 errors in 160 calls, memory
+    growth 1.7 MB over 160 cold calls.
 - CPU budget (`feature/v03-cpu-budget`, stacked on evaluation quality, ADR-0017, REQ-BUD-004 CPU
   part):
   - `cpu_ms` per profile. CPU time is measured per thread (`time.thread_time`) in extraction
