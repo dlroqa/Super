@@ -688,6 +688,18 @@ cost, so **no saving over conventional research is shown**. Two sessions with a 
 call, caused by secondary-source evidence, outweighed the encoding gain. Primary-source discovery
 remains the main gap (REQ-RANK-005).
 
+#### v0.4 pilot (Bc vs Bcs): not run, blocked
+
+**No v0.4 session has been run.** V04 §30 requires that additional charges be ruled out before
+inference. The login is a subscription with no API key, but whether extra usage is enabled on
+the account cannot be seen from this environment. The harness is prepared:
+
+- condition `Bcs`;
+- three matched `discovery_v1` objectives;
+- 6 sessions planned out of the 36 authorized.
+
+The blocker and the design are in [HOST_PILOT_V04.md](docs/benchmarks/HOST_PILOT_V04.md).
+
 ### PDF and Office extraction (ADR-0022, ADR-0023)
 
 `benchmarks/eval_documents.py` extracts 24 generated reports (2–8 pages, one fact planted on a

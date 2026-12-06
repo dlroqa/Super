@@ -4,6 +4,17 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 
+- Model-driven pilot (V04 §30–§33): **blocked, 0 sessions run.**
+  - The login is a subscription (OAuth; no API key, Bedrock, Vertex or base URL). Whether extra
+    usage is enabled on the account cannot be determined, so additional charges cannot be ruled
+    out, and §30 says to stop.
+  - The REG-025 and REG-026 CI runs were also pending.
+  - Prepared (on `feature/v04-ranking-calibration`):
+    - condition `Bcs` in `benchmarks/host_pilot/run_host_pilot.py` (compact, with authoritative
+      discovery through a per-session `DRE_CONFIG_DIR`);
+    - the `discovery` objective set (discovery_v1 h04, h05, h07);
+    - `tests/unit/test_host_pilot_conditions.py`.
+  - Recorded in `docs/benchmarks/HOST_PILOT_V04.md`. The owner must confirm the billing state.
 - Ranking calibration (`feature/v04-ranking-calibration`, stacked on `feature/v04-coverage-absence`,
   ADR-0024, V04 §14):
   - Labelled candidate set `benchmarks/datasets/ranking_v1`:

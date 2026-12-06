@@ -19,7 +19,10 @@ nothing is sent to CI). Every metric in the report is labelled:
 Raw stream records are kept per run, with the local user, paths and session ids removed.
 
 Conditions: ``A`` conventional ``web_search``/``web_fetch``; ``B`` DRE, canonical packet;
-``Bc`` DRE, ``dre-compact/1`` (ADR-0015; same pipeline, ``DRE_REPRESENTATION=compact``).
+``Bc`` DRE, ``dre-compact/1`` (ADR-0015; same pipeline, ``DRE_REPRESENTATION=compact``);
+``Bcs`` the same as ``Bc`` with authoritative discovery on (ADR-0020; a per-session copy of
+``config/`` with ``ranking.authoritative_discovery: true``, passed as ``DRE_CONFIG_DIR``). Bc vs
+Bcs is the V04 §31 comparison. An objective may name its own fixture ``corpus``.
 For B and Bc the DRE backend time comes from the server's per-session audit log
 (``DRE_AUDIT_LOG``), which also records the representation served.
 
@@ -69,19 +72,47 @@ _PROGRESS = ("id", "condition", "answer_correct", "tool_invocations", "inference
              "total_input_tokens", "output_tokens", "duration_ms", "is_error")  # fmt: skip
 
 
-def mcp_config(condition: str, backend: str, audit_log: str | None = None) -> dict[str, Any]:
+DRE_CONDITIONS = ("B", "Bc", "Bcs")
+
+
+def discovery_config(dest: Path) -> Path:
+    """A copy of ``config/`` with authoritative discovery switched on (condition Bcs)."""
+    shutil.copytree(REPO / "config", dest)
+    rk = dest / "ranking.yaml"
+    text = rk.read_text(encoding="utf-8")
+    if "authoritative_discovery: false" not in text:
+        raise SystemExit("config/ranking.yaml no longer has 'authoritative_discovery: false'")
+    rk.write_text(
+        text.replace("authoritative_discovery: false", "authoritative_discovery: true"), encoding="utf-8"
+    )
+    return dest
+
+
+def mcp_config(
+    condition: str,
+    backend: str,
+    audit_log: str | None = None,
+    *,
+    corpus_dir: str | None = None,
+    config_dir: str | None = None,
+) -> dict[str, Any]:
     py = sys.executable
     env = {"PYTHONPATH": str(REPO / "src"), "DRE_CACHE_ENABLED": "0"}
     if backend == "searxng":
         env["DRE_SEARXNG_URL"] = os.environ.get("DRE_SEARXNG_URL", "http://127.0.0.1:8888")
     if os.environ.get("PILOT_TOOL_LOG"):
         env["PILOT_TOOL_LOG"] = os.environ["PILOT_TOOL_LOG"]
-    corpus = ["--fixture-dir", str(REPO / "tests/fixtures/corpus")] if backend == "fixture" else []
-    if condition in ("B", "Bc"):
+    fixture_dir = str(REPO / (corpus_dir or "tests/fixtures/corpus"))
+    corpus = ["--fixture-dir", fixture_dir] if backend == "fixture" else []
+    if condition in DRE_CONDITIONS:
         args = ["-m", "dre.transports.mcp_server", "--transport", "stdio", "--backend", backend,
                 "--no-cache", *corpus]  # fmt: skip
         env["DRE_MCP_TEXT_CONTENT"] = os.environ.get("PILOT_DRE_TEXT_CONTENT", "json")
-        env["DRE_REPRESENTATION"] = "compact" if condition == "Bc" else "full"
+        env["DRE_REPRESENTATION"] = "compact" if condition in ("Bc", "Bcs") else "full"
+        if condition == "Bcs":
+            if not config_dir:
+                raise ValueError("condition Bcs needs a config_dir with authoritative discovery on")
+            env["DRE_CONFIG_DIR"] = config_dir
         if audit_log:
             env["DRE_AUDIT_LOG"] = audit_log
     else:
@@ -91,7 +122,7 @@ def mcp_config(condition: str, backend: str, audit_log: str | None = None) -> di
 
 
 def allowed(condition: str) -> str:
-    if condition in ("B", "Bc"):
+    if condition in DRE_CONDITIONS:
         return "mcp__research__dre_web_research"
     return "mcp__research__web_search,mcp__research__web_fetch"
 
@@ -107,7 +138,14 @@ def run_one(claude: str, model: str, item: dict[str, Any], condition: str, raw_d
     cwd = tempfile.mkdtemp(prefix="dre-pilot-")
     cfg = Path(cwd) / "mcp.json"
     audit_log = str(Path(cwd) / "audit.jsonl")
-    cfg.write_text(json.dumps(mcp_config(condition, item["backend"], audit_log)))
+    config_dir = str(discovery_config(Path(cwd) / "config")) if condition == "Bcs" else None
+    cfg.write_text(
+        json.dumps(
+            mcp_config(
+                condition, item["backend"], audit_log, corpus_dir=item.get("corpus"), config_dir=config_dir
+            )
+        )
+    )
     env = {k: v for k, v in os.environ.items() if not STRIP_ENV.match(k)}
     cmd = [claude, "-p", PROMPT.format(objective=item["objective"]), "--model", model,
            "--output-format", "stream-json", "--verbose", "--no-session-persistence",
@@ -138,7 +176,7 @@ def run_one(claude: str, model: str, item: dict[str, Any], condition: str, raw_d
     shutil.rmtree(cwd, ignore_errors=True)
     row = parse(out, item, condition)
     row.update(wall_ms=round(wall_ms, 1), exit_code=rc, stderr_tail=sanitize(err[-400:], cwd))
-    if condition in ("B", "Bc"):
+    if condition in DRE_CONDITIONS:
         # MEASURED (DRE audit log): backend duration of each research call and the form served
         row["dre_calls_audited"] = audit
         row["dre_backend_ms_audit"] = sum(int(a["duration_ms"] or 0) for a in audit) if audit else None
@@ -189,7 +227,7 @@ def parse(stream: str, item: dict[str, Any], condition: str) -> dict[str, Any]:
         correct = bool(_INSUFFICIENT.search(low))
     nums = [n for n in NUM.findall(URL.sub(" ", answer)) if len(n) > 1 or n not in "0123456789"]
     dre_ms = None
-    if condition in ("B", "Bc"):
+    if condition in DRE_CONDITIONS:
         for t in tool_results:
             m = re.search(r'"elapsed_ms":\s*(\d+)', t)
             if m:
@@ -256,7 +294,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--claude", default=os.environ.get("CLAUDE_BIN", "claude"))
     ap.add_argument("--model", default="claude-sonnet-5-5")
-    ap.add_argument("--set", default="pilot", help="objective set: pilot | expansion | all")
+    ap.add_argument("--set", default="pilot", help="objective set: pilot | expansion | discovery | all")
     ap.add_argument("--only", default="", help="comma-separated objective ids")
     ap.add_argument("--conditions", default="A,B")
     ap.add_argument("--max-turns", type=int, default=16)
