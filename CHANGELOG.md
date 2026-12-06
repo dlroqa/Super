@@ -23,6 +23,9 @@ All notable changes. Versions follow semantic versioning once released.
 
 ### Fixed
 
+- REG-018: a timeout or network failure whose retry found no page-fetch budget was never cached,
+  so the warm repeat fetched that page again (live run 47600079627). It is now cached as a final
+  failure. The defect predates v0.2.
 - REG-016: the product's own documentation lost to secondary pages that repeat the question's
   words, so an outdated figure was returned as COMPLETE (offline fixture `corpus_primary`).
 - REG-015: creator questions answered only by an acronym sentence lost the answer and were still

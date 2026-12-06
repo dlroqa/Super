@@ -534,6 +534,7 @@ class ResearchEngine:
                     docs[c.canonical_url] = _Doc(c, self._doc_from_cache(c.url, entry.value), from_cache=True)
                 continue
             pending.append((c, key, entry))
+        retry_kind: dict[str, str] = {}
         for attempt in range(sch.retries + 1):  # bounded attempt phases
             if not pending:
                 break
@@ -541,6 +542,12 @@ class ResearchEngine:
             for item in pending:  # rank order
                 if run.budget.try_reserve("page_fetches"):
                     reserved.append(item)
+                elif attempt > 0:
+                    # REG-018: a transient failure whose retry finds no budget is final; cache
+                    # it, or the warm repeat would fetch the page the cold request gave up on
+                    c, key, _ = item
+                    kind = retry_kind.get(c.canonical_url, "timeout")
+                    await self._cache_failure(run, c, key, kind, attempt, None)
                 else:
                     run.note("Page fetch budget exhausted; remaining sources were not fetched.")
             retry: dict[str, tuple[Candidate, str, CacheEntry | None]] = {}
@@ -563,8 +570,9 @@ class ResearchEngine:
                     raise
                 if isinstance(outcome, _Doc):
                     docs[c.canonical_url] = outcome
-                elif outcome == "retry":
+                elif isinstance(outcome, str) and outcome.startswith("retry:"):
                     retry_out[c.canonical_url] = item
+                    retry_kind[c.canonical_url] = outcome.split(":", 1)[1]
 
             async with anyio.create_task_group() as tg:
                 for item in reserved:
@@ -584,7 +592,7 @@ class ResearchEngine:
         final_attempt: bool,
         attempts: int = 1,
     ) -> _Doc | str | None:
-        """One already-reserved fetch attempt. Returns a document, "retry", or None."""
+        """One already-reserved fetch attempt. Returns a document, "retry:<kind>", or None."""
         s = self.settings
         sch = s.defaults.scheduling
         etag = entry.etag if entry is not None and not entry.negative else None
@@ -601,7 +609,7 @@ class ResearchEngine:
         except (FetchError, TimeoutError) as exc:
             kind = exc.kind if isinstance(exc, FetchError) else "timeout"
             if kind in ("timeout", "network") and not final_attempt:
-                return "retry"
+                return f"retry:{kind}"
             status = exc.status if isinstance(exc, FetchError) else None
             await self._cache_failure(run, c, key, kind, attempts, status)
             return None

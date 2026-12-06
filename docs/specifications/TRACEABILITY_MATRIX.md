@@ -111,7 +111,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-PRV-008 | VERIFIED | SearxngProvider (engines metadata); docs | tests/integration/test_searxng_provider.py | integration | - |
 | REQ-CACHE-001 | VERIFIED | src/dre/cache/store.py | tests/unit/test_cache.py | unit | - |
 | REQ-CACHE-002 | VERIFIED | cache/store.py search_key | tests/unit/test_cache.py | unit | - |
-| REQ-CACHE-003 | VERIFIED | cache/store.py; engine._fetch_batch/_cache_failure | tests/unit/test_cache.py; tests/regression/test_warm_cache.py (REG-014) | unit, integration | Failure-specific negative TTLs and warm replay cost (ADR-0009) |
+| REQ-CACHE-003 | VERIFIED | cache/store.py; engine._fetch_batch/_cache_failure | tests/unit/test_cache.py; tests/regression/test_warm_cache.py (REG-014 | unit, integration | Failure-specific negative TTLs and warm replay cost (ADR-0009). REG-018 (unretried transient failure not cached) fixed 2026-12-06, test awaits CI |
 | REQ-CACHE-004 | VERIFIED | retrieval/http.py; engine._get_document | tests/security/test_ssrf.py::test_conditional_request_headers_and_304 | security | - |
 | REQ-CACHE-005 | VERIFIED | cache/store.py (stored_at); cache/freshness.py; engine._age_ok | tests/unit/test_cache.py; tests/regression/test_integrity_audit.py (REG-008); tests/live/test_live_searxng.py::test_live_cache_cold_warm_and_freshness | unit, integration, live-integration | Audit found no read-time age check (REG-008, fixed) |
 | REQ-CACHE-006 | VERIFIED | src/dre/cache/freshness.py; config/cache.yaml | tests/unit/test_freshness.py; tests/regression/test_integrity_audit.py | unit | Heuristic classifier (URL shape |

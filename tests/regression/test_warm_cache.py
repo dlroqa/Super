@@ -152,3 +152,40 @@ async def test_reg014_deadline_cut_fetches_are_not_cached(tmp_path: Path, settin
     await e.aclose()
     # the same pages are tried again: a deadline cut is not a page failure
     assert hanging.fetched[n:][: len(hanging.fetched[:n])] == hanging.fetched[:n]
+
+
+@pytest.mark.anyio
+async def test_reg018_unretried_transient_failure_is_cached(tmp_path: Path) -> None:
+    """REG-018: a timeout whose retry found no page-fetch budget was never cached, so the warm
+    repeat fetched it again (live run 47600079627: warm pages_fetched 1)."""
+    import json
+
+    corpus = tmp_path / "corpus"
+    corpus.mkdir()
+    page = (
+        "<html><body><article><h1>Tarn {n}</h1><p>Tarn {n} release notes: Tarn ships offline "
+        "sync and a new indexer.</p></article></body></html>"
+    )
+    docs = []
+    for n, fail in ((1, None), (2, None), (3, "timeout")):
+        (corpus / f"p{n}.html").write_text(page.format(n=n), encoding="utf-8")
+        docs.append({"url": f"https://p{n}.example/tarn", "title": f"Tarn {n} release notes",
+                     "file": f"p{n}.html", "snippet": "Tarn release notes", "published_at": None,
+                     "fail": fail, "content_type": "text/html"})  # fmt: skip
+    (corpus / "index.json").write_text(
+        json.dumps({"reference_time": "2026-01-01T00:00:00Z", "documents": docs})
+    )
+    s = load_settings(REPO / "config", cache__enabled=True)
+    from dre.orchestration.factory import create_engine
+
+    async with create_engine(
+        s, backend="fixture", fixture_dir=corpus, cache=Cache(sqlite_path=tmp_path / "c.db")
+    ) as e:
+        req = {"objective": "Tarn release notes", "mode": "quick"}  # 3 page fetches, 1 retry
+        cold = await e.research(req)
+        assert "https://p3.example/tarn" in _fetched(e)
+        n = len(_fetched(e))
+        warm = await e.research(req)
+        assert len(_fetched(e)) == n, "warm repeat fetched again"
+        assert warm.metrics.pages_fetched == 0
+        assert _evidence(warm) == _evidence(cold)
