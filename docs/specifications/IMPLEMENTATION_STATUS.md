@@ -38,7 +38,10 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     - fixture_v1 and discovery_v1 quality metrics are unchanged.
   - Run 2 (after the fix, a diagnostic only): the new best vector still regressed held-out
     discovery inclusion. Defaults retained.
-  - REQ-RANK-005 moves to IMPLEMENTED. Local runs only; CI pending.
+  - REQ-RANK-005 moves to IMPLEMENTED.
+  - **CI on `c23c48b` (PR #19):** ci 47671878515 passed and benchmarks 47671878499 gave
+    VALID_PASS in all 21 reports. The `ranking` report equals the local run 2. `ci_runs` now point at
+    these runs, and `--promote` moves REQ-RANK-005 to VERIFIED.
 - Coverage fix REG-025 (`feature/v04-coverage-absence`, stacked on `feature/v04-office-extraction`):
   - **Defect:** a passage saying the value "has not been published" (or TBD, or "no official date
     has been announced"), or one only repeating the question, resolved the fact. Both

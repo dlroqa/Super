@@ -80,7 +80,7 @@ V04 §14 asks for:
   selection metrics: primary selected ≥ 0.95, and answerable, conflict kept and comparison covered
   at 1.0.
 
-### Results (local runs, not CI evidence)
+### Results (local runs; run 2 confirmed by CI)
 
 **Run 1: the pre-registered evaluation, before REG-026.**
 
@@ -116,7 +116,7 @@ V04 §14 asks for:
     similar), as in "Model Context Protocol".
 - Regression test: `tests/regression/test_subject_brand_reg026.py`.
 
-**Run 2: after REG-026. This is a diagnostic, because the held-out set had already been seen.**
+**Run 2: after REG-026. This is a diagnostic, because the held-out set had already been seen.** CI reproduced it exactly ([benchmarks run 47671878499](https://github.com/dlroqa/Super/actions/runs/47671878499) on `c23c48b`).
 
 | weights | partition | nDCG@k | selection nDCG | primary selected | ranking failures |
 |---|---|---:|---:|---:|---:|

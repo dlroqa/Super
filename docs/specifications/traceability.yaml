@@ -5,19 +5,19 @@
 # Status: NOT_STARTED | IN_PROGRESS | IMPLEMENTED | VERIFIED | BLOCKED | DEFERRED_WITH_APPROVAL
 # VERIFIED requires a passing GitHub Actions run recorded in `ci_run`.
 ci_runs:
-  lint: https://github.com/dlroqa/Super/actions/runs/47670139378 (b393939)
-  unit: https://github.com/dlroqa/Super/actions/runs/47670139378 (b393939)
-  integration: https://github.com/dlroqa/Super/actions/runs/47670139378 (b393939)
-  mcp-compliance: https://github.com/dlroqa/Super/actions/runs/47670139378 (b393939)
-  security: https://github.com/dlroqa/Super/actions/runs/47670139378 (b393939)
-  build: https://github.com/dlroqa/Super/actions/runs/47670139378 (b393939)
-  container: https://github.com/dlroqa/Super/actions/runs/47670139378 (b393939)
-  markdown: https://github.com/dlroqa/Super/actions/runs/47670139478 (b393939)
-  consistency: https://github.com/dlroqa/Super/actions/runs/47670139478 (b393939)
-  mermaid: https://github.com/dlroqa/Super/actions/runs/47670139478 (b393939)
+  lint: https://github.com/dlroqa/Super/actions/runs/47671878515 (c23c48b)
+  unit: https://github.com/dlroqa/Super/actions/runs/47671878515 (c23c48b)
+  integration: https://github.com/dlroqa/Super/actions/runs/47671878515 (c23c48b)
+  mcp-compliance: https://github.com/dlroqa/Super/actions/runs/47671878515 (c23c48b)
+  security: https://github.com/dlroqa/Super/actions/runs/47671878515 (c23c48b)
+  build: https://github.com/dlroqa/Super/actions/runs/47671878515 (c23c48b)
+  container: https://github.com/dlroqa/Super/actions/runs/47671878515 (c23c48b)
+  markdown: https://github.com/dlroqa/Super/actions/runs/47671878588 (c23c48b)
+  consistency: https://github.com/dlroqa/Super/actions/runs/47671878588 (c23c48b)
+  mermaid: https://github.com/dlroqa/Super/actions/runs/47671878588 (c23c48b)
   live-integration: https://github.com/dlroqa/Super/actions/runs/47663559712 (f442645) (on fcf10d6 run 47667560231 was skipped, label-gated)
-  benchmarks: https://github.com/dlroqa/Super/actions/runs/47670139395 (b393939) VALID_PASS (all 20 reports, 8 fixture incl. source_discovery and documents, 6 live, 5 live-discovery conditions, load)
-  host-interop: https://github.com/dlroqa/Super/actions/runs/47670139378 (b393939)
+  benchmarks: https://github.com/dlroqa/Super/actions/runs/47671878499 (c23c48b) VALID_PASS (all 21 reports, incl. ranking, source_discovery, documents, 6 live, 5 live-discovery, load)
+  host-interop: https://github.com/dlroqa/Super/actions/runs/47671878515 (c23c48b)
 requirements:
   # ------------------------------------------------------------------ invariants
   - {id: INV-001, src: MASTER/Invariants, text: Research execution independent of primary LLM, status: VERIFIED, impl: src/dre/orchestration/engine.py, tests: tests/integration/test_engine_fixture.py, ci: [integration]}
@@ -111,7 +111,7 @@ requirements:
   - {id: REQ-RANK-002, src: MASTER/Ranking, text: RRF, BM25, freshness/metadata filters, source quality, diversity, fact coverage; stable ties, status: VERIFIED, impl: ranking/, tests: tests/unit/test_ranking.py, ci: [unit]}
   - {id: REQ-RANK-003, src: MASTER/Ranking, text: Initial weights .30/.25/.20/.15/.10 with explicit redistribution when semantic off, status: VERIFIED, impl: config/ranking.yaml; scoring.effective_weights, tests: tests/unit/test_ranking.py, ci: [unit]}
   - {id: REQ-RANK-004, src: MASTER/Ranking, text: Prefer primary evidence; popularity not authority; preserve contradictions and syndication lineage, status: VERIFIED, impl: engine._deduplicate_evidence; evidence/dedup.py (origin_order; conflicting), tests: tests/regression/test_regressions.py; tests/regression/test_integrity_audit.py (REG-004, REG-007), ci: [integration, unit], notes: 'Audit found timestamp-only origin choice and merged contradictions (fixed); conflicts now kept and flagged. Verified scope is dedup origin and contradiction handling; the 2026-12-06 host pilot showed live evidence from secondary blogs ranked high by search. Subject-domain primary-source signal added (ADR-0013, REG-016: tests/regression/test_primary_source_reg016.py; CI run 47600433326); live A/B shows no measurable gain yet (2/6 vs 2/6, run 47600433361)'}
-  - {id: REQ-RANK-005, src: MASTER/Ranking; V04/§14, text: Weight calibration, status: IMPLEMENTED, impl: benchmarks/eval_ranking.py; benchmarks/datasets/ranking_v1 (84 labelled cases, 14 categories, disjoint calibration and held-out); benchmarks/eval_adaptive_sizing.py (sizing floors); src/dre/ranking/relevance.py (REG-026), tests: tests/unit/test_ranking_calibration.py; tests/regression/test_subject_brand_reg026.py; tests/integration/test_adaptive_sizing.py, ci: [unit, integration, benchmarks], notes: 'ADR-0024: linear weights calibrated on ranking_v1 (synthetic, one author); held-out rule met but engine-level benchmarks regressed, so defaults retained; REG-026 (brand domain as primary) fixed; RRF k and BM25 parameters not calibrated'}
+  - {id: REQ-RANK-005, src: MASTER/Ranking; V04/§14, text: Weight calibration, status: VERIFIED, impl: benchmarks/eval_ranking.py; benchmarks/datasets/ranking_v1 (84 labelled cases, 14 categories, disjoint calibration and held-out); benchmarks/eval_adaptive_sizing.py (sizing floors); src/dre/ranking/relevance.py (REG-026), tests: tests/unit/test_ranking_calibration.py; tests/regression/test_subject_brand_reg026.py; tests/integration/test_adaptive_sizing.py, ci: [unit, integration, benchmarks], notes: 'ADR-0024: linear weights calibrated on ranking_v1 (synthetic, one author); held-out rule met but engine-level benchmarks regressed, so defaults retained; REG-026 (brand domain as primary) fixed; RRF k and BM25 parameters not calibrated; CI 47671878515 and benchmarks 47671878499 (ranking VALID_PASS) on c23c48b'}
   - {id: REQ-RANK-006, src: MASTER/Ranking, text: Optional semantic rerank, optional: true, status: NOT_STARTED, impl: '-', tests: '-', ci: []}
   # ------------------------------------------------------------------ extraction
   - {id: REQ-EXT-001, src: MASTER/Extraction, text: Snippets labeled preliminary (snippet_only), status: VERIFIED, impl: engine._extract_evidence, tests: tests/integration/test_engine_fixture.py, ci: [integration]}
