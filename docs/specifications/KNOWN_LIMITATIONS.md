@@ -70,8 +70,9 @@ Current as of this branch. Each item links to a requirement ID.
   miss paraphrased attacks; it is not a security boundary (REQ-SEC-007).
 - **Access control is basic** - per-client static tokens (SHA-256 in `DRE_CLIENTS_FILE`) with rate limits,
   quotas and an audit log. There is no OAuth/OIDC, token expiry or role-based authorization; rotation
-  requires a restart; limits are in memory per process; the audit log has no retention or tamper
-  evidence; TLS must be terminated by a reverse proxy. This is not production multi-tenant security.
+  requires a restart; limits are in memory per process; DRE deletes no audit records (retention is
+  the operator's `logrotate`); tamper evidence is opt-in (`DRE_AUDIT_CHAIN`) and cannot detect
+  truncation of a chain's tail without an external anchor; TLS must be terminated by a reverse proxy. This is not production multi-tenant security.
   Do not expose publicly (REQ-SEC-009, REQ-SEC-012, REQ-IF-010).
 - **Process-local limits** - concurrency limits, single-flight and circuit breakers are per process.
   Daily quotas reset on restart. The production plan (shared store, OAuth/OIDC, audit retention)
@@ -195,8 +196,13 @@ Current as of this branch. Each item links to a requirement ID.
   - Hard memory limits apply on Linux only (`RLIMIT_AS`, which counts virtual address space, so
     it is conservative for mmap-heavy code). Windows has wall-clock kills only, and job objects
     are not implemented. `strict` is refused outside Linux.
-  - The no-fork limit (`RLIMIT_NPROC`) does not bind root. Socket blocking stops Python code
-    paths only.
-  - Workers run as the server's user, with no seccomp, namespaces or file-read restriction.
-  - Worker start-up costs about 0.4 s, and memory exposure is `workers × memory_mb`.
+  - The no-fork limit (`RLIMIT_NPROC`) does not bind root.
+  - On Linux and macOS, workers cannot open files or sockets once started (`RLIMIT_NOFILE`,
+    REG-027). On Windows, only the Python-level socket block applies.
+  - Workers run as the server's user, with no seccomp or namespaces. Syscalls that need no new
+    descriptor are not filtered.
+  - A module or data file that a parser loads lazily, and that the warm-up does not load, fails
+    inside the worker (EMFILE) and becomes `parse_error`. A sweep over every fixture found only
+    `_strptime`, which is now pre-loaded.
+  - Worker start-up costs about 0.4–0.55 s, and memory exposure is `workers × memory_mb`.
   - The request CPU budget itself stays cooperative between documents.

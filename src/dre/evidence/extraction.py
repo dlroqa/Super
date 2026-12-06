@@ -88,22 +88,40 @@ def _parse_meta_date(value: str | None) -> datetime | None:
     return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
 
 
-_TRAFILATURA_CONFIG: Any = None
+_TRAFILATURA_BASE: Any = None
+_TRAFILATURA_CONFIGS: dict[int, Any] = {}
 
 
 def _trafilatura_config(max_tree_size: int) -> Any:
-    """Trafilatura 2.x takes parser bounds from its config, not keyword arguments."""
-    global _TRAFILATURA_CONFIG
-    if _TRAFILATURA_CONFIG is None:
-        from trafilatura.settings import use_config
+    """Trafilatura 2.x takes parser bounds from its config, not keyword arguments.
 
-        cfg = use_config()
+    Trafilatura's settings file is read once (``load_trafilatura_settings``); each tree-size
+    bound gets its own in-memory copy, so no file is read while a document is extracted (an
+    isolated worker cannot open files, ADR-0021) and every request's bound is honoured.
+    """
+    cfg = _TRAFILATURA_CONFIGS.get(max_tree_size)
+    if cfg is None:
+        import configparser
+
+        cfg = configparser.ConfigParser()
+        cfg.read_dict({"DEFAULT": dict(load_trafilatura_settings()["DEFAULT"])})
         cfg.set("DEFAULT", "MAX_TREE_SIZE", str(max_tree_size))
         cfg.set("DEFAULT", "EXTENSIVE_DATE_SEARCH", "off")
         cfg.set("DEFAULT", "SSRF_PROTECTION", "on")  # defensive; we never let it fetch anyway
         cfg.set("DEFAULT", "INSECURE_SSL_FALLBACK", "off")
-        _TRAFILATURA_CONFIG = cfg
-    return _TRAFILATURA_CONFIG
+        if len(_TRAFILATURA_CONFIGS) < 16:  # bounded: the bound comes from configuration
+            _TRAFILATURA_CONFIGS[max_tree_size] = cfg
+    return cfg
+
+
+def load_trafilatura_settings() -> Any:
+    """Read trafilatura's bundled settings file once (raw values, no interpolation)."""
+    global _TRAFILATURA_BASE
+    if _TRAFILATURA_BASE is None:
+        from trafilatura.settings import use_config
+
+        _TRAFILATURA_BASE = use_config()
+    return _TRAFILATURA_BASE
 
 
 def _extract_sync(html: str, url: str, max_tree_size: int) -> tuple[str, str, str | None]:

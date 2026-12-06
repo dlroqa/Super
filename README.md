@@ -467,6 +467,13 @@ is **off** by default. When on:
 - Generate client tokens with `dre token` (256 bits; register only the printed SHA-256).
 - Retention: the audit log follows `logrotate` on Linux and macOS. Canonical-archive packets
   expire across every scope and across restarts (REG-022, REG-023).
+- Opt-in audit tamper evidence: with `DRE_AUDIT_CHAIN=1` and `DRE_AUDIT_KEY`, records form a keyed
+  HMAC chain, and `dre audit-verify` detects modified, removed, inserted or reordered records.
+  Truncation of a chain's tail needs an external anchor ([DEPLOYMENT.md](docs/integration/DEPLOYMENT.md)).
+- Isolated extraction workers (opt-in) cannot write files, fork, open files or open sockets on
+  Linux and macOS. The last two are kernel-enforced through `RLIMIT_NOFILE` (REG-027). This is
+  still not a sandbox, and it does not make public deployment safe
+  ([v0.4 review](docs/architecture/SECURITY_REVIEW_V04.md)).
 - Details: [THREAT_MODEL.md](docs/architecture/THREAT_MODEL.md), [SECURITY.md](SECURITY.md).
 
 ## Benchmarks
