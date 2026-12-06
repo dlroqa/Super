@@ -37,6 +37,14 @@ All notable changes. Versions follow semantic versioning once released.
   the content type and file signature to agree. Each cited page is cited as `url#page=N`, with
   no schema change. Encrypted, image-only, malformed and partial PDFs are disclosed. Benchmark
   `eval_documents.py`, validity kind `documents`.
+- Opt-in DOCX, XLSX and PPTX extraction (ADR-0023), using the standard library only and isolated
+  workers.
+  - The ZIP central directory is checked before inflation, XML with a DTD or entities is refused,
+    and nothing in a document is executed, evaluated or followed.
+  - Formulas are reported as cached results, never recalculated.
+  - Each cited part is cited as `#section=N`, `#sheet=Name` or `#slide=N`.
+  - Legacy binary and macro-enabled formats are refused.
+  - The PDF `page_spans` field was generalized to locator `spans`.
 
 ### Fixed
 

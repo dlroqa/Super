@@ -37,8 +37,8 @@ Current as of this branch. Each item links to a requirement ID.
 - **Token counts are estimates** - conservative bytes/3 over the whole serialized result; no model
   tokenizer at runtime. Benchmarks record OpenAI BPE (tiktoken) counts for calibration; Claude and
   Gemini tokenizers are not available offline and are NOT MEASURED (REQ-EVD-007).
-- **Static extraction only** - no JavaScript rendering and no Office parsing. PDF is opt-in (see
-  below). Pages that cannot be extracted fall back to search snippets (`snippet_only: true`)
+- **Static extraction only** - no JavaScript rendering. PDF and DOCX, XLSX and PPTX are opt-in
+  (see below). Pages that cannot be extracted fall back to search snippets (`snippet_only: true`)
   (REQ-EXT-005, REQ-EXT-006).
 - **No semantic ranking/dedup or LLMLingua** - optional Phase 5 features (REQ-RANK-006, REQ-QRY-005,
   REQ-EVD-003). Ranking weights are uncalibrated (REQ-RANK-005).
@@ -155,7 +155,16 @@ Current as of this branch. Each item links to a requirement ID.
   - Accuracy was measured on generated single-column documents only. Multi-column layouts,
     CID fonts and tables drawn as graphics are not evaluated, and tables come out as text lines.
   - The live benefit for primary sources is not measured.
-  - DOCX, XLSX and PPTX are not implemented (REQ-EXT-006 stays in progress).
+- **Office extraction is opt-in, static and partial** ([ADR-0023](../decisions/ADR-0023-office-extraction.md)).
+  - DOCX, XLSX and PPTX are supported. Legacy `.doc`, `.xls` and `.ppt`, macro-enabled and
+    encrypted files are refused.
+  - These are not extracted: text boxes and SmartArt (possibly duplicated or missed), charts,
+    comments, headers and footers, and speaker notes.
+  - XLSX number formats are not applied, so dates appear as serial numbers. Hidden sheets are
+    extracted.
+  - Formulas are never evaluated: only stored results, labelled as cached.
+  - The fragments `#section=`, `#sheet=` and `#slide=` are a DRE convention that browsers ignore.
+  - Measured on generated documents only.
 - **CPU budget is cooperative, not hard** ([ADR-0017](../decisions/ADR-0017-cpu-time-budget.md)).
   Per-request CPU time is measured per thread (`time.thread_time`) and limited by `cpu_ms` per
   profile. Once the budget is spent, no new fetch or extraction starts. But a running parse cannot

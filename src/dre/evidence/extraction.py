@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING, Any, NoReturn
 
 import anyio
 
-from dre.evidence.documents import PDF_TYPES
+from dre.evidence.documents import BINARY_FORMATS
 from dre.ranking.scoring import canonical_url
 from dre.security.content import strip_control_chars
 
@@ -38,12 +38,20 @@ class Passage:
     order: int
     hash: str = ""
     snippet_only: bool = False
-    # 1-based PDF page the passage comes from (ADR-0022); None for HTML and text
-    page: int | None = None
+    # where in a document the passage comes from (ADR-0022, ADR-0023), e.g. "page=3",
+    # "slide=2", "sheet=Budget", "section=4"; becomes the source URL fragment. None for HTML
+    locator: str | None = None
 
     def __post_init__(self) -> None:
         if not self.hash:
             self.hash = passage_hash(self.text)
+
+    @property
+    def page(self) -> int | None:
+        """The PDF page number, when the locator is a page."""
+        if self.locator and self.locator.startswith("page="):
+            return int(self.locator[5:])
+        return None
 
 
 @dataclass
@@ -57,11 +65,12 @@ class ExtractedDocument:
     # <link rel="canonical"> / og:url when it names a *different* URL than the one fetched:
     # the page declares another document as the original (syndication lineage signal).
     declared_canonical: str | None = None
-    # paged documents (PDF, ADR-0022): [page, start, end] of each page in ``text``
-    page_spans: list[tuple[int, int, int]] | None = None
-    page_count: int | None = None
-    pages_read: int | None = None
-    truncated: bool = False  # page or character cap reached: only part of the document was read
+    # documents with parts (PDF pages, slides, sheets, sections; ADR-0022, ADR-0023):
+    # (locator, start, end) of each part in ``text``
+    spans: list[tuple[str, int, int]] | None = None
+    parts_total: int | None = None
+    parts_read: int | None = None
+    truncated: bool = False  # part or character cap reached: only part of the document was read
 
 
 def passage_hash(text: str) -> str:
@@ -202,45 +211,51 @@ def segment(text: str, *, min_chars: int, max_chars: int) -> list[Passage]:
     return passages
 
 
-def segment_pages(
-    text: str, spans: list[tuple[int, int, int]], *, min_chars: int, max_chars: int
+def segment_spans(
+    text: str, spans: list[tuple[str, int, int]], *, min_chars: int, max_chars: int
 ) -> list[Passage]:
-    """Segment each page separately, so no passage spans two pages and each keeps its page."""
+    """Segment each part separately, so no passage spans two parts and each keeps its locator."""
     out: list[Passage] = []
-    for page, start, end in spans:
+    for loc, start, end in spans:
         for p in segment(text[start:end], min_chars=min_chars, max_chars=max_chars):
-            out.append(Passage(p.text, len(out), page=page))
+            out.append(Passage(p.text, len(out), locator=loc))
     return out
 
 
-def _valid_spans(spans: object, text_len: int) -> list[tuple[int, int, int]]:
+# kind=value; the value is a number or a percent-encoded name (sheet names), safe in a fragment
+LOCATOR = re.compile(r"^(page|slide|section)=[1-9][0-9]{0,5}$|^sheet=[A-Za-z0-9%._~-]{1,200}$")
+
+
+def _valid_spans(spans: object, text_len: int) -> list[tuple[str, int, int]]:
     if not isinstance(spans, list) or len(spans) > 5000:
-        raise ValueError("page_spans")
-    out: list[tuple[int, int, int]] = []
+        raise ValueError("spans")
+    out: list[tuple[str, int, int]] = []
     last = -1
     for s in spans:
-        if not (isinstance(s, list) and len(s) == 3 and all(type(x) is int for x in s)):
-            raise ValueError("page_spans")
-        page, a, b = s
-        if not (page >= 1 and last <= a <= b <= text_len):
-            raise ValueError("page_spans")
-        out.append((page, a, b))
+        if not (isinstance(s, list) and len(s) == 3 and isinstance(s[0], str)):
+            raise ValueError("spans")
+        loc, a, b = s
+        if type(a) is not int or type(b) is not int or not LOCATOR.match(loc):
+            raise ValueError("spans")
+        if not last <= a <= b <= text_len:
+            raise ValueError("spans")
+        out.append((loc, a, b))
         last = b
     return out
 
 
-def _validate_pdf(resp: dict[str, Any]) -> dict[str, Any]:
-    """Worker output is untrusted: check the PDF-specific fields (ADR-0021 framing rules)."""
+def _validate_parts(resp: dict[str, Any]) -> dict[str, Any]:
+    """Worker output is untrusted: check the document-part fields (ADR-0021 framing rules)."""
     text = resp["text"]
-    count, read, trunc = resp.get("page_count"), resp.get("pages_read"), resp.get("truncated")
+    count, read, trunc = resp.get("parts_total"), resp.get("parts_read"), resp.get("truncated")
     if type(count) is not int or type(read) is not int or not isinstance(trunc, bool):
-        raise ValueError("pdf fields")
+        raise ValueError("part fields")
     if not 0 <= read <= count:
-        raise ValueError("pdf fields")
+        raise ValueError("part fields")
     return {
-        "page_spans": _valid_spans(resp.get("page_spans"), len(text)),
-        "page_count": count,
-        "pages_read": read,
+        "spans": _valid_spans(resp.get("spans"), len(text)),
+        "parts_total": count,
+        "parts_read": read,
         "truncated": trunc,
     }
 
@@ -271,12 +286,28 @@ _UNAVAILABLE = frozenset({"queue_timeout", "restart_limit", "closed", "start_fai
 
 
 class PdfLimits:
-    """Per-document PDF caps passed to the worker (``security.documents``)."""
+    """Per-document caps passed to the worker (``security.documents``; PDF and Office)."""
 
-    def __init__(self, max_pages: int = 200, max_chars: int = 1_000_000, max_stream_bytes: int = 50_000_000):
+    def __init__(
+        self,
+        max_pages: int = 200,
+        max_chars: int = 1_000_000,
+        max_stream_bytes: int = 50_000_000,
+        office: dict[str, int] | None = None,
+    ) -> None:
         self.max_pages = max_pages
         self.max_chars = max_chars
         self.max_stream_bytes = max_stream_bytes
+        self.office = office or {}
+
+    def for_kind(self, kind: str) -> dict[str, int]:
+        if kind == "pdf":
+            return {
+                "max_pages": self.max_pages,
+                "max_chars": self.max_chars,
+                "max_stream_bytes": self.max_stream_bytes,
+            }
+        return {"max_chars": self.max_chars, **self.office}
 
 
 class ExtractionSkipped(RuntimeError):
@@ -319,11 +350,14 @@ async def extract_document(
     slot until they finish, so they cannot pile up). Loop-thread time is measured only between
     awaits, so other coroutines' work is never attributed to this document.
     """
-    if content_type in PDF_TYPES:
-        return await _extract_pdf(
+    fmt = BINARY_FORMATS.get(content_type)
+    if fmt is not None:
+        lim = pdf or PdfLimits()
+        return await _extract_parts(
+            fmt,
             body,
             url=url,
-            limits=pdf or PdfLimits(),
+            limits=lim.for_kind(fmt),
             min_passage_chars=min_passage_chars,
             max_passage_chars=max_passage_chars,
             timeout_s=timeout_s,
@@ -402,11 +436,12 @@ def _raise_isolation(exc: Exception, cpu_ms: list[float] | None, t_w: float, wal
     raise ExtractionFailed(kind) from exc
 
 
-async def _extract_pdf(
+async def _extract_parts(
+    kind: str,
     body: bytes,
     *,
     url: str,
-    limits: PdfLimits,
+    limits: dict[str, int],
     min_passage_chars: int,
     max_passage_chars: int,
     timeout_s: float | None,
@@ -415,7 +450,8 @@ async def _extract_pdf(
     pool: WorkerPool | None,
     cpu_allowance_s: float,
 ) -> ExtractedDocument | None:
-    """PDF text layer via an isolated worker (ADR-0022). Never parsed in this process."""
+    """A PDF or Office document via an isolated worker (ADR-0022, ADR-0023). Never parsed in
+    this process: without a worker pool the document is unavailable, not parsed in-process."""
     if pool is None:
         raise ExtractionUnavailable("isolation_off")
     from dre.isolation.pool import IsolationError
@@ -426,17 +462,12 @@ async def _extract_pdf(
     t_w = time.perf_counter()
     try:
         res, worker_ms = await pool.run(
-            "pdf",
-            {
-                "data": base64.b64encode(body).decode("ascii"),
-                "max_pages": limits.max_pages,
-                "max_chars": limits.max_chars,
-                "max_stream_bytes": limits.max_stream_bytes,
-            },
+            kind,
+            {"data": base64.b64encode(body).decode("ascii"), **limits},
             cpu_s=cpu_allowance_s,
             wall_s=wall,
             queue_s=wall,
-            validate=_validate_pdf,
+            validate=_validate_parts,
         )
     except IsolationError as exc:
         _raise_isolation(exc, cpu_ms, t_w, wall)
@@ -453,10 +484,10 @@ async def _extract_pdf(
         _parse_meta_date(res["date"]),
         hashlib.sha256(text.encode("utf-8")).hexdigest(),
     )
-    doc.page_spans = res["page_spans"]
-    doc.page_count, doc.pages_read, doc.truncated = res["page_count"], res["pages_read"], res["truncated"]
-    doc.passages = segment_pages(
-        text, doc.page_spans or [], min_chars=min_passage_chars, max_chars=max_passage_chars
+    doc.spans = res["spans"]
+    doc.parts_total, doc.parts_read, doc.truncated = res["parts_total"], res["parts_read"], res["truncated"]
+    doc.passages = segment_spans(
+        text, doc.spans or [], min_chars=min_passage_chars, max_chars=max_passage_chars
     )
     if cpu_ms is not None:
         cpu_ms.append((time.thread_time() - t0) * 1000)

@@ -3,6 +3,9 @@
 - Status: **accepted**. Implemented, and **opt-in**: `security.documents.formats: []` by
   default. This is phase 2 of ADR-0019. Office formats are not implemented (see below).
 - Date: 2026-12-06
+- Amended by [ADR-0023](ADR-0023-office-extraction.md): `page_spans` (integers) became generic
+  locator `spans` (`["page=N", start, end]`), and `page_count`/`pages_read` became
+  `parts_total`/`parts_read`. The behaviour is unchanged.
 - Requirements: REQ-EXT-006 (PDF part). Related: REQ-SEC-004, INV-007, INV-008, INV-019,
   ADR-0021.
 - Directive: [V04 §22, §24, §25, §26, §27, §28](../specifications/V04_DIRECTIVE.md)

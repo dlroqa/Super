@@ -218,11 +218,18 @@ class DocumentsConfig(_Strict):
     ``defaults.isolation.mode`` ``process`` or ``strict`` (checked when settings load).
     """
 
-    formats: list[Literal["pdf"]] = Field(default_factory=list)
+    formats: list[Literal["pdf", "docx", "xlsx", "pptx"]] = Field(default_factory=list)
     max_document_bytes: int = Field(10_000_000, ge=1024, le=100_000_000)
     pdf_max_pages: int = Field(200, ge=1, le=5000)
     pdf_max_chars: int = Field(1_000_000, ge=1000, le=2_000_000)
     pdf_max_stream_bytes: int = Field(50_000_000, ge=100_000, le=500_000_000)
+    # OOXML ZIP containers (ADR-0023): checked from the central directory before any inflation
+    office_max_entries: int = Field(2000, ge=10, le=100_000)
+    office_max_total_bytes: int = Field(50_000_000, ge=100_000, le=1_000_000_000)
+    office_max_entry_bytes: int = Field(20_000_000, ge=10_000, le=500_000_000)
+    office_max_ratio: int = Field(100, ge=5, le=10_000)
+    office_max_parts: int = Field(500, ge=1, le=10_000)
+    office_max_cells: int = Field(200_000, ge=100, le=5_000_000)
 
 
 class SecurityConfig(_Strict):
