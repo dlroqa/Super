@@ -58,7 +58,7 @@ job passes and the run is recorded in the
 | Source-discovery benchmark S0–S3 (labelled calibration/held-out corpus; oracle, wrong and malicious hints) | VERIFIED | ADR-0020; [benchmarks run 47663559754](https://github.com/dlroqa/Super/actions/runs/47663559754) on `f442645`: fixture `source_discovery` and live S0, S1, S2, S3, S1+S3 all VALID_PASS (measurement, not a gate pass for public hints) |
 | Experimental source hints (engine argument only, not in the tool contract) and authoritative discovery (off by default) | EXPERIMENTAL | ADR-0020: V04 §9 gate **not met**; public contract unchanged |
 | Process-isolated HTML extraction (opt-in `defaults.isolation.mode`), hard CPU limit (Linux, macOS) and hard memory limit (Linux) | VERIFIED | [ADR-0021](docs/decisions/ADR-0021-process-isolated-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47664979570) (enforcement tests on Linux, macOS, Windows) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47664979600) on `73763a8`: `isolation` VALID_PASS, 0/75 parity mismatches, CPU limit kill on Linux. Opt-in; Windows has wall-clock kills only |
-| PDF extraction (opt-in, isolated workers only; page attribution `#page=N`; type/signature routing) | IMPLEMENTED | [ADR-0022](docs/decisions/ADR-0022-pdf-extraction.md); local tests and benchmark only, CI pending. Generated fixtures only; no OCR |
+| PDF extraction (opt-in, isolated workers only; page attribution `#page=N`; type/signature routing) | VERIFIED | [ADR-0022](docs/decisions/ADR-0022-pdf-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47666363725) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47666364267) on `3cc432f`: `documents` VALID_PASS, fact recall and page attribution 1.0 on 24 generated reports, 9/9 hostile PDFs contained. Generated fixtures only; no OCR; real-world layouts not measured |
 | OAuth/OIDC, distributed limits | PLANNED | Phase 6 |
 | Release publishing | BLOCKED | Needs owner-approved LICENSE and authorization |
 <!-- STATUS-TABLE:END -->
@@ -657,9 +657,17 @@ comparison. Validity kind `documents` requires all of these:
 - every hostile document ending in its expected explicit outcome, with the pool still serving
   afterwards.
 
-CI results are pending. Until then the only figures are from one local run in
-[ADR-0022](docs/decisions/ADR-0022-pdf-extraction.md), which are not evidence. The fixtures are generated, single-column text,
-so accuracy on real-world layouts is not measured.
+CI ([benchmarks run 47666364267](https://github.com/dlroqa/Super/actions/runs/47666364267) on `3cc432f`, Linux, 4 CPUs, 3 reps; `documents` VALID_PASS):
+
+| Metric | Value |
+|---|---|
+| Fact recall, page attribution ([report](https://github.com/dlroqa/Super/actions/runs/47666364267)) | 1.0, 1.0 (24 reports) |
+| Hostile PDFs contained, pool healthy after each ([report](https://github.com/dlroqa/Super/actions/runs/47666364267)) | 9/9 |
+| PDF p50 / p95 vs same text as HTML p50 ([report](https://github.com/dlroqa/Super/actions/runs/47666364267)) | 2.4 / 3.7 ms vs 1.3 ms |
+| Throughput, worker CPU per page ([report](https://github.com/dlroqa/Super/actions/runs/47666364267)) | 1917 pages/s, 0.48 ms |
+| 200 MiB decompression bomb ([report](https://github.com/dlroqa/Super/actions/runs/47666364267)) | `parse_error` at the stream cap in 13 ms |
+
+The fixtures are generated, single-column text, so accuracy on real-world layouts is not measured.
 
 ### Load and reliability test (REST, fixture backend)
 

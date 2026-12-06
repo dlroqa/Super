@@ -153,6 +153,18 @@ environment variable is `DRE_DOCUMENT_FORMATS=pdf`. Enabling PDF requires
   - 769 pages/s, worker CPU 1.2 ms per page and worker peak RSS 78 MB;
   - the 200 MiB bomb stopped at the stream cap in 23 ms.
 
+CI ([benchmarks run 47666364267](https://github.com/dlroqa/Super/actions/runs/47666364267) on `3cc432f`; `documents` VALID_PASS):
+
+- fact recall 1.0 and page attribution 1.0;
+- 9/9 hostile documents contained;
+- PDF p50 2.38 ms against 1.28 ms for the same text as HTML;
+- 1917 pages/s and worker CPU 0.48 ms per page;
+- worker peak RSS 122 MB;
+- the bomb stopped in 13 ms.
+
+The new tests passed on the Linux, macOS and Windows unit runners
+([ci run 47666363725](https://github.com/dlroqa/Super/actions/runs/47666363725)).
+
 ## Limitations
 
 - Fixtures are generated: simple one-column Helvetica text. Real-world layouts (multi-column,

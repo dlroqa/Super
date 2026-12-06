@@ -20,6 +20,10 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     passed locally.
   - Local benchmark (`eval_documents.py`, not CI evidence): fact recall 1.0, page attribution
     1.0, 9/9 hostile contained, PDF p50 6.1 ms against 3.0 ms for the same text as HTML.
+  - CI on `3cc432f` (PR #16): ci 47666363725, documentation 47666363724 and benchmarks
+    47666364267 all succeeded, with 34 checks passing.
+    - `documents` VALID_PASS: fact recall 1.0, page attribution 1.0, 9/9 hostile contained, PDF
+      p50 2.38 ms against 1.28 ms for the same text as HTML.
   - Not done:
     - Office formats (V04 §23);
     - a live A/B on PDF primary sources (no such live objective exists);
