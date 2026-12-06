@@ -129,6 +129,12 @@ Current as of this branch. Each item links to a requirement ID.
   workload only. They are not a production capacity estimate, and say nothing about live search
   or fetch latency. Rate limits, quotas and concurrency limits are process-local: they are
   tested for one process, and multi-process or multi-host deployments are not covered.
+- **Shared extraction slots**: extraction threads are shared by every client of a server. Pages
+  whose parse never finishes can delay other clients' extractions, up to
+  `extraction_timeout_s` each (SECURITY_REVIEW_V03 finding 10). Process isolation is planned
+  (ADR-0019).
+- **No PDF or Office extraction**: only HTML, XHTML and plain text. The isolated parser plan
+  (ADR-0019, REQ-EXT-006) is not implemented.
 - **CPU budget is cooperative, not hard** ([ADR-0017](../decisions/ADR-0017-cpu-time-budget.md)).
   Per-request CPU time is measured per thread (`time.thread_time`) and limited by `cpu_ms` per
   profile. Once the budget is spent, no new fetch or extraction starts. But a running parse cannot

@@ -10,8 +10,8 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 |---|---|
 | VERIFIED | 115 |
 | IMPLEMENTED | 4 |
-| IN_PROGRESS | 8 |
-| NOT_STARTED | 8 |
+| IN_PROGRESS | 9 |
+| NOT_STARTED | 7 |
 | BLOCKED | 1 |
 | DEFERRED_WITH_APPROVAL | 0 |
 
@@ -127,7 +127,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-EXT-003 | VERIFIED | retrieval/http.py; extraction.py | tests/security/test_ssrf.py | security | - |
 | REQ-EXT-004 | VERIFIED | evidence/extraction.py | tests/unit/test_evidence.py | unit | - |
 | REQ-EXT-005 | NOT_STARTED | - | - | - | Phase 5 |
-| REQ-EXT-006 | NOT_STARTED | - | - | - | Only HTML/XHTML/plain text accepted |
+| REQ-EXT-006 | IN_PROGRESS | docs/decisions/ADR-0019-document-extraction-plan.md (plan only) | - | - | Plan 2026-12-06 (V03 §25): process-isolated workers with hard CPU/memory/wall limits, opt-in PDF then DOCX, hostile-file corpus, #page=N attribution without contract change; nothing implemented; only HTML/XHTML/plain text accepted |
 | REQ-EVD-001 | VERIFIED | evidence/dedup.py; engine._deduplicate_evidence (clustered) | tests/unit/test_evidence.py; tests/regression/test_integrity_audit.py | unit, integration | Re-verified in CI on 882a92d after REG-004/REG-007/REG-013 |
 | REQ-EVD-002 | VERIFIED | engine._finalize | tests/integration/test_engine_fixture.py | integration | - |
 | REQ-EVD-003 | NOT_STARTED | - | - | - | Not installed (Phase 5) |
@@ -155,7 +155,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-SEC-009 | IN_PROGRESS | REST concurrency cap; transports/access.py (per-client token bucket | tests/security; tests/security/test_access_control.py | security | Per-client limits are process-local (ADR-0010). 2026-12-06 review: keyed audit fingerprint, auth-failure audit sampling, cross-client cap for MCP HTTP (CI run 47600513509) |
 | REQ-SEC-010 | VERIFIED | HostCheckMiddleware; SDK TransportSecuritySettings | tests/security/test_http_transport_security.py | security | - |
 | REQ-SEC-011 | VERIFIED | docs/architecture/THREAT_MODEL.md | - | markdown | - |
-| REQ-SEC-012 | IN_PROGRESS | transports/access.py (per-client identity | tests/security/test_access_control.py; tests/regression/test_graceful_shutdown_reg021.py | security, unit | Static per-client tokens, process-local limits; no OAuth/OIDC, RBAC, distributed limits or audit retention (ADR-0010). Reviewed 2026-12-06 with production plan in docs/architecture/SECURITY_REVIEW_2026-12.md. No public deployment until security gates pass. REG-021 (2026-12-06): SIGTERM killed the HTTP servers before the engine closed (uvicorn re-raised the signal); fixed with transports.http_security.serve_http |
+| REQ-SEC-012 | IN_PROGRESS | transports/access.py (per-client identity | tests/security/test_access_control.py; tests/regression/test_graceful_shutdown_reg021.py; tests/regression/test_security_review_v03.py | security, unit | Static per-client tokens, process-local limits; no OAuth/OIDC, RBAC, distributed limits or audit retention (ADR-0010). Reviewed 2026-12-06 with production plan in docs/architecture/SECURITY_REVIEW_2026-12.md. No public deployment until security gates pass. REG-021 (2026-12-06): SIGTERM killed the HTTP servers before the engine closed (uvicorn re-raised the signal); fixed with transports.http_security.serve_http. v0.3 review (docs/architecture/SECURITY_REVIEW_V03.md): REG-022 archive expiry across scopes and restarts, REG-023 audit log follows rotation, dre token generator |
 | REQ-TEL-001 | IMPLEMENTED | telemetry/__init__.py (logs | tests/unit/test_state.py; tests/unit/test_telemetry_metrics.py | unit, benchmarks | ADR-0018 (V03 §23): 15 instruments, closed label names, values sanitized; optional OpenTelemetry API bridge (DRE_OTEL=1), no bundled exporter; tested with the SDK in-memory reader; overhead measured by benchmarks/eval_telemetry_overhead.py. No traces; retention is the collector's |
 | REQ-TST-001 | VERIFIED | tests/fixtures; providers/fixture.py | tests/ | unit, integration | - |
 | REQ-TST-002 | VERIFIED | tests/ | tests/ | unit, integration, mcp-compliance, security | - |

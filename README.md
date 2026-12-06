@@ -386,7 +386,10 @@ Identical concurrent work is coalesced.
   reverse proxy. Do not expose DRE publicly (REQ-SEC-012, [ADR-0010](docs/decisions/ADR-0010-per-client-access-control.md)).
 - Audit records carry a keyed objective fingerprint, never the objective. Failed logins are sampled
   per peer, and a cross-client cap limits concurrent calls on REST and MCP HTTP
-  ([security review](docs/architecture/SECURITY_REVIEW_2026-12.md)).
+  ([security review](docs/architecture/SECURITY_REVIEW_2026-12.md), [v0.3 review](docs/architecture/SECURITY_REVIEW_V03.md)).
+- Generate client tokens with `dre token` (256 bits; register only the printed SHA-256).
+- Retention: the audit log follows `logrotate` on Linux and macOS. Canonical-archive packets
+  expire across every scope and across restarts (REG-022, REG-023).
 - Details: [THREAT_MODEL.md](docs/architecture/THREAT_MODEL.md), [SECURITY.md](SECURITY.md).
 
 ## Benchmarks

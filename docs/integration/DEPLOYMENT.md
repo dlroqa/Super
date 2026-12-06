@@ -19,6 +19,12 @@ a read-only root filesystem, all capabilities dropped and `no-new-privileges`.
 Give each client its own token and register only its SHA-256 hash:
 
 ```bash
+dre token   # {"token": "...", "token_sha256": "..."}: hand the token to the client, put the hash in the file
+```
+
+Or without DRE installed:
+
+```bash
 TOKEN="$(python -c 'import secrets;print(secrets.token_urlsafe(32))')"   # hand to the client
 printf %s "$TOKEN" | sha256sum | cut -d' ' -f1                          # goes into the file
 ```
@@ -38,14 +44,16 @@ Each client is authenticated, rate limited (`429` with `Retry-After` on REST; a 
 and given its own cache scope. At most `security.http.max_concurrent_total` (8) research calls run at
 once across all clients, on REST and MCP HTTP. Further calls get "server busy".
 
-Generate every token randomly, for example with
+Generate every token randomly, with `dre token` or
 `python -c 'import secrets;print(secrets.token_urlsafe(32))'`. Store only its SHA-256 in the file.
 
 Set `DRE_AUDIT_LOG` to a file path to write JSON audit lines. Audit records do not contain objectives:
 research records carry `objective_hmac`, a keyed HMAC-SHA256 prefix. Set `DRE_AUDIT_KEY` (at least
 16 characters, kept secret) to correlate objectives across restarts; without it, a random per-process
 key is used. Failed authentications are sampled per peer: the first 5 per minute are logged, then
-one `auth_failed_suppressed` record with the count.
+one `auth_failed_suppressed` record with the count. On Linux and macOS the audit file is reopened
+when it is renamed, so a standard `logrotate` rule (no `copytruncate` needed) enforces retention;
+DRE does not delete audit records itself.
 
 To rotate or revoke a token, edit the file and restart. Limits are per process and reset on restart. This
 is not OAuth/OIDC and has no role-based authorization ([ADR-0010](../decisions/ADR-0010-per-client-access-control.md)).

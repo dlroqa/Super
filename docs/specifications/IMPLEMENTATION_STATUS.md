@@ -17,6 +17,18 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     (concurrency). They did not fail.
   - `8ffe542` passed (ci 47650698392, documentation 47650698281).
   - Merged v0.2 `main` at `e977c54` is the comparison baseline for v0.3.
+- Security review and extraction plan (`feature/v03-security-review`, stacked on telemetry,
+  V03 §24–§25):
+  - [SECURITY_REVIEW_V03.md](../architecture/SECURITY_REVIEW_V03.md): 13 findings.
+    - REG-022 (Medium, privacy): canonical-archive expiry now covers every scope and restarts.
+    - REG-023 (Medium, retention): the audit log follows logrotate (POSIX).
+    - `dre token` closes the open item from v0.2 review finding 1.
+    - Accepted and documented: process-local limits; cross-tenant interference through the
+      shared extraction slots (Low).
+  - ADR-0019: the EXT-006 plan. Process-isolated parsers with hard limits, opt-in PDF then DOCX,
+    a hostile-file corpus, `#page=N` attribution. **Nothing implemented**; REQ-EXT-006 is
+    IN_PROGRESS (planned).
+  - Local: the regression tests fail without the fixes and pass with them. CI pending.
 - Telemetry (`feature/v03-telemetry`, stacked on load testing, ADR-0018, REQ-TEL-001, V03 §23):
   - `dre.telemetry.metrics`: an in-process registry with a closed catalogue of 15 instruments
     and closed label names. Values that are not short identifiers become `other`, so URLs,

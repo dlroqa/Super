@@ -14,6 +14,10 @@ All notable changes. Versions follow semantic versioning once released.
 
 ### Added
 
+- `dre token`: generates a 256-bit client token and the SHA-256 to register.
+- v0.3 security review
+  ([SECURITY_REVIEW_V03.md](docs/architecture/SECURITY_REVIEW_V03.md)) and the EXT-006 document
+  extraction plan (ADR-0019, proposed; not implemented).
 - Operational metrics (ADR-0018, REQ-TEL-001).
   - 15 low-cardinality instruments: request, stage, search, fetch, extraction and encoding
     durations; cache lookups; provider errors; budget limits; in-flight requests; evidence
@@ -50,6 +54,10 @@ All notable changes. Versions follow semantic versioning once released.
 
 ### Fixed
 
+- REG-022: canonical-archive packets of a scope without new writes, or left by a previous
+  process, outlived `max_age_s`. Every scope is now swept at start-up and at most once a minute.
+- REG-023: the audit log kept writing to a file renamed by logrotate. It now reopens the file
+  (POSIX).
 - REG-021: on SIGTERM, `dre serve` and `dre-mcp --transport streamable-http` exited before
   closing the engine (cache, SQLite, HTTP clients). uvicorn re-raised the captured signal. Both
   now drain in-flight calls, close the engine and exit 0.

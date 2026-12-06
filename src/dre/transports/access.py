@@ -27,6 +27,7 @@ import hashlib
 import hmac
 import json
 import logging
+import logging.handlers
 import os
 import re
 import secrets
@@ -214,7 +215,13 @@ _audit = logging.getLogger("dre.audit")
 def configure_audit() -> None:
     path = os.environ.get("DRE_AUDIT_LOG", "").strip()
     if path and not any(isinstance(h, logging.FileHandler) for h in _audit.handlers):
-        h = logging.FileHandler(path, encoding="utf-8")
+        # POSIX: reopen the file when logrotate renames it (REG-023: a plain FileHandler kept
+        # writing to the rotated file, so retention could not be enforced without a restart)
+        h: logging.FileHandler = (
+            logging.handlers.WatchedFileHandler(path, encoding="utf-8")
+            if os.name == "posix"
+            else logging.FileHandler(path, encoding="utf-8")
+        )
         h.setFormatter(logging.Formatter("%(message)s"))
         _audit.addHandler(h)
     _audit.setLevel(logging.INFO)
