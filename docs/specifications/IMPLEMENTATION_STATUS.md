@@ -114,8 +114,9 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     - Isolation report: parity 0/75 and `syscall_filter: true`. The hard CPU kill
       (`cpu_limit`) came at 1020 ms wall for a 1 s allowance.
     - Worker cold start was 663.5 ms, against 515 ms on PR #20 (v0.4). This is an
-      unexplained regression of about 150 ms. It may be runner variance or the added
-      start-up work; that is not established.
+      unexplained regression of about 150 ms. It is not the sandbox: building and installing
+      the filter takes 0.5 ms locally (0.11 ms build, 0.38 ms install). The cause, runner
+      variance or something else, is not established.
     - Worker peak RSS 117.8 MB; isolated p50 overhead 0.315 ms per document.
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
