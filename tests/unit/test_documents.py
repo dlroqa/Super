@@ -16,6 +16,7 @@ from tests.pdfgen import bomb_pdf, build_pdf, many_pages_pdf, report_pdf
 
 ON = frozenset({"pdf"})
 OFF: frozenset[str] = frozenset()
+ALL = frozenset({"pdf", "docx", "xlsx", "pptx"})
 
 
 def _x(data: bytes, **kw: int) -> dict:
@@ -38,6 +39,19 @@ def _rejected(data: bytes, **kw: int) -> str:
         ("text/plain; charset=utf-8", b"plain words", OFF, "text"),
         ("application/pdf", b"%PDF-1.7\n", ON, "pdf"),
         ("Application/PDF", b"\n\n%PDF-1.4", ON, "pdf"),  # header within the first 1024 bytes
+        (
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            b"PK\x03\x04",
+            ALL,
+            "docx",
+        ),
+        ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", b"PK\x03\x04", ALL, "xlsx"),
+        (
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            b"PK\x03\x04",
+            ALL,
+            "pptx",
+        ),
     ],
 )
 def test_route_accepts_consistent_types(
@@ -61,7 +75,15 @@ def test_route_accepts_consistent_types(
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             b"PK\x03\x04",
             ON,
-            "unsupported_type",
+            "format_disabled",  # Office is a separate opt-in (ADR-0023)
+        ),
+        ("application/vnd.ms-word.document.macroEnabled.12", b"PK\x03\x04", ALL, "unsupported_type"),
+        ("application/msword", b"\xd0\xcf\x11\xe0", ALL, "unsupported_type"),  # legacy binary Office
+        (
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            b"\xd0\xcf\x11\xe0",  # encrypted OOXML is an OLE2 container
+            ALL,
+            "signature_mismatch",
         ),
         ("", b"<html>", ON, "unsupported_type"),
     ],

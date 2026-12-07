@@ -21,8 +21,14 @@ http:
 # Opt-in document formats (ADR-0022). Parsed only in isolated workers, so a non-empty list
 # requires defaults.isolation.mode: process or strict. Env: DRE_DOCUMENT_FORMATS=pdf
 documents:
-  formats: []                    # [pdf] to enable
+  formats: []                    # any of [pdf, docx, xlsx, pptx] to enable
   max_document_bytes: 10000000   # download ceiling for document formats (HTML keeps max_download_bytes)
   pdf_max_pages: 200             # pages read; more is a partial extraction, disclosed
   pdf_max_chars: 1000000         # extracted text cap
   pdf_max_stream_bytes: 50000000 # per-stream decompression cap inside the parser
+  office_max_entries: 2000       # OOXML (ZIP) pre-checks, before anything is decompressed
+  office_max_total_bytes: 50000000
+  office_max_entry_bytes: 20000000
+  office_max_ratio: 100          # per-entry uncompressed/compressed (entries over 1 MB)
+  office_max_parts: 500          # sections, sheets or slides read
+  office_max_cells: 200000       # spreadsheet cells read

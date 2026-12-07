@@ -1,4 +1,4 @@
-"""Opt-in PDF extraction in isolated workers (ADR-0022; V04 §22, §26, §27).
+"""Opt-in PDF and Office extraction in isolated workers (ADR-0022, ADR-0023; V04 §22, §23, §26, §27).
 
 Generated documents only (``tests/pdfgen.py``): no third-party corpus. Measures, on one runner:
 
@@ -32,6 +32,16 @@ sys.path.insert(0, str(REPO / "benchmarks"))
 sys.path.insert(0, str(REPO))
 
 from run_benchmarks import git_commit, max_rss_mb, pct  # noqa: E402
+from tests.officegen import (  # noqa: E402
+    billion_laughs_docx,
+    docx,
+    external_entity_docx,
+    package,
+    pptx,
+    raw_zip,
+    xlsx,
+    zip_bomb_docx,
+)
 from tests.pdfgen import bomb_pdf, build_pdf, many_pages_pdf, report_pdf  # noqa: E402
 
 from dre import __version__  # noqa: E402
@@ -95,8 +105,57 @@ def _encrypted() -> bytes:
     return b.getvalue()
 
 
+CT = {
+    "pdf": "application/pdf",
+    "html": "text/html",
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+}
+
+
+def office_corpus() -> list[dict[str, Any]]:
+    """8 each of DOCX, XLSX, PPTX; one fact planted in a known section, sheet or slide."""
+    out = []
+    for i in range(8):
+        value = f"{(i + 2) * 7.5:.1f}"
+        n = 2 + i % 4
+        k = 1 + (i * 3) % n
+        fact = f"Unit U-{i:02d} recorded {value} kWh in period P{i % 3}."
+        blocks: list[tuple[str, object]] = [("title", f"Memo M-{i:02d}"), ("p", FILLER)]
+        for s in range(2, n + 1):
+            blocks += [("h1", f"Part {s}"), ("p", FILLER)]
+        # section k holds the fact: section 1 is the title block, section s>1 starts at "Part s"
+        idx = 1 if k == 1 else blocks.index(("h1", f"Part {k}")) + 1
+        blocks.insert(idx + 1, ("p", fact))
+        out.append(
+            {"id": f"docx{i}", "kind": "docx", "data": docx(blocks), "fact": fact, "loc": f"section={k}"}
+        )
+        rows = [["Unit", "Period", "kWh"]] + [[f"U-{j:02d}", f"P{j % 3}", (j + 2) * 7.5] for j in range(3)]
+        sheets = [
+            (f"Sheet {s}", rows if s != k else [*rows, [f"U-{i:02d}", f"P{i % 3}", float(value)]])
+            for s in range(1, n + 1)
+        ]
+        cell = f"A5 U-{i:02d} | B5 P{i % 3} | C5 {float(value)}"
+        out.append(
+            {
+                "id": f"xlsx{i}",
+                "kind": "xlsx",
+                "data": xlsx(sheets),
+                "fact": cell,
+                "loc": f"sheet=Sheet%20{k}",
+            }
+        )
+        slides = [[f"Slide {s}", FILLER] + ([fact] if s == k else []) for s in range(1, n + 1)]
+        out.append(
+            {"id": f"pptx{i}", "kind": "pptx", "data": pptx(slides), "fact": fact, "loc": f"slide={k}"}
+        )
+    return out
+
+
 def hostile() -> list[tuple[str, bytes, set[str], dict[str, int]]]:
-    """(id, bytes, acceptable outcomes, PdfLimits overrides)."""
+    """(id, bytes, acceptable outcomes, PdfLimits overrides). Ids prefixed docx:/xlsx:/pptx:
+    are Office documents; the rest are PDFs."""
     return [
         (
             "bomb_200mib",
@@ -122,6 +181,40 @@ def hostile() -> list[tuple[str, bytes, set[str], dict[str, int]]]:
         ),
         ("page_cap", many_pages_pdf(400), {"ok_partial"}, {"max_pages": 50}),
         ("output_cap", many_pages_pdf(300), {"output_too_large", "ok_partial"}, {"max_chars": 1_000_000}),
+        ("docx:zip_bomb_200mib", zip_bomb_docx(200), {"archive_limits"}, {}),
+        ("docx:billion_laughs", billion_laughs_docx(), {"unsafe_xml"}, {}),
+        ("docx:external_entity", external_entity_docx(), {"unsafe_xml"}, {}),
+        (
+            "docx:path_traversal",
+            raw_zip([("[Content_Types].xml", b"<x/>"), ("../../x", b"x")]),
+            {"unsafe_path"},
+            {},
+        ),
+        (
+            "docx:encrypted_entry",
+            raw_zip([("[Content_Types].xml", b"<x/>")], encrypt_flag=True),
+            {"encrypted"},
+            {},
+        ),
+        (
+            "docx:macro_project",
+            package("docx", {"word/document.xml": "<x/>"}, zip_entries=[("word/vbaProject.bin", b"\0")]),
+            {"macro_enabled"},
+            {},
+        ),
+        ("xlsx:docx_served_as_xlsx", docx([("p", FILLER)]), {"signature_mismatch"}, {}),
+        (
+            "docx:active_content",
+            docx(
+                [("p", FILLER)],
+                remote_template="https://attacker.example/t.dotm",
+                external_link="https://attacker.example/l",
+                field_code='INCLUDETEXT "https://attacker.example/FIELDMARK"',
+                zip_entries=[("word/embeddings/x.bin", docx([("p", "EMBEDMARKER")]))],
+            ),
+            {"ok_clean"},
+            {},
+        ),
     ]
 
 
@@ -129,7 +222,7 @@ async def _extract(pool: WorkerPool, kind: str, data: bytes | str, url: str, lim
     return await extract_document(
         data if isinstance(data, str) else "",
         url=url,
-        content_type="application/pdf" if kind == "pdf" else "text/html",
+        content_type=CT[kind],
         max_parse_chars=2_000_000,
         min_passage_chars=20,
         max_passage_chars=1200,
@@ -199,17 +292,40 @@ async def run(reps: int) -> dict[str, Any]:
                 "status": "OK" if ok_fact and ok_page else "FAILED",
             }
         )
+    office_ms: list[float] = []
+    off_found = off_loc = 0
+    office = office_corpus()
+    for d in office:
+        ok_fact = ok_loc = False
+        for _ in range(reps):
+            t0 = time.perf_counter()
+            doc = await _extract(pool, d["kind"], d["data"], f"https://o.example/{d['id']}", limits)
+            office_ms.append((time.perf_counter() - t0) * 1000)
+            hits = [p for p in (doc.passages if doc else []) if d["fact"] in p.text]
+            ok_fact = bool(hits)
+            ok_loc = bool(hits) and all(p.locator == d["loc"] for p in hits)
+        off_found += ok_fact
+        off_loc += ok_loc
+        cases.append(
+            {
+                "objective": f"{d['id']}: fact in {d['loc']}",
+                "status": "OK" if ok_fact and ok_loc else "FAILED",
+            }
+        )
     rss = _vmhwm_mb(pool.live_pids)
     hostile_rows = []
     contained = 0
     for hid, data, expect, over in hostile():
         t0 = time.perf_counter()
         try:
+            kind = hid.split(":", 1)[0] if ":" in hid else "pdf"
             doc = await _extract(
-                pool, "pdf", data, f"https://h.example/{hid}.pdf", PdfLimits(**{**vars(limits), **over})
+                pool, kind, data, f"https://h.example/{hid}", PdfLimits(**{**vars(limits), **over})
             )
             text = doc.text if doc else ""
-            if any(m in text for m in ("JSMARKER", "EMBEDMARKER", "attacker.example", "calc.exe")):
+            if any(
+                m in text for m in ("JSMARKER", "EMBEDMARKER", "FIELDMARK", "attacker.example", "calc.exe")
+            ):
                 outcome = "ok_leaked_active_content"
             else:
                 outcome = "ok_partial" if doc is not None and doc.truncated else "ok_clean"
@@ -248,12 +364,15 @@ async def run(reps: int) -> dict[str, Any]:
         },
         "capabilities": capabilities().to_dict(),
         "parser": f"pypdf {__import__('pypdf').__version__}",
-        "documents": len(docs),
+        "documents": len(docs) + len(office),
         "reps": reps,
         "summary": {
             "fact_recall": round(found / len(docs), 3),
             "page_attribution_accuracy": round(attributed / len(docs), 3),
             "hostile_contained": round(contained / len(hostile_rows), 3),
+            "office_fact_recall": round(off_found / len(office), 3),
+            "office_locator_accuracy": round(off_loc / len(office), 3),
+            "office_ms_p50": round(pct(office_ms, 0.5), 2),
             "pdf_ms_p50": round(pct(pdf_ms, 0.5), 2),
             "pdf_ms_p95": round(pct(pdf_ms, 0.95), 2),
             "same_text_html_ms_p50": round(pct(html_ms, 0.5), 2),
@@ -270,7 +389,7 @@ async def run(reps: int) -> dict[str, Any]:
 
 def to_markdown(rep: dict[str, Any]) -> str:
     lines = [
-        "# PDF extraction benchmark (ADR-0022)",
+        "# Document extraction benchmark: PDF and Office (ADR-0022, ADR-0023)",
         "",
         f"commit `{rep['commit']}`; {rep['runner']['platform']}, Python {rep['runner']['python']}, "
         f"{rep['runner']['cpus']} CPUs; {rep['parser']}; "

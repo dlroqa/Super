@@ -34,6 +34,7 @@ import anyio
 import anyio.lowlevel
 
 from dre.contracts.models import Freshness, SearchResult
+from dre.evidence.documents import DOCUMENT_TYPES
 from dre.query.planner import content_terms
 from dre.ranking.bm25 import BM25
 from dre.retrieval.http import FetchError, FetchResult
@@ -85,7 +86,7 @@ class FixtureCorpus:
         self.by_url = {d.url: d for d in self.docs}
         texts = []
         for d in self.docs:
-            if d.content_type == "application/pdf":  # binary: index title and snippet only
+            if d.content_type in DOCUMENT_TYPES:  # binary: index title and snippet only
                 texts.append(content_terms(f"{d.title} {d.title} {d.snippet}"))
                 continue
             raw = d.path.read_bytes().decode("utf-8", errors="replace")
@@ -189,7 +190,7 @@ class FixtureFetcher:
             raise FetchError("http", "status 500", status=500)
         if doc.fail == "blocked":
             raise FetchError("blocked", "fixture blocked destination")
-        if doc.content_type == "application/pdf":
+        if doc.content_type in DOCUMENT_TYPES:  # binary documents keep their raw bytes
             body = doc.path.read_bytes()
             return FetchResult(url, url, 200, doc.content_type, "", len(body), body=body, head=body[:1024])
         raw = doc.path.read_bytes()

@@ -378,12 +378,14 @@
    "summary.fact_recall",
    "summary.page_attribution_accuracy",
    "summary.hostile_contained",
-   "summary.pdf_ms_p50"
+   "summary.pdf_ms_p50",
+   "summary.office_fact_recall",
+   "summary.office_locator_accuracy"
   ],
   "search_backed": false,
   "objectives": null,
-  "min_cases": 33,
-  "min_valid_cases": 33,
+  "min_cases": 65,
+  "min_valid_cases": 65,
   "targets": {
    "summary.fact_recall": [
     ">=",
@@ -394,6 +396,14 @@
     1.0
    ],
    "summary.hostile_contained": [
+    ">=",
+    1.0
+   ],
+   "summary.office_fact_recall": [
+    ">=",
+    1.0
+   ],
+   "summary.office_locator_accuracy": [
     ">=",
     1.0
    ]

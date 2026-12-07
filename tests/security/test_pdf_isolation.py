@@ -14,7 +14,7 @@ from dre.evidence.extraction import (
     ExtractionFailed,
     ExtractionUnavailable,
     PdfLimits,
-    _validate_pdf,
+    _validate_parts,
     extract_document,
 )
 from dre.isolation.pool import IsolationError, WorkerPool
@@ -55,13 +55,13 @@ async def test_pdf_passages_keep_their_page_and_text_is_verbatim() -> None:
     pool = _pool()
     try:
         doc = await _doc(pool, report_pdf())
-        assert doc is not None and doc.page_count == 3 and doc.pages_read == 3 and not doc.truncated
+        assert doc is not None and doc.parts_total == 3 and doc.parts_read == 3 and not doc.truncated
         by_page = {p.page: p.text for p in doc.passages}
         assert set(by_page) == {1, 2, 3}
         assert any("420 MiB | -18%" in p.text and p.page == 2 for p in doc.passages)
         assert any("does not support the legacy v1" in p.text and p.page == 3 for p in doc.passages)
         for p in doc.passages:  # every passage is a verbatim slice of its own page
-            _, a, b = next(s for s in doc.page_spans or [] if s[0] == p.page)
+            _, a, b = next(s for s in doc.spans or [] if s[0] == p.locator)
             assert p.text in doc.text[a:b]
         assert doc.title == "Quillon Technical Report QTR-7" and doc.published_at is not None
     finally:
@@ -109,7 +109,7 @@ async def test_partial_extraction_is_flagged() -> None:
     pool = _pool()
     try:
         doc = await _doc(pool, many_pages_pdf(30), max_pages=5)
-        assert doc is not None and doc.truncated and doc.pages_read == 5 and doc.page_count == 30
+        assert doc is not None and doc.truncated and doc.parts_read == 5 and doc.parts_total == 30
         assert max(p.page or 0 for p in doc.passages) <= 5
     finally:
         await pool.aclose()
@@ -135,27 +135,35 @@ async def test_pdf_never_parses_in_process() -> None:
     "spans",
     [
         "x",
-        [[1, 0]],
-        [[0, 0, 5]],  # page numbers are 1-based
-        [[1, 0, 999]],  # beyond the text
-        [[1, 5, 3]],  # reversed
-        [[1, 0, 5], [2, 3, 8]],  # overlapping
-        [[1, 0, 5.0]],
-        [[True, 0, 5]],
+        [["page=1", 0]],
+        [["page=0", 0, 5]],  # page numbers are 1-based
+        [["page=1", 0, 999]],  # beyond the text
+        [["page=1", 5, 3]],  # reversed
+        [["page=1", 0, 5], ["page=2", 3, 8]],  # overlapping
+        [["page=1", 0, 5.0]],
+        [[1, 0, 5]],  # locators are strings
+        [["page=1#x", 0, 5]],  # nothing that could break out of the fragment
+        [["sheet=a b", 0, 5]],  # names are percent-encoded
+        [["javascript=1", 0, 5]],  # unknown locator kinds
+        [["sheet=" + "a" * 201, 0, 5]],
     ],
 )
-def test_untrusted_page_spans_are_validated(spans: object) -> None:
-    resp = {"text": "x" * 10, "page_spans": spans, "page_count": 1, "pages_read": 1, "truncated": False}
+def test_untrusted_spans_are_validated(spans: object) -> None:
+    resp = {"text": "x" * 10, "spans": spans, "parts_total": 1, "parts_read": 1, "truncated": False}
     with pytest.raises(ValueError):
-        _validate_pdf(resp)
+        _validate_parts(resp)
 
 
 def test_inconsistent_page_counts_are_rejected() -> None:
-    base = {"text": "abc", "page_spans": [[1, 0, 3]], "truncated": False}
+    base = {"text": "abc", "spans": [["page=1", 0, 3]], "truncated": False}
     with pytest.raises(ValueError):
-        _validate_pdf({**base, "page_count": 1, "pages_read": 2})
+        _validate_parts({**base, "parts_total": 1, "parts_read": 2})
     with pytest.raises(ValueError):
-        _validate_pdf({**base, "page_count": "1", "pages_read": 1})
+        _validate_parts({**base, "parts_total": "1", "parts_read": 1})
+    ok = _validate_parts({**base, "parts_total": 1, "parts_read": 1})
+    assert ok["spans"] == [("page=1", 0, 3)]
+    for loc in ("slide=2", "section=10", "sheet=Q3%20Budget", "sheet=Data_2025.v1"):
+        assert _validate_parts({**base, "spans": [[loc, 0, 3]], "parts_total": 1, "parts_read": 1})
 
 
 @pytest.mark.anyio
@@ -169,7 +177,7 @@ async def test_malformed_worker_pdf_output_is_rejected() -> None:
                 cpu_s=2,
                 wall_s=20,
                 queue_s=5,
-                validate=_validate_pdf,  # `_big` returns no page fields: must not be accepted
+                validate=_validate_parts,  # `_big` returns no page fields: must not be accepted
             )
         assert ei.value.kind == "malformed"
     finally:

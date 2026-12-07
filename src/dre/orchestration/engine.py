@@ -60,7 +60,7 @@ from dre.evidence.extraction import (
     PdfLimits,
     extract_document,
     segment,
-    segment_pages,
+    segment_spans,
 )
 from dre.isolation.pool import DOCUMENT_REJECTIONS, WorkerPool
 from dre.orchestration.state import State, StateMachine
@@ -128,9 +128,11 @@ class _Pooled:
 
     @property
     def skey(self) -> str:
-        """Source key: a PDF page is its own source, ``url#page=N`` (RFC 8118; ADR-0022)."""
-        page = self.passage.page
-        return self.key if page is None or self.snippet_only else f"{self.key}#page={page}"
+        """Source key: each document part is its own source, ``url#<locator>`` (ADR-0022/0023):
+        a PDF page ``#page=N`` (RFC 8118), a slide ``#slide=N``, a sheet ``#sheet=Name``, a
+        Word section ``#section=N``."""
+        loc = self.passage.locator
+        return self.key if loc is None or self.snippet_only else f"{self.key}#{loc}"
 
 
 @dataclass
@@ -171,6 +173,12 @@ _REJECTION_TEXT = {
     "encrypted": "encrypted",
     "no_text_layer": "no text layer: image-only or scanned, and there is no OCR",
     "signature_mismatch": "content does not match its declared type",
+    "no_text": "no extractable text",
+    "unsafe_xml": "XML with a DTD or entity declarations",
+    "unsafe_path": "unsafe archive entry names",
+    "archive_limits": "archive size, entry or compression limits exceeded",
+    "malformed_container": "malformed document container",
+    "macro_enabled": "macro-enabled document",
 }
 
 
@@ -230,7 +238,17 @@ class ResearchEngine:
         docs_cfg = settings.security.documents
         self._formats = frozenset(docs_cfg.formats)
         self._pdf_limits = PdfLimits(
-            docs_cfg.pdf_max_pages, docs_cfg.pdf_max_chars, docs_cfg.pdf_max_stream_bytes
+            docs_cfg.pdf_max_pages,
+            docs_cfg.pdf_max_chars,
+            docs_cfg.pdf_max_stream_bytes,
+            office={
+                "max_entries": docs_cfg.office_max_entries,
+                "max_total_bytes": docs_cfg.office_max_total_bytes,
+                "max_entry_bytes": docs_cfg.office_max_entry_bytes,
+                "max_ratio": docs_cfg.office_max_ratio,
+                "max_parts": docs_cfg.office_max_parts,
+                "max_cells": docs_cfg.office_max_cells,
+            },
         )
         self._doc_version = (
             settings.defaults.pipeline_version
@@ -1020,12 +1038,12 @@ class ResearchEngine:
                 "attempts": attempts,
                 **(
                     {
-                        "page_spans": [list(x) for x in extracted.page_spans],
-                        "page_count": extracted.page_count,
-                        "pages_read": extracted.pages_read,
+                        "spans": [list(x) for x in extracted.spans],
+                        "parts_total": extracted.parts_total,
+                        "parts_read": extracted.parts_read,
                         "truncated": extracted.truncated,
                     }
-                    if extracted.page_spans is not None
+                    if extracted.spans is not None
                     else {}
                 ),
                 **({"outlinks": links} if links else {}),
@@ -1112,12 +1130,12 @@ class ResearchEngine:
             declared_canonical=v.get("declared_canonical"),
         )
         mn, mx = self.settings.defaults.min_passage_chars, self.settings.defaults.max_passage_chars
-        spans = v.get("page_spans")
-        if isinstance(spans, list):  # paged document (PDF): passages keep their page
-            d.page_spans = [(int(p), int(a), int(b)) for p, a, b in spans]
-            d.page_count, d.pages_read = v.get("page_count"), v.get("pages_read")
+        spans = v.get("spans")
+        if isinstance(spans, list):  # document with parts (PDF, Office): passages keep locators
+            d.spans = [(str(loc), int(a), int(b)) for loc, a, b in spans]
+            d.parts_total, d.parts_read = v.get("parts_total"), v.get("parts_read")
             d.truncated = bool(v.get("truncated"))
-            d.passages = segment_pages(d.text, d.page_spans, min_chars=mn, max_chars=mx)
+            d.passages = segment_spans(d.text, d.spans, min_chars=mn, max_chars=mx)
         else:
             d.passages = segment(d.text, min_chars=mn, max_chars=mx)
         return d
@@ -1142,8 +1160,8 @@ class ResearchEngine:
         for url, doc in run.docs.items():
             if doc.extracted.truncated:
                 run.note(
-                    "A PDF was only partly extracted (page or text cap); its evidence covers the "
-                    "extracted part only."
+                    "A document was only partly extracted (page, part or text cap); its evidence "
+                    "covers the extracted part only."
                 )
             for p in doc.extracted.passages:
                 if looks_like_injection(p.text):
@@ -1378,7 +1396,7 @@ class ResearchEngine:
         sources: list[Source] = []
 
         def make_source(skey: str) -> Source:
-            key, _, page = skey.partition("#page=")
+            key, _, loc = skey.partition("#")
             doc = run.docs.get(key)
             cand = next((c for c in run.ranked if c.canonical_url == key), None)
             title = (doc.extracted.title if doc and doc.extracted.title else (cand.title if cand else ""))[
@@ -1386,8 +1404,8 @@ class ResearchEngine:
             ]
             pub = (doc.extracted.published_at if doc else None) or (cand.published_at if cand else None)
             url = cand.url if cand else key
-            if page:  # page locator; the document's own fragment, if any, is replaced
-                url = f"{url.split('#', 1)[0]}#page={page}"
+            if loc:  # part locator; the document's own fragment, if any, is replaced
+                url = f"{url.split('#', 1)[0]}#{loc}"
             return Source(
                 id=f"s{len(src_ids) + 1}",
                 url=url,
