@@ -489,8 +489,10 @@ is **off** by default. When on:
   per peer, and a cross-client cap limits concurrent calls on REST and MCP HTTP
   ([security review](docs/architecture/SECURITY_REVIEW_2026-12.md), [v0.3 review](docs/architecture/SECURITY_REVIEW_V03.md)).
 - Generate client tokens with `dre token` (256 bits; register only the printed SHA-256).
-- Retention: the audit log follows `logrotate` on Linux and macOS. Canonical-archive packets
-  expire across every scope and across restarts (REG-022, REG-023).
+- Retention: the audit log follows `logrotate` on Linux and macOS. Alternatively, built-in
+  bounded rotation (`DRE_AUDIT_MAX_BYTES`, `DRE_AUDIT_BACKUPS`) keeps at most that many old
+  files, and a chained log still verifies after the oldest expire (`retained_from_seq`).
+  Canonical-archive packets expire across every scope and across restarts (REG-022, REG-023).
 - Opt-in audit tamper evidence: with `DRE_AUDIT_CHAIN=1` and `DRE_AUDIT_KEY`, records form a keyed
   HMAC chain, and `dre audit-verify` detects modified, removed, inserted or reordered records.
   Truncation of a chain's tail needs an external anchor ([DEPLOYMENT.md](docs/integration/DEPLOYMENT.md)).

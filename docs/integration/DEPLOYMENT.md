@@ -52,8 +52,18 @@ research records carry `objective_hmac`, a keyed HMAC-SHA256 prefix. Set `DRE_AU
 16 characters, kept secret) to correlate objectives across restarts; without it, a random per-process
 key is used. Failed authentications are sampled per peer: the first 5 per minute are logged, then
 one `auth_failed_suppressed` record with the count. On Linux and macOS the audit file is reopened
-when it is renamed, so a standard `logrotate` rule (no `copytruncate` needed) enforces retention;
-DRE does not delete audit records itself.
+when it is renamed, so a standard `logrotate` rule (no `copytruncate` needed) enforces retention.
+
+**Built-in bounded retention (opt-in).** Use this instead of `logrotate`, not with it:
+
+```bash
+DRE_AUDIT_MAX_BYTES=10485760   # rotate before a file would exceed 10 MiB (minimum 65536)
+DRE_AUDIT_BACKUPS=5            # keep at most 5 old files (1..1000); older ones are deleted
+```
+
+Disk use is then bounded by about (backups + 1) × max bytes. Each new file starts with an
+`audit_segment` record. With the chain on, that record carries the previous file's last `chain`
+value, so the files that remain still verify after the oldest expire.
 
 **Tamper evidence (opt-in).** Set `DRE_AUDIT_CHAIN=1` together with `DRE_AUDIT_KEY`. The server
 refuses to start with the chain on and no key.
@@ -67,7 +77,11 @@ refuses to start with the chain on and no key.
   ```
 
   It exits 1 on a modified, inserted, removed or reordered record, on an unchained record, or on
-  a wrong key.
+  a wrong key. With built-in retention, pass the retained files oldest first
+  (`audit.jsonl.5 ... audit.jsonl.1 audit.jsonl`). The report's `retained_from_seq` says where
+  the retained records begin, and a missing middle file is still detected. Deleting the newest
+  files or every file before a segment cannot be told apart from retention, so anchor the last
+  `chain` value elsewhere.
 - It cannot detect that a chain's tail or a whole file was deleted. For that, record the last
   `chain` value elsewhere, for example in your log shipper.
 - Anyone who holds `DRE_AUDIT_KEY` can rewrite the chain, so keep the key away from the log's
@@ -142,5 +156,5 @@ the server, or quotas reset when it restarts. stdio is unaffected.
 Defaults live in `config/*.yaml` (bundled in the wheel). Point `DRE_CONFIG_DIR` at a copy to change
 them. Environment overrides: `DRE_PROVIDER`, `DRE_SEARXNG_URL`, `DRE_CACHE_PATH`, `DRE_CACHE_ENABLED`,
 `DRE_AUTH_TOKEN`, `DRE_CLIENTS_FILE`, `DRE_OAUTH_CONFIG`, `DRE_SHARED_LIMITS_URL`, `DRE_SHARED_LIMITS_ON_OUTAGE`,
-`DRE_SHARED_LIMITS_PREFIX`, `DRE_AUDIT_LOG`, `DRE_AUDIT_KEY`, `DRE_AUDIT_CHAIN`, `DRE_ALLOWED_HOSTS`, `DRE_MCP_TEXT_CONTENT`,
+`DRE_SHARED_LIMITS_PREFIX`, `DRE_AUDIT_LOG`, `DRE_AUDIT_MAX_BYTES`, `DRE_AUDIT_BACKUPS`, `DRE_AUDIT_KEY`, `DRE_AUDIT_CHAIN`, `DRE_ALLOWED_HOSTS`, `DRE_MCP_TEXT_CONTENT`,
 `DRE_FIXTURE_DIR`.

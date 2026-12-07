@@ -134,6 +134,21 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     documentation 47944325445; every job passed. `release-mechanics` built the wheel
     `4be6aca3…` and the sdist `dcb0c4b1…` identically twice, and produced 47 SBOM components
     that match `uv export`. The run uploaded nothing.
+- **Bounded audit retention (`feature/v05-audit-retention`, stacked on
+  `feature/v05-release-mechanics`, V05 §26, REQ-SEC-012):** opt-in
+  `DRE_AUDIT_MAX_BYTES` / `DRE_AUDIT_BACKUPS`.
+  - DRE rotates the audit file itself, under the lock that orders chained records, and keeps
+    at most `backups` old files. Disk use is about (backups + 1) × max bytes per instance.
+  - Each new file starts with a chained `audit_segment` record that carries the previous
+    `chain` value. `dre audit-verify` therefore accepts a retained set whose oldest files
+    expired, reports `retained_from_seq`, and still fails on a dropped middle file, a cut head,
+    an edit or reordered files.
+  - Without these settings nothing changes (`logrotate` path, REG-023).
+  - Tests: `tests/security/test_audit_retention.py` (13). A mutation check (verifier
+    segment start disabled, rotation disabled) makes 2 and 7 of them fail.
+  - Not provided, and recorded in KNOWN_LIMITATIONS: a central or shared audit store,
+    multi-host capacity tests, and RBAC beyond the research scope.
+  - REQ-SEC-012 is **IMPLEMENTED**; it becomes VERIFIED after CI on this branch.
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 

@@ -74,8 +74,10 @@ Current as of this branch. Each item links to a requirement ID.
 - **Access control is basic** - per-client static tokens (SHA-256 in `DRE_CLIENTS_FILE`) with rate limits,
   quotas and an audit log. Static tokens have no expiry (optional OAuth/OIDC, ADR-0027, adds expiring
   tokens) and there is no role-based authorization; rotation requires a restart; limits are in memory
-  per process unless shared controls are configured (ADR-0028); DRE deletes no audit records (retention is
-  the operator's `logrotate`); tamper evidence is opt-in (`DRE_AUDIT_CHAIN`) and cannot detect
+  per process unless shared controls are configured (ADR-0028). Audit retention is either the
+  operator's `logrotate` or built-in bounded rotation (`DRE_AUDIT_MAX_BYTES`, `DRE_AUDIT_BACKUPS`),
+  which bounds disk use per instance, not across replicas, and keeps no shared or central store.
+  Tamper evidence is opt-in (`DRE_AUDIT_CHAIN`) and cannot detect
   truncation of a chain's tail without an external anchor; TLS must be terminated by a reverse proxy. This is not production multi-tenant security.
   Do not expose publicly (REQ-SEC-009, REQ-SEC-012, REQ-IF-010).
 - **Process-local limits by default** - without `DRE_SHARED_LIMITS_URL`, client limits are per process

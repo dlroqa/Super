@@ -18,9 +18,15 @@ derived here (INV-004). What this provides, and what it does not:
   keyed HMAC prefix; tokens never. Optional tamper evidence (``DRE_AUDIT_CHAIN=1`` with
   ``DRE_AUDIT_KEY``): each record carries ``seq`` and ``chain``, a keyed HMAC over the previous
   ``chain`` and the record, checked by ``dre audit-verify`` (SECURITY_REVIEW_V04).
+  Optional bounded retention (``DRE_AUDIT_MAX_BYTES``, ``DRE_AUDIT_BACKUPS``): DRE rotates the
+  file itself and keeps at most that many old files. Each new file starts with an
+  ``audit_segment`` record linked to the previous chain value, so a retained set still
+  verifies after the oldest files expire (V05 §26).
 
-Not provided: OAuth/OIDC, token expiry or rotation workflow, role-based authorization (every
-client may call the one read-only tool), distributed limits, TLS (terminate at a proxy).
+Optional elsewhere: OAuth/OIDC access tokens (``oauth.py``, ADR-0027) and shared limits across
+instances (``shared_limits.py``, ADR-0028). Not provided: a static-token rotation workflow,
+role-based authorization (every client may call the one read-only tool), TLS (terminate at a
+proxy).
 """
 
 from __future__ import annotations
@@ -257,17 +263,58 @@ def _seconds_to_utc_midnight() -> int:
 _audit = logging.getLogger("dre.audit")
 
 
+@dataclass
+class _Retention:
+    """Built-in bounded retention (opt-in): DRE rotates the audit file itself, at most
+    ``backups`` old files are kept, and each new file starts with an ``audit_segment`` record
+    that links it to the previous one (verifiable after old files expire)."""
+
+    handler: logging.handlers.RotatingFileHandler
+    max_bytes: int
+    backups: int
+    segment: int = 0
+
+
+_RETENTION: _Retention | None = None
+MIN_AUDIT_BYTES = 64 * 1024
+
+
+def _retention_from_env() -> tuple[int, int] | None:
+    raw = os.environ.get("DRE_AUDIT_MAX_BYTES", "").strip()
+    if not raw:
+        return None
+    try:
+        max_bytes = int(raw)
+        backups = int(os.environ.get("DRE_AUDIT_BACKUPS", "5").strip() or 5)
+    except ValueError:
+        raise ValueError("DRE_AUDIT_MAX_BYTES and DRE_AUDIT_BACKUPS must be integers") from None
+    if max_bytes < MIN_AUDIT_BYTES or not 1 <= backups <= 1000:
+        raise ValueError(f"DRE_AUDIT_MAX_BYTES must be >= {MIN_AUDIT_BYTES} and DRE_AUDIT_BACKUPS 1..1000")
+    return max_bytes, backups
+
+
 def configure_audit() -> None:
+    global _RETENTION
     _configure_chain()
     path = os.environ.get("DRE_AUDIT_LOG", "").strip()
+    retention = _retention_from_env()
     if path and not any(isinstance(h, logging.FileHandler) for h in _audit.handlers):
-        # POSIX: reopen the file when logrotate renames it (REG-023: a plain FileHandler kept
-        # writing to the rotated file, so retention could not be enforced without a restart)
-        h: logging.FileHandler = (
-            logging.handlers.WatchedFileHandler(path, encoding="utf-8")
-            if os.name == "posix"
-            else logging.FileHandler(path, encoding="utf-8")
-        )
+        h: logging.FileHandler
+        if retention is not None:
+            # DRE rotates (never the handler itself: maxBytes=0), so that the segment record is
+            # written under the same lock that orders chained records. Do not also run logrotate.
+            h = logging.handlers.RotatingFileHandler(
+                path, encoding="utf-8", maxBytes=0, backupCount=retention[1]
+            )
+            _RETENTION = _Retention(h, *retention)
+        else:
+            # POSIX: reopen the file when logrotate renames it (REG-023: a plain FileHandler kept
+            # writing to the rotated file, so retention could not be enforced without a restart)
+            h = (
+                logging.handlers.WatchedFileHandler(path, encoding="utf-8")
+                if os.name == "posix"
+                else logging.FileHandler(path, encoding="utf-8")
+            )
         h.setFormatter(logging.Formatter("%(message)s"))
         _audit.addHandler(h)
     _audit.setLevel(logging.INFO)
@@ -276,18 +323,43 @@ def configure_audit() -> None:
         audit("audit_chain_start", client="-", transport="-", nonce=secrets.token_hex(8))
 
 
-def audit(event: str, *, client: str, transport: str, **fields: Any) -> None:
-    """Write one JSON audit record. Callers pass ids and outcomes, never secrets or objectives."""
-    rec = {"ts": datetime.now(UTC).isoformat(timespec="milliseconds"), "event": event,
-           "client": client, "transport": transport, **fields}  # fmt: skip
-    if _CHAIN.key is None:
-        _audit.info(json.dumps(rec, separators=(",", ":"), default=str))
-        return
-    with _CHAIN.lock:  # seq, chain and write order must agree
+def _record(event: str, client: str, transport: str, fields: dict[str, Any]) -> dict[str, Any]:
+    return {"ts": datetime.now(UTC).isoformat(timespec="milliseconds"), "event": event,
+            "client": client, "transport": transport, **fields}  # fmt: skip
+
+
+def _write(rec: dict[str, Any]) -> None:
+    """Chain (when enabled) and write one record; the caller holds ``_CHAIN.lock``."""
+    if _CHAIN.key is not None:
         rec["seq"] = _CHAIN.seq
         rec["chain"] = _chain_mac(_CHAIN.key, _CHAIN.prev, rec)
         _CHAIN.prev, _CHAIN.seq = rec["chain"], _CHAIN.seq + 1
-        _audit.info(json.dumps(rec, separators=(",", ":"), default=str))
+    _audit.info(json.dumps(rec, separators=(",", ":"), default=str))
+
+
+def _rotate_if_needed(line_bytes: int) -> None:
+    """Built-in retention: roll over before a record that would pass ``max_bytes``."""
+    r = _RETENTION
+    if r is None or r.handler.stream is None:
+        return
+    r.handler.stream.flush()
+    if r.handler.stream.tell() == 0 or r.handler.stream.tell() + line_bytes < r.max_bytes:
+        return
+    r.handler.doRollover()  # the oldest file beyond ``backups`` is deleted here
+    r.segment += 1
+    seg: dict[str, Any] = {"segment": r.segment, "max_bytes": r.max_bytes, "backups": r.backups}
+    if _CHAIN.key is not None:
+        seg["prev_chain"] = _CHAIN.prev  # links this file to the last record of the previous one
+    _write(_record("audit_segment", "-", "-", seg))
+
+
+def audit(event: str, *, client: str, transport: str, **fields: Any) -> None:
+    """Write one JSON audit record. Callers pass ids and outcomes, never secrets or objectives."""
+    rec = _record(event, client, transport, fields)
+    with _CHAIN.lock:  # seq, chain, rotation and write order must agree
+        if _RETENTION is not None:
+            _rotate_if_needed(len(json.dumps(rec, separators=(",", ":"), default=str)) + 120)
+        _write(rec)
 
 
 # ------------------------------------------------------------------ audit chain (tamper evidence)
@@ -332,11 +404,15 @@ def verify_audit_chain(lines: list[str], audit_key: str) -> dict[str, Any]:
     """Check chained audit records, in order (rotated files oldest first).
 
     Detects a modified, inserted, removed or reordered record inside a chain, and records
-    without a chain. Cannot detect removal of a whole chain's tail, or of whole files: anchor
-    the last ``chain`` value elsewhere (for example in a log shipper) for that.
+    without a chain. A set that starts at an ``audit_segment`` record (built-in retention
+    expired the older files) verifies from there and reports ``retained_from_seq``; a removed
+    middle file or a cut head is still detected. Cannot detect removal of a whole chain's tail,
+    of the newest files, or of all files before a segment boundary (indistinguishable from
+    retention): anchor the last ``chain`` value elsewhere (for example in a log shipper).
     """
     key = chain_key(audit_key)
     prev, seq, records, chains = CHAIN_GENESIS, -1, 0, 0
+    retained_from: int | None = None
     for n, line in enumerate(lines, 1):
         if not line.strip():
             continue
@@ -349,13 +425,20 @@ def verify_audit_chain(lines: list[str], audit_key: str) -> dict[str, Any]:
             return {"ok": False, "records": records, "chains": chains, "line": n, "error": "unchained record"}
         if rec.get("event") == "audit_chain_start" and rec["seq"] == 0:
             prev, seq, chains = CHAIN_GENESIS, -1, chains + 1
+        elif records == 1 and rec.get("event") == "audit_segment" and isinstance(rec.get("prev_chain"), str):
+            # built-in retention expired the older files: the retained set starts at a segment
+            # boundary, whose record (chained like any other) names the chain value before it
+            prev, seq, chains, retained_from = rec["prev_chain"], rec["seq"] - 1, 1, rec["seq"]
         if rec["seq"] != seq + 1:
             return {"ok": False, "records": records, "chains": chains, "line": n,
                     "error": f"sequence gap: expected {seq + 1}, found {rec['seq']}"}  # fmt: skip
         if not hmac.compare_digest(str(rec["chain"]), _chain_mac(key, prev, rec)):
             return {"ok": False, "records": records, "chains": chains, "line": n, "error": "chain mismatch"}
         prev, seq = rec["chain"], rec["seq"]
-    return {"ok": records > 0, "records": records, "chains": chains, "last_chain": prev}
+    out: dict[str, Any] = {"ok": records > 0, "records": records, "chains": chains, "last_chain": prev}
+    if retained_from is not None:
+        out["retained_from_seq"] = retained_from  # earlier records expired by retention
+    return out
 
 
 _AUDIT_KEY: bytes | None = None
