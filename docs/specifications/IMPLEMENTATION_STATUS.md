@@ -112,6 +112,9 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     - The test now runs 12 seeds instead of 6 and reports the differing packet fields, so the
       next occurrence is diagnosable. The change touches no transport code. Determinism (INV) is
       not claimed to be fixed by this.
+  - CI on `224a642`: ci 47944302846 (pull_request) and 47944290356 (push), documentation
+    47944303104; every job passed, including `shared-limits` and REG-011 with 12 seeds.
+    REQ-SEC-009 is **VERIFIED** and leaves the readiness register.
 - **Release mechanics without publishing (`feature/v05-release-mechanics`, stacked on
   `feature/v05-shared-controls`, V05 §31, REQ-GOV-008):**
   - `scripts/release_check.py` and a PR-triggered `release-mechanics` CI job build twice from
@@ -127,6 +130,10 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   - Locally (build 1.6.1 with hatchling, Python 3.14): both builds identical, 47 SBOM
     components, 16 unit tests. No tag, release or publication was created.
   - REQ-GOV-008 stays IN_PROGRESS: publishing needs a license and owner authorization.
+  - CI on `4ac663f` (PR #26): ci 47944325172 (pull_request) and 47944319019 (push),
+    documentation 47944325445; every job passed. `release-mechanics` built the wheel
+    `4be6aca3…` and the sdist `dcb0c4b1…` identically twice, and produced 47 SBOM components
+    that match `uv export`. The run uploaded nothing.
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 

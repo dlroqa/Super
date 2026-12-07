@@ -25,7 +25,8 @@ All notable changes. Versions follow semantic versioning once released.
   checksums and a hash-locked clean install (`scripts/release_check.py`, CI `release-mechanics`).
   CI no longer uploads built distributions as artifacts.
 - Optional shared limits on a self-hosted Valkey/Redis (ADR-0028, `DRE_SHARED_LIMITS_URL`): atomic
-  admission across instances and restarts, leases, fail-closed by default.
+  admission across instances and restarts, leases, fail-closed by default. REQ-SEC-009 VERIFIED on
+  ci 47944302846 (`224a642`).
 - Optional OAuth 2.1/OIDC resource server for the HTTP transports (ADR-0027, `DRE_OAUTH_CONFIG`) REQ-IF-010 VERIFIED on ci 47920701806 (`3558c8e`).
 
 ### Documentation

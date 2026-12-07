@@ -8,8 +8,8 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | Status | Count |
 |---|---|
-| VERIFIED | 123 |
-| IMPLEMENTED | 2 |
+| VERIFIED | 124 |
+| IMPLEMENTED | 1 |
 | IN_PROGRESS | 5 |
 | NOT_STARTED | 8 |
 | BLOCKED | 1 |
@@ -20,18 +20,20 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | CI job | Passing run |
 |---|---|
 | benchmarks | [47672323607](https://github.com/dlroqa/Super/actions/runs/47672323607) (3b27714) VALID_PASS (all 21 reports, incl. isolation with no_new_descriptors, documents, ranking, 6 live, 5 live-discovery, load) |
-| build | [47920701806](https://github.com/dlroqa/Super/actions/runs/47920701806) (3558c8e) |
-| consistency | [47920701659](https://github.com/dlroqa/Super/actions/runs/47920701659) (3558c8e) |
-| container | [47920701806](https://github.com/dlroqa/Super/actions/runs/47920701806) (3558c8e) |
-| host-interop | [47920701806](https://github.com/dlroqa/Super/actions/runs/47920701806) (3558c8e) |
-| integration | [47920701806](https://github.com/dlroqa/Super/actions/runs/47920701806) (3558c8e) |
-| lint | [47920701806](https://github.com/dlroqa/Super/actions/runs/47920701806) (3558c8e) |
+| build | [47944302846](https://github.com/dlroqa/Super/actions/runs/47944302846) (224a642) |
+| consistency | [47944303104](https://github.com/dlroqa/Super/actions/runs/47944303104) (224a642) |
+| container | [47944302846](https://github.com/dlroqa/Super/actions/runs/47944302846) (224a642) |
+| host-interop | [47944302846](https://github.com/dlroqa/Super/actions/runs/47944302846) (224a642) |
+| integration | [47944302846](https://github.com/dlroqa/Super/actions/runs/47944302846) (224a642) |
+| lint | [47944302846](https://github.com/dlroqa/Super/actions/runs/47944302846) (224a642) |
 | live-integration | [47663559712](https://github.com/dlroqa/Super/actions/runs/47663559712) (f442645) (on fcf10d6 run 47667560231 was skipped, label-gated) |
-| markdown | [47920701659](https://github.com/dlroqa/Super/actions/runs/47920701659) (3558c8e) |
-| mcp-compliance | [47920701806](https://github.com/dlroqa/Super/actions/runs/47920701806) (3558c8e) |
-| mermaid | [47920701659](https://github.com/dlroqa/Super/actions/runs/47920701659) (3558c8e) |
-| security | [47920701806](https://github.com/dlroqa/Super/actions/runs/47920701806) (3558c8e) |
-| unit | [47920701806](https://github.com/dlroqa/Super/actions/runs/47920701806) (3558c8e) |
+| markdown | [47944303104](https://github.com/dlroqa/Super/actions/runs/47944303104) (224a642) |
+| mcp-compliance | [47944302846](https://github.com/dlroqa/Super/actions/runs/47944302846) (224a642) |
+| mermaid | [47944303104](https://github.com/dlroqa/Super/actions/runs/47944303104) (224a642) |
+| release-mechanics | [47944325172](https://github.com/dlroqa/Super/actions/runs/47944325172) (4ac663f) (no upload) |
+| security | [47944302846](https://github.com/dlroqa/Super/actions/runs/47944302846) (224a642) |
+| shared-limits | [47944302846](https://github.com/dlroqa/Super/actions/runs/47944302846) (224a642) (valkey/valkey:8.1.12 service; also 47944290356 push) |
+| unit | [47944302846](https://github.com/dlroqa/Super/actions/runs/47944302846) (224a642) |
 
 ## Matrix
 
@@ -74,7 +76,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-GOV-005 | VERIFIED | pyproject.toml; uv.lock | - | lint | - |
 | REQ-GOV-006 | VERIFIED | repository root; config/ | - | container | - |
 | REQ-GOV-007 | BLOCKED | - | - | - | Awaiting owner license decision; no license chosen by the agent |
-| REQ-GOV-008 | IN_PROGRESS | .github/workflows/release.yml; ci.yml release-mechanics; scripts/release_check.py | tests/unit/test_release_check.py | release-mechanics, unit | V05 §31: release mechanics without publishing: two clean builds byte-identical (SOURCE_DATE_EPOCH), metadata vs pyproject, no license declared, no secrets/caches packaged, CycloneDX 1.5 SBOM from uv.lock cross-checked with uv export, SHA256SUMS, hash-locked clean install; no artifact uploaded anywhere (build job dist upload removed). Publishing not implemented: needs LICENSE (REQ-GOV-007) and owner authorization |
+| REQ-GOV-008 | IN_PROGRESS | .github/workflows/release.yml; ci.yml release-mechanics; scripts/release_check.py | tests/unit/test_release_check.py | release-mechanics, unit | V05 §31: release mechanics without publishing: two clean builds byte-identical (SOURCE_DATE_EPOCH), metadata vs pyproject, no license declared, no secrets/caches packaged, CycloneDX 1.5 SBOM from uv.lock cross-checked with uv export, SHA256SUMS, hash-locked clean install; no artifact uploaded anywhere (build job dist upload removed). Mechanics verified by release-mechanics on 4ac663f (ci 47944325172). Publishing not implemented: needs LICENSE (REQ-GOV-007) and owner authorization |
 | REQ-GOV-009 | VERIFIED | docs/specifications; docs/architecture; docs/decisions | - | markdown | - |
 | REQ-GOV-010 | VERIFIED | CLAUDE.md; AGENTS.md | scripts/check_docs.py | consistency | - |
 | REQ-GOV-011 | VERIFIED | docs/decisions/ADR-0003-dependencies.md | tests/regression/test_governance_v05_reg028_029.py | consistency, unit | V05: CI check scripts/check_docs.py dependency_record_errors (every runtime and optional dependency has a row with a license; pypdf added); passed in documentation 47911915637 and ci 47911915448 on 4b5ce52 (PR #21) |
@@ -152,7 +154,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-SEC-006 | VERIFIED | no such code paths; unix sockets refused | tests/security/test_ssrf.py | security | - |
 | REQ-SEC-007 | VERIFIED | security/content.py | tests/security/test_untrusted_content.py; tests/regression/test_integrity_audit.py (REG-005) | security, unit | Filter narrowed to imperatives aimed at an AI (REG-005); re-verified in CI on 882a92d |
 | REQ-SEC-008 | VERIFIED | transports/http_security.py | tests/security/test_http_transport_security.py; tests/mcp_compliance/test_mcp_transports.py | security, mcp-compliance | - |
-| REQ-SEC-009 | IMPLEMENTED | REST concurrency cap; transports/access.py (per-client token bucket, concurrency, daily quota); transports/shared_limits.py (optional shared limits on Valkey/Redis, ADR-0028); redacted logging; safe validation errors | tests/security; tests/security/test_access_control.py; tests/security/test_shared_limits.py | security, shared-limits | Per-client limits are process-local by default (ADR-0010); optional shared limits (ADR-0028): atomic Lua admission, server time, leases, fail_closed or bounded local_fallback; tested against a Valkey service container (shared-limits job). 2026-12-06 review: keyed audit fingerprint, auth-failure audit sampling, cross-client cap for MCP HTTP (CI run 47600513509) |
+| REQ-SEC-009 | VERIFIED | REST concurrency cap; transports/access.py (per-client token bucket, concurrency, daily quota); transports/shared_limits.py (optional shared limits on Valkey/Redis, ADR-0028); redacted logging; safe validation errors | tests/security; tests/security/test_access_control.py; tests/security/test_shared_limits.py | security, shared-limits | Per-client limits are process-local by default (ADR-0010); optional shared limits (ADR-0028): atomic Lua admission, server time, leases, fail_closed or bounded local_fallback; tested against a Valkey service container (shared-limits job; CI 47944302846 and 47944290356 on 224a642). 2026-12-06 review: keyed audit fingerprint, auth-failure audit sampling, cross-client cap for MCP HTTP (CI run 47600513509) |
 | REQ-SEC-010 | VERIFIED | HostCheckMiddleware; SDK TransportSecuritySettings | tests/security/test_http_transport_security.py | security | - |
 | REQ-SEC-011 | VERIFIED | docs/architecture/THREAT_MODEL.md | - | markdown | - |
 | REQ-SEC-012 | IN_PROGRESS | transports/access.py (per-client identity, cache scope, limits, quotas, audit log) | tests/security/test_access_control.py; tests/regression/test_graceful_shutdown_reg021.py; tests/regression/test_security_review_v03.py; tests/regression/test_security_review_v04.py; tests/security/test_audit_chain.py; tests/security/test_oauth.py; tests/security/test_shared_limits.py | security, unit, shared-limits | Static per-client tokens, process-local limits; no OAuth/OIDC, RBAC, distributed limits or audit retention (ADR-0010). Reviewed 2026-12-06 with production plan in docs/architecture/SECURITY_REVIEW_2026-12.md. No public deployment until security gates pass. REG-021 (2026-12-06): SIGTERM killed the HTTP servers before the engine closed (uvicorn re-raised the signal); fixed with transports.http_security.serve_http. v0.3 review (docs/architecture/SECURITY_REVIEW_V03.md): REG-022 archive expiry across scopes and restarts, REG-023 audit log follows rotation, dre token generator. v0.4 review (docs/architecture/SECURITY_REVIEW_V04.md): REG-027 worker RLIMIT_NOFILE (no file reads or sockets), opt-in audit hash chain (DRE_AUDIT_CHAIN, dre audit-verify), production path evaluated; CI 47672323666 and benchmarks 47672323607 on 3b27714; V05/ADR-0027: OAuth tenants (validated iss+sub) key cache/archive/limits/audit; V05/ADR-0028: optional shared limits across instances and restarts (tests/security/test_shared_limits.py, shared-limits CI job); audit retention in a shared store and multi-host capacity still missing |

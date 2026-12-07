@@ -6,7 +6,8 @@
 # authoritative wording is the cited specification section (`src`).
 #
 # remaining: any of implementation | verification | environment | owner_decision | release_authorization
-# Closed in v0.5 (removed from this register): REQ-GOV-003, REQ-GOV-011 (VERIFIED on PR #21 CI).
+# Closed in v0.5 (removed from this register): REQ-GOV-003, REQ-GOV-011 (VERIFIED on PR #21 CI),
+# REQ-IF-010 (PR #24 CI), REQ-SEC-009 (PR #25 CI).
 # critical: true when an open item alone prevents TECHNICAL readiness (V05 §41).
 baseline: "main 517e2db (merged v0.4 stack, PRs #13-#20, 2026-12-07)"
 outstanding:
@@ -46,10 +47,10 @@ outstanding:
     status: IN_PROGRESS
     category: release
     critical: false
-    remaining: [verification, release_authorization, owner_decision]
+    remaining: [release_authorization, owner_decision]
     existing: "ci.yml release-mechanics job and release.yml run scripts/release_check.py: two clean builds byte-identical, metadata and content checks, CycloneDX SBOM from uv.lock, SHA256SUMS, hash-locked clean install; no artifact is uploaded (feature/v05-release-mechanics)"
     missing_implementation: "authorized publishing step and build provenance/attestation (both need owner authorization and a license)"
-    missing_verification: "release-mechanics CI run (pending); a release-workflow run needs owner dispatch"
+    missing_verification: "release-mechanics verified (ci 47944325172 on 4ac663f); a release-workflow run needs owner dispatch"
     security: "public Actions artifacts are world-readable on a public repository"
     dependencies: [REQ-GOV-007]
     closure: "release-mechanics job (reproducible wheel/sdist, checksums, SBOM, metadata, clean install) with no upload; publishing only after license + owner authorization"
@@ -90,22 +91,6 @@ outstanding:
     ci_method: "security job"
     owner_decisions: ["confirm REQ-SEC-005 is conditional on enabling browser rendering, or require a browser sandbox for v1.0"]
     blockers: ["owner interpretation decision"]
-  - id: REQ-SEC-009
-    status: IMPLEMENTED
-    category: security
-    critical: true
-    remaining: [verification]
-    existing: "per-client token bucket, concurrency cap and daily quota; optional shared limits on Valkey/Redis (ADR-0028) with atomic admission, leases and an explicit outage policy; redacted logging; safe errors; keyed audit fingerprints"
-    missing_implementation: "none for the requirement text"
-    missing_verification: "shared-limits CI job (Valkey service container) passing on feature/v05-shared-controls"
-    security: "without shared limits, quotas reset on restart and multiply with instances"
-    dependencies: []
-    closure: "record the shared-limits CI run and promote"
-    acceptance: "N processes share one quota; restart keeps counts; backend outage fails closed unless bounded fallback configured"
-    platforms: [linux]
-    ci_method: "ci.yml shared-limits job with a valkey/valkey service container"
-    owner_decisions: []
-    blockers: []
   - id: REQ-SEC-012
     status: IN_PROGRESS
     category: security
@@ -113,9 +98,9 @@ outstanding:
     remaining: [implementation, verification]
     existing: "static per-client and OAuth tenant identity (ADR-0027), cache scope, per-process or shared limits (ADR-0028), quotas, audit log with optional hash chain, graceful shutdown"
     missing_implementation: "audit retention beyond operator logrotate (shared or bounded store); OAuth identity (REQ-IF-010, VERIFIED) and shared limits (ADR-0028) are done"
-    missing_verification: "shared-limits CI job (multi-instance load, lease recovery, outage policy) on feature/v05-shared-controls"
+    missing_verification: "audit retention tests once implemented (shared limits verified: CI 47944302846)"
     security: "cross-tenant cache/archive access; quota bypass"
-    dependencies: [REQ-SEC-009]
+    dependencies: []
     closure: "auth-oidc (done) + shared-controls branches; then bounded audit retention"
     acceptance: "no cross-tenant access in tests; limits global; audit bounded and verifiable"
     platforms: [linux]
