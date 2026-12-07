@@ -45,6 +45,10 @@ All notable changes. Versions follow semantic versioning once released.
   - Each cited part is cited as `#section=N`, `#sheet=Name` or `#slide=N`.
   - Legacy binary and macro-enabled formats are refused.
   - The PDF `page_spans` field was generalized to locator `spans`.
+- Ranking-weight calibration (ADR-0024).
+  - `benchmarks/eval_ranking.py` and the labelled set `ranking_v1` (84 generated cases across 14
+    question kinds, with disjoint calibration and held-out partitions); validity kind `ranking`.
+  - Default weights retained: calibrated vectors regressed engine-level benchmarks.
 
 ### Fixed
 
@@ -52,6 +56,8 @@ All notable changes. Versions follow semantic versioning once released.
 - REG-025: a passage saying a value "has not been published" (or TBD, or "no date has been
   announced"), or one that only repeated the question, marked the fact resolved and the packet
   COMPLETE. Such sentences no longer resolve facts.
+- REG-026: for a "Brand Product" subject ("Varnex R4"), the brand's own domain was not recognised
+  as primary, so the reserved primary slot (ADR-0013) did not apply.
 
 ## v0.3 development (merged, not released)
 

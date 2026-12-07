@@ -114,6 +114,12 @@ _SUBJECT_STOP = (
     | frozenset("version release releases released latest new old official docs documentation".split())
 )
 _SECOND_LEVEL = frozenset("co com org net ac gov edu".split())
+# Head nouns of names that denote one institution or standard as a whole (REG-026).
+_WHOLE_NAME_HEADS = frozenset(
+    "protocol protocols society foundation association council institute institution project "
+    "language standard format specification consortium alliance union group organization "
+    "organisation university college agency committee federation initiative".split()
+)
 
 
 def subject_names(objective: str) -> set[str]:
@@ -131,6 +137,17 @@ def subject_names(objective: str) -> set[str]:
             # live run 47599575639 treated http.dev as HTTP's primary source
             if not (len(run) == 1 and run[0].isupper()):
                 names.add(re.sub(r"[^a-z0-9]", "", "".join(run).casefold()))
+            # "Brand Product" names a product of the brand: the brand's own domain is first-party
+            # too (REG-026: "Varnex R4" missed varnex.example). Not for acronyms or short words
+            # ("HTTP Client"), and not when the run names an institution or a standard as a whole
+            # ("Model Context Protocol" is not a product of "Model").
+            if (
+                len(run) >= 2
+                and not run[0].isupper()
+                and len(run[0]) >= 4
+                and run[-1].casefold() not in _WHOLE_NAME_HEADS
+            ):
+                names.add(re.sub(r"[^a-z0-9]", "", run[0].casefold()))
             run = []
     return {n for n in names if len(n) >= 3}
 

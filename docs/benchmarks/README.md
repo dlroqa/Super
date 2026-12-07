@@ -129,3 +129,24 @@ objectives, run locally (not in CI).
 
 PR-triggered runs check out the PR merge commit, so the report's `commit` field shows that merge SHA
 (for example `34e4640` for `882a92d`, `bd799de` for `b1b8a3e`).
+
+## Ranking calibration (`benchmarks/eval_ranking.py`, report `ranking`)
+
+The labelled candidate set `benchmarks/datasets/ranking_v1` has 84 generated cases across the 14
+V04 §14 question kinds, split into 42 calibration and 42 held-out cases. The evaluator runs the
+engine's own fusion, scoring and selection on the stored search results. It measures:
+
+- candidate-level nDCG@k;
+- selection-level metrics: primary selected, answerable, conflict kept, comparison covered;
+- each miss classed as a retrieval failure or a ranking failure;
+- a 286-vector weight grid scored on calibration, with a pre-registered held-out rule.
+
+It never changes configuration. Adoption also needs the engine-level benchmarks not to regress.
+Method and decision: [ADR-0024](../decisions/ADR-0024-ranking-calibration.md).
+
+## Model-driven host pilots (local, not CI)
+
+- v0.2: [HOST_PILOT.md](HOST_PILOT.md)
+- v0.3: [HOST_PILOT_V03.md](HOST_PILOT_V03.md)
+- v0.4 (Bc vs Bcs): [HOST_PILOT_V04.md](HOST_PILOT_V04.md). **Not run: blocked**, because
+  extra-usage billing cannot be ruled out.
