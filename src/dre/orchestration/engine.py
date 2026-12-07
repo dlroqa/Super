@@ -49,6 +49,7 @@ from dre.evidence.dedup import (
     simhash,
     token_set,
 )
+from dre.evidence.documents import DocumentRejected, route
 from dre.evidence.extraction import (
     ExtractedDocument,
     ExtractionFailed,
@@ -56,10 +57,12 @@ from dre.evidence.extraction import (
     ExtractionTimeout,
     ExtractionUnavailable,
     Passage,
+    PdfLimits,
     extract_document,
     segment,
+    segment_pages,
 )
-from dre.isolation.pool import WorkerPool
+from dre.isolation.pool import DOCUMENT_REJECTIONS, WorkerPool
 from dre.orchestration.state import State, StateMachine
 from dre.providers.base import ProviderError, SearchProvider
 from dre.query.planner import (
@@ -123,6 +126,12 @@ class _Pooled:
     lineage: list[str] = field(default_factory=list)
     conflicts: list[_Pooled] = field(default_factory=list)  # near-identical but disagreeing
 
+    @property
+    def skey(self) -> str:
+        """Source key: a PDF page is its own source, ``url#page=N`` (RFC 8118; ADR-0022)."""
+        page = self.passage.page
+        return self.key if page is None or self.snippet_only else f"{self.key}#page={page}"
+
 
 @dataclass
 class _RunState:
@@ -155,6 +164,14 @@ class _RunState:
     def note(self, msg: str) -> None:
         if msg not in self.limitations:
             self.limitations.append(msg)
+
+
+_HTML_TYPES = ("text/html", "application/xhtml+xml")
+_REJECTION_TEXT = {
+    "encrypted": "encrypted",
+    "no_text_layer": "no text layer: image-only or scanned, and there is no OCR",
+    "signature_mismatch": "content does not match its declared type",
+}
 
 
 def _cached_links(v: dict[str, Any]) -> list[tuple[str, str]]:
@@ -209,8 +226,16 @@ class ResearchEngine:
                 strict=iso.mode == "strict",
             )
         # documents extracted under different isolation modes never share cache entries (V04 §28)
-        self._doc_version = settings.defaults.pipeline_version + (
-            "" if iso.mode == "off" else f"|iso={iso.mode}"
+        # enabled document formats change which pages are extractable, so they key the cache too
+        docs_cfg = settings.security.documents
+        self._formats = frozenset(docs_cfg.formats)
+        self._pdf_limits = PdfLimits(
+            docs_cfg.pdf_max_pages, docs_cfg.pdf_max_chars, docs_cfg.pdf_max_stream_bytes
+        )
+        self._doc_version = (
+            settings.defaults.pipeline_version
+            + ("" if iso.mode == "off" else f"|iso={iso.mode}")
+            + ("" if not self._formats else "|docs=" + ",".join(sorted(self._formats)))
         )
 
     async def aclose(self) -> None:
@@ -897,6 +922,17 @@ class ResearchEngine:
                 from_cache=True,
                 outlinks=_cached_links(entry.value),
             )
+        # deterministic format routing (ADR-0022, V04 §24): declared type and leading bytes agree
+        head = result.head or result.body[:1024] or result.text[:1024].encode("utf-8", "replace")
+        try:
+            route(result.content_type, head, self._formats)
+        except DocumentRejected as exc:
+            self._bump(run, f"document_rejected_{exc.kind}")
+            kind = "content_type" if exc.kind in ("format_disabled", "unsupported_type") else exc.kind
+            if kind == "signature_mismatch":
+                run.note("A page whose content did not match its declared type was skipped.")
+            await self._cache_failure(run, c, key, kind, attempts, None)
+            return None
         if self._extract_limiter is None:
             self._extract_limiter = anyio.CapacityLimiter(sch.max_concurrent_extractions)
         cpu: list[float] = []
@@ -921,6 +957,8 @@ class ResearchEngine:
                 should_start=lambda: not run.budget.cpu_exhausted(),
                 pool=self.pool,
                 cpu_allowance_s=self._cpu_allowance_s(run),
+                body=result.body,
+                pdf=self._pdf_limits,
             )
         except ExtractionSkipped:
             _xm("skipped")
@@ -937,9 +975,14 @@ class ResearchEngine:
             _xm("failed")
             self._charge_cpu(run, sum(cpu))
             self._bump(run, f"extraction_failed_{exc.kind}")
-            run.note(
-                f"A page could not be extracted in isolation ({exc.kind.replace('_', ' ')}); it was skipped."
-            )
+            if exc.kind in DOCUMENT_REJECTIONS:
+                why = _REJECTION_TEXT.get(exc.kind, exc.kind.replace("_", " "))
+                run.note(f"A document could not be extracted ({why}); it was skipped.")
+            else:
+                run.note(
+                    f"A page could not be extracted in isolation ({exc.kind.replace('_', ' ')}); "
+                    "it was skipped."
+                )
             await self._cache_failure(run, c, key, f"extraction_{exc.kind}", attempts, None)
             return None
         except ExtractionTimeout:
@@ -955,7 +998,10 @@ class ResearchEngine:
             await self._cache_failure(run, c, key, "no_extractable_text", attempts, None)
             return None
         links: list[tuple[str, str]] = []
-        if s.ranking.authoritative_discovery and result.content_type != "text/plain":
+        if s.ranking.authoritative_discovery and result.content_type in (
+            "text/html",
+            "application/xhtml+xml",
+        ):
             t_l = time.thread_time()
             links = outbound_links(result.text, result.final_url)
             self._charge_cpu(run, (time.thread_time() - t_l) * 1000)
@@ -972,6 +1018,16 @@ class ResearchEngine:
                 "declared_canonical": extracted.declared_canonical,
                 "content_class": cls,
                 "attempts": attempts,
+                **(
+                    {
+                        "page_spans": [list(x) for x in extracted.page_spans],
+                        "page_count": extracted.page_count,
+                        "pages_read": extracted.pages_read,
+                        "truncated": extracted.truncated,
+                    }
+                    if extracted.page_spans is not None
+                    else {}
+                ),
                 **({"outlinks": links} if links else {}),
             },
             ttl,
@@ -1055,11 +1111,15 @@ class ResearchEngine:
             v["content_hash"],
             declared_canonical=v.get("declared_canonical"),
         )
-        d.passages = segment(
-            d.text,
-            min_chars=self.settings.defaults.min_passage_chars,
-            max_chars=self.settings.defaults.max_passage_chars,
-        )
+        mn, mx = self.settings.defaults.min_passage_chars, self.settings.defaults.max_passage_chars
+        spans = v.get("page_spans")
+        if isinstance(spans, list):  # paged document (PDF): passages keep their page
+            d.page_spans = [(int(p), int(a), int(b)) for p, a, b in spans]
+            d.page_count, d.pages_read = v.get("page_count"), v.get("pages_read")
+            d.truncated = bool(v.get("truncated"))
+            d.passages = segment_pages(d.text, d.page_spans, min_chars=mn, max_chars=mx)
+        else:
+            d.passages = segment(d.text, min_chars=mn, max_chars=mx)
         return d
 
     # ------------------------------------------------------------------ evidence
@@ -1080,6 +1140,11 @@ class ResearchEngine:
         entries: list[tuple[str, Passage, float, bool]] = []
         source_score = {c.canonical_url: c.score for c in run.ranked}
         for url, doc in run.docs.items():
+            if doc.extracted.truncated:
+                run.note(
+                    "A PDF was only partly extracted (page or text cap); its evidence covers the "
+                    "extracted part only."
+                )
             for p in doc.extracted.passages:
                 if looks_like_injection(p.text):
                     run.injection_dropped += 1
@@ -1312,16 +1377,20 @@ class ResearchEngine:
         items: list[tuple[_Pooled, str, bool]] = []
         sources: list[Source] = []
 
-        def make_source(key: str) -> Source:
+        def make_source(skey: str) -> Source:
+            key, _, page = skey.partition("#page=")
             doc = run.docs.get(key)
             cand = next((c for c in run.ranked if c.canonical_url == key), None)
             title = (doc.extracted.title if doc and doc.extracted.title else (cand.title if cand else ""))[
                 :300
             ]
             pub = (doc.extracted.published_at if doc else None) or (cand.published_at if cand else None)
+            url = cand.url if cand else key
+            if page:  # page locator; the document's own fragment, if any, is replaced
+                url = f"{url.split('#', 1)[0]}#page={page}"
             return Source(
                 id=f"s{len(src_ids) + 1}",
-                url=(cand.url if cand else key),
+                url=url,
                 title=title,
                 published_at=_iso(pub),
                 retrieved_at=_iso(retrieved_at) or "",
@@ -1343,7 +1412,7 @@ class ResearchEngine:
                 evidence=[
                     EvidenceItem(
                         id=f"e{i + 1}",
-                        source_id=ids[e.key],
+                        source_id=ids[e.skey],
                         passage=text,
                         relevance_score=round(e.score, 4),
                         compressed=comp,
@@ -1368,8 +1437,8 @@ class ResearchEngine:
         omitted_budget = 0
         compressed_count = 0
         for e in ordered:
-            new_source = e.key not in src_ids
-            src_cost = estimate_tokens(make_source(e.key).model_dump_json()) + 2 if new_source else 0
+            new_source = e.skey not in src_ids
+            src_cost = estimate_tokens(make_source(e.skey).model_dump_json()) + 2 if new_source else 0
             item_overhead = 60  # field names, ids, score, flags
             cost = estimate_tokens(e.passage.text) + item_overhead + src_cost
             text, comp = e.passage.text, False
@@ -1383,8 +1452,8 @@ class ResearchEngine:
                     omitted_budget += 1
                     continue
             if new_source:
-                src = make_source(e.key)
-                src_ids[e.key] = src.id
+                src = make_source(e.skey)
+                src_ids[e.skey] = src.id
                 sources.append(src)
             items.append((e, text, comp))
             used += cost
@@ -1419,7 +1488,7 @@ class ResearchEngine:
             run.note(f"{failed_integrity} passage(s) failed integrity validation and were omitted.")
         items = valid
         # drop sources no longer referenced (stable renumbering)
-        used_keys = [e.key for e, _, _ in items]
+        used_keys = [e.skey for e, _, _ in items]
         sources_final: list[Source] = []
         ids_final: dict[str, str] = {}
         for key in dict.fromkeys(used_keys):

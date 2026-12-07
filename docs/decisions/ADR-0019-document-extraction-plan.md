@@ -1,6 +1,8 @@
 # ADR-0019: Plan for isolated, bounded document extraction (PDF, Office)
 
-- Status: **proposed plan**. Nothing is implemented. Each phase below needs its own measured PR.
+- Status: **plan, phases 1–2 implemented**: the worker framework in [ADR-0021](ADR-0021-process-isolated-extraction.md)
+  and PDF in [ADR-0022](ADR-0022-pdf-extraction.md). Phase 3 (DOCX) is not started. Each phase
+  needs its own measured PR.
 - Date: 2026-12-06
 - Requirements: REQ-EXT-006 (isolated bounded document parser adapters). Related: REQ-SEC-004,
   REQ-SEC-005, REQ-BUD-004 (ADR-0017), INV-007, INV-008, INV-019.

@@ -9,6 +9,7 @@ never used (all retrieval goes through the SSRF-guarded client).
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import logging
 import re
@@ -16,10 +17,11 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, NoReturn
 
 import anyio
 
+from dre.evidence.documents import PDF_TYPES
 from dre.ranking.scoring import canonical_url
 from dre.security.content import strip_control_chars
 
@@ -36,6 +38,8 @@ class Passage:
     order: int
     hash: str = ""
     snippet_only: bool = False
+    # 1-based PDF page the passage comes from (ADR-0022); None for HTML and text
+    page: int | None = None
 
     def __post_init__(self) -> None:
         if not self.hash:
@@ -53,6 +57,11 @@ class ExtractedDocument:
     # <link rel="canonical"> / og:url when it names a *different* URL than the one fetched:
     # the page declares another document as the original (syndication lineage signal).
     declared_canonical: str | None = None
+    # paged documents (PDF, ADR-0022): [page, start, end] of each page in ``text``
+    page_spans: list[tuple[int, int, int]] | None = None
+    page_count: int | None = None
+    pages_read: int | None = None
+    truncated: bool = False  # page or character cap reached: only part of the document was read
 
 
 def passage_hash(text: str) -> str:
@@ -193,6 +202,49 @@ def segment(text: str, *, min_chars: int, max_chars: int) -> list[Passage]:
     return passages
 
 
+def segment_pages(
+    text: str, spans: list[tuple[int, int, int]], *, min_chars: int, max_chars: int
+) -> list[Passage]:
+    """Segment each page separately, so no passage spans two pages and each keeps its page."""
+    out: list[Passage] = []
+    for page, start, end in spans:
+        for p in segment(text[start:end], min_chars=min_chars, max_chars=max_chars):
+            out.append(Passage(p.text, len(out), page=page))
+    return out
+
+
+def _valid_spans(spans: object, text_len: int) -> list[tuple[int, int, int]]:
+    if not isinstance(spans, list) or len(spans) > 5000:
+        raise ValueError("page_spans")
+    out: list[tuple[int, int, int]] = []
+    last = -1
+    for s in spans:
+        if not (isinstance(s, list) and len(s) == 3 and all(type(x) is int for x in s)):
+            raise ValueError("page_spans")
+        page, a, b = s
+        if not (page >= 1 and last <= a <= b <= text_len):
+            raise ValueError("page_spans")
+        out.append((page, a, b))
+        last = b
+    return out
+
+
+def _validate_pdf(resp: dict[str, Any]) -> dict[str, Any]:
+    """Worker output is untrusted: check the PDF-specific fields (ADR-0021 framing rules)."""
+    text = resp["text"]
+    count, read, trunc = resp.get("page_count"), resp.get("pages_read"), resp.get("truncated")
+    if type(count) is not int or type(read) is not int or not isinstance(trunc, bool):
+        raise ValueError("pdf fields")
+    if not 0 <= read <= count:
+        raise ValueError("pdf fields")
+    return {
+        "page_spans": _valid_spans(resp.get("page_spans"), len(text)),
+        "page_count": count,
+        "pages_read": read,
+        "truncated": trunc,
+    }
+
+
 class ExtractionTimeout(TimeoutError):
     """The request stopped waiting for an extraction (ADR-0017). The worker thread cannot be
     killed; it finishes in the background, bounded by ``max_parse_chars``."""
@@ -215,7 +267,16 @@ class ExtractionUnavailable(RuntimeError):
         self.kind = kind
 
 
-_UNAVAILABLE = frozenset({"queue_timeout", "restart_limit", "closed", "start_failed"})
+_UNAVAILABLE = frozenset({"queue_timeout", "restart_limit", "closed", "start_failed", "isolation_off"})
+
+
+class PdfLimits:
+    """Per-document PDF caps passed to the worker (``security.documents``)."""
+
+    def __init__(self, max_pages: int = 200, max_chars: int = 1_000_000, max_stream_bytes: int = 50_000_000):
+        self.max_pages = max_pages
+        self.max_chars = max_chars
+        self.max_stream_bytes = max_stream_bytes
 
 
 class ExtractionSkipped(RuntimeError):
@@ -248,6 +309,8 @@ async def extract_document(
     should_start: Callable[[], bool] | None = None,
     pool: WorkerPool | None = None,
     cpu_allowance_s: float = 2.0,
+    body: bytes = b"",
+    pdf: PdfLimits | None = None,
 ) -> ExtractedDocument | None:
     """Extract one document. ``cpu_ms`` (if given) receives the CPU time spent, measured per thread.
 
@@ -256,6 +319,19 @@ async def extract_document(
     slot until they finish, so they cannot pile up). Loop-thread time is measured only between
     awaits, so other coroutines' work is never attributed to this document.
     """
+    if content_type in PDF_TYPES:
+        return await _extract_pdf(
+            body,
+            url=url,
+            limits=pdf or PdfLimits(),
+            min_passage_chars=min_passage_chars,
+            max_passage_chars=max_passage_chars,
+            timeout_s=timeout_s,
+            cpu_ms=cpu_ms,
+            should_start=should_start,
+            pool=pool,
+            cpu_allowance_s=cpu_allowance_s,
+        )
     t0 = time.thread_time()
     if len(raw) > max_parse_chars:
         raw = raw[:max_parse_chars]
@@ -282,13 +358,7 @@ async def extract_document(
                 queue_s=wall,
             )
         except IsolationError as exc:
-            if cpu_ms is not None:  # conservative: a killed parse is charged its elapsed time
-                cpu_ms.append((time.perf_counter() - t_w) * 1000 if exc.kind not in _UNAVAILABLE else 0.0)
-            if exc.kind == "wall_timeout":
-                raise ExtractionTimeout(f"isolated extraction exceeded {wall} s") from exc
-            if exc.kind in _UNAVAILABLE:
-                raise ExtractionUnavailable(exc.kind) from exc
-            raise ExtractionFailed(exc.kind) from exc
+            _raise_isolation(exc, cpu_ms, t_w, wall)
         text, title, date, canonical = res["text"], res["title"], res["date"], res["canonical"]
         if cpu_ms is not None:
             cpu_ms.append(worker_ms)
@@ -317,5 +387,77 @@ async def extract_document(
         doc.declared_canonical = canonical_url(canonical)
     doc.passages = segment(text, min_chars=min_passage_chars, max_chars=max_passage_chars)
     if cpu_ms is not None:  # loop-thread work: normalization, hashing, segmentation
+        cpu_ms.append((time.thread_time() - t0) * 1000)
+    return doc
+
+
+def _raise_isolation(exc: Exception, cpu_ms: list[float] | None, t_w: float, wall: float) -> NoReturn:
+    kind = str(getattr(exc, "kind", "crash"))
+    if cpu_ms is not None:  # conservative: a killed parse is charged its elapsed time
+        cpu_ms.append((time.perf_counter() - t_w) * 1000 if kind not in _UNAVAILABLE else 0.0)
+    if kind == "wall_timeout":
+        raise ExtractionTimeout(f"isolated extraction exceeded {wall} s") from exc
+    if kind in _UNAVAILABLE:
+        raise ExtractionUnavailable(kind) from exc
+    raise ExtractionFailed(kind) from exc
+
+
+async def _extract_pdf(
+    body: bytes,
+    *,
+    url: str,
+    limits: PdfLimits,
+    min_passage_chars: int,
+    max_passage_chars: int,
+    timeout_s: float | None,
+    cpu_ms: list[float] | None,
+    should_start: Callable[[], bool] | None,
+    pool: WorkerPool | None,
+    cpu_allowance_s: float,
+) -> ExtractedDocument | None:
+    """PDF text layer via an isolated worker (ADR-0022). Never parsed in this process."""
+    if pool is None:
+        raise ExtractionUnavailable("isolation_off")
+    from dre.isolation.pool import IsolationError
+
+    if should_start is not None and not should_start():
+        raise ExtractionSkipped(url)
+    wall = timeout_s if timeout_s is not None else 30.0
+    t_w = time.perf_counter()
+    try:
+        res, worker_ms = await pool.run(
+            "pdf",
+            {
+                "data": base64.b64encode(body).decode("ascii"),
+                "max_pages": limits.max_pages,
+                "max_chars": limits.max_chars,
+                "max_stream_bytes": limits.max_stream_bytes,
+            },
+            cpu_s=cpu_allowance_s,
+            wall_s=wall,
+            queue_s=wall,
+            validate=_validate_pdf,
+        )
+    except IsolationError as exc:
+        _raise_isolation(exc, cpu_ms, t_w, wall)
+    if cpu_ms is not None:
+        cpu_ms.append(worker_ms)
+    t0 = time.thread_time()
+    text: str = res["text"]
+    if not text.strip():
+        return None
+    doc = ExtractedDocument(
+        url,
+        res["title"].strip()[:512],
+        text,
+        _parse_meta_date(res["date"]),
+        hashlib.sha256(text.encode("utf-8")).hexdigest(),
+    )
+    doc.page_spans = res["page_spans"]
+    doc.page_count, doc.pages_read, doc.truncated = res["page_count"], res["pages_read"], res["truncated"]
+    doc.passages = segment_pages(
+        text, doc.page_spans or [], min_chars=min_passage_chars, max_chars=max_passage_chars
+    )
+    if cpu_ms is not None:
         cpu_ms.append((time.thread_time() - t0) * 1000)
     return doc

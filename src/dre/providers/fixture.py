@@ -85,7 +85,10 @@ class FixtureCorpus:
         self.by_url = {d.url: d for d in self.docs}
         texts = []
         for d in self.docs:
-            raw = d.path.read_text(encoding="utf-8")
+            if d.content_type == "application/pdf":  # binary: index title and snippet only
+                texts.append(content_terms(f"{d.title} {d.title} {d.snippet}"))
+                continue
+            raw = d.path.read_bytes().decode("utf-8", errors="replace")
             plain = _TAG.sub(" ", _SCRIPT.sub(" ", raw))
             texts.append(content_terms(f"{d.title} {d.title} {d.snippet} {plain}"))
         self._bm25 = BM25(texts)
@@ -186,5 +189,9 @@ class FixtureFetcher:
             raise FetchError("http", "status 500", status=500)
         if doc.fail == "blocked":
             raise FetchError("blocked", "fixture blocked destination")
-        text = doc.path.read_text(encoding="utf-8")
-        return FetchResult(url, url, 200, doc.content_type, text, len(text.encode("utf-8")))
+        if doc.content_type == "application/pdf":
+            body = doc.path.read_bytes()
+            return FetchResult(url, url, 200, doc.content_type, "", len(body), body=body, head=body[:1024])
+        raw = doc.path.read_bytes()
+        text = raw.decode("utf-8", errors="replace")  # as the HTTP fetcher decodes
+        return FetchResult(url, url, 200, doc.content_type, text, len(raw), head=raw[:1024])

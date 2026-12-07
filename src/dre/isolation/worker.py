@@ -55,6 +55,45 @@ def _html(req: dict[str, Any]) -> dict[str, Any]:
     return {"text": text, "title": title, "date": date, "canonical": canonical}
 
 
+def _pdf(req: dict[str, Any]) -> dict[str, Any]:
+    """Text layer of a PDF (ADR-0022). Pages are joined by a blank line; ``page_spans`` gives
+    each page's ``[number, start, end]`` in the joined text, so passages keep their page."""
+    import base64
+
+    from dre.evidence.documents import extract_pdf_sync
+    from dre.security.content import strip_control_chars
+
+    data = base64.b64decode(str(req["data"]), validate=True)
+    out = extract_pdf_sync(
+        data,
+        max_pages=int(req["max_pages"]),
+        max_chars=int(req["max_chars"]),
+        max_stream_bytes=int(req["max_stream_bytes"]),
+    )
+    parts: list[str] = []
+    spans: list[list[int]] = []
+    pos = 0
+    for number, text in out["pages"]:
+        clean = strip_control_chars(text).strip()
+        if not clean:
+            continue
+        if parts:
+            pos += 2  # the "\n\n" separator
+        spans.append([int(number), pos, pos + len(clean)])
+        parts.append(clean)
+        pos += len(clean)
+    return {
+        "text": "\n\n".join(parts),
+        "title": out["title"],
+        "date": out["date"],
+        "canonical": None,
+        "page_spans": spans,
+        "page_count": out["page_count"],
+        "pages_read": out["pages_read"],
+        "truncated": out["truncated"],
+    }
+
+
 HANDLERS: dict[str, Handler] = {"html": _html}
 
 
@@ -139,7 +178,14 @@ def main(argv: list[str] | None = None) -> int:
     # warm imports before fork/exec is denied (imports never fork, but some probe for helpers)
     import trafilatura  # noqa: F401
 
-    from dre.evidence import extraction  # noqa: F401
+    from dre.evidence import documents, extraction  # noqa: F401
+
+    try:  # optional extra (`pdf`): the kind exists only when the parser is installed
+        import pypdf  # noqa: F401
+
+        HANDLERS["pdf"] = _pdf
+    except ImportError:
+        pass
 
     if args.test_hooks:
         HANDLERS.update(_test_hooks())
@@ -164,6 +210,8 @@ def main(argv: list[str] | None = None) -> int:
         try:
             out = handler(req)
             resp: dict[str, Any] = {"id": rid, "ok": True, **out}
+        except documents.DocumentRejected as exc:  # a property of the document, not a crash
+            resp = {"id": rid, "ok": False, "error": exc.kind}
         except MemoryError:
             _write({"id": rid, "ok": False, "error": "memory_limit"})
             return 3  # heap state is suspect after MemoryError: let the supervisor replace us

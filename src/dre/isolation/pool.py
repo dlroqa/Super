@@ -58,7 +58,11 @@ FAILURE_KINDS = frozenset(
         "closed",
     }
 )
-_WORKER_ERRORS = frozenset({"parse_error", "memory_limit", "unsupported_kind", "output_too_large"})
+# document rejections (ADR-0022) are explicit outcomes, as stable as the document itself
+DOCUMENT_REJECTIONS = frozenset({"encrypted", "no_text_layer", "signature_mismatch"})
+_WORKER_ERRORS = (
+    frozenset({"parse_error", "memory_limit", "unsupported_kind", "output_too_large"}) | DOCUMENT_REJECTIONS
+)
 
 
 class IsolationError(Exception):

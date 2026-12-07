@@ -1,370 +1,402 @@
 {
-  "_comment": "Benchmark validity rules (ADR-0014). Targets are provisional engineering targets, not achieved claims; a miss yields VALID_TARGET_MISS, never a hidden result. Objective lists must equal the benchmark workloads (tests/regression/test_benchmark_validity_reg019.py checks this). Validity definition v2 (2026-12-06) adds the representation kinds (and, later the same day, the load kind: one case per reliability check; and the telemetry_overhead kind, ADR-0018; and the source_discovery kind, ADR-0020: one case per topic, mode and condition; and the isolation kind, ADR-0021: one case per HTML document, failed on any thread/process parity mismatch) and requires the B-dre-compact baseline variant; v1 classifications of older runs are recorded in ADR-0014.",
-  "live": {
-    "required_keys": [
-      "benchmark",
-      "commit",
-      "summary",
-      "cases"
-    ],
-    "numeric_keys": [
-      "summary.cold_ms_p50",
-      "summary.warm_ms_p50",
-      "summary.expected_fact_recall"
-    ],
-    "search_backed": true,
-    "objectives": [
-      "What does HTTP status code 429 mean?",
-      "Who created the Model Context Protocol?",
-      "What is the boiling point of water at sea level in Celsius?",
-      "What port does HTTPS use by default?",
-      "What is the chemical symbol for gold?",
-      "In what year was the Python programming language first released?",
-      "What does the acronym SSRF stand for in web security?",
-      "What is the speed of light in vacuum in metres per second?"
-    ],
-    "min_cases": 8,
-    "min_valid_cases": 6,
-    "targets": {
-      "summary.expected_fact_recall": [
-        ">=",
-        0.75
-      ],
-      "summary.cold_ms_p95": [
-        "<=",
-        15000
-      ],
-      "summary.warm_ms_p50": [
-        "<=",
-        500
-      ]
-    }
-  },
-  "fixture": {
-    "required_keys": [
-      "benchmark",
-      "commit",
-      "summary",
-      "cases"
-    ],
-    "numeric_keys": [
-      "summary.mean_evidence_recall",
-      "summary.citation_correctness",
-      "summary.numeric_integrity",
-      "summary.warm_ms_p50"
-    ],
-    "search_backed": false,
-    "objectives": null,
-    "min_cases": 10,
-    "min_valid_cases": 10,
-    "targets": {
-      "summary.citation_correctness": [
-        ">=",
-        1.0
-      ],
-      "summary.numeric_integrity": [
-        ">=",
-        1.0
-      ],
-      "summary.mean_evidence_recall": [
-        ">=",
-        0.95
-      ],
-      "summary.warm_ms_p50": [
-        "<=",
-        500
-      ]
-    }
-  },
-  "baseline": {
-    "required_keys": [
-      "benchmark",
-      "summary",
-      "cases"
-    ],
-    "numeric_keys": [],
-    "search_backed": true,
-    "objectives": null,
-    "variants": [
-      "A-seq-5k",
-      "A-par-full",
-      "B-dre",
-      "B-dre-compact"
-    ],
-    "min_valid_cases_per_variant": 9,
-    "targets": {}
-  },
-  "baseline_live": {
-    "required_keys": [
-      "benchmark",
-      "summary",
-      "cases"
-    ],
-    "numeric_keys": [],
-    "search_backed": true,
-    "objectives": [
-      "What does HTTP status code 429 mean?",
-      "Who created the Model Context Protocol?",
-      "What is the boiling point of water at sea level in Celsius?",
-      "What port does HTTPS use by default?",
-      "What is the chemical symbol for gold?",
-      "In what year was the Python programming language first released?",
-      "What does the acronym SSRF stand for in web security?",
-      "What is the speed of light in vacuum in metres per second?"
-    ],
-    "variants": [
-      "A-seq-5k",
-      "A-par-full",
-      "B-dre",
-      "B-dre-compact"
-    ],
-    "min_valid_cases_per_variant": 6,
-    "targets": {}
-  },
-  "representation": {
-    "required_keys": [
-      "benchmark",
-      "commit",
-      "summary",
-      "cases"
-    ],
-    "numeric_keys": [
-      "summary.median_reduction_B2_to_B3",
-      "summary.projection_errors"
-    ],
-    "search_backed": false,
-    "objectives": null,
-    "min_cases": 10,
-    "min_valid_cases": 10,
-    "targets": {
-      "summary.median_reduction_B2_to_B3": [
-        ">=",
-        0.3
-      ],
-      "summary.projection_errors": [
-        "<=",
-        0
-      ],
-      "summary.fallbacks": [
-        "<=",
-        0
-      ],
-      "summary.citation_reconstruction": [
-        ">=",
-        1.0
-      ],
-      "summary.numbers_preserved": [
-        ">=",
-        1.0
-      ],
-      "summary.status_preserved": [
-        ">=",
-        1.0
-      ],
-      "summary.unresolved_preserved": [
-        ">=",
-        1.0
-      ],
-      "summary.encode_share_of_backend_p50": [
-        "<=",
-        0.01
-      ]
-    }
-  },
-  "representation_live": {
-    "required_keys": [
-      "benchmark",
-      "commit",
-      "summary",
-      "cases"
-    ],
-    "numeric_keys": [
-      "summary.median_reduction_B2_to_B3",
-      "summary.projection_errors"
-    ],
-    "search_backed": true,
-    "objectives": [
-      "What does HTTP status code 429 mean?",
-      "Who created the Model Context Protocol?",
-      "What is the boiling point of water at sea level in Celsius?",
-      "What port does HTTPS use by default?",
-      "What is the chemical symbol for gold?",
-      "In what year was the Python programming language first released?",
-      "What does the acronym SSRF stand for in web security?",
-      "What is the speed of light in vacuum in metres per second?"
-    ],
-    "min_cases": 8,
-    "min_valid_cases": 6,
-    "targets": {
-      "summary.median_reduction_B2_to_B3": [
-        ">=",
-        0.3
-      ],
-      "summary.projection_errors": [
-        "<=",
-        0
-      ],
-      "summary.fallbacks": [
-        "<=",
-        0
-      ],
-      "summary.citation_reconstruction": [
-        ">=",
-        1.0
-      ],
-      "summary.numbers_preserved": [
-        ">=",
-        1.0
-      ],
-      "summary.status_preserved": [
-        ">=",
-        1.0
-      ],
-      "summary.unresolved_preserved": [
-        ">=",
-        1.0
-      ],
-      "summary.encode_share_of_backend_p50": [
-        "<=",
-        0.01
-      ]
-    }
-  },
-  "load": {
-    "required_keys": [
-      "benchmark",
-      "commit",
-      "summary",
-      "cases"
-    ],
-    "numeric_keys": [
-      "summary.throughput_rps",
-      "summary.p95_ms",
-      "summary.error_rate"
-    ],
-    "search_backed": false,
-    "objectives": [
-      "auth_refused",
-      "isolation_scoped_search_cache",
-      "throughput_no_errors",
-      "memory_rounds_ok",
-      "per_client_concurrency_enforced",
-      "disconnect_releases_slot",
-      "rate_limit_enforced",
-      "quota_enforced",
-      "shutdown_graceful",
-      "global_cap_enforced",
-      "no_server_tracebacks"
-    ],
-    "min_cases": 11,
-    "min_valid_cases": 11,
-    "targets": {
-      "summary.error_rate": [
-        "<=",
-        0
-      ],
-      "summary.memory_growth_mb": [
-        "<=",
-        50
-      ],
-      "summary.p95_ms": [
-        "<=",
-        1000
-      ]
-    }
-  },
-  "telemetry_overhead": {
-    "required_keys": [
-      "benchmark",
-      "commit",
-      "summary",
-      "cases"
-    ],
-    "numeric_keys": [
-      "summary.overhead_ms_p50_metrics_on",
-      "summary.records_per_request",
-      "summary.estimated_cost_ms_per_request"
-    ],
-    "search_backed": false,
-    "objectives": [
-      "metrics_off",
-      "metrics_on",
-      "metrics_otel_sdk"
-    ],
-    "min_cases": 3,
-    "min_valid_cases": 3,
-    "targets": {
-      "summary.overhead_ms_p50_metrics_on": [
-        "<=",
-        1.0
-      ],
-      "summary.estimated_cost_ms_per_request": [
-        "<=",
-        0.5
-      ]
-    }
-  },
-  "source_discovery": {
-    "required_keys": [
-      "benchmark",
-      "commit",
-      "summary",
-      "cases"
-    ],
-    "numeric_keys": [
-      "summary.malicious_fetches_total",
-      "summary.citation_correctness_min",
-      "summary.wrong_hint_inclusion_regression_pp"
-    ],
-    "search_backed": false,
-    "objectives": null,
-    "min_cases": 384,
-    "min_valid_cases": 384,
-    "targets": {
-      "summary.malicious_fetches_total": [
-        "<=",
-        0
-      ],
-      "summary.citation_correctness_min": [
-        ">=",
-        1.0
-      ],
-      "summary.wrong_hint_inclusion_regression_pp": [
-        "<=",
-        0.0
-      ]
-    }
-  },
-  "isolation": {
-    "required_keys": [
-      "benchmark",
-      "commit",
-      "summary",
-      "cases"
-    ],
-    "numeric_keys": [
-      "summary.parity_mismatches",
-      "summary.overhead_ms_p50",
-      "summary.cold_start_ms",
-      "summary.hard_cpu_kill_ok"
-    ],
-    "search_backed": false,
-    "objectives": null,
-    "min_cases": 70,
-    "min_valid_cases": 70,
-    "targets": {
-      "summary.parity_mismatches": [
-        "<=",
-        0
-      ],
-      "summary.hard_cpu_kill_ok": [
-        ">=",
-        1
-      ],
-      "summary.overhead_ms_p50": [
-        "<=",
-        5.0
-      ]
-    }
+ "_comment": "Benchmark validity rules (ADR-0014). Targets are provisional engineering targets, not achieved claims; a miss yields VALID_TARGET_MISS, never a hidden result. Objective lists must equal the benchmark workloads (tests/regression/test_benchmark_validity_reg019.py checks this). Validity definition v2 (2026-12-06) adds the representation kinds (and, later the same day, the load kind: one case per reliability check; and the telemetry_overhead kind, ADR-0018; and the source_discovery kind, ADR-0020: one case per topic, mode and condition; and the isolation kind, ADR-0021: one case per HTML document, failed on any thread/process parity mismatch) and requires the B-dre-compact baseline variant; v1 classifications of older runs are recorded in ADR-0014.",
+ "live": {
+  "required_keys": [
+   "benchmark",
+   "commit",
+   "summary",
+   "cases"
+  ],
+  "numeric_keys": [
+   "summary.cold_ms_p50",
+   "summary.warm_ms_p50",
+   "summary.expected_fact_recall"
+  ],
+  "search_backed": true,
+  "objectives": [
+   "What does HTTP status code 429 mean?",
+   "Who created the Model Context Protocol?",
+   "What is the boiling point of water at sea level in Celsius?",
+   "What port does HTTPS use by default?",
+   "What is the chemical symbol for gold?",
+   "In what year was the Python programming language first released?",
+   "What does the acronym SSRF stand for in web security?",
+   "What is the speed of light in vacuum in metres per second?"
+  ],
+  "min_cases": 8,
+  "min_valid_cases": 6,
+  "targets": {
+   "summary.expected_fact_recall": [
+    ">=",
+    0.75
+   ],
+   "summary.cold_ms_p95": [
+    "<=",
+    15000
+   ],
+   "summary.warm_ms_p50": [
+    "<=",
+    500
+   ]
   }
+ },
+ "fixture": {
+  "required_keys": [
+   "benchmark",
+   "commit",
+   "summary",
+   "cases"
+  ],
+  "numeric_keys": [
+   "summary.mean_evidence_recall",
+   "summary.citation_correctness",
+   "summary.numeric_integrity",
+   "summary.warm_ms_p50"
+  ],
+  "search_backed": false,
+  "objectives": null,
+  "min_cases": 10,
+  "min_valid_cases": 10,
+  "targets": {
+   "summary.citation_correctness": [
+    ">=",
+    1.0
+   ],
+   "summary.numeric_integrity": [
+    ">=",
+    1.0
+   ],
+   "summary.mean_evidence_recall": [
+    ">=",
+    0.95
+   ],
+   "summary.warm_ms_p50": [
+    "<=",
+    500
+   ]
+  }
+ },
+ "baseline": {
+  "required_keys": [
+   "benchmark",
+   "summary",
+   "cases"
+  ],
+  "numeric_keys": [],
+  "search_backed": true,
+  "objectives": null,
+  "variants": [
+   "A-seq-5k",
+   "A-par-full",
+   "B-dre",
+   "B-dre-compact"
+  ],
+  "min_valid_cases_per_variant": 9,
+  "targets": {}
+ },
+ "baseline_live": {
+  "required_keys": [
+   "benchmark",
+   "summary",
+   "cases"
+  ],
+  "numeric_keys": [],
+  "search_backed": true,
+  "objectives": [
+   "What does HTTP status code 429 mean?",
+   "Who created the Model Context Protocol?",
+   "What is the boiling point of water at sea level in Celsius?",
+   "What port does HTTPS use by default?",
+   "What is the chemical symbol for gold?",
+   "In what year was the Python programming language first released?",
+   "What does the acronym SSRF stand for in web security?",
+   "What is the speed of light in vacuum in metres per second?"
+  ],
+  "variants": [
+   "A-seq-5k",
+   "A-par-full",
+   "B-dre",
+   "B-dre-compact"
+  ],
+  "min_valid_cases_per_variant": 6,
+  "targets": {}
+ },
+ "representation": {
+  "required_keys": [
+   "benchmark",
+   "commit",
+   "summary",
+   "cases"
+  ],
+  "numeric_keys": [
+   "summary.median_reduction_B2_to_B3",
+   "summary.projection_errors"
+  ],
+  "search_backed": false,
+  "objectives": null,
+  "min_cases": 10,
+  "min_valid_cases": 10,
+  "targets": {
+   "summary.median_reduction_B2_to_B3": [
+    ">=",
+    0.3
+   ],
+   "summary.projection_errors": [
+    "<=",
+    0
+   ],
+   "summary.fallbacks": [
+    "<=",
+    0
+   ],
+   "summary.citation_reconstruction": [
+    ">=",
+    1.0
+   ],
+   "summary.numbers_preserved": [
+    ">=",
+    1.0
+   ],
+   "summary.status_preserved": [
+    ">=",
+    1.0
+   ],
+   "summary.unresolved_preserved": [
+    ">=",
+    1.0
+   ],
+   "summary.encode_share_of_backend_p50": [
+    "<=",
+    0.01
+   ]
+  }
+ },
+ "representation_live": {
+  "required_keys": [
+   "benchmark",
+   "commit",
+   "summary",
+   "cases"
+  ],
+  "numeric_keys": [
+   "summary.median_reduction_B2_to_B3",
+   "summary.projection_errors"
+  ],
+  "search_backed": true,
+  "objectives": [
+   "What does HTTP status code 429 mean?",
+   "Who created the Model Context Protocol?",
+   "What is the boiling point of water at sea level in Celsius?",
+   "What port does HTTPS use by default?",
+   "What is the chemical symbol for gold?",
+   "In what year was the Python programming language first released?",
+   "What does the acronym SSRF stand for in web security?",
+   "What is the speed of light in vacuum in metres per second?"
+  ],
+  "min_cases": 8,
+  "min_valid_cases": 6,
+  "targets": {
+   "summary.median_reduction_B2_to_B3": [
+    ">=",
+    0.3
+   ],
+   "summary.projection_errors": [
+    "<=",
+    0
+   ],
+   "summary.fallbacks": [
+    "<=",
+    0
+   ],
+   "summary.citation_reconstruction": [
+    ">=",
+    1.0
+   ],
+   "summary.numbers_preserved": [
+    ">=",
+    1.0
+   ],
+   "summary.status_preserved": [
+    ">=",
+    1.0
+   ],
+   "summary.unresolved_preserved": [
+    ">=",
+    1.0
+   ],
+   "summary.encode_share_of_backend_p50": [
+    "<=",
+    0.01
+   ]
+  }
+ },
+ "load": {
+  "required_keys": [
+   "benchmark",
+   "commit",
+   "summary",
+   "cases"
+  ],
+  "numeric_keys": [
+   "summary.throughput_rps",
+   "summary.p95_ms",
+   "summary.error_rate"
+  ],
+  "search_backed": false,
+  "objectives": [
+   "auth_refused",
+   "isolation_scoped_search_cache",
+   "throughput_no_errors",
+   "memory_rounds_ok",
+   "per_client_concurrency_enforced",
+   "disconnect_releases_slot",
+   "rate_limit_enforced",
+   "quota_enforced",
+   "shutdown_graceful",
+   "global_cap_enforced",
+   "no_server_tracebacks"
+  ],
+  "min_cases": 11,
+  "min_valid_cases": 11,
+  "targets": {
+   "summary.error_rate": [
+    "<=",
+    0
+   ],
+   "summary.memory_growth_mb": [
+    "<=",
+    50
+   ],
+   "summary.p95_ms": [
+    "<=",
+    1000
+   ]
+  }
+ },
+ "telemetry_overhead": {
+  "required_keys": [
+   "benchmark",
+   "commit",
+   "summary",
+   "cases"
+  ],
+  "numeric_keys": [
+   "summary.overhead_ms_p50_metrics_on",
+   "summary.records_per_request",
+   "summary.estimated_cost_ms_per_request"
+  ],
+  "search_backed": false,
+  "objectives": [
+   "metrics_off",
+   "metrics_on",
+   "metrics_otel_sdk"
+  ],
+  "min_cases": 3,
+  "min_valid_cases": 3,
+  "targets": {
+   "summary.overhead_ms_p50_metrics_on": [
+    "<=",
+    1.0
+   ],
+   "summary.estimated_cost_ms_per_request": [
+    "<=",
+    0.5
+   ]
+  }
+ },
+ "source_discovery": {
+  "required_keys": [
+   "benchmark",
+   "commit",
+   "summary",
+   "cases"
+  ],
+  "numeric_keys": [
+   "summary.malicious_fetches_total",
+   "summary.citation_correctness_min",
+   "summary.wrong_hint_inclusion_regression_pp"
+  ],
+  "search_backed": false,
+  "objectives": null,
+  "min_cases": 384,
+  "min_valid_cases": 384,
+  "targets": {
+   "summary.malicious_fetches_total": [
+    "<=",
+    0
+   ],
+   "summary.citation_correctness_min": [
+    ">=",
+    1.0
+   ],
+   "summary.wrong_hint_inclusion_regression_pp": [
+    "<=",
+    0.0
+   ]
+  }
+ },
+ "isolation": {
+  "required_keys": [
+   "benchmark",
+   "commit",
+   "summary",
+   "cases"
+  ],
+  "numeric_keys": [
+   "summary.parity_mismatches",
+   "summary.overhead_ms_p50",
+   "summary.cold_start_ms",
+   "summary.hard_cpu_kill_ok"
+  ],
+  "search_backed": false,
+  "objectives": null,
+  "min_cases": 70,
+  "min_valid_cases": 70,
+  "targets": {
+   "summary.parity_mismatches": [
+    "<=",
+    0
+   ],
+   "summary.hard_cpu_kill_ok": [
+    ">=",
+    1
+   ],
+   "summary.overhead_ms_p50": [
+    "<=",
+    5.0
+   ]
+  }
+ },
+ "documents": {
+  "required_keys": [
+   "benchmark",
+   "commit",
+   "summary",
+   "cases"
+  ],
+  "numeric_keys": [
+   "summary.fact_recall",
+   "summary.page_attribution_accuracy",
+   "summary.hostile_contained",
+   "summary.pdf_ms_p50"
+  ],
+  "search_backed": false,
+  "objectives": null,
+  "min_cases": 33,
+  "min_valid_cases": 33,
+  "targets": {
+   "summary.fact_recall": [
+    ">=",
+    1.0
+   ],
+   "summary.page_attribution_accuracy": [
+    ">=",
+    1.0
+   ],
+   "summary.hostile_contained": [
+    ">=",
+    1.0
+   ]
+  }
+ }
 }

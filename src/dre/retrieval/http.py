@@ -34,6 +34,9 @@ class FetchLimits:
     max_download_bytes: int = 3_000_000
     max_decompressed_bytes: int = 6_000_000
     allowed_content_types: frozenset[str] = frozenset({"text/html", "application/xhtml+xml", "text/plain"})
+    # opt-in binary document types (ADR-0022): body kept as bytes, own download ceiling
+    document_types: frozenset[str] = frozenset()
+    max_document_bytes: int = 10_000_000
 
 
 @dataclass
@@ -47,6 +50,10 @@ class FetchResult:
     etag: str | None = None
     last_modified: str | None = None
     not_modified: bool = False
+    # binary documents (ADR-0022): the raw body; ``text`` is then empty
+    body: bytes = b""
+    # first bytes of the body, for signature checks (format routing never trusts the type alone)
+    head: bytes = b""
 
 
 class Fetcher(Protocol):
@@ -100,12 +107,16 @@ class HttpFetcher:
     ) -> FetchResult:
         current = url
         timeout = httpx.Timeout(timeout_s)
+        lim = self._limits
+        accept = "text/html,application/xhtml+xml,text/plain;q=0.8" + "".join(
+            f",{t};q=0.7" for t in sorted(lim.document_types)
+        )
         for _hop in range(self._limits.max_redirects + 1):
             try:
                 validate_url(current, self._policy)
             except BlockedDestinationError as exc:
                 raise FetchError("blocked", str(exc)) from exc
-            headers: dict[str, str] = {}
+            headers: dict[str, str] = {"Accept": accept}
             if current == url:
                 if etag:
                     headers["If-None-Match"] = etag
@@ -126,21 +137,37 @@ class HttpFetcher:
                     if resp.status_code >= 400:
                         raise FetchError("http", f"status {resp.status_code}", status=resp.status_code)
                     ctype = resp.headers.get("content-type", "").split(";", 1)[0].strip().casefold()
-                    if ctype not in self._limits.allowed_content_types:
+                    is_doc = ctype in lim.document_types
+                    if ctype not in lim.allowed_content_types and not is_doc:
                         raise FetchError("content_type", ctype or "(missing)")
+                    max_wire = lim.max_document_bytes if is_doc else lim.max_download_bytes
+                    max_decoded = lim.max_document_bytes if is_doc else lim.max_decompressed_bytes
                     declared = resp.headers.get("content-length")
-                    if declared and declared.isdigit() and int(declared) > self._limits.max_download_bytes:
+                    if declared and declared.isdigit() and int(declared) > max_wire:
                         raise FetchError("too_large", "content-length exceeds limit")
                     chunks: list[bytes] = []
                     decoded = 0
                     async for chunk in resp.aiter_bytes():
                         decoded += len(chunk)
-                        if decoded > self._limits.max_decompressed_bytes:
+                        if decoded > max_decoded:
                             raise FetchError("too_large", "decompressed size exceeds limit")
-                        if resp.num_bytes_downloaded > self._limits.max_download_bytes:
+                        if resp.num_bytes_downloaded > max_wire:
                             raise FetchError("too_large", "download exceeds limit")
                         chunks.append(chunk)
                     body = b"".join(chunks)
+                    if is_doc:
+                        return FetchResult(
+                            url,
+                            current,
+                            resp.status_code,
+                            ctype,
+                            "",
+                            resp.num_bytes_downloaded,
+                            resp.headers.get("etag"),
+                            resp.headers.get("last-modified"),
+                            body=body,
+                            head=body[:1024],
+                        )
                     encoding = resp.charset_encoding or "utf-8"
                     try:
                         text = body.decode(encoding, errors="replace")
@@ -155,6 +182,7 @@ class HttpFetcher:
                         resp.num_bytes_downloaded,
                         resp.headers.get("etag"),
                         resp.headers.get("last-modified"),
+                        head=body[:1024],
                     )
             except FetchError:
                 raise
