@@ -154,7 +154,8 @@ class RespClient:
         return await self._read()
 
     async def _read(self) -> Any:
-        assert self._rx is not None
+        if self._rx is None:
+            raise BackendError("not connected")
         line = await self._rx.receive_until(b"\r\n", 65536)
         kind, rest = line[:1], line[1:]
         if kind == b"+":
