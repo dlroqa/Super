@@ -4,6 +4,41 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 
+- Security review v0.4 (`feature/v04-security-review`, stacked on `feature/v04-ranking-calibration`,
+  V04 §29; `docs/architecture/SECURITY_REVIEW_V04.md`):
+  - **REG-027:** extraction workers could read local files and open sockets through `_socket`
+    or native code. Fixed:
+    - after a warm-up (every codec, trafilatura settings and lazy imports, `_strptime`), the
+      worker sets `RLIMIT_NOFILE` at its lowest free descriptor;
+    - a sweep over every HTML, PDF and Office fixture found no other late import;
+    - locally: parity 0/75, the `documents` gate VALID_PASS with unchanged hostile outcomes, and
+      cold start 486 -> 543 ms.
+    - Tests: `tests/regression/test_security_review_v04.py` and the probes in
+      `tests/security/test_isolation.py`.
+  - The trafilatura config is now read once and copied per tree-size bound. Before, the first
+    request's bound stuck for the worker's lifetime.
+  - Opt-in tamper-evident audit chain (`DRE_AUDIT_CHAIN`, `dre audit-verify`), with tests in
+    `tests/security/test_audit_chain.py`.
+  - **macOS CPU kill (finding on CI):** a push run of `7227fca` (47671881023) returned
+    `wall_timeout` instead of `cpu_limit` for a 1 s CPU burn, while the PR run of the same commit
+    passed. Together with the 14.8 s case on PR #18, this shows `RLIMIT_CPU` is unreliable on
+    shared macOS runners. The test now accepts the wall-clock kill on macOS only, and ADR-0021
+    and KNOWN_LIMITATIONS no longer claim a reliable hard CPU kill there.
+  - **CI on `3b27714` (PR #20, after the rebase):** ci 47672323666 passed (all jobs, macOS
+    included), and benchmarks 47672323607 gave VALID_PASS in all 21 reports.
+    - The isolation report lists `no_new_descriptors: true`, with parity 0/75 and the Linux CPU
+      kill at 1879 ms.
+    - `documents`: 17/17 hostile documents contained.
+    - Load: 11/11 checks passed.
+    - Worker cold start was 515 ms, against 310 ms on PR #15. Part of that comes from pypdf
+      being imported in workers since PR #16 (worker RSS 117.6 MB, already 117.5 MB on PR #17),
+      and part from the REG-027 warm-up (+57 ms locally).
+    - `ci_runs` now point at these runs.
+  - CI on `7227fca` (PR #20): benchmarks 47671885127, 15/21 reports VALID_PASS (`documents` and
+    `isolation` among them, with REG-027). The 6 live reports were INVALID_ENVIRONMENT (provider
+    probe returned no results).
+  - The production path of §29 is evaluated, not implemented. Source hints and the parsers had
+    no new findings.
 - Model-driven pilot (V04 §30–§33): **blocked, 0 sessions run.**
   - The login is a subscription (OAuth; no API key, Bedrock, Vertex or base URL). Whether extra
     usage is enabled on the account cannot be determined, so additional charges cannot be ruled

@@ -58,7 +58,7 @@ job passes and the run is recorded in the
 | Source-discovery benchmark S0–S3 (labelled calibration/held-out corpus; oracle, wrong and malicious hints) | VERIFIED | ADR-0020; [benchmarks run 47663559754](https://github.com/dlroqa/Super/actions/runs/47663559754) on `f442645`: fixture `source_discovery` and live S0, S1, S2, S3, S1+S3 all VALID_PASS (measurement, not a gate pass for public hints) |
 | Ranking-weight calibration (labelled `ranking_v1` set, calibration vs held-out, engine-level confirmation; defaults retained) | VERIFIED | [ADR-0024](docs/decisions/ADR-0024-ranking-calibration.md); [benchmarks run 47671878499](https://github.com/dlroqa/Super/actions/runs/47671878499) on `c23c48b`: `ranking` VALID_PASS, defaults retained. Synthetic set; REG-026 fixed |
 | Experimental source hints (engine argument only, not in the tool contract) and authoritative discovery (off by default) | EXPERIMENTAL | ADR-0020: V04 §9 gate **not met**; public contract unchanged |
-| Process-isolated HTML extraction (opt-in `defaults.isolation.mode`), hard CPU limit (Linux, macOS) and hard memory limit (Linux) | VERIFIED | [ADR-0021](docs/decisions/ADR-0021-process-isolated-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47664979570) (enforcement tests on Linux, macOS, Windows) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47664979600) on `73763a8`: `isolation` VALID_PASS, 0/75 parity mismatches, CPU limit kill on Linux. Opt-in; Windows has wall-clock kills only |
+| Process-isolated HTML extraction (opt-in `defaults.isolation.mode`), hard CPU limit (Linux; macOS unreliable on CI, wall-clock kill holds) and hard memory limit (Linux) | VERIFIED | [ADR-0021](docs/decisions/ADR-0021-process-isolated-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47664979570) (enforcement tests on Linux, macOS, Windows) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47664979600) on `73763a8`: `isolation` VALID_PASS, 0/75 parity mismatches, CPU limit kill on Linux. Opt-in; Windows has wall-clock kills only |
 | PDF extraction (opt-in, isolated workers only; page attribution `#page=N`; type/signature routing) | VERIFIED | [ADR-0022](docs/decisions/ADR-0022-pdf-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47666363725) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47666364267) on `3cc432f`: `documents` VALID_PASS, fact recall and page attribution 1.0 on 24 generated reports, 9/9 hostile PDFs contained. Generated fixtures only; no OCR; real-world layouts not measured |
 | DOCX, XLSX and PPTX extraction (opt-in per format, isolated workers; ZIP/XML containment; `#section=N`, `#sheet=Name`, `#slide=N`; formulas never evaluated) | VERIFIED | [ADR-0023](docs/decisions/ADR-0023-office-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47667560140) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47667560204) on `fcf10d6` (`documents` VALID_PASS). Generated fixtures only. Legacy binary and macro-enabled formats refused |
 | OAuth/OIDC, distributed limits | PLANNED | Phase 6 |
@@ -467,6 +467,14 @@ is **off** by default. When on:
 - Generate client tokens with `dre token` (256 bits; register only the printed SHA-256).
 - Retention: the audit log follows `logrotate` on Linux and macOS. Canonical-archive packets
   expire across every scope and across restarts (REG-022, REG-023).
+- Opt-in audit tamper evidence: with `DRE_AUDIT_CHAIN=1` and `DRE_AUDIT_KEY`, records form a keyed
+  HMAC chain, and `dre audit-verify` detects modified, removed, inserted or reordered records.
+  Truncation of a chain's tail needs an external anchor ([DEPLOYMENT.md](docs/integration/DEPLOYMENT.md)).
+- Isolated extraction workers (opt-in) cannot write files, fork, open files or open sockets on
+  Linux and macOS. The last two are kernel-enforced through `RLIMIT_NOFILE` (REG-027;
+  [benchmarks run 47672323607](https://github.com/dlroqa/Super/actions/runs/47672323607): isolation parity 0/75, 17/17 hostile documents contained). This is
+  still not a sandbox, and it does not make public deployment safe
+  ([v0.4 review](docs/architecture/SECURITY_REVIEW_V04.md)).
 - Details: [THREAT_MODEL.md](docs/architecture/THREAT_MODEL.md), [SECURITY.md](SECURITY.md).
 
 ## Benchmarks
@@ -833,7 +841,7 @@ questions and live answers cited secondary sources; the creator-question signal 
 rule that absence statements and question echoes do not resolve a fact (REG-025) and the brand
 subject rule (REG-026) are English-only heuristics; ranking weights are uncalibrated defaults
 (a synthetic calibration did not justify a change, ADR-0024); the CPU budget is cooperative by default (a running parse is not interrupted). Opt-in
-process isolation adds hard CPU limits on Linux and macOS and hard memory limits on Linux only, and
+process isolation adds hard CPU limits on Linux (on macOS they fired late or not at all on CI runners, so the wall-clock kill is the bound there) and hard memory limits on Linux only, and
 is not a security sandbox.
 
 ## Contributing

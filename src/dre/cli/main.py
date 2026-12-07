@@ -71,6 +71,11 @@ def build_parser() -> argparse.ArgumentParser:
         "token",
         help="generate a random client token (256 bits) and the SHA-256 to register in DRE_CLIENTS_FILE",
     )
+    v = sub.add_parser(
+        "audit-verify",
+        help="check a chained audit log (DRE_AUDIT_CHAIN=1) with the same DRE_AUDIT_KEY; files oldest first",
+    )
+    v.add_argument("files", nargs="+")
     return parser
 
 
@@ -168,6 +173,21 @@ def _cmd_token() -> int:
     return 0
 
 
+def _cmd_audit_verify(files: list[str]) -> int:
+    from dre.transports.access import verify_audit_chain
+
+    key = os.environ.get("DRE_AUDIT_KEY", "").strip()
+    if len(key) < 16:
+        raise ValueError("set DRE_AUDIT_KEY to the key the audit log was written with")
+    lines: list[str] = []
+    for f in files:
+        with open(f, encoding="utf-8") as fh:
+            lines.extend(fh.read().splitlines())
+    result = verify_audit_chain(lines, key)
+    print(json.dumps(result))
+    return 0 if result["ok"] else 1
+
+
 def main(argv: list[str] | None = None) -> None:
     args = build_parser().parse_args(argv)
     if getattr(args, "no_cache", False):
@@ -179,6 +199,8 @@ def main(argv: list[str] | None = None) -> None:
             code = _cmd_serve(args)
         elif args.command == "token":
             code = _cmd_token()
+        elif args.command == "audit-verify":
+            code = _cmd_audit_verify(args.files)
         else:
             print(json.dumps({"input": tool_input_schema(), "output": tool_output_schema()}, indent=2))
             code = 0

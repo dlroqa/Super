@@ -53,19 +53,28 @@ flowchart LR
 
 | Control | Linux | macOS | Windows |
 |---|---|---|---|
-| Hard CPU per document | yes (`RLIMIT_CPU`) | yes (`RLIMIT_CPU`) | **no**: wall-clock kill only |
+| Hard CPU per document | yes (`RLIMIT_CPU`) | `RLIMIT_CPU` is set, but on shared CI runners it fired late (14.8 s for a 1 s allowance) or not before the 30 s wall bound; **the wall-clock kill is the reliable bound on macOS** | **no**: wall-clock kill only |
 | Hard memory per worker | yes (`RLIMIT_AS`) | **no** (not enforced by the kernel) | **no** (job objects not implemented) |
 | Wall-clock kill | yes | yes | yes |
 | No file writes, no fork | yes (`RLIMIT_FSIZE`, `RLIMIT_NPROC`; NPROC not for root) | yes | no |
+| No new descriptors: no file reads, sockets or pipes (REG-027) | yes (`RLIMIT_NOFILE` at the lowest free descriptor, after a warm-up; binds root too) | yes | no |
 | `strict` available | **yes** | no | no |
 | Cooperative request CPU budget (ADR-0017) | yes, in all modes | yes | yes |
 
 **This is not a security sandbox.**
 
-- There is no seccomp, no namespaces, no network isolation and no privilege separation.
-- A parser exploit with code execution runs as the server's user, with the worker's file-read
-  access. It could raise its soft limits up to the hard limits, but no higher.
-- Socket replacement only stops library code paths, not native code.
+- There is no seccomp, no namespaces and no privilege separation.
+- A parser exploit with code execution runs as the server's user. It could raise its soft limits
+  up to the hard limits, but no higher.
+- **Amended 2026-12-06 (SECURITY_REVIEW_V04, REG-027):** on Linux and macOS the worker can no
+  longer read files or open sockets.
+  - Before reading any input, it loads every codec, trafilatura's settings and its lazy imports,
+    then sets `RLIMIT_NOFILE` at its lowest free descriptor.
+  - Any new file, socket or pipe then fails with EMFILE, enforced by the kernel, even for native
+    code and even for root.
+  - The Python socket replacement stays as a second layer. On Windows only the socket
+    replacement applies, and it stops library code paths, not native code.
+  - Cost: about 57 ms more cold start locally. Parity and hostile outcomes are unchanged.
 
 The process boundary contains crashes, runaway CPU and, on Linux, memory. It also keeps the
 server's environment secrets out of the parser.

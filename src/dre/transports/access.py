@@ -15,7 +15,9 @@ derived here (INV-004). What this provides, and what it does not:
 * **Audit.** One JSON line per security-relevant event on the ``dre.audit`` logger (optionally
   a file, ``DRE_AUDIT_LOG``): authentication failures, denials, and research start/finish with
   client id, transport, request id, status and duration. Objectives are recorded only as a
-  SHA-256 prefix; tokens never.
+  keyed HMAC prefix; tokens never. Optional tamper evidence (``DRE_AUDIT_CHAIN=1`` with
+  ``DRE_AUDIT_KEY``): each record carries ``seq`` and ``chain``, a keyed HMAC over the previous
+  ``chain`` and the record, checked by ``dre audit-verify`` (SECURITY_REVIEW_V04).
 
 Not provided: OAuth/OIDC, token expiry or rotation workflow, role-based authorization (every
 client may call the one read-only tool), distributed limits, TLS (terminate at a proxy).
@@ -31,6 +33,7 @@ import logging.handlers
 import os
 import re
 import secrets
+import threading
 import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -213,6 +216,7 @@ _audit = logging.getLogger("dre.audit")
 
 
 def configure_audit() -> None:
+    _configure_chain()
     path = os.environ.get("DRE_AUDIT_LOG", "").strip()
     if path and not any(isinstance(h, logging.FileHandler) for h in _audit.handlers):
         # POSIX: reopen the file when logrotate renames it (REG-023: a plain FileHandler kept
@@ -225,13 +229,91 @@ def configure_audit() -> None:
         h.setFormatter(logging.Formatter("%(message)s"))
         _audit.addHandler(h)
     _audit.setLevel(logging.INFO)
+    if _CHAIN.key is not None and _CHAIN.seq == 0:
+        # a new chain per process; the nonce keeps chains of different processes distinct
+        audit("audit_chain_start", client="-", transport="-", nonce=secrets.token_hex(8))
 
 
 def audit(event: str, *, client: str, transport: str, **fields: Any) -> None:
     """Write one JSON audit record. Callers pass ids and outcomes, never secrets or objectives."""
     rec = {"ts": datetime.now(UTC).isoformat(timespec="milliseconds"), "event": event,
            "client": client, "transport": transport, **fields}  # fmt: skip
-    _audit.info(json.dumps(rec, separators=(",", ":"), default=str))
+    if _CHAIN.key is None:
+        _audit.info(json.dumps(rec, separators=(",", ":"), default=str))
+        return
+    with _CHAIN.lock:  # seq, chain and write order must agree
+        rec["seq"] = _CHAIN.seq
+        rec["chain"] = _chain_mac(_CHAIN.key, _CHAIN.prev, rec)
+        _CHAIN.prev, _CHAIN.seq = rec["chain"], _CHAIN.seq + 1
+        _audit.info(json.dumps(rec, separators=(",", ":"), default=str))
+
+
+# ------------------------------------------------------------------ audit chain (tamper evidence)
+CHAIN_GENESIS = "dre-audit-chain/1"
+
+
+@dataclass
+class _ChainState:
+    key: bytes | None = None
+    prev: str = CHAIN_GENESIS
+    seq: int = 0
+    lock: threading.Lock = field(default_factory=threading.Lock)
+
+
+_CHAIN = _ChainState()
+
+
+def chain_key(audit_key: str) -> bytes:
+    """The chain key is derived from ``DRE_AUDIT_KEY``, separate from the objective fingerprint."""
+    return hmac.new(audit_key.encode(), CHAIN_GENESIS.encode(), hashlib.sha256).digest()
+
+
+def _chain_mac(key: bytes, prev: str, rec: dict[str, Any]) -> str:
+    body = {k: v for k, v in rec.items() if k != "chain"}
+    canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), default=str)
+    return hmac.new(key, f"{prev}\n{canonical}".encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def _configure_chain() -> None:
+    if os.environ.get("DRE_AUDIT_CHAIN", "").strip().lower() not in ("1", "true", "yes", "on"):
+        return
+    key = os.environ.get("DRE_AUDIT_KEY", "").strip()
+    if len(key) < 16:
+        # a random per-process key could never be verified afterwards
+        raise ValueError("DRE_AUDIT_CHAIN needs DRE_AUDIT_KEY (at least 16 characters)")
+    with _CHAIN.lock:
+        if _CHAIN.key is None:
+            _CHAIN.key, _CHAIN.prev, _CHAIN.seq = chain_key(key), CHAIN_GENESIS, 0
+
+
+def verify_audit_chain(lines: list[str], audit_key: str) -> dict[str, Any]:
+    """Check chained audit records, in order (rotated files oldest first).
+
+    Detects a modified, inserted, removed or reordered record inside a chain, and records
+    without a chain. Cannot detect removal of a whole chain's tail, or of whole files: anchor
+    the last ``chain`` value elsewhere (for example in a log shipper) for that.
+    """
+    key = chain_key(audit_key)
+    prev, seq, records, chains = CHAIN_GENESIS, -1, 0, 0
+    for n, line in enumerate(lines, 1):
+        if not line.strip():
+            continue
+        records += 1
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            return {"ok": False, "records": records, "chains": chains, "line": n, "error": "not JSON"}
+        if "chain" not in rec or not isinstance(rec.get("seq"), int):
+            return {"ok": False, "records": records, "chains": chains, "line": n, "error": "unchained record"}
+        if rec.get("event") == "audit_chain_start" and rec["seq"] == 0:
+            prev, seq, chains = CHAIN_GENESIS, -1, chains + 1
+        if rec["seq"] != seq + 1:
+            return {"ok": False, "records": records, "chains": chains, "line": n,
+                    "error": f"sequence gap: expected {seq + 1}, found {rec['seq']}"}  # fmt: skip
+        if not hmac.compare_digest(str(rec["chain"]), _chain_mac(key, prev, rec)):
+            return {"ok": False, "records": records, "chains": chains, "line": n, "error": "chain mismatch"}
+        prev, seq = rec["chain"], rec["seq"]
+    return {"ok": records > 0, "records": records, "chains": chains, "last_chain": prev}
 
 
 _AUDIT_KEY: bytes | None = None
