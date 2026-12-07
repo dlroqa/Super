@@ -57,6 +57,7 @@ job passes and the run is recorded in the
 | Operational metrics (in-process, low-cardinality) and optional OpenTelemetry bridge | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47657659568) (OTel SDK in-memory reader) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47657659594) on `f108fd8`: overhead +0.07 ms p50 per warm request (ADR-0018). No exporter is bundled |
 | Source-discovery benchmark S0–S3 (labelled calibration/held-out corpus; oracle, wrong and malicious hints) | VERIFIED | ADR-0020; [benchmarks run 47663559754](https://github.com/dlroqa/Super/actions/runs/47663559754) on `f442645`: fixture `source_discovery` and live S0, S1, S2, S3, S1+S3 all VALID_PASS (measurement, not a gate pass for public hints) |
 | Experimental source hints (engine argument only, not in the tool contract) and authoritative discovery (off by default) | EXPERIMENTAL | ADR-0020: V04 §9 gate **not met**; public contract unchanged |
+| Process-isolated HTML extraction (opt-in `defaults.isolation.mode`), hard CPU limit (Linux, macOS) and hard memory limit (Linux) | VERIFIED | [ADR-0021](docs/decisions/ADR-0021-process-isolated-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47664979570) (enforcement tests on Linux, macOS, Windows) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47664979600) on `73763a8`: `isolation` VALID_PASS, 0/75 parity mismatches, CPU limit kill on Linux. Opt-in; Windows has wall-clock kills only |
 | OAuth/OIDC, distributed limits | PLANNED | Phase 6 |
 | Release publishing | BLOCKED | Needs owner-approved LICENSE and authorization |
 <!-- STATUS-TABLE:END -->
@@ -336,6 +337,32 @@ processing. Once spent, no new fetch or extraction starts, and `limitations` rep
 limit is **cooperative, not hard**: extractions already running finish. Each extraction is waited
 for at most `defaults.scheduling.extraction_timeout_s` (5 s), and at most
 `max_concurrent_extractions` (4) extraction threads run at once.
+
+**Process-isolated extraction** ([ADR-0021](docs/decisions/ADR-0021-process-isolated-extraction.md), opt-in). With
+`defaults.isolation.mode: process` (or `DRE_ISOLATION=process`), HTML is parsed in separate worker
+processes instead of threads:
+
+- **Workers** start with `python -I -B` and a sanitized environment (`PATH` only), so no tokens or
+  proxies. Each has an empty working directory, stderr discarded, and length-prefixed JSON frames
+  (no pickle).
+- **Lifecycle:** workers are reused and recycled after 50 documents. Restarts are bounded (10 per
+  60 s). A worker is killed when its wall bound passes or its caller is cancelled. All workers are
+  killed on shutdown.
+- **Failures** (CPU, memory, crash, malformed output) are explicit `limitations` and are
+  negatively cached. The document cache key includes the mode.
+
+| Control | Linux | macOS | Windows |
+|---|---|---|---|
+| Hard CPU per document (`cpu_s_per_document`, 2 s, capped by the request's CPU left) | yes, `RLIMIT_CPU` | yes, `RLIMIT_CPU` | no: wall-clock kill only |
+| Hard memory per worker (`memory_mb`, 768) | yes, `RLIMIT_AS` | no | no |
+| Wall-clock kill, bounded queue, no writes, no fork | yes | yes | wall-clock kill only |
+| `mode: strict` (refuses to start without hard CPU **and** memory) | available | refused | refused |
+
+In `off` (the default) and in `process` the request CPU budget above stays cooperative. In
+`process`, a parse that exceeds its allowance is **killed** where the platform enforces the limit.
+Worst-case worker memory is `workers × memory_mb` (2 × 768 MiB). Each worker costs about 0.4 s to
+start, paid on first use and after each failure. This is **not a security sandbox**: there is no
+seccomp, no namespaces and no privilege separation.
 
 ## Cache and retrieval policies
 
@@ -627,6 +654,25 @@ CI run on `a509617` (4 CPUs): 11/11 checks passed, 160 calls, 0 errors, 86 rps, 
 - Memory: +1.7 MB RSS over 160 cold calls.
 - Shutdown: 8/8 in-flight calls completed, exit 0.
 
+### Process-isolated extraction (ADR-0021)
+
+`benchmarks/eval_isolation.py` compares the thread path and the isolated path on every HTML
+fixture document (75), checking parity, start-up, latency, CPU, RSS, cancellation, replacement
+and the hard CPU kill. Validity kind `isolation` gates it in the fixture benchmark job: there must
+be no parity mismatch, the hard CPU kill must work where it is claimed, and the overhead is
+bounded in `benchmarks/validity_spec.json`.
+
+CI ([benchmarks run 47664979600](https://github.com/dlroqa/Super/actions/runs/47664979600) on `73763a8`, Linux, 4 CPUs, 75 documents x 5 reps, 2 workers; `isolation` VALID_PASS):
+
+| Metric | Thread path | Isolated path |
+|---|---:|---|
+| Per-document p50 / p95 ([report](https://github.com/dlroqa/Super/actions/runs/47664979600)) | 1.76 / 2.31 ms | 1.78 / 2.28 ms |
+| Parity mismatches ([report](https://github.com/dlroqa/Super/actions/runs/47664979600)) | | 0 / 75 |
+| Cold worker start ([report](https://github.com/dlroqa/Super/actions/runs/47664979600)) | | 310 ms |
+| Worker peak RSS ([report](https://github.com/dlroqa/Super/actions/runs/47664979600)) | | 63.6 MB |
+| Cancel until worker reaped ([report](https://github.com/dlroqa/Super/actions/runs/47664979600)) | | 4.4 ms |
+| Hard CPU kill of a 1 s allowance ([report](https://github.com/dlroqa/Super/actions/runs/47664979600)) | not possible | `cpu_limit` at 1972 ms |
+
 ## GitHub Actions
 
 | Workflow | Trigger | Jobs |
@@ -642,7 +688,8 @@ CI run on `a509617` (4 CPUs): 11/11 checks passed, 160 calls, 0 errors, 86 rps, 
 ```text
 config/                 YAML defaults (budgets, providers, ranking, cache, security)
 src/dre/                contracts, config, orchestration, query, budget, providers, retrieval,
-                        ranking, evidence, compression, cache, security, telemetry, transports, cli
+                        ranking, evidence, isolation, compression, cache, security, telemetry,
+                        transports, cli
 tests/                  unit, integration, mcp_compliance, security, regression, load, live, fixtures
 benchmarks/             datasets, runner, reports
 docs/specifications/    handoff specs, requirements, traceability, plan, status, limitations, deviations
@@ -674,8 +721,9 @@ extraction only (no JavaScript, PDF); no semantic ranking; foundational auth onl
 publicly; backend benchmarks use a 10-case fixture suite and an 8-objective live suite; host inference was
 measured only in a 9-objective local pilot, where the evidence packet was too large for simple
 questions and live answers cited secondary sources; the creator-question signal (REG-015) is a
-heuristic; the CPU budget is cooperative (a running parse is not interrupted) and there are no memory
-limits.
+heuristic; the CPU budget is cooperative by default (a running parse is not interrupted). Opt-in
+process isolation adds hard CPU limits on Linux and macOS and hard memory limits on Linux only, and
+is not a security sandbox.
 
 ## Contributing
 

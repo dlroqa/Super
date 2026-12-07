@@ -144,10 +144,11 @@ Current as of this branch. Each item links to a requirement ID.
   tested for one process, and multi-process or multi-host deployments are not covered.
 - **Shared extraction slots**: extraction threads are shared by every client of a server. Pages
   whose parse never finishes can delay other clients' extractions, up to
-  `extraction_timeout_s` each (SECURITY_REVIEW_V03 finding 10). Process isolation is planned
-  (ADR-0019).
+  `extraction_timeout_s` each (SECURITY_REVIEW_V03 finding 10). With
+  `defaults.isolation.mode: process` (ADR-0021) the stuck worker is killed at that bound instead,
+  but the mode is opt-in and off by default.
 - **No PDF or Office extraction**: only HTML, XHTML and plain text. The isolated parser plan
-  (ADR-0019, REQ-EXT-006) is not implemented.
+  (ADR-0019, REQ-EXT-006) has its worker framework (ADR-0021), but no PDF or Office parser yet.
 - **CPU budget is cooperative, not hard** ([ADR-0017](../decisions/ADR-0017-cpu-time-budget.md)).
   Per-request CPU time is measured per thread (`time.thread_time`) and limited by `cpu_ms` per
   profile. Once the budget is spent, no new fetch or extraction starts. But a running parse cannot
@@ -156,4 +157,15 @@ Current as of this branch. Each item links to a requirement ID.
   extraction is abandoned after `extraction_timeout_s`. Its thread keeps running in the background
   and holds a limiter slot until it finishes. Ranking and dedup run on the event loop; a deadline or
   cancellation takes effect at the next await. There are no memory limits beyond the byte and
-  parser-size bounds (REQ-BUD-004 stays in progress).
+  parser-size bounds in the default mode (REQ-BUD-004 stays in progress).
+- **Process isolation is partial by platform and not a sandbox** ([ADR-0021](../decisions/ADR-0021-process-isolated-extraction.md)).
+  - Hard CPU limits apply on Linux and macOS, with 1 s granularity: a 1 s allowance is killed
+    between 1 and 2 s.
+  - Hard memory limits apply on Linux only (`RLIMIT_AS`, which counts virtual address space, so
+    it is conservative for mmap-heavy code). Windows has wall-clock kills only, and job objects
+    are not implemented. `strict` is refused outside Linux.
+  - The no-fork limit (`RLIMIT_NPROC`) does not bind root. Socket blocking stops Python code
+    paths only.
+  - Workers run as the server's user, with no seccomp, namespaces or file-read restriction.
+  - Worker start-up costs about 0.4 s, and memory exposure is `workers × memory_mb`.
+  - The request CPU budget itself stays cooperative between documents.

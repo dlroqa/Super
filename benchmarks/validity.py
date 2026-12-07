@@ -356,6 +356,7 @@ def main(argv: list[str] | None = None) -> int:
             "load",
             "telemetry_overhead",
             "source_discovery",
+            "isolation",
         ],
     )
     g.add_argument("--report", required=True, type=Path)
