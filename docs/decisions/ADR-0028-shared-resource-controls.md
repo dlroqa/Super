@@ -1,6 +1,6 @@
 # ADR-0028: Optional shared resource controls on Redis/Valkey
 
-- Status: **accepted** (implemented; CI verification pending)
+- Status: **accepted** (implemented; CI verified on `224a642`: ci 47944302846 and 47944290356)
 - Date: 2026-12-07
 - Requirements: REQ-SEC-009 (rate limits), REQ-SEC-012 (tenant and global limits, recovery).
   Related: ADR-0010 (per-client limits in memory per process) and ADR-0027 (OAuth tenants).

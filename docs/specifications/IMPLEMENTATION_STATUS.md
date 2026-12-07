@@ -110,6 +110,9 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     - The test now runs 12 seeds instead of 6 and reports the differing packet fields, so the
       next occurrence is diagnosable. The change touches no transport code. Determinism (INV) is
       not claimed to be fixed by this.
+  - CI on `224a642`: ci 47944302846 (pull_request) and 47944290356 (push), documentation
+    47944303104; every job passed, including `shared-limits` and REG-011 with 12 seeds.
+    REQ-SEC-009 is **VERIFIED** and leaves the readiness register.
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 

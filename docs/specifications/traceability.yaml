@@ -5,19 +5,20 @@
 # Status: NOT_STARTED | IN_PROGRESS | IMPLEMENTED | VERIFIED | BLOCKED | DEFERRED_WITH_APPROVAL
 # VERIFIED requires a passing GitHub Actions run recorded in `ci_run`.
 ci_runs:
-  lint: https://github.com/dlroqa/Super/actions/runs/47920701806 (3558c8e)
-  unit: https://github.com/dlroqa/Super/actions/runs/47920701806 (3558c8e)
-  integration: https://github.com/dlroqa/Super/actions/runs/47920701806 (3558c8e)
-  mcp-compliance: https://github.com/dlroqa/Super/actions/runs/47920701806 (3558c8e)
-  security: https://github.com/dlroqa/Super/actions/runs/47920701806 (3558c8e)
-  build: https://github.com/dlroqa/Super/actions/runs/47920701806 (3558c8e)
-  container: https://github.com/dlroqa/Super/actions/runs/47920701806 (3558c8e)
-  markdown: https://github.com/dlroqa/Super/actions/runs/47920701659 (3558c8e)
-  consistency: https://github.com/dlroqa/Super/actions/runs/47920701659 (3558c8e)
-  mermaid: https://github.com/dlroqa/Super/actions/runs/47920701659 (3558c8e)
+  lint: https://github.com/dlroqa/Super/actions/runs/47944302846 (224a642)
+  unit: https://github.com/dlroqa/Super/actions/runs/47944302846 (224a642)
+  integration: https://github.com/dlroqa/Super/actions/runs/47944302846 (224a642)
+  mcp-compliance: https://github.com/dlroqa/Super/actions/runs/47944302846 (224a642)
+  security: https://github.com/dlroqa/Super/actions/runs/47944302846 (224a642)
+  build: https://github.com/dlroqa/Super/actions/runs/47944302846 (224a642)
+  container: https://github.com/dlroqa/Super/actions/runs/47944302846 (224a642)
+  markdown: https://github.com/dlroqa/Super/actions/runs/47944303104 (224a642)
+  consistency: https://github.com/dlroqa/Super/actions/runs/47944303104 (224a642)
+  mermaid: https://github.com/dlroqa/Super/actions/runs/47944303104 (224a642)
   live-integration: https://github.com/dlroqa/Super/actions/runs/47663559712 (f442645) (on fcf10d6 run 47667560231 was skipped, label-gated)
   benchmarks: https://github.com/dlroqa/Super/actions/runs/47672323607 (3b27714) VALID_PASS (all 21 reports, incl. isolation with no_new_descriptors, documents, ranking, 6 live, 5 live-discovery, load)
-  host-interop: https://github.com/dlroqa/Super/actions/runs/47920701806 (3558c8e)
+  host-interop: https://github.com/dlroqa/Super/actions/runs/47944302846 (224a642)
+  shared-limits: https://github.com/dlroqa/Super/actions/runs/47944302846 (224a642) (valkey/valkey:8.1.12 service; also 47944290356 push)
 requirements:
   # ------------------------------------------------------------------ invariants
   - {id: INV-001, src: MASTER/Invariants, text: Research execution independent of primary LLM, status: VERIFIED, impl: src/dre/orchestration/engine.py, tests: tests/integration/test_engine_fixture.py, ci: [integration]}
@@ -148,7 +149,7 @@ requirements:
   - {id: REQ-SEC-006, src: MASTER/Security, text: No arbitrary execution or file access, status: VERIFIED, impl: no such code paths; unix sockets refused, tests: tests/security/test_ssrf.py, ci: [security]}
   - {id: REQ-SEC-007, src: MASTER/Security, text: Web instructions cannot alter config/security/budgets/credentials; injection filter defense-in-depth, status: VERIFIED, impl: security/content.py, tests: tests/security/test_untrusted_content.py; tests/regression/test_integrity_audit.py (REG-005), ci: [security, unit], notes: Filter narrowed to imperatives aimed at an AI (REG-005); re-verified in CI on 882a92d}
   - {id: REQ-SEC-008, src: MASTER/Security, text: Auth for network transports; refuse insecure remote bind, status: VERIFIED, impl: transports/http_security.py, tests: tests/security/test_http_transport_security.py; tests/mcp_compliance/test_mcp_transports.py, ci: [security, mcp-compliance]}
-  - {id: REQ-SEC-009, src: MASTER/Security, text: 'Rate limits, secrets handling, redaction, safe errors', status: IMPLEMENTED, impl: 'REST concurrency cap; transports/access.py (per-client token bucket, concurrency, daily quota); transports/shared_limits.py (optional shared limits on Valkey/Redis, ADR-0028); redacted logging; safe validation errors', tests: tests/security; tests/security/test_access_control.py; tests/security/test_shared_limits.py, ci: [security, shared-limits], notes: 'Per-client limits are process-local by default (ADR-0010); optional shared limits (ADR-0028): atomic Lua admission, server time, leases, fail_closed or bounded local_fallback; tested against a Valkey service container (shared-limits job). 2026-12-06 review: keyed audit fingerprint, auth-failure audit sampling, cross-client cap for MCP HTTP (CI run 47600513509)'}
+  - {id: REQ-SEC-009, src: MASTER/Security, text: 'Rate limits, secrets handling, redaction, safe errors', status: VERIFIED, impl: 'REST concurrency cap; transports/access.py (per-client token bucket, concurrency, daily quota); transports/shared_limits.py (optional shared limits on Valkey/Redis, ADR-0028); redacted logging; safe validation errors', tests: tests/security; tests/security/test_access_control.py; tests/security/test_shared_limits.py, ci: [security, shared-limits], notes: 'Per-client limits are process-local by default (ADR-0010); optional shared limits (ADR-0028): atomic Lua admission, server time, leases, fail_closed or bounded local_fallback; tested against a Valkey service container (shared-limits job; CI 47944302846 and 47944290356 on 224a642). 2026-12-06 review: keyed audit fingerprint, auth-failure audit sampling, cross-client cap for MCP HTTP (CI run 47600513509)'}
   - {id: REQ-SEC-010, src: MASTER/Security, text: DNS-rebinding protection for HTTP transports (Host/Origin validation), status: VERIFIED, impl: HostCheckMiddleware; SDK TransportSecuritySettings, tests: tests/security/test_http_transport_security.py, ci: [security]}
   - {id: REQ-SEC-011, src: MASTER/Security, text: Threat model documented, status: VERIFIED, impl: docs/architecture/THREAT_MODEL.md, tests: '-', ci: [markdown]}
   - {id: REQ-SEC-012, src: MASTER/Phase 6, text: 'Remote multi-tenant auth, tenant/global limits, audit, recovery', status: IN_PROGRESS, impl: 'transports/access.py (per-client identity, cache scope, limits, quotas, audit log)', tests: tests/security/test_access_control.py; tests/regression/test_graceful_shutdown_reg021.py; tests/regression/test_security_review_v03.py; tests/regression/test_security_review_v04.py; tests/security/test_audit_chain.py; tests/security/test_oauth.py; tests/security/test_shared_limits.py, ci: [security, unit, shared-limits], notes: 'Static per-client tokens, process-local limits; no OAuth/OIDC, RBAC, distributed limits or audit retention (ADR-0010). Reviewed 2026-12-06 with production plan in docs/architecture/SECURITY_REVIEW_2026-12.md. No public deployment until security gates pass. REG-021 (2026-12-06): SIGTERM killed the HTTP servers before the engine closed (uvicorn re-raised the signal); fixed with transports.http_security.serve_http. v0.3 review (docs/architecture/SECURITY_REVIEW_V03.md): REG-022 archive expiry across scopes and restarts, REG-023 audit log follows rotation, dre token generator. v0.4 review (docs/architecture/SECURITY_REVIEW_V04.md): REG-027 worker RLIMIT_NOFILE (no file reads or sockets), opt-in audit hash chain (DRE_AUDIT_CHAIN, dre audit-verify), production path evaluated; CI 47672323666 and benchmarks 47672323607 on 3b27714; V05/ADR-0027: OAuth tenants (validated iss+sub) key cache/archive/limits/audit; V05/ADR-0028: optional shared limits across instances and restarts (tests/security/test_shared_limits.py, shared-limits CI job); audit retention in a shared store and multi-host capacity still missing'}
