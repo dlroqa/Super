@@ -71,7 +71,11 @@ def capabilities(platform: str | None = None) -> Capabilities:
         no_file_write=posix,
         no_fork=posix,
         no_new_descriptors=posix,
-        cpu_mechanism="RLIMIT_CPU per document + supervisor wall-clock kill"
+        cpu_mechanism=(
+            "RLIMIT_CPU per document + /proc CPU supervisor + wall-clock kill"
+            if linux
+            else "RLIMIT_CPU per document + supervisor wall-clock kill"
+        )
         if posix
         else "none (supervisor wall-clock kill only)",
         memory_mechanism="RLIMIT_AS per worker"

@@ -104,6 +104,19 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   - REQ-BUD-004 stays **IN_PROGRESS**: the worst case of the in-process stages is unmeasured,
     and CI is pending.
   - Tests: `tests/security/test_strict_profile.py`; 544 non-live tests pass locally.
+  - **CI on `ddf1beb` (PR #23, sandbox and strict profile together):**
+    - ci 47919194658 (PR event) and 47919147736 (push) passed every job. On Ubuntu the
+      sandbox and strict tests ran (none skipped) on Python 3.11–3.13; on macOS and Windows
+      they skip as documented.
+    - The supervisor overshoot stayed within the 150 ms bound. The exact CI value was not
+      captured, because pytest hides output of passing tests.
+    - Benchmarks 47919307959 (`run-benchmarks` label): 21/21 reports VALID_PASS.
+    - Isolation report: parity 0/75 and `syscall_filter: true`. The hard CPU kill
+      (`cpu_limit`) came at 1020 ms wall for a 1 s allowance.
+    - Worker cold start was 663.5 ms, against 515 ms on PR #20 (v0.4). This is an
+      unexplained regression of about 150 ms. It may be runner variance or the added
+      start-up work; that is not established.
+    - Worker peak RSS 117.8 MB; isolated p50 overhead 0.315 ms per document.
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 
