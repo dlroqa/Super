@@ -74,7 +74,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-GOV-005 | VERIFIED | pyproject.toml; uv.lock | - | lint | - |
 | REQ-GOV-006 | VERIFIED | repository root; config/ | - | container | - |
 | REQ-GOV-007 | BLOCKED | - | - | - | Awaiting owner license decision; no license chosen by the agent |
-| REQ-GOV-008 | IN_PROGRESS | .github/workflows/release.yml | - | - | Builds artifacts; publishing not implemented pending authorization + license |
+| REQ-GOV-008 | IN_PROGRESS | .github/workflows/release.yml; ci.yml release-mechanics; scripts/release_check.py | tests/unit/test_release_check.py | release-mechanics, unit | V05 §31: release mechanics without publishing: two clean builds byte-identical (SOURCE_DATE_EPOCH), metadata vs pyproject, no license declared, no secrets/caches packaged, CycloneDX 1.5 SBOM from uv.lock cross-checked with uv export, SHA256SUMS, hash-locked clean install; no artifact uploaded anywhere (build job dist upload removed). Publishing not implemented: needs LICENSE (REQ-GOV-007) and owner authorization |
 | REQ-GOV-009 | VERIFIED | docs/specifications; docs/architecture; docs/decisions | - | markdown | - |
 | REQ-GOV-010 | VERIFIED | CLAUDE.md; AGENTS.md | scripts/check_docs.py | consistency | - |
 | REQ-GOV-011 | VERIFIED | docs/decisions/ADR-0003-dependencies.md | tests/regression/test_governance_v05_reg028_029.py | consistency, unit | V05: CI check scripts/check_docs.py dependency_record_errors (every runtime and optional dependency has a row with a license; pypdf added); passed in documentation 47911915637 and ci 47911915448 on 4b5ce52 (PR #21) |

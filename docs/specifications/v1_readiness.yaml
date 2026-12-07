@@ -17,7 +17,7 @@ outstanding:
     remaining: [verification, release_authorization]
     existing: ".github/workflows/{ci,documentation,benchmarks,live-integration,release}.yml; every job except release has passing recorded runs"
     missing_implementation: "none for the eight non-release responsibilities"
-    missing_verification: "the release workflow has never run; it is the only listed responsibility without a run"
+    missing_verification: "the release workflow has never run; the same checks run in the PR-triggered release-mechanics job, which the owner may accept as evidence"
     security: "a release run on a public repository uploads artifacts to public storage (V05 §31)"
     dependencies: [REQ-GOV-008]
     closure: "verify release mechanics without publishing (REQ-GOV-008 closure); then a recorded release-workflow run"
@@ -46,10 +46,10 @@ outstanding:
     status: IN_PROGRESS
     category: release
     critical: false
-    remaining: [implementation, verification, release_authorization, owner_decision]
-    existing: ".github/workflows/release.yml builds wheel/sdist and SHA256SUMS; publishing intentionally absent"
-    missing_implementation: "authorized publishing step; reproducible-build, SBOM and provenance checks; no public artifact upload without authorization"
-    missing_verification: "no release-workflow run"
+    remaining: [verification, release_authorization, owner_decision]
+    existing: "ci.yml release-mechanics job and release.yml run scripts/release_check.py: two clean builds byte-identical, metadata and content checks, CycloneDX SBOM from uv.lock, SHA256SUMS, hash-locked clean install; no artifact is uploaded (feature/v05-release-mechanics)"
+    missing_implementation: "authorized publishing step and build provenance/attestation (both need owner authorization and a license)"
+    missing_verification: "release-mechanics CI run (pending); a release-workflow run needs owner dispatch"
     security: "public Actions artifacts are world-readable on a public repository"
     dependencies: [REQ-GOV-007]
     closure: "release-mechanics job (reproducible wheel/sdist, checksums, SBOM, metadata, clean install) with no upload; publishing only after license + owner authorization"

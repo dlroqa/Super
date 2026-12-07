@@ -26,7 +26,7 @@ and a CLI. No generative model runs inside the pipeline.
   technical readiness, with a feature freeze on nonessential functionality. In development on
   focused `feature/v05-*` branches. The outstanding mandatory requirements and the readiness verdict
   are in the [v1.0 readiness register](docs/specifications/V1_READINESS.md): technically **not
-  ready** (4 critical requirements open) and administratively **blocked** (no license, no release
+  ready** (critical requirements open) and administratively **blocked** (no license, no release
   authorization).
 - **Model-driven inference testing is suspended** (V05 §8) until the owner confirms billing
   settings. The latest actual model-driven comparison is still the v0.3 pilot.
@@ -72,6 +72,7 @@ job passes and the run is recorded in the
 | DOCX, XLSX and PPTX extraction (opt-in per format, isolated workers; ZIP/XML containment; `#section=N`, `#sheet=Name`, `#slide=N`; formulas never evaluated) | VERIFIED | [ADR-0023](docs/decisions/ADR-0023-office-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47667560140) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47667560204) on `fcf10d6` (`documents` VALID_PASS). Generated fixtures only. Legacy binary and macro-enabled formats refused |
 | Optional OAuth 2.1/OIDC resource server: trusted issuers, JWKS, audience, scope, tenant mapping ([ADR-0027](docs/decisions/ADR-0027-oauth-resource-server.md)) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47920701806) on `3558c8e` (`security`, `unit` on Linux, macOS, Windows). Local signing keys; no external IdP tested |
 | Optional shared limits on Valkey/Redis: rate, concurrency, daily quota and global cap across instances and restarts; leases; fail-closed or bounded local fallback ([ADR-0028](docs/decisions/ADR-0028-shared-resource-controls.md)) | IMPLEMENTED | CI pending (`shared-limits` job, Valkey service container) |
+| Release mechanics without publishing: reproducible wheel/sdist, metadata and content checks, CycloneDX SBOM, SHA-256 checksums, hash-locked clean install (`scripts/release_check.py`) | IMPLEMENTED | CI pending (`release-mechanics` job); nothing is uploaded |
 | Release publishing | BLOCKED | Needs owner-approved LICENSE and authorization |
 <!-- STATUS-TABLE:END -->
 
@@ -822,11 +823,11 @@ CI ([benchmarks run 47664979600](https://github.com/dlroqa/Super/actions/runs/47
 
 | Workflow | Trigger | Jobs |
 |---|---|---|
-| `ci` | push, PR | format/lint/types; unit (Linux py3.11–3.13, macOS, Windows); integration; mcp-compliance; host-interop (MCP Inspector CLI); security (pip-audit, bandit, tests); build (wheel/sdist + clean install smoke); container (build + smoke) |
+| `ci` | push, PR | format/lint/types; unit (Linux py3.11–3.13, macOS, Windows); integration; mcp-compliance; host-interop (MCP Inspector CLI); security (pip-audit, bandit, tests); shared-limits (Valkey service); build (wheel/sdist + clean install smoke); release-mechanics (two clean builds byte-identical, metadata, CycloneDX SBOM from `uv.lock`, checksums, hash-locked clean install; no upload); container (build + smoke). No job uploads built distributions |
 | `documentation` | push, PR, weekly | markdown lint, offline links, Mermaid render, contract/status consistency, README examples; external links weekly |
 | `benchmarks` | manual; PR label `run-benchmarks` (same-repo PRs only) | fixture benchmark, live SearXNG benchmark and REST load test (fixture backend) report artifacts; SearXNG probe and validity gate (ADR-0014): the job fails unless every report is VALID_PASS or VALID_TARGET_MISS |
 | `live-integration` | manual; PR label `run-live` (same-repo PRs only) | private SearXNG container: search, grounded evidence, deadlines, cache freshness, serialized size, MCP over HTTP incl. cancellation, provider outage/recovery; `docker compose` stack with bearer auth |
-| `release` | tag / manual | build artifacts + checksums (no publishing) |
+| `release` | tag / manual | the release-mechanics checks; no upload, no publishing |
 
 ## Repository structure
 

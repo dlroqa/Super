@@ -1,4 +1,5 @@
-# Release validation. Builds and verifies artifacts only. Publishing (PyPI / registry) is
+# Release validation. Builds and verifies artifacts only; uploads nothing (the same checks run on
+# every PR in ci.yml `release-mechanics`). Publishing (PyPI / registry) is
 # intentionally NOT implemented: it requires owner authorization and an approved LICENSE
 # (see docs/specifications/KNOWN_LIMITATIONS.md, REQ-GOV-007/REQ-GOV-008).
 name: release
@@ -20,7 +21,16 @@ jobs:
         with: { persist-credentials: false }
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with: { python-version: "3.13" }
-      - run: uv build
-      - run: sha256sum dist/* | tee dist/SHA256SUMS
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: release-dist, path: dist/, retention-days: 30 }
+      - name: Two independent builds; reproducibility, metadata, checksums (no upload)
+        run: |
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          for x in a b; do
+            mkdir -p "/tmp/src-$x"
+            git archive HEAD | tar -x -C "/tmp/src-$x"
+            (cd "/tmp/src-$x" && uv build --no-cache --out-dir "/tmp/dist-$x")
+          done
+          python3 scripts/release_check.py verify /tmp/dist-a /tmp/dist-b
+          uv export --no-dev --all-extras --no-emit-project --format requirements-txt > /tmp/export.txt
+          python3 scripts/release_check.py sbom --out /tmp/sbom.cdx.json --check-against /tmp/export.txt
+      # No upload-artifact: Actions artifacts of a public repository are public. Distribution,
+      # tags and publishing need an approved LICENSE and explicit owner authorization (V05 §31).

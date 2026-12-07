@@ -8,7 +8,10 @@ Current as of this branch. Each item links to a requirement ID.
   same-repository PR (ADR-0007). Routine CI uses recorded fixtures only, so a live regression is caught
   only when the workflow is run (REQ-MVP-002, REQ-PRV-001, REQ-PKG-002).
 - **No LICENSE** - awaiting owner decision; the project must not be redistributed or published until one
-  is chosen (REQ-GOV-007). Publishing is not implemented (REQ-GOV-008). An Apache-2.0 compatibility
+  is chosen (REQ-GOV-007). Publishing is not implemented (REQ-GOV-008). Release mechanics are
+  checked without publishing (`release-mechanics` CI job). The SBOM covers the Python runtime
+  closure of `uv.lock` only, not the container image's OS packages. There is no build provenance
+  or attestation, and reproducibility is shown for one runner image and toolchain only. An Apache-2.0 compatibility
   assessment exists ([docs/decisions/LICENSE_ASSESSMENT_APACHE-2.0.md](../decisions/LICENSE_ASSESSMENT_APACHE-2.0.md)).
 - **Numeric recall v1 counts irrelevant numbers** - the historical fixture metric `numeric_recall`
   requires every labelled number in a fetched page to appear in the evidence. For `rel-date` ("When

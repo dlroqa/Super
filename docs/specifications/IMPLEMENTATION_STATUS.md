@@ -99,6 +99,23 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     `DRE_REQUIRE_VALKEY=1` so the job cannot pass by skipping.
   - REQ-SEC-009 is IMPLEMENTED (VERIFIED after that job passes). REQ-SEC-012 stays IN_PROGRESS:
     audit retention is still missing.
+  - CI on `de73621`: `shared-limits` passed (runs 47922887801 and 47922932307). `security`
+    failed on bandit B101 (an `assert` in the RESP reader), fixed in `6baf932`.
+- **Release mechanics without publishing (`feature/v05-release-mechanics`, stacked on
+  `feature/v05-shared-controls`, V05 §31, REQ-GOV-008):**
+  - `scripts/release_check.py` and a PR-triggered `release-mechanics` CI job build twice from
+    clean `git archive` trees with `SOURCE_DATE_EPOCH`, and require the two builds to be
+    byte-identical.
+  - They check that metadata matches pyproject, including no declared license, and that no
+    secrets, caches or bytecode are packaged.
+  - They emit a deterministic CycloneDX 1.5 SBOM of the runtime closure of `uv.lock`,
+    cross-checked with `uv export`, plus SHA256SUMS.
+  - They install the exact locked set with `--require-hashes` and run a smoke test.
+  - Nothing is uploaded. The `build` job's public `dist` artifact upload is removed, and
+    `release.yml` no longer uploads `release-dist`.
+  - Locally (build 1.6.1 with hatchling, Python 3.14): both builds identical, 47 SBOM
+    components, 16 unit tests. No tag, release or publication was created.
+  - REQ-GOV-008 stays IN_PROGRESS: publishing needs a license and owner authorization.
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 
