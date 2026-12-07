@@ -22,7 +22,8 @@ All notable changes. Versions follow semantic versioning once released.
 ### Documentation
 
 - CI checks for Dependabot coverage, the PR checklist and the dependency evaluation record
-  (REQ-GOV-003, REQ-GOV-011); pypdf added to ADR-0003.
+  (REQ-GOV-003, REQ-GOV-011); pypdf added to ADR-0003. Both VERIFIED on ci 47911915448 and
+  documentation 47911915637 (`4b5ce52`); mandatory: 122 of 131 VERIFIED.
 
 ## v0.4 (merged 2026-12-07, not released)
 
