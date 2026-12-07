@@ -19,6 +19,10 @@ All notable changes. Versions follow semantic versioning once released.
   the generator now rejects unknown row keys.
 - REG-029: `cpu_ms_charged` could exceed `cpu_ms_request` by rounding.
 
+### Security
+
+- Optional OAuth 2.1/OIDC resource server for the HTTP transports (ADR-0027, `DRE_OAUTH_CONFIG`).
+
 ### Documentation
 
 - CI checks for Dependabot coverage, the PR checklist and the dependency evaluation record

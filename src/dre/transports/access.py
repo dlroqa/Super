@@ -77,17 +77,40 @@ def token_digest(token: str) -> str:
 
 
 class ClientRegistry:
-    def __init__(self, clients: list[Client]) -> None:
+    def __init__(self, clients: list[Client], *, oauth: Any = None, defaults: Limits | None = None) -> None:
         ids = [c.id for c in clients]
         if len(set(ids)) != len(ids):
             raise ClientsFileError("duplicate client id")
         if len({c.token_sha256 for c in clients}) != len(clients):
             raise ClientsFileError("two clients share a token")
+        if any(c.id.startswith("oidc.") for c in clients):
+            raise ClientsFileError("client ids starting with 'oidc.' are reserved for OAuth tenants")
         self.clients = clients
+        self.oauth = oauth  # dre.transports.oauth.OAuthVerifier (ADR-0027) or None
+        self.defaults = defaults or Limits()
 
     @property
     def enabled(self) -> bool:
-        return bool(self.clients)
+        return bool(self.clients) or self.oauth is not None
+
+    async def authenticate_async(self, authorization: bytes | str | None) -> Client:
+        """Static tokens first, then (if configured) an OAuth access token. Raises
+        ``TokenRejected`` (401, or 403 for a missing scope) when neither authenticates."""
+        from dre.transports.oauth import TokenRejected, looks_like_jwt
+
+        client = self.authenticate(authorization)
+        if client is not None:
+            return client
+        if isinstance(authorization, bytes):
+            authorization = authorization.decode("latin-1")
+        if self.oauth is None or not authorization or authorization[:7].casefold() != "bearer ":
+            raise TokenRejected("missing_or_unknown_token")
+        token = authorization[7:].strip()
+        if not looks_like_jwt(token):
+            raise TokenRejected("missing_or_unknown_token")
+        p = await self.oauth.verify(token)
+        allowed = {k: p.limits[k] for k in Limits.__dataclass_fields__ if k in p.limits}
+        return Client(p.id, "", Limits(**{**self.defaults.__dict__, **allowed}))
 
     def authenticate(self, authorization: bytes | str | None) -> Client | None:
         """Return the client whose token matches ``Authorization: Bearer <token>``.
@@ -145,9 +168,17 @@ class ClientRegistry:
         """``DRE_CLIENTS_FILE`` wins; else a single ``DRE_AUTH_TOKEN`` client; else none."""
         path = os.environ.get("DRE_CLIENTS_FILE", "").strip()
         if path:
-            return cls.from_file(path, defaults)
-        tok = os.environ.get("DRE_AUTH_TOKEN", "").strip()
-        return cls([Client("shared", token_digest(tok), defaults)] if tok else [])
+            reg = cls.from_file(path, defaults)
+        else:
+            tok = os.environ.get("DRE_AUTH_TOKEN", "").strip()
+            reg = cls([Client("shared", token_digest(tok), defaults)] if tok else [], defaults=defaults)
+        reg.defaults = defaults
+        oauth_path = os.environ.get("DRE_OAUTH_CONFIG", "").strip()
+        if oauth_path:  # optional OAuth/OIDC resource server (ADR-0027); never required
+            from dre.transports.oauth import OAuthConfig, OAuthVerifier
+
+            reg.oauth = OAuthVerifier(OAuthConfig.from_file(oauth_path))
+        return reg
 
 
 @dataclass
@@ -390,9 +421,17 @@ class ClientAuthMiddleware:
             scope["dre.client"] = LOCAL
             await self.app(scope, receive, send)
             return
+        from dre.transports.http_security import _send_json
+        from dre.transports.oauth import METADATA_PATH, TokenRejected
+
+        oauth = self.registry.oauth
+        if oauth is not None and scope.get("path") == METADATA_PATH:  # RFC 9728, unauthenticated
+            await _send_json(send, 200, oauth.config.metadata())
+            return
         header = next((v for k, v in scope.get("headers", []) if k == b"authorization"), None)
-        client = self.registry.authenticate(header)
-        if client is None:
+        try:
+            client = await self.registry.authenticate_async(header)
+        except TokenRejected as exc:
             peer = str((scope.get("client") or ("?", 0))[0])
             write, suppressed = self.failures.record(peer)
             if suppressed:
@@ -403,11 +442,21 @@ class ClientAuthMiddleware:
                     peer=peer,
                     count=suppressed,
                 )
-            if write:
-                audit("auth_failed", client="-", transport=self.transport, path=scope.get("path"), peer=peer)
-            from dre.transports.http_security import _send_json
-
-            await _send_json(send, 401, {"error": "unauthorized"}, [(b"www-authenticate", b"Bearer")])
+            if write:  # the reason is a fixed code; the token itself is never recorded
+                audit(
+                    "auth_failed",
+                    client="-",
+                    transport=self.transport,
+                    path=scope.get("path"),
+                    peer=peer,
+                    reason=exc.reason,
+                )
+            if oauth is None:
+                challenge = b"Bearer"
+            else:
+                challenge = oauth.config.challenge("insufficient_scope" if exc.status == 403 else None)
+            body = {"error": "insufficient_scope" if exc.status == 403 else "unauthorized"}
+            await _send_json(send, exc.status, body, [(b"www-authenticate", challenge)])
             return
         scope["dre.client"] = client
         await self.app(scope, receive, send)

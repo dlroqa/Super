@@ -208,3 +208,8 @@ Current as of this branch. Each item links to a requirement ID.
     `_strptime`, which is now pre-loaded.
   - Worker start-up costs about 0.4–0.55 s, and memory exposure is `workers × memory_mb`.
   - The request CPU budget itself stays cooperative between documents.
+
+- **OAuth/OIDC is resource-server only** ([ADR-0027](../decisions/ADR-0027-oauth-resource-server.md)):
+  JWT access tokens only, no opaque-token introspection, no revocation before `exp`, one
+  research scope and no roles, and no bundled identity provider. It was tested with local keys
+  only; no real identity provider was exercised.

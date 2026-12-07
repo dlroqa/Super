@@ -59,13 +59,13 @@ outstanding:
     owner_decisions: ["license", "publication authorization", "registry and credentials"]
     blockers: ["license", "publication not authorized"]
   - id: REQ-IF-010
-    status: IN_PROGRESS
+    status: IMPLEMENTED
     category: security
     critical: true
-    remaining: [implementation, verification]
-    existing: "static per-client bearer tokens (DRE_CLIENTS_FILE) or one shared token; loopback default; TLS guidance in docs/integration/DEPLOYMENT.md"
-    missing_implementation: "optional OAuth 2.1/OIDC resource-server validation (issuer, audience, signature, algorithms, exp/nbf, JWKS rotation, scopes) and MCP protected-resource metadata"
-    missing_verification: "tests against a local IdP fixture: expired, wrong audience, bad signature, untrusted issuer, rotation, alg confusion"
+    remaining: [verification]
+    existing: "static per-client tokens; optional OAuth 2.1/OIDC resource server (ADR-0027, src/dre/transports/oauth.py); TLS guidance in DEPLOYMENT.md"
+    missing_implementation: "none for the requirement text; opaque-token introspection and revocation before exp are out of scope (ADR-0027)"
+    missing_verification: "CI run of tests/security/test_oauth.py on feature/v05-auth-oidc"
     security: "remote access to a research tool that fetches the web; token handling, SSRF via JWKS/metadata"
     dependencies: []
     closure: "feature/v05-auth-oidc: optional `auth` extra, operator-configured issuers only, bounded JWKS fetch"

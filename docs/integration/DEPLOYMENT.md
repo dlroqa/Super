@@ -76,10 +76,33 @@ refuses to start with the chain on and no key.
 To rotate or revoke a token, edit the file and restart. Limits are per process and reset on restart. This
 is not OAuth/OIDC and has no role-based authorization ([ADR-0010](../decisions/ADR-0010-per-client-access-control.md)).
 
+## Optional OAuth 2.1 / OIDC access tokens (ADR-0027)
+
+Set `DRE_OAUTH_CONFIG` to a YAML file. Static tokens keep working alongside it.
+
+```yaml
+resource: "https://dre.internal.example"   # this server's URL; tokens must carry it in `aud`
+scope: "dre.research"                     # required scope (authentication alone is not enough)
+issuers:
+  - alias: corp                           # tenant ids become oidc.corp.<hash of sub>
+    issuer: "https://login.internal.example/"
+    jwks_uri: "https://login.internal.example/.well-known/jwks.json"
+    algorithms: [RS256, ES256]            # asymmetric only; HS*/none are refused
+subjects:                                 # optional: name a subject and give it its own limits
+  - {issuer_alias: corp, sub: "svc-research-bot", id: bot, limits: {daily_quota: 500}}
+```
+
+The trust anchor is this file: clients cannot select issuers, and DRE never discovers keys from a
+token. Bounds: `timeout_s` 5, `max_jwks_bytes` 65536, `max_keys` 20, `jwks_ttl_s` 300, and at most
+one unknown-`kid` refetch per `min_refresh_s` 30. `clock_skew_s` is 60. DRE serves
+`/.well-known/oauth-protected-resource` and answers 401 (invalid or expired token) or 403
+(`insufficient_scope`) with a `resource_metadata` challenge. Tokens are never logged. Audit
+records carry a fixed reason code (`expired`, `wrong_audience`, `untrusted_issuer`, ...).
+
 ## Remote access checklist
 
-1. Per-client tokens via `DRE_CLIENTS_FILE`, or a strong shared `DRE_AUTH_TOKEN` (>= 24 chars).
-   Keep both in a secret store, never in git.
+1. Per-client tokens via `DRE_CLIENTS_FILE`, a strong shared `DRE_AUTH_TOKEN` (>= 24 chars), or
+   OAuth access tokens via `DRE_OAUTH_CONFIG`. Keep secrets in a secret store, never in git.
 2. TLS-terminating reverse proxy in front of DRE; DRE itself speaks plain HTTP.
 3. `DRE_ALLOWED_HOSTS` set to the public host name(s) the proxy forwards.
 4. Egress policy that still blocks internal networks (defence in depth on top of DRE's SSRF guard).
@@ -89,5 +112,5 @@ is not OAuth/OIDC and has no role-based authorization ([ADR-0010](../decisions/A
 
 Defaults live in `config/*.yaml` (bundled in the wheel). Point `DRE_CONFIG_DIR` at a copy to change
 them. Environment overrides: `DRE_PROVIDER`, `DRE_SEARXNG_URL`, `DRE_CACHE_PATH`, `DRE_CACHE_ENABLED`,
-`DRE_AUTH_TOKEN`, `DRE_CLIENTS_FILE`, `DRE_AUDIT_LOG`, `DRE_AUDIT_KEY`, `DRE_AUDIT_CHAIN`, `DRE_ALLOWED_HOSTS`, `DRE_MCP_TEXT_CONTENT`,
+`DRE_AUTH_TOKEN`, `DRE_CLIENTS_FILE`, `DRE_OAUTH_CONFIG`, `DRE_AUDIT_LOG`, `DRE_AUDIT_KEY`, `DRE_AUDIT_CHAIN`, `DRE_ALLOWED_HOSTS`, `DRE_MCP_TEXT_CONTENT`,
 `DRE_FIXTURE_DIR`.

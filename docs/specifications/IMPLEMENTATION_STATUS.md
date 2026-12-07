@@ -64,6 +64,20 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     both events). REQ-GOV-003 and REQ-GOV-011 are **VERIFIED** (122 VERIFIED, 1 IMPLEMENTED).
     `ci_runs` now point at these runs.
 - Tests: `tests/regression/test_governance_v05_reg028_029.py`.
+- **OAuth/OIDC (`feature/v05-auth-oidc`, stacked on `feature/v05-requirement-closure`, V05
+  §22–§24, [ADR-0027](../decisions/ADR-0027-oauth-resource-server.md)):** an optional resource
+  server for REST and MCP Streamable HTTP, enabled by `DRE_OAUTH_CONFIG`.
+  - Trusted issuers only, with bounded JWKS, asymmetric algorithms only, and required audience
+    and scope. The tenant is `oidc.<alias>.<hash(iss, sub)>`. Follows the RFC 9728 metadata and
+    the 401/403 challenges of the MCP authorization specification (2026-07-28, read from the
+    spec site).
+  - The MCP SDK already depends on PyJWT, so no new package. It is declared directly, and the
+    `uv.lock` project entry was edited by hand because `uv` is not installed in this
+    environment.
+  - Defect found by the rotation test: the initial TTL fetch had started the unknown-`kid`
+    refetch window. Fixed before commit.
+  - REQ-IF-010 is IMPLEMENTED; it becomes VERIFIED only after CI. Tests:
+    `tests/security/test_oauth.py`; 553 non-live tests pass locally.
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 

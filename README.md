@@ -70,7 +70,8 @@ job passes and the run is recorded in the
 | Process-isolated HTML extraction (opt-in `defaults.isolation.mode`), hard CPU limit (Linux; macOS unreliable on CI, wall-clock kill holds) and hard memory limit (Linux) | VERIFIED | [ADR-0021](docs/decisions/ADR-0021-process-isolated-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47664979570) (enforcement tests on Linux, macOS, Windows) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47664979600) on `73763a8`: `isolation` VALID_PASS, 0/75 parity mismatches, CPU limit kill on Linux. Opt-in; Windows has wall-clock kills only |
 | PDF extraction (opt-in, isolated workers only; page attribution `#page=N`; type/signature routing) | VERIFIED | [ADR-0022](docs/decisions/ADR-0022-pdf-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47666363725) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47666364267) on `3cc432f`: `documents` VALID_PASS, fact recall and page attribution 1.0 on 24 generated reports, 9/9 hostile PDFs contained. Generated fixtures only; no OCR; real-world layouts not measured |
 | DOCX, XLSX and PPTX extraction (opt-in per format, isolated workers; ZIP/XML containment; `#section=N`, `#sheet=Name`, `#slide=N`; formulas never evaluated) | VERIFIED | [ADR-0023](docs/decisions/ADR-0023-office-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47667560140) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47667560204) on `fcf10d6` (`documents` VALID_PASS). Generated fixtures only. Legacy binary and macro-enabled formats refused |
-| OAuth/OIDC, distributed limits | PLANNED | Phase 6 |
+| Optional OAuth 2.1/OIDC resource server: trusted issuers, JWKS, audience, scope, tenant mapping ([ADR-0027](docs/decisions/ADR-0027-oauth-resource-server.md)) | IMPLEMENTED | CI pending; local IdP-free tests only |
+| Distributed (shared) limits | PLANNED | V05 §25 |
 | Release publishing | BLOCKED | Needs owner-approved LICENSE and authorization |
 <!-- STATUS-TABLE:END -->
 
@@ -467,9 +468,17 @@ is **off** by default. When on:
 - Per client: identity, separate cache scope, rate limit, concurrent-call limit and daily quota. A JSON
   audit log (`DRE_AUDIT_LOG`) records authentication failures, denials and research outcomes, without
   tokens or objective text ([DEPLOYMENT.md](docs/integration/DEPLOYMENT.md)).
-- **This is not production multi-tenant security.** There is no OAuth/OIDC and no token expiry. There
-  is no role-based authorization. Limits are in memory per process, and TLS must be terminated by a
-  reverse proxy. Do not expose DRE publicly (REQ-SEC-012, [ADR-0010](docs/decisions/ADR-0010-per-client-access-control.md)).
+- Optional OAuth 2.1/OIDC ([ADR-0027](docs/decisions/ADR-0027-oauth-resource-server.md)): with
+  `DRE_OAUTH_CONFIG`, the HTTP transports also accept access tokens. Issuers must be listed by the
+  operator, and keys come from each issuer's configured JWKS (HTTPS, bounded, no redirects).
+  Tokens must use asymmetric algorithms only and carry `exp`, `aud` (this server's URL) and the
+  configured scope. The tenant is derived from the validated issuer and a hash of `sub`, and it
+  keys cache, archive, limits and audit. The protected-resource metadata (RFC 9728) and the 401
+  and 403 challenges follow the MCP authorization specification. stdio does not use it. No
+  identity provider is bundled or required.
+- **This is not production multi-tenant security.** Static tokens do not expire, and there is no
+  role-based authorization beyond the one research scope. Limits are in memory per process, and
+  TLS must be terminated by a reverse proxy. Do not expose DRE publicly (REQ-SEC-012, [ADR-0010](docs/decisions/ADR-0010-per-client-access-control.md)).
 - Audit records carry a keyed objective fingerprint, never the objective. Failed logins are sampled
   per peer, and a cross-client cap limits concurrent calls on REST and MCP HTTP
   ([security review](docs/architecture/SECURITY_REVIEW_2026-12.md), [v0.3 review](docs/architecture/SECURITY_REVIEW_V03.md)).
