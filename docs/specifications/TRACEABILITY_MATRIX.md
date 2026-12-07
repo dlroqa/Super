@@ -8,8 +8,8 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | Status | Count |
 |---|---|
-| VERIFIED | 120 |
-| IMPLEMENTED | 3 |
+| VERIFIED | 122 |
+| IMPLEMENTED | 1 |
 | IN_PROGRESS | 7 |
 | NOT_STARTED | 8 |
 | BLOCKED | 1 |
@@ -20,18 +20,18 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | CI job | Passing run |
 |---|---|
 | benchmarks | [47672323607](https://github.com/dlroqa/Super/actions/runs/47672323607) (3b27714) VALID_PASS (all 21 reports, incl. isolation with no_new_descriptors, documents, ranking, 6 live, 5 live-discovery, load) |
-| build | [47672323666](https://github.com/dlroqa/Super/actions/runs/47672323666) (3b27714) |
-| consistency | [47672323669](https://github.com/dlroqa/Super/actions/runs/47672323669) (3b27714) |
-| container | [47672323666](https://github.com/dlroqa/Super/actions/runs/47672323666) (3b27714) |
-| host-interop | [47672323666](https://github.com/dlroqa/Super/actions/runs/47672323666) (3b27714) |
-| integration | [47672323666](https://github.com/dlroqa/Super/actions/runs/47672323666) (3b27714) |
-| lint | [47672323666](https://github.com/dlroqa/Super/actions/runs/47672323666) (3b27714) |
+| build | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
+| consistency | [47911915637](https://github.com/dlroqa/Super/actions/runs/47911915637) (4b5ce52) |
+| container | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
+| host-interop | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
+| integration | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
+| lint | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
 | live-integration | [47663559712](https://github.com/dlroqa/Super/actions/runs/47663559712) (f442645) (on fcf10d6 run 47667560231 was skipped, label-gated) |
-| markdown | [47672323669](https://github.com/dlroqa/Super/actions/runs/47672323669) (3b27714) |
-| mcp-compliance | [47672323666](https://github.com/dlroqa/Super/actions/runs/47672323666) (3b27714) |
-| mermaid | [47672323669](https://github.com/dlroqa/Super/actions/runs/47672323669) (3b27714) |
-| security | [47672323666](https://github.com/dlroqa/Super/actions/runs/47672323666) (3b27714) |
-| unit | [47672323666](https://github.com/dlroqa/Super/actions/runs/47672323666) (3b27714) |
+| markdown | [47911915637](https://github.com/dlroqa/Super/actions/runs/47911915637) (4b5ce52) |
+| mcp-compliance | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
+| mermaid | [47911915637](https://github.com/dlroqa/Super/actions/runs/47911915637) (4b5ce52) |
+| security | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
+| unit | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
 
 ## Matrix
 
@@ -69,7 +69,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | DOC-010 | VERIFIED | scripts/check_docs.py (status rules) | - | consistency | - |
 | REQ-GOV-001 | IMPLEMENTED | .github/workflows | - | lint, unit, integration, mcp-compliance, security, build, container, markdown, consistency, mermaid, benchmarks, live-integration, release | benchmarks and live-integration passed on 882a92d (label-gated, ADR-0007); release has never run (publishing not authorized), so release is listed as a required job and this stays IMPLEMENTED (2026-12-06: --promote had marked it VERIFIED without release; reverted); ci.yml consolidates ci/integration/mcp-compliance/security/build/container jobs |
 | REQ-GOV-002 | VERIFIED | .github/workflows | - | all | - |
-| REQ-GOV-003 | IMPLEMENTED | .github/dependabot.yml; .github/pull_request_template.md | - | - | V05: CI check scripts/check_docs.py dependency_automation_errors (ecosystems uv, github-actions, docker; README_GOVERNANCE checklist items); VERIFIED only after it passes in CI |
+| REQ-GOV-003 | VERIFIED | .github/dependabot.yml; .github/pull_request_template.md | tests/regression/test_governance_v05_reg028_029.py | consistency, unit | V05: CI check scripts/check_docs.py dependency_automation_errors (ecosystems uv, github-actions, docker; README_GOVERNANCE checklist items); passed in documentation 47911915637 and ci 47911915448 on 4b5ce52 (PR #21) |
 | REQ-GOV-004 | VERIFIED | live-integration.yml; benchmarks.yml (workflow_dispatch + label-gated same-repo pull_request, ADR-0007) | tests/live | live-integration, benchmarks | - |
 | REQ-GOV-005 | VERIFIED | pyproject.toml; uv.lock | - | lint | - |
 | REQ-GOV-006 | VERIFIED | repository root; config/ | - | container | - |
@@ -77,7 +77,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-GOV-008 | IN_PROGRESS | .github/workflows/release.yml | - | - | Builds artifacts; publishing not implemented pending authorization + license |
 | REQ-GOV-009 | VERIFIED | docs/specifications; docs/architecture; docs/decisions | - | markdown | - |
 | REQ-GOV-010 | VERIFIED | CLAUDE.md; AGENTS.md | scripts/check_docs.py | consistency | - |
-| REQ-GOV-011 | IMPLEMENTED | docs/decisions/ADR-0003-dependencies.md | - | - | V05: CI check scripts/check_docs.py dependency_record_errors (every runtime and optional dependency has a row with a license; pypdf added); VERIFIED only after it passes in CI |
+| REQ-GOV-011 | VERIFIED | docs/decisions/ADR-0003-dependencies.md | tests/regression/test_governance_v05_reg028_029.py | consistency, unit | V05: CI check scripts/check_docs.py dependency_record_errors (every runtime and optional dependency has a row with a license; pypdf added); passed in documentation 47911915637 and ci 47911915448 on 4b5ce52 (PR #21) |
 | REQ-IF-001 | VERIFIED | src/dre/__init__.py; orchestration/engine.py | tests/integration/test_engine_fixture.py | integration | - |
 | REQ-IF-002 | VERIFIED | src/dre/transports/rest.py | tests/integration/test_rest.py | integration | - |
 | REQ-IF-003 | VERIFIED | src/dre/cli/main.py | tests/integration/test_cli.py | integration, build | - |

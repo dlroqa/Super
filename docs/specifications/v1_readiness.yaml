@@ -6,6 +6,7 @@
 # authoritative wording is the cited specification section (`src`).
 #
 # remaining: any of implementation | verification | environment | owner_decision | release_authorization
+# Closed in v0.5 (removed from this register): REQ-GOV-003, REQ-GOV-011 (VERIFIED on PR #21 CI).
 # critical: true when an open item alone prevents TECHNICAL readiness (V05 §41).
 baseline: "main 517e2db (merged v0.4 stack, PRs #13-#20, 2026-12-07)"
 outstanding:
@@ -25,22 +26,6 @@ outstanding:
     ci_method: "release.yml (workflow_dispatch needs owner: this token cannot dispatch)"
     owner_decisions: ["authorize a non-publishing release-workflow run, or accept the release-mechanics CI job as its evidence"]
     blockers: ["agent token cannot workflow_dispatch (403)"]
-  - id: REQ-GOV-003
-    status: IMPLEMENTED
-    category: governance
-    critical: false
-    remaining: [verification]
-    existing: ".github/dependabot.yml (uv, github-actions, docker); .github/pull_request_template.md"
-    missing_implementation: "none"
-    missing_verification: "no CI check asserted coverage until v0.5: scripts/check_docs.py dependency_automation_errors"
-    security: "dependency update automation is a supply-chain control"
-    dependencies: []
-    closure: "CI documentation job enforces ecosystem coverage and the README_GOVERNANCE checklist items"
-    acceptance: "documentation consistency job passes; negative test proves a missing ecosystem/item fails"
-    platforms: [linux]
-    ci_method: "documentation.yml consistency job; tests/regression/test_governance_v05_reg028_029.py"
-    owner_decisions: []
-    blockers: []
   - id: REQ-GOV-007
     status: BLOCKED
     category: administrative
@@ -73,22 +58,6 @@ outstanding:
     ci_method: "ci.yml release-mechanics job (PR-triggered, no upload)"
     owner_decisions: ["license", "publication authorization", "registry and credentials"]
     blockers: ["license", "publication not authorized"]
-  - id: REQ-GOV-011
-    status: IMPLEMENTED
-    category: governance
-    critical: false
-    remaining: [verification]
-    existing: "docs/decisions/ADR-0003-dependencies.md; ADR-0022 (pypdf comparison); LICENSE_ASSESSMENT_APACHE-2.0.md"
-    missing_implementation: "pypdf row was missing from ADR-0003 (added in v0.5)"
-    missing_verification: "no CI check tied pyproject dependencies to the record until v0.5: scripts/check_docs.py dependency_record_errors"
-    security: "unevaluated dependencies are a supply-chain risk"
-    dependencies: []
-    closure: "CI documentation job fails when a runtime or optional dependency lacks an evaluated row with a license"
-    acceptance: "documentation consistency job passes; negative test proves a missing row or license fails"
-    platforms: [linux]
-    ci_method: "documentation.yml consistency job; tests/regression/test_governance_v05_reg028_029.py"
-    owner_decisions: []
-    blockers: []
   - id: REQ-IF-010
     status: IN_PROGRESS
     category: security

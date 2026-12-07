@@ -60,7 +60,9 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     README_GOVERNANCE checklist item.
   - Every runtime and optional dependency has an evaluated row with a license in ADR-0003.
     pypdf was missing and was added.
-  - Both stay IMPLEMENTED until CI passes on this branch.
+  - CI on `4b5ce52` (PR #21): ci 47911915448 and documentation 47911915637 passed (all jobs,
+    both events). REQ-GOV-003 and REQ-GOV-011 are **VERIFIED** (122 VERIFIED, 1 IMPLEMENTED).
+    `ci_runs` now point at these runs.
 - Tests: `tests/regression/test_governance_v05_reg028_029.py`.
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
