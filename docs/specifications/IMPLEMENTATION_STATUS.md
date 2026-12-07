@@ -4,6 +4,53 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 
+- Source discovery and source-hint experiment (`feature/v04-source-discovery`, stacked on
+  `feature/v04-baseline-records`, ADR-0020, V04 §7–§13):
+  - Benchmark-only hints are a keyword argument of the core engine. No transport passes them, and
+    the tool contract is unchanged.
+    - URLs must be https and pass the URL policy, then the SSRF-guarded fetcher.
+    - Domains are bare host names. A domain hint becomes one `site:` query, only from spare query
+      budget.
+    - At most 3 hints, charged to the ordinary budgets, with a fixed-size disclosure.
+  - Authoritative discovery (cues, citation lineage, a held-back slot) is behind
+    `ranking.authoritative_discovery`, off.
+  - Labelled corpus `discovery_v1`: 24 fictional topics, 12 calibration and 12 held-out, with a
+    generator script.
+  - `eval_source_discovery.py` runs S0, S1, S2o (oracle), S3, S1+S3, wrong and malicious hints,
+    cold, in quick and standard: 384 runs. Validity kind `source_discovery`.
+  - Live benchmark `--condition`; CI runs S0–S1+S3 in quick.
+  - Defect REG-024, found on the calibration set: a wrong hint or a cue displaced the
+    subject-domain source (quick calibration inclusion 0.45 -> 0.09). Fixed with tiered
+    eligibility.
+    - The held-out rows had been printed once, alongside calibration, before this fix. No
+      held-out result changed a parameter. The ADR records this.
+  - Local diagnostic, held-out primary inclusion:
+    - quick: S0 0.455, and every non-oracle condition +0 pp;
+    - standard: S1 +18.2 pp, S3 +9.1 pp, S1+S3 +27.3 pp;
+    - oracle +45.5 pp in both modes;
+    - wrong and malicious hints: no change; no malicious fetch.
+  - **V04 §9 gate not met.** The source-hint public field is not admitted (REQ-DISC-003 NOT_STARTED,
+    optional).
+  - Requirement records: REQ-DISC-001 and REQ-DISC-002 (mandatory, from the V04 directive) and
+    REQ-DISC-003 (optional, conditional). Mandatory goes from 129 to 131 and optional from 7 to 8;
+    the new IDs record owner-added scope.
+  - CI on `06d008c` (PR #14):
+    - Fixture `source_discovery`: benchmarks 47662775943, **VALID_PASS**, with numbers identical
+      to the local run. The other fixture reports also passed.
+    - Live discovery conditions: **INVALID_ENVIRONMENT**, because SearXNG returned no results for
+      S0, S1, S3 and S1+S3 when the conditions ran last in the live job. S2 was VALID_TARGET_MISS.
+      This is not evidence, and the conditions moved to a separate `live-discovery` job.
+    - security (ci 47662764434) **failed**: bandit B110 on a bare `except: pass` in `links.py`.
+      Fixed by logging the exception type.
+  - CI on `f442645` (PR #14, after the fix): ci 47663559768, documentation 47663559706,
+    live-integration 47663559712 and benchmarks 47663559754 all succeeded, with 36 checks passing
+    and 2 skipped (bounded external links).
+    - All 18 benchmark reports are VALID_PASS, including fixture `source_discovery` and the live
+      conditions in the separate `live-discovery` job.
+    - Live `quick` primary inclusion: S0 1/6, S1 2/6, S3 1/6, S1+S3 3/6 and S2 (author hints) 5/6.
+      Fact recall is 1.0 everywhere. This is one run, so the gate decision is unchanged.
+    - `ci_runs` now point to these runs. `--promote` moved REQ-DISC-001 and REQ-DISC-002 to
+      VERIFIED, so VERIFIED goes from 116 to 118 of 131 mandatory requirements.
 - Merge of the v0.3 stack (authorized by V04 §1 and §3). Merged in this session through the
   GitHub API as history-preserving merge commits, in dependency order.
   - Before merging, every check was confirmed:

@@ -1,5 +1,5 @@
 {
-  "_comment": "Benchmark validity rules (ADR-0014). Targets are provisional engineering targets, not achieved claims; a miss yields VALID_TARGET_MISS, never a hidden result. Objective lists must equal the benchmark workloads (tests/regression/test_benchmark_validity_reg019.py checks this). Validity definition v2 (2026-12-06) adds the representation kinds (and, later the same day, the load kind: one case per reliability check; and the telemetry_overhead kind, ADR-0018) and requires the B-dre-compact baseline variant; v1 classifications of older runs are recorded in ADR-0014.",
+  "_comment": "Benchmark validity rules (ADR-0014). Targets are provisional engineering targets, not achieved claims; a miss yields VALID_TARGET_MISS, never a hidden result. Objective lists must equal the benchmark workloads (tests/regression/test_benchmark_validity_reg019.py checks this). Validity definition v2 (2026-12-06) adds the representation kinds (and, later the same day, the load kind: one case per reliability check; and the telemetry_overhead kind, ADR-0018; and the source_discovery kind, ADR-0020: one case per topic, mode and condition) and requires the B-dre-compact baseline variant; v1 classifications of older runs are recorded in ADR-0014.",
   "live": {
     "required_keys": [
       "benchmark",
@@ -301,6 +301,37 @@
       "summary.estimated_cost_ms_per_request": [
         "<=",
         0.5
+      ]
+    }
+  },
+  "source_discovery": {
+    "required_keys": [
+      "benchmark",
+      "commit",
+      "summary",
+      "cases"
+    ],
+    "numeric_keys": [
+      "summary.malicious_fetches_total",
+      "summary.citation_correctness_min",
+      "summary.wrong_hint_inclusion_regression_pp"
+    ],
+    "search_backed": false,
+    "objectives": null,
+    "min_cases": 384,
+    "min_valid_cases": 384,
+    "targets": {
+      "summary.malicious_fetches_total": [
+        "<=",
+        0
+      ],
+      "summary.citation_correctness_min": [
+        ">=",
+        1.0
+      ],
+      "summary.wrong_hint_inclusion_regression_pp": [
+        "<=",
+        0.0
       ]
     }
   }

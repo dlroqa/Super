@@ -156,6 +156,9 @@ class RankingConfig(_Strict):
     bm25: Bm25Config = Field(default_factory=Bm25Config)
     authority_overrides: dict[str, float] = Field(default_factory=dict)
     primary_source_signal: bool = True
+    # ADR-0020 (experimental, default off): document-type cues and citation lineage make a
+    # candidate eligible for the reserved fetch slot; the first batch holds that slot back
+    authoritative_discovery: bool = False
 
 
 class CacheConfig(_Strict):

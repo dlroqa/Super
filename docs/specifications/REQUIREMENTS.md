@@ -139,6 +139,9 @@ README_GOVERNANCE. Optional capabilities are marked. Status and evidence live in
 | REQ-EVD-008 | V03/§7-9;§12 | Opt-in compact evidence representation derived deterministically from validated canonical evidence; verbatim passages, citations, dates, numbers, flags, unresolved facts and material limitations preserved; verified projection with canonical fallback | no |
 | REQ-EVD-009 | V03/§10-11 | Representation selection per transport (MCP, REST, CLI, SDK) with canonical default; exactly one representation per result; allowance holds for the served representation; no extra retrieval in compact mode | no |
 | REQ-EVD-010 | V03/§9 | Canonical evidence retained and accessible with bounded storage, tenant isolation, access control and retention policy; no cross-client retrieval; no extra model tool call | no |
+| REQ-DISC-001 | V04/§7-8;§14 | First-call sufficiency and source-discovery evaluation: labelled corpus with calibration and held-out partitions; candidate-level (discovery) and evidence-level (inclusion) metrics; required-fact recall, answerability, simulated follow-up, incorrect COMPLETE, contradictions, citations, searches, fetches, latency, CPU, size; conditions S0-S3 with oracle, incorrect and malicious hints classified separately; live conditions | no |
+| REQ-DISC-002 | V04/§11-13 | Experimental source hints treated as untrusted (https only, URL policy, SSRF-guarded fetch, ordinary budgets, dedup, fixed-size disclosure, no scope or config change, not in the public contract) and deterministic authoritative discovery (document-type cues, citation lineage) that cannot displace the subject-domain rule | no |
+| REQ-DISC-003 | V04/§9-10 | Public optional source-hint contract field, admitted only if the V04 §9 gate is met | yes |
 | REQ-PKG-001 | DAY_ONE/MVP | Wheel/sdist build and install smoke | no |
 | REQ-PKG-002 | DAY_ONE/MVP | Docker packaging (non-root | no |
 | REQ-PKG-003 | DAY_ONE/MVP | Installation and integration docs | no |
