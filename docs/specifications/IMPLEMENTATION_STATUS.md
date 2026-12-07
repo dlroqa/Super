@@ -64,6 +64,22 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     both events). REQ-GOV-003 and REQ-GOV-011 are **VERIFIED** (122 VERIFIED, 1 IMPLEMENTED).
     `ci_runs` now point at these runs.
 - Tests: `tests/regression/test_governance_v05_reg028_029.py`.
+- **Parser sandbox (`feature/v05-parser-sandbox`, stacked on `feature/v05-requirement-closure`,
+  V05 §17–§18, [ADR-0025](../decisions/ADR-0025-parser-sandbox.md)):** extraction workers on Linux
+  x86_64/aarch64 install `no_new_privs` and a seccomp-BPF deny-list as their last start-up step.
+  - The filter denies sockets, exec/fork (root included), file opens, path-based filesystem
+    changes (`unlink`, `rename`, `chmod`, `mkdir`, ...: not stopped by `RLIMIT_NOFILE` before),
+    signals to other processes, and kernel attack surface.
+  - `strict` now requires the filter. A strict worker must confirm `cpu`, `memory`, `fsize`,
+    `nofile`, `no_new_privs` and `seccomp`, or it is discarded (fail closed).
+  - Defect found during implementation: on Python 3.14, defining a `ctypes.Structure` subclass
+    lazily imports a module, which failed after `RLIMIT_NOFILE`. The filter was silently not
+    installed, and strict refused to start, as designed. Fixed by defining the struct at import.
+  - Tests: `tests/security/test_parser_sandbox.py` covers home-directory secrets, repository
+    files, path-based changes, sockets (so loopback and metadata destinations are unreachable),
+    fork, signals, environment credentials and the fail-closed path.
+  - Locally: 534 non-live tests pass. CI pending.
+  - macOS and Windows: no system-call boundary (KNOWN_LIMITATIONS).
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 

@@ -190,7 +190,7 @@ Current as of this branch. Each item links to a requirement ID.
   and holds a limiter slot until it finishes. Ranking and dedup run on the event loop; a deadline or
   cancellation takes effect at the next await. There are no memory limits beyond the byte and
   parser-size bounds in the default mode (REQ-BUD-004 stays in progress).
-- **Process isolation is partial by platform and not a sandbox** ([ADR-0021](../decisions/ADR-0021-process-isolated-extraction.md)).
+- **Process isolation is partial by platform; the system-call sandbox is Linux-only** ([ADR-0021](../decisions/ADR-0021-process-isolated-extraction.md), [ADR-0025](../decisions/ADR-0025-parser-sandbox.md)).
   - Hard CPU limits apply on Linux, with 1 s granularity: a 1 s allowance is killed between 1 and
     2 s. On macOS `RLIMIT_CPU` is set, but on shared CI runners the kill came late (14.8 s for a
     1 s allowance, run 47668630976) or not before the 30 s wall bound (run 47671881023). There, the
@@ -198,11 +198,19 @@ Current as of this branch. Each item links to a requirement ID.
   - Hard memory limits apply on Linux only (`RLIMIT_AS`, which counts virtual address space, so
     it is conservative for mmap-heavy code). Windows has wall-clock kills only, and job objects
     are not implemented. `strict` is refused outside Linux.
-  - The no-fork limit (`RLIMIT_NPROC`) does not bind root.
+  - The no-fork limit (`RLIMIT_NPROC`) does not bind root. On Linux the seccomp filter denies
+    fork/exec for root too; on macOS a worker running as root can fork.
   - On Linux and macOS, workers cannot open files or sockets once started (`RLIMIT_NOFILE`,
     REG-027). On Windows, only the Python-level socket block applies.
-  - Workers run as the server's user, with no seccomp or namespaces. Syscalls that need no new
-    descriptor are not filtered.
+  - Workers run as the server's user, without namespaces. On Linux x86_64/aarch64 a seccomp
+    deny-list with `no_new_privs` blocks sockets, exec/fork, file opens, path-based filesystem
+    changes and signals to other processes (ADR-0025). It still allows `stat`/`access`, so a
+    worker can learn whether a path exists, and it is not a VM or container boundary.
+  - **macOS and Windows have no system-call boundary:** there, a parser exploit can still
+    delete, rename or re-permission the service user's files by path and signal its processes.
+    Use Linux for strict operation; `strict` is refused elsewhere.
+  - Other Linux architectures (e.g. riscv64, ppc64le) have no syscall table: the filter is not
+    installed there, and `strict` is refused.
   - A module or data file that a parser loads lazily, and that the warm-up does not load, fails
     inside the worker (EMFILE) and becomes `parse_error`. A sweep over every fixture found only
     `_strptime`, which is now pre-loaded.

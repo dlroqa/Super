@@ -77,6 +77,10 @@ _WORKER_ERRORS = (
 )
 
 
+# every protection a strict worker must confirm in its hello frame, or it is discarded (ADR-0025)
+STRICT_REQUIRED = ("cpu", "memory", "fsize", "nofile", "no_new_privs", "seccomp")
+
+
 class IsolationError(Exception):
     """An isolated extraction did not produce a validated result."""
 
@@ -124,8 +128,9 @@ class WorkerPool:
         self.caps = capabilities()
         if strict and not self.caps.strict_available:
             raise IsolationUnavailable(
-                f"strict isolation needs hard CPU and memory limits; {self.caps.platform} provides "
-                f"cpu={self.caps.cpu_mechanism!r}, memory={self.caps.memory_mechanism!r}"
+                "strict isolation needs hard CPU and memory limits and the system-call filter; "
+                f"{self.caps.platform} provides cpu={self.caps.cpu_mechanism!r}, "
+                f"memory={self.caps.memory_mechanism!r}, syscall_filter={self.caps.syscall_filter}"
             )
         self.size = size
         self.memory_mb = memory_mb
@@ -311,7 +316,7 @@ class WorkerPool:
             await self._discard(w, "start_failed")
             raise IsolationError("start_failed")
         w.applied = {str(k): bool(v) for k, v in applied.items()}
-        if self.strict and not (w.applied.get("cpu") and w.applied.get("memory")):
+        if self.strict and not all(w.applied.get(k) for k in STRICT_REQUIRED):
             await self._discard(w, "start_failed")
             raise IsolationError("start_failed")
         self.last_start_ms = (time.perf_counter() - t0) * 1000

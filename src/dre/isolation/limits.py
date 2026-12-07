@@ -13,8 +13,14 @@ What is enforced, per platform:
 - Parent death: ``PR_SET_PDEATHSIG`` on Linux; stdin EOF everywhere.
 - Sockets: ``socket.socket`` is replaced in the worker (defence in depth, not containment).
 
-``strict`` isolation needs hard CPU and hard memory, so it is available on Linux only; elsewhere
-the engine refuses to start in strict mode rather than promise a guarantee it cannot keep.
+- System calls: ``no_new_privs`` and a seccomp-BPF deny-list (``sandbox.py``, ADR-0025) on Linux
+  x86_64 and aarch64: no sockets, exec, fork, file opens, path-based filesystem changes or
+  signals to other processes. macOS and Windows: **none**.
+
+``strict`` isolation needs hard CPU, hard memory and the system-call filter, so it is available on
+Linux x86_64/aarch64 only; elsewhere the engine refuses to start in strict mode rather than
+promise a guarantee it cannot keep, and a strict worker that does not confirm every protection is
+discarded (fail closed).
 """
 
 from __future__ import annotations
@@ -23,6 +29,8 @@ import math
 import os
 import sys
 from dataclasses import asdict, dataclass
+
+from dre.isolation.sandbox import supported as sandbox_supported
 
 try:  # POSIX only
     import resource
@@ -41,10 +49,11 @@ class Capabilities:
     no_new_descriptors: bool
     cpu_mechanism: str
     memory_mechanism: str
+    syscall_filter: bool = False
 
     @property
     def strict_available(self) -> bool:
-        return self.hard_cpu and self.hard_memory
+        return self.hard_cpu and self.hard_memory and self.syscall_filter
 
     def to_dict(self) -> dict[str, object]:
         return {**asdict(self), "strict_available": self.strict_available}
@@ -68,6 +77,7 @@ def capabilities(platform: str | None = None) -> Capabilities:
         memory_mechanism="RLIMIT_AS per worker"
         if posix and linux
         else "none (input, output and frame size limits only)",
+        syscall_filter=linux and sandbox_supported(),
     )
 
 

@@ -19,6 +19,11 @@ All notable changes. Versions follow semantic versioning once released.
   the generator now rejects unknown row keys.
 - REG-029: `cpu_ms_charged` could exceed `cpu_ms_request` by rounding.
 
+### Security
+
+- Parser sandbox (ADR-0025): Linux extraction workers run under `no_new_privs` and a seccomp
+  deny-list; `strict` isolation requires it and fails closed. macOS/Windows unchanged.
+
 ### Documentation
 
 - CI checks for Dependabot coverage, the PR checklist and the dependency evaluation record

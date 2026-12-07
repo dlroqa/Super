@@ -369,13 +369,21 @@ processes instead of threads:
 | Hard CPU per document (`cpu_s_per_document`, 2 s, capped by the request's CPU left) | yes, `RLIMIT_CPU` | yes, `RLIMIT_CPU` | no: wall-clock kill only |
 | Hard memory per worker (`memory_mb`, 768) | yes, `RLIMIT_AS` | no | no |
 | Wall-clock kill, bounded queue, no writes, no fork | yes | yes | wall-clock kill only |
-| `mode: strict` (refuses to start without hard CPU **and** memory) | available | refused | refused |
+| System-call filter: `no_new_privs` + seccomp deny-list ([ADR-0025](docs/decisions/ADR-0025-parser-sandbox.md); x86_64, aarch64) | yes | no | no |
+| `mode: strict` (refuses to start without hard CPU, hard memory **and** the system-call filter; a worker that does not confirm every protection is discarded) | available | refused | refused |
 
 In `off` (the default) and in `process` the request CPU budget above stays cooperative. In
 `process`, a parse that exceeds its allowance is **killed** where the platform enforces the limit.
 Worst-case worker memory is `workers × memory_mb` (2 × 768 MiB). Each worker costs about 0.4 s to
-start, paid on first use and after each failure. This is **not a security sandbox**: there is no
-seccomp, no namespaces and no privilege separation.
+start, paid on first use and after each failure.
+
+Two execution profiles (V05 §14): **portable** (`off` or `process`) runs everywhere with the
+guarantees in the table for each platform; **strict** (`strict`) is Linux-only and fails closed.
+On Linux the system-call filter denies sockets, exec/fork, file opens, path-based filesystem
+changes (`unlink`, `rename`, `chmod`, `mkdir`, ...) and signals to other processes, without
+root, namespaces or containers. It is a boundary around a compromised parser, not a VM: it does
+not hide whether a path exists (`stat` is allowed), and on macOS and Windows there is **no**
+system-call boundary.
 
 **PDF extraction** ([ADR-0022](docs/decisions/ADR-0022-pdf-extraction.md), opt-in). Set
 `security.documents.formats: [pdf]` (or `DRE_DOCUMENT_FORMATS=pdf`), install the `pdf` extra and
@@ -481,9 +489,12 @@ is **off** by default. When on:
   Truncation of a chain's tail needs an external anchor ([DEPLOYMENT.md](docs/integration/DEPLOYMENT.md)).
 - Isolated extraction workers (opt-in) cannot write files, fork, open files or open sockets on
   Linux and macOS. The last two are kernel-enforced through `RLIMIT_NOFILE` (REG-027;
-  [benchmarks run 47672323607](https://github.com/dlroqa/Super/actions/runs/47672323607): isolation parity 0/75, 17/17 hostile documents contained). This is
-  still not a sandbox, and it does not make public deployment safe
-  ([v0.4 review](docs/architecture/SECURITY_REVIEW_V04.md)).
+  [benchmarks run 47672323607](https://github.com/dlroqa/Super/actions/runs/47672323607): isolation parity 0/75, 17/17 hostile documents contained).
+  On Linux (x86_64, aarch64) workers also run under `no_new_privs` and a seccomp filter
+  ([ADR-0025](docs/decisions/ADR-0025-parser-sandbox.md)). The filter also blocks deleting,
+  renaming or re-permissioning files by path and signalling other processes, which
+  `RLIMIT_NOFILE` did not stop. macOS and Windows have no system-call boundary. None of this
+  makes public deployment safe ([v0.4 review](docs/architecture/SECURITY_REVIEW_V04.md)).
 - Details: [THREAT_MODEL.md](docs/architecture/THREAT_MODEL.md), [SECURITY.md](SECURITY.md).
 
 ## Benchmarks
@@ -856,8 +867,8 @@ questions and live answers cited secondary sources; the creator-question signal 
 rule that absence statements and question echoes do not resolve a fact (REG-025) and the brand
 subject rule (REG-026) are English-only heuristics; ranking weights are uncalibrated defaults
 (a synthetic calibration did not justify a change, ADR-0024); the CPU budget is cooperative by default (a running parse is not interrupted). Opt-in
-process isolation adds hard CPU limits on Linux (on macOS they fired late or not at all on CI runners, so the wall-clock kill is the bound there) and hard memory limits on Linux only, and
-is not a security sandbox.
+process isolation adds hard CPU limits on Linux (on macOS they fired late or not at all on CI runners, so the wall-clock kill is the bound there) and hard memory limits on Linux only; the
+system-call filter exists on Linux x86_64/aarch64 only, and strict mode is refused elsewhere.
 
 ## Contributing
 

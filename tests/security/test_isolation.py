@@ -155,7 +155,8 @@ async def test_worker_capabilities_are_restricted() -> None:
             # by code that bypasses the patched socket module
             for what, extra in (("read", {"path": __file__}), ("raw_socket", {})):
                 res, _ = await pool.run("_probe", {"what": what, **extra}, cpu_s=2, wall_s=20, queue_s=5)
-                assert res["text"].startswith("denied:OSError"), (what, res["text"])
+                # EMFILE (RLIMIT_NOFILE) or, on Linux, EPERM from the seccomp filter first (ADR-0025)
+                assert res["text"] in ("denied:OSError", "denied:PermissionError"), (what, res["text"])
             # and extraction still works after the cap
             assert await _kind(pool, "html", {"html": HTML, "url": "https://x.example/"}) == "ok"
         res, _ = await pool.run("_probe", {"what": "env"}, cpu_s=2, wall_s=20, queue_s=5)
