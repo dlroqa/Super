@@ -2,6 +2,67 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-07 - v0.4 merged; v0.5 convergence started (directive [V05_DIRECTIVE.md](V05_DIRECTIVE.md))
+
+- **Benchmark reconciliation (V05 §4).** All eight PR heads matched the reviewed commits.
+  - PR #17: benchmarks 47667560204 ran on `fcf10d6`, not the reviewed head `160a897`. Its workflow
+    conclusion is **failure**: the 5 live-discovery reports were INVALID_ENVIRONMENT (provider
+    probe returned no results). The other 16 reports were VALID_PASS, `documents` among them.
+    That run stays on record as failed.
+    - `160a897` changes only documentation (`git diff fcf10d6 160a897`: 5 docs files).
+    - Benchmarks 47668605412 on `160a897` passed every job (live-discovery included), so it is
+      valid replacement evidence for the same code.
+    - REQ-EXT-006 rests on the `documents` fixture gate, which was valid in both runs, so its
+      status is unaffected. The earlier completion report's statement that every PR's latest
+      push was fully valid was **inaccurate**, as the next three items show.
+  - PR #19: benchmarks 47672317438 on head `11f482a` concluded failure. `representation_live`
+    was INVALID_ENVIRONMENT (6/8 cases `provider_empty`); the other 5 live reports were
+    VALID_PASS. Valid replacement evidence: benchmarks 47671878499 on `c23c48b` (code identical,
+    docs-only difference) and 47678471423 on `ba9fc38` (superset) passed every job.
+  - PR #16: push-event ci 47666956846 on `e318fea` failed on macOS (`test_cpu_burn_is_stopped`
+    took 10.4 s). The PR-event run of the same SHA passed. Fixed in the stack by `3b27714`
+    (ADR-0021: the wall-clock kill is the bound on macOS).
+  - PR #17: push-event ci 47668602110 on `160a897` failed `test_cpu_is_measured_and_reported`
+    (`cpu_ms_request` 34 < `cpu_ms_charged` 35). The PR-event run of the same SHA passed. This
+    is a pre-existing defect from `10ddaaf` (v0.3), fixed here as **REG-029**.
+  - PR #13: ci 47661048883 / 47661044485 and documentation 47661048697 / 47661044489 passed
+    (push and PR events). It is docs-only; `benchmarks` is label-gated and did not apply.
+  - No rerun was needed. This token cannot rerun or dispatch workflows (403).
+- **Merges (V05 §5).** Merged in order with merge commits and `--match-head-commit`, retargeting
+  each PR to `main` first; no branch was deleted and no protection was bypassed (protection
+  settings are not readable with this token, HTTP 403).
+  - Merge commits: #13 `cc5d970`, #14 `3078c00`, #15 `39feae1`, #16 `40c0c60`, #17 `5558286`,
+    #18 `a178e6a`, #19 `a427bc9`, #20 `517e2db`.
+  - After every merge the `main` tree equalled the validated PR head's tree.
+  - 20 non-merge commits were added, none duplicated or omitted.
+  - Main CI on the intermediate merge commits was cancelled by the concurrency group; those
+    trees are identical to PR heads with passing PR-event CI.
+  - Post-merge on `517e2db`: ci 47910138424 and documentation 47910138364 passed (all jobs).
+- **Requirement register (V05 §6).** Counts confirmed from `traceability.yaml`:
+  - 131 mandatory: 120 VERIFIED, 3 IMPLEMENTED, 6 IN_PROGRESS, 1 NOT_STARTED, 1 BLOCKED.
+  - 8 optional.
+  - Outstanding: REQ-GOV-001, GOV-003, GOV-007, GOV-008, GOV-011, IF-010, BUD-004, SEC-005,
+    SEC-009, SEC-012, TST-006.
+  - New register `v1_readiness.yaml`, a gate `scripts/readiness_gate.py` (CI `--check`) and the
+    generated `V1_READINESS.md`.
+  - REQ-DISC-001/002/003 reconcile with V04 §7–14. DISC-003 is optional and conditional on the
+    V04 §9 gate, which was not met.
+  - REQ-RANK-005: V04 §14 requires the calibration methodology, not adopted weights. VERIFIED
+    stands, and the row now states that no weight change was adopted.
+- **REG-028:** 34 `traceability.yaml` rows had unquoted commas inside flow mappings. YAML split
+  them into extra keys, so REQUIREMENTS.md showed truncated requirement text, for example
+  REQ-SEC-009 "Rate limits" instead of "Rate limits, secrets handling, redaction, safe errors".
+  The values are recovered, and the generator now rejects unknown row keys.
+- **REG-029:** `cpu_ms_charged` summed rounded charges. It now sums exactly and rounds once.
+- **REQ-GOV-003 / REQ-GOV-011:** these had no machine check, so `scripts/check_docs.py` now
+  verifies two things:
+  - Dependabot covers uv, github-actions and docker, and the PR template carries every
+    README_GOVERNANCE checklist item.
+  - Every runtime and optional dependency has an evaluated row with a license in ADR-0003.
+    pypdf was missing and was added.
+  - Both stay IMPLEMENTED until CI passes on this branch.
+- Tests: `tests/regression/test_governance_v05_reg028_029.py`.
+
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 
 - Security review v0.4 (`feature/v04-security-review`, stacked on `feature/v04-ranking-calibration`,

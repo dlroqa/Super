@@ -142,6 +142,7 @@ class _RunState:
     budget: BudgetController
     evidence_token_budget: int
     scope: str
+    cpu_charged_ms: float = 0.0  # exact sum; the diagnostic is rounded once (REG-029)
     executed_fps: set[str] = field(default_factory=set)
     executed_queries: list[str] = field(default_factory=list)
     query_decisions: list[QueryDecision] = field(default_factory=list)
@@ -1083,7 +1084,10 @@ class ResearchEngine:
     @staticmethod
     def _charge_cpu(run: _RunState, ms: float) -> None:
         """Charge measured CPU time to the request (ADR-0017); note it once when the budget is spent."""
-        run.diag["cpu_ms_charged"] = run.diag.get("cpu_ms_charged", 0) + round(ms)
+        # sum exactly and round once: summing rounded charges could exceed the rounded request
+        # total (REG-029: 35 charged > 34 measured on CI run 47668602110)
+        run.cpu_charged_ms += max(0.0, ms)
+        run.diag["cpu_ms_charged"] = round(run.cpu_charged_ms)
         if not run.budget.charge_cpu(ms):
             run.note(
                 f"CPU budget ({run.budget.limits.cpu_ms} ms) exhausted; no further pages were extracted."

@@ -2,7 +2,29 @@
 
 All notable changes. Versions follow semantic versioning once released.
 
-## [Unreleased] - v0.4 development
+## [Unreleased] - v0.5 development
+
+### Process
+
+- v0.4 stack (PRs #13–#20) merged into `main` at `517e2db` with merge commits; post-merge ci
+  47910138424 and documentation 47910138364 passed. V05 directive persisted.
+- Benchmark evidence reconciled: PR #17 run 47667560204 and PR #19 run 47672317438 concluded
+  failure (INVALID_ENVIRONMENT live reports); valid replacement runs on identical code are recorded.
+- v1.0 readiness register (`v1_readiness.yaml`, `V1_READINESS.md`) and gate
+  `scripts/readiness_gate.py`, checked in CI.
+
+### Fixed
+
+- REG-028: truncated requirement text in REQUIREMENTS.md (unquoted commas in `traceability.yaml`);
+  the generator now rejects unknown row keys.
+- REG-029: `cpu_ms_charged` could exceed `cpu_ms_request` by rounding.
+
+### Documentation
+
+- CI checks for Dependabot coverage, the PR checklist and the dependency evaluation record
+  (REQ-GOV-003, REQ-GOV-011); pypdf added to ADR-0003.
+
+## v0.4 (merged 2026-12-07, not released)
 
 ### Process
 

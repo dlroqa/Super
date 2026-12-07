@@ -16,11 +16,20 @@ and a CLI. No generative model runs inside the pipeline.
 - v0.3 ([directive](docs/specifications/V03_DIRECTIVE.md)): benchmark validity, compact evidence,
   evaluation quality, cooperative CPU budget, load testing, telemetry and the v0.3 security review.
   Merged on 2026-12-06 (PRs #6–#12, `77d785b`). This is the v0.4 baseline.
-- v0.4 ([directive](docs/specifications/V04_DIRECTIVE.md)): in development on focused `feature/v04-*`
-  branches. Planned: source discovery and source-hint experiments, process-isolated extraction with
-  hard CPU and memory limits, and PDF and Office extraction.
-  - Implemented so far on a branch: the source-discovery benchmark and experimental, non-public
-    source hints (ADR-0020; the public-field gate is not met).
+- v0.4 ([directive](docs/specifications/V04_DIRECTIVE.md)): source-discovery experiments (the
+  public source-hint gate was not met), process-isolated extraction, opt-in PDF and Office
+  extraction, coverage fixes, ranking calibration (defaults retained) and the v0.4 security review.
+  Merged on 2026-12-07 (PRs #13–#20, `517e2db`); post-merge CI
+  [47910138424](https://github.com/dlroqa/Super/actions/runs/47910138424) passed. This is the v0.5
+  baseline.
+- v0.5 ([directive](docs/specifications/V05_DIRECTIVE.md)): engineering convergence toward v1.0
+  technical readiness, with a feature freeze on nonessential functionality. In development on
+  focused `feature/v05-*` branches. The outstanding mandatory requirements and the readiness verdict
+  are in the [v1.0 readiness register](docs/specifications/V1_READINESS.md): technically **not
+  ready** (4 critical requirements open) and administratively **blocked** (no license, no release
+  authorization).
+- **Model-driven inference testing is suspended** (V05 §8) until the owner confirms billing
+  settings. The latest actual model-driven comparison is still the v0.3 pilot.
 
 Fixture behaviour and, through the label-gated `live-integration` workflow, live SearXNG/web operation
 and the Compose deployment are CI-verified. Nothing in this README is production-ready, and remote
@@ -734,7 +743,12 @@ The Office part of the same benchmark covers 24 generated DOCX, XLSX and PPTX fi
 known section, sheet or slide) and 8 hostile Office files: a ZIP bomb, billion laughs, XXE, path
 traversal, an encrypted entry, a macro project, a DOCX served as XLSX, and active content.
 
-CI ([benchmarks run 47667560204](https://github.com/dlroqa/Super/actions/runs/47667560204) on `fcf10d6`, Linux, 4 CPUs, 3 reps; `documents` VALID_PASS):
+CI ([benchmarks run 47667560204](https://github.com/dlroqa/Super/actions/runs/47667560204) on `fcf10d6`, Linux, 4 CPUs, 3 reps; `documents` VALID_PASS).
+That workflow run concluded **failure**: its five live-discovery reports were INVALID_ENVIRONMENT
+(the search provider returned no results) and do not count as evidence. The `documents` report is a
+fixture gate and was valid. Run
+[47668605412](https://github.com/dlroqa/Super/actions/runs/47668605412) on `160a897` (code identical
+to `fcf10d6`) passed every job, live-discovery included:
 
 | Metric | Value |
 |---|---|
@@ -822,11 +836,12 @@ scripts/                documentation and traceability tooling
 v0.1 (merged pre-release): CI, live SearXNG run, fixture and live benchmark reports, simulated
 Baseline A. v0.2 (merged): model-driven host pilot, recall fixes (REG-015), adaptive evidence sizing,
 primary-source signal, access-control review. v0.3 (merged): benchmark validity, compact evidence,
-cooperative CPU budget, load test, telemetry, security review. v0.4 (in development): first-call
-evidence sufficiency, source-hint experiments (a public field only if the V04 §9 gate is met),
-deterministic authoritative discovery, ranking calibration (REQ-RANK-005), process-isolated extraction
-with hard CPU and memory limits where the platform supports them, opt-in PDF and Office extraction, and a
-bounded model-driven pilot. Phase 5 optional capabilities need measured benefit. v1.0: Phase 6
+cooperative CPU budget, load test, telemetry, security review. v0.4 (merged): source-discovery
+experiments, process-isolated extraction, opt-in PDF and Office extraction, ranking calibration and
+security review. v0.5 (in development, feature freeze): close the outstanding mandatory requirements
+in the [readiness register](docs/specifications/V1_READINESS.md), namely remote OAuth/OIDC
+authorization, shared resource controls, a strict Linux execution profile with a parser sandbox, and
+release mechanics verified without publishing. Phase 5 optional capabilities need measured benefit. v1.0: Phase 6
 production security/reliability and Phase 7 release with every mandatory requirement verified.
 Details: [IMPLEMENTATION_PLAN.md](docs/specifications/IMPLEMENTATION_PLAN.md).
 

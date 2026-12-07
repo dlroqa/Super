@@ -1,0 +1,192 @@
+# v1.0 readiness register (V05 §6, §30). Source of truth for every OUTSTANDING mandatory
+# requirement. `scripts/readiness_gate.py --check` (CI) fails if this register and
+# traceability.yaml disagree: every non-VERIFIED mandatory requirement must have exactly one
+# entry, its status must match, and no VERIFIED requirement may remain listed.
+# The requirement TEXT is not repeated here: the gate reads it from traceability.yaml, and the
+# authoritative wording is the cited specification section (`src`).
+#
+# remaining: any of implementation | verification | environment | owner_decision | release_authorization
+# critical: true when an open item alone prevents TECHNICAL readiness (V05 §41).
+baseline: "main 517e2db (merged v0.4 stack, PRs #13-#20, 2026-12-07)"
+outstanding:
+  - id: REQ-GOV-001
+    status: IMPLEMENTED
+    category: governance
+    critical: false
+    remaining: [verification, release_authorization]
+    existing: ".github/workflows/{ci,documentation,benchmarks,live-integration,release}.yml; every job except release has passing recorded runs"
+    missing_implementation: "none for the eight non-release responsibilities"
+    missing_verification: "the release workflow has never run; it is the only listed responsibility without a run"
+    security: "a release run on a public repository uploads artifacts to public storage (V05 §31)"
+    dependencies: [REQ-GOV-008]
+    closure: "verify release mechanics without publishing (REQ-GOV-008 closure); then a recorded release-workflow run"
+    acceptance: "release workflow run passes on main with no public artifact upload"
+    platforms: [linux]
+    ci_method: "release.yml (workflow_dispatch needs owner: this token cannot dispatch)"
+    owner_decisions: ["authorize a non-publishing release-workflow run, or accept the release-mechanics CI job as its evidence"]
+    blockers: ["agent token cannot workflow_dispatch (403)"]
+  - id: REQ-GOV-003
+    status: IMPLEMENTED
+    category: governance
+    critical: false
+    remaining: [verification]
+    existing: ".github/dependabot.yml (uv, github-actions, docker); .github/pull_request_template.md"
+    missing_implementation: "none"
+    missing_verification: "no CI check asserted coverage until v0.5: scripts/check_docs.py dependency_automation_errors"
+    security: "dependency update automation is a supply-chain control"
+    dependencies: []
+    closure: "CI documentation job enforces ecosystem coverage and the README_GOVERNANCE checklist items"
+    acceptance: "documentation consistency job passes; negative test proves a missing ecosystem/item fails"
+    platforms: [linux]
+    ci_method: "documentation.yml consistency job; tests/regression/test_governance_v05_reg028_029.py"
+    owner_decisions: []
+    blockers: []
+  - id: REQ-GOV-007
+    status: BLOCKED
+    category: administrative
+    critical: false
+    remaining: [owner_decision]
+    existing: "docs/decisions/LICENSE_ASSESSMENT_APACHE-2.0.md (assessment only; no license applied)"
+    missing_implementation: "LICENSE file"
+    missing_verification: "-"
+    security: "-"
+    dependencies: []
+    closure: "owner selects a license; agent adds it and re-runs the dependency license review"
+    acceptance: "LICENSE present, pyproject license metadata matches, dependency licenses compatible"
+    platforms: []
+    ci_method: "build job metadata check"
+    owner_decisions: ["select a project license"]
+    blockers: ["no owner license decision"]
+  - id: REQ-GOV-008
+    status: IN_PROGRESS
+    category: release
+    critical: false
+    remaining: [implementation, verification, release_authorization, owner_decision]
+    existing: ".github/workflows/release.yml builds wheel/sdist and SHA256SUMS; publishing intentionally absent"
+    missing_implementation: "authorized publishing step; reproducible-build, SBOM and provenance checks; no public artifact upload without authorization"
+    missing_verification: "no release-workflow run"
+    security: "public Actions artifacts are world-readable on a public repository"
+    dependencies: [REQ-GOV-007]
+    closure: "release-mechanics job (reproducible wheel/sdist, checksums, SBOM, metadata, clean install) with no upload; publishing only after license + owner authorization"
+    acceptance: "two independent builds are byte-identical; SBOM covers the lock; install smoke passes; no artifact uploaded"
+    platforms: [linux]
+    ci_method: "ci.yml release-mechanics job (PR-triggered, no upload)"
+    owner_decisions: ["license", "publication authorization", "registry and credentials"]
+    blockers: ["license", "publication not authorized"]
+  - id: REQ-GOV-011
+    status: IMPLEMENTED
+    category: governance
+    critical: false
+    remaining: [verification]
+    existing: "docs/decisions/ADR-0003-dependencies.md; ADR-0022 (pypdf comparison); LICENSE_ASSESSMENT_APACHE-2.0.md"
+    missing_implementation: "pypdf row was missing from ADR-0003 (added in v0.5)"
+    missing_verification: "no CI check tied pyproject dependencies to the record until v0.5: scripts/check_docs.py dependency_record_errors"
+    security: "unevaluated dependencies are a supply-chain risk"
+    dependencies: []
+    closure: "CI documentation job fails when a runtime or optional dependency lacks an evaluated row with a license"
+    acceptance: "documentation consistency job passes; negative test proves a missing row or license fails"
+    platforms: [linux]
+    ci_method: "documentation.yml consistency job; tests/regression/test_governance_v05_reg028_029.py"
+    owner_decisions: []
+    blockers: []
+  - id: REQ-IF-010
+    status: IN_PROGRESS
+    category: security
+    critical: true
+    remaining: [implementation, verification]
+    existing: "static per-client bearer tokens (DRE_CLIENTS_FILE) or one shared token; loopback default; TLS guidance in docs/integration/DEPLOYMENT.md"
+    missing_implementation: "optional OAuth 2.1/OIDC resource-server validation (issuer, audience, signature, algorithms, exp/nbf, JWKS rotation, scopes) and MCP protected-resource metadata"
+    missing_verification: "tests against a local IdP fixture: expired, wrong audience, bad signature, untrusted issuer, rotation, alg confusion"
+    security: "remote access to a research tool that fetches the web; token handling, SSRF via JWKS/metadata"
+    dependencies: []
+    closure: "feature/v05-auth-oidc: optional `auth` extra, operator-configured issuers only, bounded JWKS fetch"
+    acceptance: "all negative token cases rejected; scopes enforced; static-token and stdio paths unchanged"
+    platforms: [linux, macos, windows]
+    ci_method: "ci.yml security job with local signing keys (no external IdP)"
+    owner_decisions: []
+    blockers: []
+  - id: REQ-BUD-004
+    status: IN_PROGRESS
+    category: resource_control
+    critical: true
+    remaining: [implementation, verification]
+    existing: "cooperative per-request CPU accounting with stage checks (ADR-0017); opt-in worker isolation with RLIMIT_CPU per document (Linux, macOS), RLIMIT_AS per worker (Linux), wall-clock kill (all)"
+    missing_implementation: "strict Linux profile with a defined whole-request CPU bound (kernel-enforced for parsing; measured maximum overshoot for in-process stages) and service-level memory ceiling; spend estimate is zero-provider (no paid providers) and must stay explicit, never silently zero"
+    missing_verification: "pathological CPU/memory workloads proving termination and measured overshoot on Linux"
+    security: "CPU and memory exhaustion by hostile documents or many requests"
+    dependencies: []
+    closure: "feature/v05-strict-linux-isolation"
+    acceptance: "strict profile fails closed when protections are missing; measured overshoot below the documented bound; memory ceiling yields bounded explicit failure"
+    platforms: [linux]
+    ci_method: "ci.yml unit/security on ubuntu; isolation benchmark"
+    owner_decisions: []
+    blockers: []
+  - id: REQ-SEC-005
+    status: NOT_STARTED
+    category: security
+    critical: false
+    remaining: [implementation, verification, owner_decision]
+    existing: "no browser in the baseline; Crawl4AI not installed (REQ-EXT-005 optional, NOT_STARTED)"
+    missing_implementation: "if read unconditionally: a browser sandbox and subrequest revalidation. If conditional on browser rendering: an admission gate proving no browser can be enabled"
+    missing_verification: "either a browser sandbox test suite or a test that no configuration path starts a browser"
+    security: "browser subrequests bypass the HTTP SSRF guard if ever enabled"
+    dependencies: [REQ-EXT-005]
+    closure: "the master text 'Revalidate browser subrequests; sandbox browsers' attaches to optional Crawl4AI. Reclassifying it as conditional needs owner approval (V05 §19); until then it stays NOT_STARTED"
+    acceptance: "owner decision recorded; then the matching test set passes"
+    platforms: [linux]
+    ci_method: "security job"
+    owner_decisions: ["confirm REQ-SEC-005 is conditional on enabling browser rendering, or require a browser sandbox for v1.0"]
+    blockers: ["owner interpretation decision"]
+  - id: REQ-SEC-009
+    status: IN_PROGRESS
+    category: security
+    critical: true
+    remaining: [implementation, verification]
+    existing: "per-client token bucket, concurrency cap and daily quota (process-local); redacted logging; safe errors; keyed audit fingerprints"
+    missing_implementation: "limits that survive restarts and span processes (shared controls), explicit outage policy"
+    missing_verification: "multi-process quota and concurrency tests; restart does not reset quotas"
+    security: "process-local limits reset on restart and multiply with instances"
+    dependencies: [REQ-SEC-012]
+    closure: "feature/v05-shared-controls: optional Redis/Valkey backend with atomic admission and leases; persistent local fallback"
+    acceptance: "N processes share one quota; restart keeps counts; backend outage fails closed unless bounded fallback configured"
+    platforms: [linux]
+    ci_method: "ci.yml job with a Valkey service container"
+    owner_decisions: []
+    blockers: []
+  - id: REQ-SEC-012
+    status: IN_PROGRESS
+    category: security
+    critical: true
+    remaining: [implementation, verification]
+    existing: "static per-client identity, cache scope, process-local limits, quotas, audit log with optional hash chain, graceful shutdown"
+    missing_implementation: "OAuth/OIDC identity (REQ-IF-010), tenant policy from validated claims, distributed limits, audit retention"
+    missing_verification: "tenant isolation across transports under OIDC; multi-instance load and recovery"
+    security: "cross-tenant cache/archive access; quota bypass"
+    dependencies: [REQ-IF-010, REQ-SEC-009]
+    closure: "auth-oidc + shared-controls branches, then multi-instance load suite"
+    acceptance: "no cross-tenant access in tests; limits global; audit bounded and verifiable"
+    platforms: [linux]
+    ci_method: "security job + load job"
+    owner_decisions: []
+    blockers: []
+  - id: REQ-TST-006
+    status: IN_PROGRESS
+    category: inference
+    critical: false
+    remaining: [verification, owner_decision, environment]
+    existing: "Baseline B measured; Baseline A simulated (labelled) and a 9-objective real-model pilot (v0.3); v0.4 pilot prepared (HOST_PILOT_V04.md)"
+    missing_implementation: "Baseline C (auxiliary models: deferred by feature freeze); 850-case suite"
+    missing_verification: "actual model-driven inference runs"
+    security: "-"
+    dependencies: []
+    closure: "after owner confirms billing: run the prepared pilot; Baseline C only if auxiliary models are admitted"
+    acceptance: "recorded host-reported tokens/rounds for the planned conditions"
+    platforms: []
+    ci_method: "not CI: needs paid inference"
+    owner_decisions: ["confirm billing settings and authorize inference"]
+    blockers: ["model-driven inference suspended (V05 §8)"]
+administrative:
+  - {item: license, status: BLOCKED, note: "REQ-GOV-007"}
+  - {item: release_authorization, status: BLOCKED, note: "no public release authorized"}
+  - {item: publication_authorization, status: BLOCKED, note: "packages and images not to be published"}
+  - {item: deployment_authorization, status: BLOCKED, note: "no public deployment"}
