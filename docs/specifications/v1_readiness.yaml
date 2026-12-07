@@ -58,22 +58,6 @@ outstanding:
     ci_method: "ci.yml release-mechanics job (PR-triggered, no upload)"
     owner_decisions: ["license", "publication authorization", "registry and credentials"]
     blockers: ["license", "publication not authorized"]
-  - id: REQ-IF-010
-    status: IMPLEMENTED
-    category: security
-    critical: true
-    remaining: [verification]
-    existing: "static per-client tokens; optional OAuth 2.1/OIDC resource server (ADR-0027, src/dre/transports/oauth.py); TLS guidance in DEPLOYMENT.md"
-    missing_implementation: "none for the requirement text; opaque-token introspection and revocation before exp are out of scope (ADR-0027)"
-    missing_verification: "CI run of tests/security/test_oauth.py on feature/v05-auth-oidc"
-    security: "remote access to a research tool that fetches the web; token handling, SSRF via JWKS/metadata"
-    dependencies: []
-    closure: "feature/v05-auth-oidc: optional `auth` extra, operator-configured issuers only, bounded JWKS fetch"
-    acceptance: "all negative token cases rejected; scopes enforced; static-token and stdio paths unchanged"
-    platforms: [linux, macos, windows]
-    ci_method: "ci.yml security job with local signing keys (no external IdP)"
-    owner_decisions: []
-    blockers: []
   - id: REQ-BUD-004
     status: IN_PROGRESS
     category: resource_control

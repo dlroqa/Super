@@ -5,19 +5,19 @@
 # Status: NOT_STARTED | IN_PROGRESS | IMPLEMENTED | VERIFIED | BLOCKED | DEFERRED_WITH_APPROVAL
 # VERIFIED requires a passing GitHub Actions run recorded in `ci_run`.
 ci_runs:
-  lint: https://github.com/dlroqa/Super/actions/runs/47911915448 (4b5ce52)
-  unit: https://github.com/dlroqa/Super/actions/runs/47911915448 (4b5ce52)
-  integration: https://github.com/dlroqa/Super/actions/runs/47911915448 (4b5ce52)
-  mcp-compliance: https://github.com/dlroqa/Super/actions/runs/47911915448 (4b5ce52)
-  security: https://github.com/dlroqa/Super/actions/runs/47911915448 (4b5ce52)
-  build: https://github.com/dlroqa/Super/actions/runs/47911915448 (4b5ce52)
-  container: https://github.com/dlroqa/Super/actions/runs/47911915448 (4b5ce52)
-  markdown: https://github.com/dlroqa/Super/actions/runs/47911915637 (4b5ce52)
-  consistency: https://github.com/dlroqa/Super/actions/runs/47911915637 (4b5ce52)
-  mermaid: https://github.com/dlroqa/Super/actions/runs/47911915637 (4b5ce52)
+  lint: https://github.com/dlroqa/Super/actions/runs/47920701806 (3558c8e)
+  unit: https://github.com/dlroqa/Super/actions/runs/47920701806 (3558c8e)
+  integration: https://github.com/dlroqa/Super/actions/runs/47920701806 (3558c8e)
+  mcp-compliance: https://github.com/dlroqa/Super/actions/runs/47920701806 (3558c8e)
+  security: https://github.com/dlroqa/Super/actions/runs/47920701806 (3558c8e)
+  build: https://github.com/dlroqa/Super/actions/runs/47920701806 (3558c8e)
+  container: https://github.com/dlroqa/Super/actions/runs/47920701806 (3558c8e)
+  markdown: https://github.com/dlroqa/Super/actions/runs/47920701659 (3558c8e)
+  consistency: https://github.com/dlroqa/Super/actions/runs/47920701659 (3558c8e)
+  mermaid: https://github.com/dlroqa/Super/actions/runs/47920701659 (3558c8e)
   live-integration: https://github.com/dlroqa/Super/actions/runs/47663559712 (f442645) (on fcf10d6 run 47667560231 was skipped, label-gated)
   benchmarks: https://github.com/dlroqa/Super/actions/runs/47672323607 (3b27714) VALID_PASS (all 21 reports, incl. isolation with no_new_descriptors, documents, ranking, 6 live, 5 live-discovery, load)
-  host-interop: https://github.com/dlroqa/Super/actions/runs/47911915448 (4b5ce52)
+  host-interop: https://github.com/dlroqa/Super/actions/runs/47920701806 (3558c8e)
 requirements:
   # ------------------------------------------------------------------ invariants
   - {id: INV-001, src: MASTER/Invariants, text: Research execution independent of primary LLM, status: VERIFIED, impl: src/dre/orchestration/engine.py, tests: tests/integration/test_engine_fixture.py, ci: [integration]}
@@ -73,7 +73,7 @@ requirements:
   - {id: REQ-IF-007, src: MASTER/Architecture, text: MCP cancellation and capability negotiation tested, status: VERIFIED, impl: transports/mcp_server.py (cancellation handling; SSE responses), tests: tests/mcp_compliance/test_mcp_inprocess.py::test_protocol_level_cancellation_stops_engine_work; tests/mcp_compliance/test_mcp_transports.py::test_streamable_http_client_cancellation_stops_server_work; tests/mcp_compliance/test_mcp_inprocess.py::test_capability_negotiation_advertises_tools_only, ci: [mcp-compliance], notes: 'REG-010: HTTP JSON-response mode ignored client disconnects (fixed); live check in tests/live'}
   - {id: REQ-IF-008, src: MASTER/Architecture, text: 'No sampling, recursion, shell or filesystem tools', status: VERIFIED, impl: src/dre/transports/mcp_server.py, tests: tests/mcp_compliance/test_mcp_inprocess.py, ci: [mcp-compliance]}
   - {id: REQ-IF-009, src: MASTER/Architecture, text: Logs to stderr for stdio, status: VERIFIED, impl: src/dre/telemetry/__init__.py, tests: tests/mcp_compliance/test_mcp_transports.py::test_stdio_end_to_end, ci: [mcp-compliance]}
-  - {id: REQ-IF-010, src: MASTER/Architecture, text: Remote authentication/authorization and TLS deployment guidance, status: IMPLEMENTED, impl: 'src/dre/transports/http_security.py; docs/integration/DEPLOYMENT.md; src/dre/transports/oauth.py (optional OAuth 2.1/OIDC resource server, ADR-0027)', tests: tests/security/test_http_transport_security.py; tests/security/test_oauth.py, ci: [security, unit], notes: 'Per-client tokens (DRE_CLIENTS_FILE) or one shared token; loopback default; optional OAuth/OIDC resource server (ADR-0027: trusted issuers, bounded JWKS, asymmetric algorithms, audience, scope, hashed tenant ids, RFC 9728 metadata); TLS via reverse proxy (DEPLOYMENT.md); VERIFIED only after CI'}
+  - {id: REQ-IF-010, src: MASTER/Architecture, text: Remote authentication/authorization and TLS deployment guidance, status: VERIFIED, impl: 'src/dre/transports/http_security.py; docs/integration/DEPLOYMENT.md; src/dre/transports/oauth.py (optional OAuth 2.1/OIDC resource server, ADR-0027)', tests: tests/security/test_http_transport_security.py; tests/security/test_oauth.py, ci: [security, unit], notes: 'Per-client tokens (DRE_CLIENTS_FILE) or one shared token; loopback default; optional OAuth/OIDC resource server (ADR-0027: trusted issuers, bounded JWKS, asymmetric algorithms, audience, scope, hashed tenant ids, RFC 9728 metadata); TLS via reverse proxy (DEPLOYMENT.md); CI on 3558c8e (PR #24): ci 47920701806 and 47920687747, documentation 47920701659 and 47920687784; no external IdP (local signing keys)'}
   - {id: REQ-IF-011, src: MASTER/Architecture, text: Avoid double injection of text+structured result; document host differences and context allowance, status: VERIFIED, impl: DRE_MCP_TEXT_CONTENT; docs/integration/MCP_HOSTS.md, tests: tests/mcp_compliance/test_mcp_inprocess.py::test_summary_text_mode_avoids_duplication; tests/host_interop/test_inspector_host.py, ci: [mcp-compliance, host-interop]}
   - {id: REQ-IF-012, src: MASTER/Architecture, text: Advertise only tested interfaces, status: VERIFIED, impl: README.md supported interfaces, tests: '-', ci: [consistency]}
   - {id: REQ-IF-013, src: MASTER/Public tool, text: 'Tool dre_web_research input: objective 1-8192; queries<=6; mode; freshness; required_facts<=20; max_evidence_tokens 256-8000; language; region', status: VERIFIED, impl: src/dre/contracts/models.py, tests: tests/unit/test_contracts.py, ci: [unit]}

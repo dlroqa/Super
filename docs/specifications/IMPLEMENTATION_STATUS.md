@@ -76,8 +76,11 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     environment.
   - Defect found by the rotation test: the initial TTL fetch had started the unknown-`kid`
     refetch window. Fixed before commit.
-  - REQ-IF-010 is IMPLEMENTED; it becomes VERIFIED only after CI. Tests:
-    `tests/security/test_oauth.py`; 553 non-live tests pass locally.
+  - Tests: `tests/security/test_oauth.py`; 553 non-live tests pass locally.
+  - CI on `3558c8e` (PR #24): ci 47920701806 (pull_request) and 47920687747 (push),
+    documentation 47920701659 and 47920687784; every job passed. REQ-IF-010 is **VERIFIED**
+    and leaves the v1.0 readiness register. No external identity provider was used: tests sign
+    tokens with local keys.
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 

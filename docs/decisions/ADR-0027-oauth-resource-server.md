@@ -1,6 +1,6 @@
 # ADR-0027: Optional OAuth 2.1 / OIDC resource server for the HTTP transports
 
-- Status: **accepted** (implemented; CI verification pending)
+- Status: **accepted** (implemented; CI verified on `3558c8e`: ci 47920701806, documentation 47920701659)
 - Date: 2026-12-07
 - Requirements: REQ-IF-010 (remote authentication/authorization), REQ-SEC-012 (multi-tenant
   auth, in part). Related: ADR-0010 (per-client static tokens).

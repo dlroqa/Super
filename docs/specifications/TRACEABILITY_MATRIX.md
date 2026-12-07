@@ -8,8 +8,8 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | Status | Count |
 |---|---|
-| VERIFIED | 122 |
-| IMPLEMENTED | 2 |
+| VERIFIED | 123 |
+| IMPLEMENTED | 1 |
 | IN_PROGRESS | 6 |
 | NOT_STARTED | 8 |
 | BLOCKED | 1 |
@@ -20,18 +20,18 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | CI job | Passing run |
 |---|---|
 | benchmarks | [47672323607](https://github.com/dlroqa/Super/actions/runs/47672323607) (3b27714) VALID_PASS (all 21 reports, incl. isolation with no_new_descriptors, documents, ranking, 6 live, 5 live-discovery, load) |
-| build | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
-| consistency | [47911915637](https://github.com/dlroqa/Super/actions/runs/47911915637) (4b5ce52) |
-| container | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
-| host-interop | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
-| integration | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
-| lint | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
+| build | [47920701806](https://github.com/dlroqa/Super/actions/runs/47920701806) (3558c8e) |
+| consistency | [47920701659](https://github.com/dlroqa/Super/actions/runs/47920701659) (3558c8e) |
+| container | [47920701806](https://github.com/dlroqa/Super/actions/runs/47920701806) (3558c8e) |
+| host-interop | [47920701806](https://github.com/dlroqa/Super/actions/runs/47920701806) (3558c8e) |
+| integration | [47920701806](https://github.com/dlroqa/Super/actions/runs/47920701806) (3558c8e) |
+| lint | [47920701806](https://github.com/dlroqa/Super/actions/runs/47920701806) (3558c8e) |
 | live-integration | [47663559712](https://github.com/dlroqa/Super/actions/runs/47663559712) (f442645) (on fcf10d6 run 47667560231 was skipped, label-gated) |
-| markdown | [47911915637](https://github.com/dlroqa/Super/actions/runs/47911915637) (4b5ce52) |
-| mcp-compliance | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
-| mermaid | [47911915637](https://github.com/dlroqa/Super/actions/runs/47911915637) (4b5ce52) |
-| security | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
-| unit | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
+| markdown | [47920701659](https://github.com/dlroqa/Super/actions/runs/47920701659) (3558c8e) |
+| mcp-compliance | [47920701806](https://github.com/dlroqa/Super/actions/runs/47920701806) (3558c8e) |
+| mermaid | [47920701659](https://github.com/dlroqa/Super/actions/runs/47920701659) (3558c8e) |
+| security | [47920701806](https://github.com/dlroqa/Super/actions/runs/47920701806) (3558c8e) |
+| unit | [47920701806](https://github.com/dlroqa/Super/actions/runs/47920701806) (3558c8e) |
 
 ## Matrix
 
@@ -87,7 +87,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-IF-007 | VERIFIED | transports/mcp_server.py (cancellation handling; SSE responses) | tests/mcp_compliance/test_mcp_inprocess.py::test_protocol_level_cancellation_stops_engine_work; tests/mcp_compliance/test_mcp_transports.py::test_streamable_http_client_cancellation_stops_server_work; tests/mcp_compliance/test_mcp_inprocess.py::test_capability_negotiation_advertises_tools_only | mcp-compliance | REG-010: HTTP JSON-response mode ignored client disconnects (fixed); live check in tests/live |
 | REQ-IF-008 | VERIFIED | src/dre/transports/mcp_server.py | tests/mcp_compliance/test_mcp_inprocess.py | mcp-compliance | - |
 | REQ-IF-009 | VERIFIED | src/dre/telemetry/__init__.py | tests/mcp_compliance/test_mcp_transports.py::test_stdio_end_to_end | mcp-compliance | - |
-| REQ-IF-010 | IMPLEMENTED | src/dre/transports/http_security.py; docs/integration/DEPLOYMENT.md; src/dre/transports/oauth.py (optional OAuth 2.1/OIDC resource server, ADR-0027) | tests/security/test_http_transport_security.py; tests/security/test_oauth.py | security, unit | Per-client tokens (DRE_CLIENTS_FILE) or one shared token; loopback default; optional OAuth/OIDC resource server (ADR-0027: trusted issuers, bounded JWKS, asymmetric algorithms, audience, scope, hashed tenant ids, RFC 9728 metadata); TLS via reverse proxy (DEPLOYMENT.md); VERIFIED only after CI |
+| REQ-IF-010 | VERIFIED | src/dre/transports/http_security.py; docs/integration/DEPLOYMENT.md; src/dre/transports/oauth.py (optional OAuth 2.1/OIDC resource server, ADR-0027) | tests/security/test_http_transport_security.py; tests/security/test_oauth.py | security, unit | Per-client tokens (DRE_CLIENTS_FILE) or one shared token; loopback default; optional OAuth/OIDC resource server (ADR-0027: trusted issuers, bounded JWKS, asymmetric algorithms, audience, scope, hashed tenant ids, RFC 9728 metadata); TLS via reverse proxy (DEPLOYMENT.md); CI on 3558c8e (PR #24): ci 47920701806 and 47920687747, documentation 47920701659 and 47920687784; no external IdP (local signing keys) |
 | REQ-IF-011 | VERIFIED | DRE_MCP_TEXT_CONTENT; docs/integration/MCP_HOSTS.md | tests/mcp_compliance/test_mcp_inprocess.py::test_summary_text_mode_avoids_duplication; tests/host_interop/test_inspector_host.py | mcp-compliance, host-interop | - |
 | REQ-IF-012 | VERIFIED | README.md supported interfaces | - | consistency | - |
 | REQ-IF-013 | VERIFIED | src/dre/contracts/models.py | tests/unit/test_contracts.py | unit | - |

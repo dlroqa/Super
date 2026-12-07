@@ -21,7 +21,7 @@ All notable changes. Versions follow semantic versioning once released.
 
 ### Security
 
-- Optional OAuth 2.1/OIDC resource server for the HTTP transports (ADR-0027, `DRE_OAUTH_CONFIG`).
+- Optional OAuth 2.1/OIDC resource server for the HTTP transports (ADR-0027, `DRE_OAUTH_CONFIG`) REQ-IF-010 VERIFIED on ci 47920701806 (`3558c8e`).
 
 ### Documentation
 
