@@ -2,7 +2,16 @@
 
 All notable changes. Versions follow semantic versioning once released.
 
-## [Unreleased] - v0.3 development
+## [Unreleased] - v0.4 development
+
+### Process
+
+- v0.3 stack (PRs #6–#12) merged into `main` at `77d785b`; post-merge ci 47660666567 and
+  documentation 47660666464 passed. The V04 directive is persisted in
+  `docs/specifications/V04_DIRECTIVE.md`.
+- Requirement counts reconciled (125 -> 129 mandatory; see IMPLEMENTATION_STATUS).
+
+## v0.3 development (merged, not released)
 
 ### Evaluation
 

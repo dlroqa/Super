@@ -13,8 +13,12 @@ and a CLI. No generative model runs inside the pipeline.
 - v0.1 MVP (Phases 0–4): merged into `main` on 2026-12-06 (PR #1, `e7cc54c`).
 - v0.2 (adaptive sizing, primary-source signal, access-control fixes): merged on 2026-12-06
   (PRs #2–#5, `e977c54`). This is the v0.3 comparison baseline.
-- v0.3 ([directive](docs/specifications/V03_DIRECTIVE.md)): in development on focused `feature/v03-*`
-  branches, starting with benchmark validity (ADR-0014).
+- v0.3 ([directive](docs/specifications/V03_DIRECTIVE.md)): benchmark validity, compact evidence,
+  evaluation quality, cooperative CPU budget, load testing, telemetry and the v0.3 security review.
+  Merged on 2026-12-06 (PRs #6–#12, `77d785b`). This is the v0.4 baseline.
+- v0.4 ([directive](docs/specifications/V04_DIRECTIVE.md)): in development on focused `feature/v04-*`
+  branches. Planned: source discovery and source-hint experiments, process-isolated extraction with
+  hard CPU and memory limits, and PDF and Office extraction. None of this is implemented yet.
 
 Fixture behaviour and, through the label-gated `live-integration` workflow, live SearXNG/web operation
 and the Compose deployment are CI-verified. Nothing in this README is production-ready, and remote
@@ -593,10 +597,15 @@ scripts/                documentation and traceability tooling
 ## Roadmap
 
 v0.1 (merged pre-release): CI, live SearXNG run, fixture and live benchmark reports, simulated
-Baseline A. v0.2 (in progress): model-driven host pilot (done locally), recall fixes (REG-015), adaptive
-evidence sizing, primary-source preference and ranking calibration (REQ-RANK-005), cache recovery for
-incomplete results, security review; Phase 5 optional capabilities only with measured benefit. v1.0: Phase 6 production security/reliability and Phase 7 release with every mandatory
-requirement verified. Details: [IMPLEMENTATION_PLAN.md](docs/specifications/IMPLEMENTATION_PLAN.md).
+Baseline A. v0.2 (merged): model-driven host pilot, recall fixes (REG-015), adaptive evidence sizing,
+primary-source signal, access-control review. v0.3 (merged): benchmark validity, compact evidence,
+cooperative CPU budget, load test, telemetry, security review. v0.4 (in development): first-call
+evidence sufficiency, source-hint experiments (a public field only if the V04 §9 gate is met),
+deterministic authoritative discovery, ranking calibration (REQ-RANK-005), process-isolated extraction
+with hard CPU and memory limits where the platform supports them, opt-in PDF and Office extraction, and a
+bounded model-driven pilot. Phase 5 optional capabilities need measured benefit. v1.0: Phase 6
+production security/reliability and Phase 7 release with every mandatory requirement verified.
+Details: [IMPLEMENTATION_PLAN.md](docs/specifications/IMPLEMENTATION_PLAN.md).
 
 ## Known limitations
 
