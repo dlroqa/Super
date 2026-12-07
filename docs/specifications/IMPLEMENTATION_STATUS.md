@@ -99,6 +99,17 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     `DRE_REQUIRE_VALKEY=1` so the job cannot pass by skipping.
   - REQ-SEC-009 is IMPLEMENTED (VERIFIED after that job passes). REQ-SEC-012 stays IN_PROGRESS:
     audit retention is still missing.
+  - CI on `6baf932`: `unit (ubuntu-24.04, py3.13)` failed once in
+    `test_reg011_same_packet_regardless_of_fetch_completion_order` (pull_request run
+    47943126450). The push run on the same commit passed. This is the first REG-011 failure in
+    the last 80 ci runs, and it is **unexplained**:
+    - It did not reproduce locally: 80 trials, also pinned to one core under CPU contention.
+    - Code review found no remaining completion-order or clock dependence: reservations are in
+      rank order, failure kinds are sorted, docs are inserted in batch order, and freshness is
+      `any` by default.
+    - The test now runs 12 seeds instead of 6 and reports the differing packet fields, so the
+      next occurrence is diagnosable. The change touches no transport code. Determinism (INV) is
+      not claimed to be fixed by this.
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 
