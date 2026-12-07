@@ -91,19 +91,19 @@ outstanding:
     owner_decisions: ["confirm REQ-SEC-005 is conditional on enabling browser rendering, or require a browser sandbox for v1.0"]
     blockers: ["owner interpretation decision"]
   - id: REQ-SEC-009
-    status: IN_PROGRESS
+    status: IMPLEMENTED
     category: security
     critical: true
-    remaining: [implementation, verification]
-    existing: "per-client token bucket, concurrency cap and daily quota (process-local); redacted logging; safe errors; keyed audit fingerprints"
-    missing_implementation: "limits that survive restarts and span processes (shared controls), explicit outage policy"
-    missing_verification: "multi-process quota and concurrency tests; restart does not reset quotas"
-    security: "process-local limits reset on restart and multiply with instances"
-    dependencies: [REQ-SEC-012]
-    closure: "feature/v05-shared-controls: optional Redis/Valkey backend with atomic admission and leases; persistent local fallback"
+    remaining: [verification]
+    existing: "per-client token bucket, concurrency cap and daily quota; optional shared limits on Valkey/Redis (ADR-0028) with atomic admission, leases and an explicit outage policy; redacted logging; safe errors; keyed audit fingerprints"
+    missing_implementation: "none for the requirement text"
+    missing_verification: "shared-limits CI job (Valkey service container) passing on feature/v05-shared-controls"
+    security: "without shared limits, quotas reset on restart and multiply with instances"
+    dependencies: []
+    closure: "record the shared-limits CI run and promote"
     acceptance: "N processes share one quota; restart keeps counts; backend outage fails closed unless bounded fallback configured"
     platforms: [linux]
-    ci_method: "ci.yml job with a Valkey service container"
+    ci_method: "ci.yml shared-limits job with a valkey/valkey service container"
     owner_decisions: []
     blockers: []
   - id: REQ-SEC-012
@@ -111,15 +111,15 @@ outstanding:
     category: security
     critical: true
     remaining: [implementation, verification]
-    existing: "static per-client identity, cache scope, process-local limits, quotas, audit log with optional hash chain, graceful shutdown"
-    missing_implementation: "OAuth/OIDC identity (REQ-IF-010), tenant policy from validated claims, distributed limits, audit retention"
-    missing_verification: "tenant isolation across transports under OIDC; multi-instance load and recovery"
+    existing: "static per-client and OAuth tenant identity (ADR-0027), cache scope, per-process or shared limits (ADR-0028), quotas, audit log with optional hash chain, graceful shutdown"
+    missing_implementation: "audit retention beyond operator logrotate (shared or bounded store); OAuth identity (REQ-IF-010, VERIFIED) and shared limits (ADR-0028) are done"
+    missing_verification: "shared-limits CI job (multi-instance load, lease recovery, outage policy) on feature/v05-shared-controls"
     security: "cross-tenant cache/archive access; quota bypass"
-    dependencies: [REQ-IF-010, REQ-SEC-009]
-    closure: "auth-oidc + shared-controls branches, then multi-instance load suite"
+    dependencies: [REQ-SEC-009]
+    closure: "auth-oidc (done) + shared-controls branches; then bounded audit retention"
     acceptance: "no cross-tenant access in tests; limits global; audit bounded and verifiable"
     platforms: [linux]
-    ci_method: "security job + load job"
+    ci_method: "security job + shared-limits job (Valkey service)"
     owner_decisions: []
     blockers: []
   - id: REQ-TST-006

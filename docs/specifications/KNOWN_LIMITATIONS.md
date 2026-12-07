@@ -69,14 +69,22 @@ Current as of this branch. Each item links to a requirement ID.
 - **Prompt-injection filter is defence in depth** - it targets imperatives addressed to an AI and can
   miss paraphrased attacks; it is not a security boundary (REQ-SEC-007).
 - **Access control is basic** - per-client static tokens (SHA-256 in `DRE_CLIENTS_FILE`) with rate limits,
-  quotas and an audit log. There is no OAuth/OIDC, token expiry or role-based authorization; rotation
-  requires a restart; limits are in memory per process; DRE deletes no audit records (retention is
+  quotas and an audit log. Static tokens have no expiry (optional OAuth/OIDC, ADR-0027, adds expiring
+  tokens) and there is no role-based authorization; rotation requires a restart; limits are in memory
+  per process unless shared controls are configured (ADR-0028); DRE deletes no audit records (retention is
   the operator's `logrotate`); tamper evidence is opt-in (`DRE_AUDIT_CHAIN`) and cannot detect
   truncation of a chain's tail without an external anchor; TLS must be terminated by a reverse proxy. This is not production multi-tenant security.
   Do not expose publicly (REQ-SEC-009, REQ-SEC-012, REQ-IF-010).
-- **Process-local limits** - concurrency limits, single-flight and circuit breakers are per process.
-  Daily quotas reset on restart. The production plan (shared store, OAuth/OIDC, audit retention)
-  is in [SECURITY_REVIEW_2026-12.md](../architecture/SECURITY_REVIEW_2026-12.md).
+- **Process-local limits by default** - without `DRE_SHARED_LIMITS_URL`, client limits are per process
+  and daily quotas reset on restart. Single-flight, circuit breakers, the REST in-flight semaphore
+  and extraction slots are always per process. With shared controls
+  ([ADR-0028](../decisions/ADR-0028-shared-resource-controls.md)), client rate, concurrency, daily
+  quota and the global concurrency cap span instances and DRE restarts. However:
+  - Quotas reset if the Valkey/Redis server restarts without persistence (enable AOF or RDB).
+  - A crashed instance holds its slots until its leases expire (`max_deadline_s` + 30 s).
+  - Admission costs one server round trip, and the backend is a single point of denial under
+    `fail_closed`.
+  - Audit retention in a shared store is not implemented.
 - **Token strength is not checked** - only the length of `DRE_AUTH_TOKEN` is checked (at least 24
   characters). Clients-file tokens are stored as unsalted SHA-256, which is safe only for random
   tokens. Generate them with `secrets.token_urlsafe(32)` (REQ-SEC-009).
@@ -157,8 +165,9 @@ Current as of this branch. Each item links to a requirement ID.
 - **Load testing is bounded**: `benchmarks/run_load_test.py` runs about 400 calls against one
   local server with the fixture backend on one runner. Its throughput and latency describe that
   workload only. They are not a production capacity estimate, and say nothing about live search
-  or fetch latency. Rate limits, quotas and concurrency limits are process-local: they are
-  tested for one process, and multi-process or multi-host deployments are not covered.
+  or fetch latency. Shared limits (ADR-0028) are tested with several controllers, processes and
+  REST instances against one Valkey on one runner (`shared-limits` CI job). That is not a
+  multi-host capacity test.
 - **Shared extraction slots**: extraction threads are shared by every client of a server. Pages
   whose parse never finishes can delay other clients' extractions, up to
   `extraction_timeout_s` each (SECURITY_REVIEW_V03 finding 10). With

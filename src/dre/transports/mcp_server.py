@@ -55,6 +55,7 @@ from dre.transports.access import (
 )
 from dre.transports.delivery import archive_from_settings, deliver, resolve_representation
 from dre.transports.http_security import check_bind, default_allowed_hosts, serve_http
+from dre.transports.shared_limits import SharedAccessController
 
 TOOL_NAME = "dre_web_research"
 TOOL_DESCRIPTION = (
@@ -91,7 +92,7 @@ def build_server(
     *,
     scope: str = "local",
     text_mode: str | None = None,
-    access: AccessController | None = None,
+    access: AccessController | SharedAccessController | None = None,
     representation: str | None = None,
 ) -> Server[Any]:
     access = access or AccessController()
@@ -135,7 +136,7 @@ def build_server(
         http_request = getattr(ctx, "request", None)
         client: Client = getattr(http_request, "scope", {}).get("dre.client", LOCAL)
         transport = "mcp-stdio" if http_request is None else "mcp-http"
-        decision = access.acquire(client)
+        decision = await access.acquire_async(client)
         if not decision.ok:
             audit("denied", client=client.id, transport=transport, reason=decision.reason)
             engine.metrics.add(
@@ -157,7 +158,7 @@ def build_server(
             get_logger().info("tool call cancelled by client; outstanding work stopped")
             raise
         finally:
-            access.release(client)
+            await access.release_async(client, decision)
         audit(
             "research",
             client=client.id,
@@ -271,8 +272,14 @@ def main(argv: list[str] | None = None) -> None:
     if args.transport == "streamable-http":
         check_bind(args.host, registry, require_token_for_remote=http.require_token_for_remote_bind)
     engine = create_engine(settings, backend=args.backend, fixture_dir=args.fixture_dir)
-    access = AccessController(
-        max_total=http.max_concurrent_total if args.transport == "streamable-http" else None
+    from dre.transports.shared_limits import access_from_env
+
+    access = (
+        access_from_env(
+            max_total=http.max_concurrent_total, max_deadline_s=settings.budgets.admin_ceilings.max_deadline_s
+        )
+        if args.transport == "streamable-http"
+        else AccessController(max_total=None)
     )
     server = build_server(engine, access=access, representation=args.representation)
 

@@ -73,8 +73,8 @@ refuses to start with the chain on and no key.
 - Anyone who holds `DRE_AUDIT_KEY` can rewrite the chain, so keep the key away from the log's
   storage.
 
-To rotate or revoke a token, edit the file and restart. Limits are per process and reset on restart. This
-is not OAuth/OIDC and has no role-based authorization ([ADR-0010](../decisions/ADR-0010-per-client-access-control.md)).
+To rotate or revoke a token, edit the file and restart. Limits are per process and reset on restart unless
+shared limits are configured (below). Static tokens are not OAuth/OIDC and has no role-based authorization ([ADR-0010](../decisions/ADR-0010-per-client-access-control.md)).
 
 ## Optional OAuth 2.1 / OIDC access tokens (ADR-0027)
 
@@ -99,6 +99,35 @@ one unknown-`kid` refetch per `min_refresh_s` 30. `clock_skew_s` is 60. DRE serv
 (`insufficient_scope`) with a `resource_metadata` challenge. Tokens are never logged. Audit
 records carry a fixed reason code (`expired`, `wrong_audience`, `untrusted_issuer`, ...).
 
+## Optional shared limits across instances (ADR-0028)
+
+By default each DRE process keeps its own limits in memory, and daily quotas reset on restart.
+To share them, run a free, self-hosted Valkey or Redis that is not published to the internet, and
+set:
+
+```sh
+DRE_SHARED_LIMITS_URL=redis://:PASSWORD@valkey.internal:6379/0   # rediss:// for TLS; a secret
+DRE_SHARED_LIMITS_ON_OUTAGE=fail_closed     # default; or local_fallback (bounded per-process limits)
+DRE_SHARED_LIMITS_PREFIX=dre                # separates deployments sharing one server
+```
+
+With these set, every instance shares:
+
+- each client's rate limit, concurrency limit and daily quota (UTC day from the server clock);
+- the global concurrency cap (`http.max_concurrent_total`).
+
+Admission is one atomic script, so there is no check-then-increment race. Each admitted call holds
+a lease that expires `admin_ceilings.max_deadline_s` + 30 s later, so a crashed instance cannot
+hold slots forever.
+
+If the server is unreachable or slower than 0.5 s, the outage policy applies:
+
+- `fail_closed` denies with `limits backend unavailable`.
+- `local_fallback` applies this process's in-memory limits; it is never unlimited.
+
+Both the outage and the recovery are written to the audit log. Enable persistence (AOF or RDB) on
+the server, or quotas reset when it restarts. stdio is unaffected.
+
 ## Remote access checklist
 
 1. Per-client tokens via `DRE_CLIENTS_FILE`, a strong shared `DRE_AUTH_TOKEN` (>= 24 chars), or
@@ -112,5 +141,6 @@ records carry a fixed reason code (`expired`, `wrong_audience`, `untrusted_issue
 
 Defaults live in `config/*.yaml` (bundled in the wheel). Point `DRE_CONFIG_DIR` at a copy to change
 them. Environment overrides: `DRE_PROVIDER`, `DRE_SEARXNG_URL`, `DRE_CACHE_PATH`, `DRE_CACHE_ENABLED`,
-`DRE_AUTH_TOKEN`, `DRE_CLIENTS_FILE`, `DRE_OAUTH_CONFIG`, `DRE_AUDIT_LOG`, `DRE_AUDIT_KEY`, `DRE_AUDIT_CHAIN`, `DRE_ALLOWED_HOSTS`, `DRE_MCP_TEXT_CONTENT`,
+`DRE_AUTH_TOKEN`, `DRE_CLIENTS_FILE`, `DRE_OAUTH_CONFIG`, `DRE_SHARED_LIMITS_URL`, `DRE_SHARED_LIMITS_ON_OUTAGE`,
+`DRE_SHARED_LIMITS_PREFIX`, `DRE_AUDIT_LOG`, `DRE_AUDIT_KEY`, `DRE_AUDIT_CHAIN`, `DRE_ALLOWED_HOSTS`, `DRE_MCP_TEXT_CONTENT`,
 `DRE_FIXTURE_DIR`.

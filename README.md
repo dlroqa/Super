@@ -71,7 +71,7 @@ job passes and the run is recorded in the
 | PDF extraction (opt-in, isolated workers only; page attribution `#page=N`; type/signature routing) | VERIFIED | [ADR-0022](docs/decisions/ADR-0022-pdf-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47666363725) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47666364267) on `3cc432f`: `documents` VALID_PASS, fact recall and page attribution 1.0 on 24 generated reports, 9/9 hostile PDFs contained. Generated fixtures only; no OCR; real-world layouts not measured |
 | DOCX, XLSX and PPTX extraction (opt-in per format, isolated workers; ZIP/XML containment; `#section=N`, `#sheet=Name`, `#slide=N`; formulas never evaluated) | VERIFIED | [ADR-0023](docs/decisions/ADR-0023-office-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47667560140) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47667560204) on `fcf10d6` (`documents` VALID_PASS). Generated fixtures only. Legacy binary and macro-enabled formats refused |
 | Optional OAuth 2.1/OIDC resource server: trusted issuers, JWKS, audience, scope, tenant mapping ([ADR-0027](docs/decisions/ADR-0027-oauth-resource-server.md)) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47920701806) on `3558c8e` (`security`, `unit` on Linux, macOS, Windows). Local signing keys; no external IdP tested |
-| Distributed (shared) limits | PLANNED | V05 §25 |
+| Optional shared limits on Valkey/Redis: rate, concurrency, daily quota and global cap across instances and restarts; leases; fail-closed or bounded local fallback ([ADR-0028](docs/decisions/ADR-0028-shared-resource-controls.md)) | IMPLEMENTED | CI pending (`shared-limits` job, Valkey service container) |
 | Release publishing | BLOCKED | Needs owner-approved LICENSE and authorization |
 <!-- STATUS-TABLE:END -->
 
@@ -476,9 +476,14 @@ is **off** by default. When on:
   keys cache, archive, limits and audit. The protected-resource metadata (RFC 9728) and the 401
   and 403 challenges follow the MCP authorization specification. stdio does not use it. No
   identity provider is bundled or required.
+- Optional shared limits ([ADR-0028](docs/decisions/ADR-0028-shared-resource-controls.md)): with
+  `DRE_SHARED_LIMITS_URL` pointing at a self-hosted Valkey or Redis, client rate, concurrency and
+  daily quota and the global cap hold across instances and restarts. Admission is one atomic
+  server-side script, and leases expire after a crash. If the backend is unavailable, DRE fails
+  closed by default; `local_fallback` applies bounded per-process limits instead.
 - **This is not production multi-tenant security.** Static tokens do not expire, and there is no
-  role-based authorization beyond the one research scope. Limits are in memory per process, and
-  TLS must be terminated by a reverse proxy. Do not expose DRE publicly (REQ-SEC-012, [ADR-0010](docs/decisions/ADR-0010-per-client-access-control.md)).
+  role-based authorization beyond the one research scope. Limits are in memory per process unless
+  shared limits are configured, and TLS must be terminated by a reverse proxy. Do not expose DRE publicly (REQ-SEC-012, [ADR-0010](docs/decisions/ADR-0010-per-client-access-control.md)).
 - Audit records carry a keyed objective fingerprint, never the objective. Failed logins are sampled
   per peer, and a cross-client cap limits concurrent calls on REST and MCP HTTP
   ([security review](docs/architecture/SECURITY_REVIEW_2026-12.md), [v0.3 review](docs/architecture/SECURITY_REVIEW_V03.md)).

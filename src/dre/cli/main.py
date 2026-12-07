@@ -144,10 +144,16 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     registry = ClientRegistry.from_env(Limits(**http.client_limits.model_dump()))
     check_bind(args.host, registry, require_token_for_remote=http.require_token_for_remote_bind)
     engine = create_engine(settings, backend=args.backend, fixture_dir=args.fixture_dir)
+    from dre.transports.shared_limits import access_from_env
+
+    access = access_from_env(
+        max_total=http.max_concurrent_total, max_deadline_s=settings.budgets.admin_ceilings.max_deadline_s
+    )
     app = build_rest_app(
         engine,
         host=args.host,
         registry=registry,
+        access=access,
         max_body=http.max_request_body_bytes,
         max_concurrent=http.max_concurrent_total,
     )
@@ -158,6 +164,7 @@ def _cmd_serve(args: argparse.Namespace) -> int:
         finally:
             with anyio.CancelScope(shield=True):
                 await engine.aclose()
+                await access.aclose()
 
     anyio.run(run)
     return 0

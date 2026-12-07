@@ -81,6 +81,24 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     documentation 47920701659 and 47920687784; every job passed. REQ-IF-010 is **VERIFIED**
     and leaves the v1.0 readiness register. No external identity provider was used: tests sign
     tokens with local keys.
+- **Shared limits (`feature/v05-shared-controls`, stacked on `feature/v05-auth-oidc`, V05
+  §25–§26, [ADR-0028](../decisions/ADR-0028-shared-resource-controls.md)):** optional, enabled by
+  `DRE_SHARED_LIMITS_URL`.
+  - One atomic Lua admission script on Valkey/Redis covers the global cap, the per-client daily
+    quota (server `TIME`), per-client concurrency and the token bucket.
+  - Leases expire after `max_deadline_s` + 30 s.
+  - The outage policy is `fail_closed` (default) or a bounded `local_fallback`. Both the outage
+    and the recovery are audited.
+  - A minimal RESP2 client over anyio: no new dependency.
+  - Wired into `dre serve` (REST) and MCP Streamable HTTP. stdio is unchanged.
+  - Tests: `tests/security/test_shared_limits.py`, 17 tests, run against a local `valkey/valkey:8.1.12`
+    container (17 passed). Without a server, 9 pass and 8 skip.
+  - A mutation check confirmed the tests catch the change: with the quota and global checks
+    removed from the script, 4 tests fail.
+  - New CI job `shared-limits` with a Valkey service container pinned by digest. It sets
+    `DRE_REQUIRE_VALKEY=1` so the job cannot pass by skipping.
+  - REQ-SEC-009 is IMPLEMENTED (VERIFIED after that job passes). REQ-SEC-012 stays IN_PROGRESS:
+    audit retention is still missing.
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 

@@ -195,6 +195,8 @@ class Decision:
     ok: bool
     reason: str = ""
     retry_after_s: int = 0
+    lease: str = ""  # shared controls (ADR-0028): the lease to release
+    shared: bool = False
 
 
 @dataclass
@@ -230,6 +232,15 @@ class AccessController:
         st.active += 1
         self._total += 1
         return Decision(True)
+
+    async def acquire_async(self, client: Client) -> Decision:
+        return self.acquire(client)
+
+    async def release_async(self, client: Client, decision: Decision) -> None:
+        self.release(client)
+
+    async def aclose(self) -> None:
+        return None
 
     def release(self, client: Client) -> None:
         st = self._state.get(client.id)
