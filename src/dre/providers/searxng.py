@@ -37,6 +37,9 @@ def _parse_date(value: object) -> datetime | None:
 
 class SearxngProvider:
     name = "searxng"
+    # self-hosted metasearch: no per-request charge to DRE. Upstream engines it queries are not
+    # billed to DRE either; an operator using a paid upstream must account for it there.
+    cost_per_request_usd = 0.0
 
     def __init__(
         self,

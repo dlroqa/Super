@@ -24,6 +24,7 @@ from dre.isolation.limits import (
     deny_new_descriptors,
     deny_new_processes,
     die_with_parent,
+    prefer_oom_kill,
 )
 from dre.isolation.protocol import (
     MAX_REQUEST_BYTES,
@@ -262,7 +263,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--test-hooks", action="store_true")
     args = ap.parse_args(argv)
     die_with_parent()
+    oom_first = prefer_oom_kill()  # before RLIMIT_FSIZE 0 and the descriptor cap
     applied = apply_worker_limits(memory_bytes=args.memory_mb * 1024 * 1024, cpu_hard_s=args.cpu_hard_s)
+    applied["oom_first"] = oom_first
     # warm imports before fork/exec is denied (imports never fork, but some probe for helpers)
     import trafilatura  # noqa: F401
 

@@ -79,9 +79,9 @@ outstanding:
     category: resource_control
     critical: true
     remaining: [implementation, verification]
-    existing: "cooperative per-request CPU accounting with stage checks (ADR-0017); opt-in worker isolation with RLIMIT_CPU per document (Linux, macOS), RLIMIT_AS per worker (Linux), wall-clock kill (all)"
-    missing_implementation: "strict Linux profile with a defined whole-request CPU bound (kernel-enforced for parsing; measured maximum overshoot for in-process stages) and service-level memory ceiling; spend estimate is zero-provider (no paid providers) and must stay explicit, never silently zero"
-    missing_verification: "pathological CPU/memory workloads proving termination and measured overshoot on Linux"
+    existing: "cooperative per-request CPU (ADR-0017); isolated workers with RLIMIT_CPU/RLIMIT_AS, seccomp (ADR-0025); v0.5 strict profile (ADR-0026): atomic document CPU reservations, Linux /proc supervisor kill (10 ms measured locally), required cgroup v2 service memory ceiling, OOM preference for workers, estimated spend with unknown cost never zero"
+    missing_implementation: "measured worst-case CPU of in-process stages (ranking, dedup, compression, serialization) at maximum inputs, documented as the strict whole-request bound"
+    missing_verification: "CI on Linux for the supervisor overshoot and strict gates; end-to-end cgroup ceiling inside a memory-limited container"
     security: "CPU and memory exhaustion by hostile documents or many requests"
     dependencies: []
     closure: "feature/v05-strict-linux-isolation"

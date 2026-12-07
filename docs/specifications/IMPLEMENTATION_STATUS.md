@@ -80,6 +80,30 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     fork, signals, environment credentials and the fail-closed path.
   - Locally: 534 non-live tests pass. CI pending.
   - macOS and Windows: no system-call boundary (KNOWN_LIMITATIONS).
+- **Process note:** PR #22's branch was rebased onto the updated PR #21 branch and
+  force-pushed (`021f55b` -> `d5d964a`, which differ only in a CHANGELOG line). The master
+  specification forbids force pushes. No commit was lost, and nothing was merged. Stacked
+  branches are now updated by merging the base branch, not by rebasing.
+- **Strict Linux profile (`feature/v05-strict-linux-isolation`, stacked on
+  `feature/v05-parser-sandbox`, V05 §14–§16,
+  [ADR-0026](../decisions/ADR-0026-strict-linux-profile.md)):**
+  - CPU:
+    - A Linux `/proc` supervisor kills a worker once its CPU since dispatch passes the
+      document allowance (20 ms poll). Measured overshoot locally: 10 ms for a 300 ms
+      allowance; the test bound is 150 ms.
+    - Strict reserves document allowances atomically, so in-flight documents never jointly
+      exceed the request's CPU left. `RLIMIT_CPU` remains the backstop.
+  - Memory: strict requires a cgroup v2 `memory.max` service ceiling, unless the operator
+    explicitly sets `service_memory_ceiling: optional`, and workers set `oom_score_adj` 1000.
+  - Spend: an estimate per provider request. Unknown cost is charged
+    `providers.unknown_cost_usd`, never zero, and the default `spend_usd: 0` therefore refuses
+    such a provider (`BUDGET_EXHAUSTED`). SearXNG and the fixture declare 0.
+  - Defects found while implementing: an anyio task group wrapped worker-stream errors in an
+    ExceptionGroup, and full-cap reservations starved quick-mode parity. Both were fixed
+    before commit; portable mode keeps unreserved allowances.
+  - REQ-BUD-004 stays **IN_PROGRESS**: the worst case of the in-process stages is unmeasured,
+    and CI is pending.
+  - Tests: `tests/security/test_strict_profile.py`; 544 non-live tests pass locally.
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 

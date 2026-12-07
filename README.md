@@ -370,7 +370,8 @@ processes instead of threads:
 | Hard memory per worker (`memory_mb`, 768) | yes, `RLIMIT_AS` | no | no |
 | Wall-clock kill, bounded queue, no writes, no fork | yes | yes | wall-clock kill only |
 | System-call filter: `no_new_privs` + seccomp deny-list ([ADR-0025](docs/decisions/ADR-0025-parser-sandbox.md); x86_64, aarch64) | yes | no | no |
-| `mode: strict` (refuses to start without hard CPU, hard memory **and** the system-call filter; a worker that does not confirm every protection is discarded) | available | refused | refused |
+| CPU supervisor: kill at the document allowance, checked every 20 ms from `/proc` ([ADR-0026](docs/decisions/ADR-0026-strict-linux-profile.md)) | yes | no | no |
+| `mode: strict` (refuses to start without hard CPU, hard memory, the system-call filter **and** a cgroup v2 service memory ceiling; reserves document CPU atomically; a worker that does not confirm every protection is discarded) | available | refused | refused |
 
 In `off` (the default) and in `process` the request CPU budget above stays cooperative. In
 `process`, a parse that exceeds its allowance is **killed** where the platform enforces the limit.
@@ -384,6 +385,18 @@ changes (`unlink`, `rename`, `chmod`, `mkdir`, ...) and signals to other process
 root, namespaces or containers. It is a boundary around a compromised parser, not a VM: it does
 not hide whether a path exists (`stat` is allowed), and on macOS and Windows there is **no**
 system-call boundary.
+
+Strict CPU and memory ([ADR-0026](docs/decisions/ADR-0026-strict-linux-profile.md)): document
+CPU allowances are reserved so that concurrent documents never jointly exceed the request's CPU
+left. The supervisor's measured overshoot is 10 ms locally (test bound 150 ms; CI measurement
+pending). Ranking, dedup, compression and serialization still run in the server process and are
+checked only between stages; their worst-case overshoot is **not yet measured**, so there is no
+hard whole-request CPU guarantee yet. Memory: `RLIMIT_AS` per worker is an address-space limit,
+not a service limit. Strict additionally requires a kernel-enforced service ceiling (cgroup v2
+`memory.max`, e.g. container `--memory` or systemd `MemoryMax=`), and workers are the OOM
+killer's first choice. Provider spend is an estimate per request (`spend_usd`, default 0). A
+provider that does not declare its cost is charged a non-zero estimate, so it is refused by
+default.
 
 **PDF extraction** ([ADR-0022](docs/decisions/ADR-0022-pdf-extraction.md), opt-in). Set
 `security.documents.formats: [pdf]` (or `DRE_DOCUMENT_FORMATS=pdf`), install the `pdf` extra and

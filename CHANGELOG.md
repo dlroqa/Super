@@ -23,6 +23,10 @@ All notable changes. Versions follow semantic versioning once released.
 
 - Parser sandbox (ADR-0025): Linux extraction workers run under `no_new_privs` and a seccomp
   deny-list; `strict` isolation requires it and fails closed. macOS/Windows unchanged.
+- Strict Linux profile (ADR-0026): Linux CPU supervisor (20 ms poll), atomic CPU reservations
+  in strict, required cgroup v2 service memory ceiling, workers first for the OOM killer.
+- Estimated provider spend per request (`spend_usd`, `unknown_cost_usd`); unknown cost is never
+  zero, and the default ceiling of 0 refuses providers that do not declare their cost.
 
 ### Documentation
 

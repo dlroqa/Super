@@ -179,3 +179,44 @@ def die_with_parent() -> bool:
         return bool(libc.prctl(1, int(signal.SIGKILL), 0, 0, 0) == 0)  # PR_SET_PDEATHSIG
     except (OSError, AttributeError):
         return False
+
+
+def service_memory_ceiling(
+    proc_cgroup: str = "/proc/self/cgroup", root: str = "/sys/fs/cgroup"
+) -> int | None:
+    """Linux cgroup v2: the tightest ``memory.max`` (bytes) on this process's cgroup or an
+    ancestor, i.e. a kernel-enforced ceiling on the whole service (container ``--memory``,
+    systemd ``MemoryMax=``). None when there is none, on cgroup v1, or off Linux (ADR-0026)."""
+    try:
+        with open(proc_cgroup, encoding="utf-8") as fh:
+            lines = fh.read().splitlines()
+    except OSError:
+        return None
+    path = next((ln[3:] for ln in lines if ln.startswith("0::")), None)
+    if path is None:
+        return None
+    best: int | None = None
+    parts = [p for p in path.strip("/").split("/") if p]
+    for i in range(len(parts), -1, -1):
+        d = os.path.join(root, *parts[:i])
+        try:
+            with open(os.path.join(d, "memory.max"), encoding="utf-8") as fh:
+                raw = fh.read().strip()
+        except OSError:
+            continue
+        if raw.isdigit():
+            best = int(raw) if best is None else min(best, int(raw))
+    return best
+
+
+def prefer_oom_kill() -> bool:
+    """Linux: make this worker the OOM killer's first choice (``oom_score_adj`` 1000), so a
+    service-level memory ceiling ends a parser, not the server. Unprivileged (raising only)."""
+    if not sys.platform.startswith("linux"):
+        return False
+    try:
+        with open("/proc/self/oom_score_adj", "w", encoding="ascii") as fh:
+            fh.write("1000")
+        return True
+    except OSError:
+        return False

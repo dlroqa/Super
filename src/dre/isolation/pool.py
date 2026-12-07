@@ -81,6 +81,25 @@ _WORKER_ERRORS = (
 STRICT_REQUIRED = ("cpu", "memory", "fsize", "nofile", "no_new_privs", "seccomp")
 
 
+def proc_cpu_s(pid: int) -> float | None:
+    """Linux: CPU seconds (user + system) of ``pid`` from /proc, 10 ms resolution; else None."""
+    try:
+        with open(f"/proc/{pid}/stat", "rb") as fh:
+            raw = fh.read()
+    except OSError:
+        return None
+    fields = raw[raw.rfind(b")") + 2 :].split()  # comm may contain spaces; fields start at state
+    try:
+        ticks = int(fields[11]) + int(fields[12])  # utime, stime (fields 14 and 15)
+    except (IndexError, ValueError):
+        return None
+    return ticks / _CLK_TCK
+
+
+_CLK_TCK = float(os.sysconf("SC_CLK_TCK")) if hasattr(os, "sysconf") else 100.0
+CPU_SUPERVISED = sys.platform.startswith("linux") and os.path.exists(f"/proc/{os.getpid()}/stat")
+
+
 class IsolationError(Exception):
     """An isolated extraction did not produce a validated result."""
 
@@ -124,6 +143,7 @@ class WorkerPool:
         start_timeout_s: float = 15.0,
         strict: bool = False,
         test_hooks: bool = False,
+        cpu_poll_s: float = 0.02,
     ) -> None:
         self.caps = capabilities()
         if strict and not self.caps.strict_available:
@@ -141,6 +161,10 @@ class WorkerPool:
         self.max_output_chars = max_output_chars
         self.start_timeout_s = start_timeout_s
         self.strict = strict
+        # Linux: the supervisor kills a worker whose CPU passes its document allowance, checked
+        # every ``cpu_poll_s`` (ADR-0026); RLIMIT_CPU (1 s granularity) stays as the backstop
+        self.cpu_poll_s = cpu_poll_s
+        self.last_cpu_overshoot_ms: float | None = None
         self._test_hooks = test_hooks
         self._sem: anyio.Semaphore | None = None  # created on first use (needs an event loop)
         self._idle: list[_Worker] = []
@@ -182,9 +206,27 @@ class WorkerPool:
         t0 = time.perf_counter()
         try:
             w = self._idle.pop() if self._idle else await self._new_worker()
+            over: list[float] = []
+            io_err: Exception | None = None
+            resp: dict[str, Any] = {}
             with anyio.move_on_after(max(0.0, wall_s)) as scope:
-                await w.proc.stdin.send(frame)  # type: ignore[union-attr]
-                resp = await self._read(w)
+                async with anyio.create_task_group() as tg:
+                    if CPU_SUPERVISED:
+                        tg.start_soon(self._supervise_cpu, w.pid, cpu_s, over, tg.cancel_scope)
+                    try:  # re-raised below: a task group would wrap it in an ExceptionGroup
+                        await w.proc.stdin.send(frame)  # type: ignore[union-attr]
+                        resp = await self._read(w)
+                    except Exception as exc:
+                        io_err = exc
+                    tg.cancel_scope.cancel()
+            if io_err is not None and not over:
+                raise io_err
+            if over:
+                self.last_cpu_overshoot_ms = over[0]
+                self.stats["cpu_limit"] += 1
+                await self._discard(w, "cpu_limit")
+                w = None
+                raise IsolationError("cpu_limit")
             if scope.cancelled_caught:
                 await self._discard(w, "wall_timeout")
                 w = None
@@ -238,6 +280,29 @@ class WorkerPool:
                 with anyio.CancelScope(shield=True):
                     await self._discard(w, "crash")
             sem.release()
+
+    async def _supervise_cpu(
+        self, pid: int, cpu_s: float, over: list[float], scope: anyio.CancelScope
+    ) -> None:
+        """Kill-by-cancel when the worker's CPU since dispatch exceeds ``cpu_s``.
+
+        Enforcement latency is one poll interval plus the 10 ms /proc resolution; the overshoot
+        actually observed is recorded (ADR-0026). The worker is single-threaded (RLIMIT_NPROC,
+        seccomp), so its CPU grows at most one second per wall second.
+        """
+        base = proc_cpu_s(pid)
+        if base is None:
+            return
+        limit = base + max(0.0, cpu_s)
+        while True:
+            await anyio.sleep(self.cpu_poll_s)
+            now = proc_cpu_s(pid)
+            if now is None:
+                return
+            if now > limit:
+                over.append((now - limit) * 1000)
+                scope.cancel()
+                return
 
     async def start(self, n: int | None = None) -> None:
         """Pre-start up to ``n`` idle workers (default: pool size)."""

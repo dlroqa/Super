@@ -215,4 +215,13 @@ Current as of this branch. Each item links to a requirement ID.
     inside the worker (EMFILE) and becomes `parse_error`. A sweep over every fixture found only
     `_strptime`, which is now pre-loaded.
   - Worker start-up costs about 0.4–0.55 s, and memory exposure is `workers × memory_mb`.
-  - The request CPU budget itself stays cooperative between documents.
+  - The request CPU budget itself stays cooperative between documents. Strict mode reserves
+    document allowances atomically, and on Linux a supervisor kills a worker within about one
+    20 ms poll of its allowance (ADR-0026). In-process stages (ranking, dedup, compression,
+    serialization) are checked only between stages, and their worst case is not measured: no
+    hard whole-request CPU guarantee exists yet (REQ-BUD-004 IN_PROGRESS).
+  - Memory: `RLIMIT_AS` is a per-worker address-space limit, not a service limit. Strict needs
+    an operator-provided cgroup v2 `memory.max`; DRE does not create cgroups. Without one,
+    strict refuses to start unless `service_memory_ceiling: optional` is set explicitly.
+  - Provider spend is an estimate, never a billed amount. Providers of unknown cost are refused
+    under the default `spend_usd: 0`.

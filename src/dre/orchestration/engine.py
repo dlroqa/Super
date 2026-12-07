@@ -62,9 +62,10 @@ from dre.evidence.extraction import (
     segment,
     segment_spans,
 )
-from dre.isolation.pool import DOCUMENT_REJECTIONS, WorkerPool
+from dre.isolation.limits import service_memory_ceiling
+from dre.isolation.pool import DOCUMENT_REJECTIONS, IsolationUnavailable, WorkerPool
 from dre.orchestration.state import State, StateMachine
-from dre.providers.base import ProviderError, SearchProvider
+from dre.providers.base import ProviderError, SearchProvider, provider_cost_usd
 from dre.query.planner import (
     QueryDecision,
     content_terms,
@@ -143,6 +144,7 @@ class _RunState:
     evidence_token_budget: int
     scope: str
     cpu_charged_ms: float = 0.0  # exact sum; the diagnostic is rounded once (REG-029)
+    cpu_held_ms: list[float] = field(default_factory=list)  # reservations of documents in flight
     executed_fps: set[str] = field(default_factory=set)
     executed_queries: list[str] = field(default_factory=list)
     query_decisions: list[QueryDecision] = field(default_factory=list)
@@ -223,6 +225,7 @@ class ResearchEngine:
         # ADR-0021: process-isolated extraction; strict mode raises IsolationUnavailable here
         iso = settings.defaults.isolation
         self.pool: WorkerPool | None = None
+        self.service_memory_ceiling: int | None = None
         if iso.mode != "off":
             self.pool = WorkerPool(
                 size=iso.workers,
@@ -234,6 +237,14 @@ class ResearchEngine:
                 max_output_chars=iso.max_output_chars,
                 strict=iso.mode == "strict",
             )
+            if iso.mode == "strict":
+                self.service_memory_ceiling = service_memory_ceiling()
+                if self.service_memory_ceiling is None and iso.service_memory_ceiling == "required":
+                    raise IsolationUnavailable(
+                        "strict isolation needs a kernel-enforced service memory ceiling (cgroup v2 "
+                        "memory.max: container --memory or systemd MemoryMax=); none found. Set "
+                        "defaults.isolation.service_memory_ceiling: optional to run without one."
+                    )
         # documents extracted under different isolation modes never share cache entries (V04 §28)
         # enabled document formats change which pages are extractable, so they key the cache too
         docs_cfg = settings.security.documents
@@ -693,6 +704,10 @@ class ResearchEngine:
 
                     def charge() -> bool:
                         run.search_attempts += 1
+                        if not run.budget.try_spend(
+                            provider_cost_usd(self.provider), self.settings.providers.unknown_cost_usd
+                        ):
+                            return False
                         return run.budget.try_reserve("provider_requests")
 
                     t_s = time.perf_counter()
@@ -962,6 +977,9 @@ class ResearchEngine:
                 "dre.extraction.duration", (time.perf_counter() - t_x) * 1000, {"outcome": outcome}
             )
 
+        allowance_s = self._cpu_allowance_s(run)
+        strict = self.pool is not None and s.defaults.isolation.mode == "strict"
+        held = run.cpu_held_ms[-1] if strict and run.cpu_held_ms else None
         try:
             extracted = await extract_document(
                 result.text,
@@ -973,9 +991,9 @@ class ResearchEngine:
                 timeout_s=min(sch.extraction_timeout_s, max(0.05, run.budget.time_left_s())),
                 limiter=self._extract_limiter,
                 cpu_ms=cpu,
-                should_start=lambda: not run.budget.cpu_exhausted(),
+                should_start=lambda: not run.budget.cpu_exhausted() and held != 0.0,
                 pool=self.pool,
-                cpu_allowance_s=self._cpu_allowance_s(run),
+                cpu_allowance_s=allowance_s,
                 body=result.body,
                 pdf=self._pdf_limits,
             )
@@ -1011,6 +1029,10 @@ class ResearchEngine:
             run.note("A page took too long to extract and was skipped (extraction time limit).")
             await self._cache_failure(run, c, key, "extraction_timeout", attempts, None)
             return None
+        finally:
+            if held is not None:  # the actual CPU is charged above; the promise is returned
+                run.budget.release_cpu(held)
+                run.cpu_held_ms.remove(held)
         _xm("ok" if extracted is not None else "empty")
         self._charge_cpu(run, sum(cpu))
         if extracted is None:
@@ -1056,10 +1078,22 @@ class ResearchEngine:
         return _Doc(c, extracted, from_cache=False, outlinks=links)
 
     def _cpu_allowance_s(self, run: _RunState) -> float:
-        """Per-document hard CPU allowance: the configured cap, bounded by the request's CPU left."""
-        cap = self.settings.defaults.isolation.cpu_s_per_document
+        """Per-document hard CPU allowance.
+
+        Portable modes: the configured cap, bounded by the request's CPU left (documents in
+        flight are not subtracted, so a request can overshoot by up to concurrency x cap).
+        Strict (ADR-0026): an atomic reservation of ``min(cap, CPU left unreserved, CPU left /
+        extraction slots)``, released by the caller after the document; the sum of in-flight
+        allowances never exceeds the request's CPU left."""
+        d = self.settings.defaults
+        cap_ms = d.isolation.cpu_s_per_document * 1000
         left_ms = run.budget.limits.cpu_ms - run.budget.cpu_used_ms
-        return max(0.001, min(cap, left_ms / 1000))
+        if self.pool is None or d.isolation.mode != "strict":
+            return max(0.001, min(cap_ms, left_ms) / 1000)
+        share = left_ms / max(1, d.scheduling.max_concurrent_extractions)
+        granted = run.budget.reserve_cpu(min(cap_ms, share))
+        run.cpu_held_ms.append(granted)
+        return max(0.001, granted / 1000)
 
     def _record_request(
         self, run: _RunState, packet: EvidencePacket, stage_t: list[tuple[str, float]], t_req: float
