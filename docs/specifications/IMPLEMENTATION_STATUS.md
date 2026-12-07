@@ -144,8 +144,20 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
       character count rather than a timer.
     - Worst case with all 20 pages analysed: **4.6–4.9 s** (3 runs), below the deep 12 s
       budget. The slow test asserts < 12 s at full size on CI.
-    - REQ-BUD-004 remains IN_PROGRESS. Still needed: the CI value, and the cgroup ceiling
-      end to end in a memory-limited container.
+  - **Strict profile end to end in a memory-limited container** (`scripts/container_strict_check.py`,
+    run by the CI `container` job in the real image with `--memory 768m --memory-swap 768m`).
+    Locally with Docker (cgroup v2):
+    - the ceiling is detected (805306368 bytes), with hard CPU, hard memory and the syscall
+      filter available;
+    - strict research COMPLETE;
+    - a worker under `RLIMIT_AS` 256 MB ends with `memory_limit`;
+    - a worker allowed 3072 MB is SIGKILLed by the kernel OOM killer (`killed`), while the
+      service process survives and the pool serves the next request.
+    - Without `--memory`, strict fails closed. It used to print a Python traceback (defect
+      found here). The CLI now exits 2 with one `error:` line, covered by
+      `test_cli_strict_without_ceiling_fails_closed_without_traceback`.
+    - REQ-BUD-004 is **IMPLEMENTED**. It becomes VERIFIED after CI runs the slow worst-case
+      test (integration) and the container check.
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 

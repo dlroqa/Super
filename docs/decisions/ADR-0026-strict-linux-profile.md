@@ -105,7 +105,16 @@ operator provides the ceiling.
 - Strict mode does not start on a host without a cgroup memory ceiling. Examples are a bare
   GitHub runner process or a developer shell without `MemoryMax`, unless the operator chooses
   `optional`.
-- Remaining for REQ-BUD-004:
-  - record the in-process worst case on CI (`test_worst_case_inprocess_cpu_is_bounded`, slow,
-    integration job);
-  - verify the cgroup ceiling end to end inside a memory-limited container.
+- End to end in a memory-limited container (`scripts/container_strict_check.py`, CI
+  `container` job, real image, `--memory 768m --memory-swap 768m`):
+  - the ceiling is detected (805306368 bytes) and every strict protection is available;
+  - strict completes a research request;
+  - a worker under `RLIMIT_AS` ends with `memory_limit`;
+  - a worker allowed 4× the ceiling is killed by the kernel OOM killer (`killed`), while the
+    service process survives and the pool serves again;
+  - without `--memory`, strict exits 2 with one error line. Before, it printed a traceback,
+    which is now fixed.
+
+  All of this passed locally with Docker; CI is pending.
+- REQ-BUD-004 becomes VERIFIED once CI records the in-process worst case
+  (`test_worst_case_inprocess_cpu_is_bounded`, slow, integration job) and the container check.

@@ -25,6 +25,7 @@ from dre.contracts.models import (
     tool_input_schema,
     tool_output_schema,
 )
+from dre.isolation.pool import IsolationUnavailable
 from dre.orchestration.factory import BACKENDS, create_engine
 from dre.providers.base import ProviderError
 from dre.telemetry import configure_logging
@@ -204,7 +205,8 @@ def main(argv: list[str] | None = None) -> None:
         else:
             print(json.dumps({"input": tool_input_schema(), "output": tool_output_schema()}, indent=2))
             code = 0
-    except (ProviderError, FileNotFoundError, ValueError) as exc:
+    except (ProviderError, FileNotFoundError, ValueError, IsolationUnavailable) as exc:
+        # IsolationUnavailable: strict refused on this host (fails closed, no traceback)
         print(f"error: {exc}", file=sys.stderr)
         code = 2
     except KeyboardInterrupt:

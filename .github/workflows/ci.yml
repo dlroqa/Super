@@ -211,3 +211,21 @@ jobs:
         run: |
           if docker run --rm dre-mcp:ci --transport streamable-http --host 0.0.0.0 2> err.txt; then exit 1; fi
           grep -q "refusing to bind" err.txt
+      - name: Strict profile end to end in a memory-limited container (ADR-0026, REQ-BUD-004)
+        run: |
+          # with a cgroup v2 ceiling: strict starts, researches, and the OOM killer picks the worker
+          docker run --rm --memory 768m --memory-swap 768m -e DRE_ISOLATION=strict -e DRE_CACHE_ENABLED=0 \
+            -v "$PWD/scripts:/check:ro" -v "$PWD/tests/fixtures/corpus:/corpus:ro" \
+            --entrypoint python dre-mcp:ci /check/container_strict_check.py /corpus | tee strict.json
+          python3 -c "import json;r=json.load(open('strict.json'));assert r['ok'],r;print(r['checks'])"
+          # without a ceiling: strict fails closed with exit 2 and one error line
+          set +e
+          docker run --rm -e DRE_ISOLATION=strict -v "$PWD/tests/fixtures/corpus:/corpus:ro" --entrypoint dre \
+            dre-mcp:ci research "When was Quillon 4.2 released?" --backend fixture --fixture-dir /corpus \
+            --no-cache > /dev/null 2> err.txt
+          rc=$?
+          set -e
+          cat err.txt
+          test "$rc" = 2
+          grep -q "service memory ceiling" err.txt
+          if grep -q Traceback err.txt; then exit 1; fi

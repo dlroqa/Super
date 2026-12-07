@@ -227,6 +227,9 @@ Current as of this branch. Each item links to a requirement ID.
     slower host takes proportionally longer. REQ-BUD-004 is still IN_PROGRESS.
   - Memory: `RLIMIT_AS` is a per-worker address-space limit, not a service limit. Strict needs
     an operator-provided cgroup v2 `memory.max`; DRE does not create cgroups. Without one,
-    strict refuses to start unless `service_memory_ceiling: optional` is set explicitly.
+    strict refuses to start (exit 2) unless `service_memory_ceiling: optional` is set
+    explicitly. When the ceiling is reached, the kernel OOM killer chooses a parser worker
+    (`oom_score_adj` 1000), not the service. This is checked in one container configuration
+    (768 MB, no swap) only.
   - Provider spend is an estimate, never a billed amount. Providers of unknown cost are refused
     under the default `spend_usd: 0`.

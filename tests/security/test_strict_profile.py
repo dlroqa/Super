@@ -163,3 +163,36 @@ async def test_workers_are_the_oom_killers_first_choice() -> None:
         assert w.applied.get("oom_first") is True
     finally:
         await pool.aclose()
+
+
+def test_cli_strict_without_ceiling_fails_closed_without_traceback(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Strict refused on this host: exit 2 (configuration) and one error line, never a traceback.
+
+    Seen in the memory-limited container check (ADR-0026): without ``--memory`` the CLI failed
+    closed but printed a Python traceback.
+    """
+    from dre.cli import main as cli
+    from dre.orchestration import engine as engine_mod
+
+    monkeypatch.setenv("DRE_ISOLATION", "strict")
+    monkeypatch.setattr(engine_mod, "service_memory_ceiling", lambda *a, **k: None)
+    with pytest.raises(SystemExit) as ei:
+        corpus = str(Path(__file__).resolve().parents[1] / "fixtures" / "corpus")
+        cli.main(
+            [
+                "research",
+                "When was Quillon 4.2 released?",
+                "--backend",
+                "fixture",
+                "--no-cache",
+                "--fixture-dir",
+                corpus,
+            ]
+        )
+    err = capsys.readouterr().err
+    assert ei.value.code == 2
+    assert err.startswith("error: ") and "Traceback" not in err
+    # Linux reaches the ceiling check; other platforms are refused earlier for missing limits
+    assert ("memory ceiling" if CAPS.strict_available else "strict isolation needs") in err

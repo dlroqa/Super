@@ -23,6 +23,8 @@ All notable changes. Versions follow semantic versioning once released.
   SimHash is table-based and computed once per document, and Unicode normalization has an
   ASCII fast path; results are identical. Analysis is now capped at
   `max_analyzed_chars_per_document` (200,000). Worst case: about 4.8 s.
+- `dre` printed a Python traceback when strict isolation was refused (no memory ceiling); it now
+  exits 2 with one error line.
 
 ### Security
 
