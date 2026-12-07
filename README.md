@@ -388,10 +388,16 @@ system-call boundary.
 
 Strict CPU and memory ([ADR-0026](docs/decisions/ADR-0026-strict-linux-profile.md)): document
 CPU allowances are reserved so that concurrent documents never jointly exceed the request's CPU
-left. The supervisor's measured overshoot is 10 ms locally (test bound 150 ms; CI measurement
-pending). Ranking, dedup, compression and serialization still run in the server process and are
-checked only between stages; their worst-case overshoot is **not yet measured**, so there is no
-hard whole-request CPU guarantee yet. Memory: `RLIMIT_AS` per worker is an address-space limit,
+left. The supervisor's measured overshoot is 10 ms locally (test bound 150 ms, passing on Linux
+CI). Ranking, scoring, dedup, coverage, compression and serialization run in the server process
+and are checked only between stages. Each document's analysis is capped at
+`defaults.max_analyzed_chars_per_document` (200,000 characters; longer pages are reported as
+partially extracted).
+
+The worst case this allows was measured with `benchmarks/eval_inprocess_cpu.py`: deep mode,
+20 pages of 2,000,000 characters, 20 facts. It takes about **4.8 s** of service-thread CPU
+locally, below the deep CPU budget of 12 s. Before REG-030 it took 355 s. This is a measured
+bound, not a kernel guarantee. Memory: `RLIMIT_AS` per worker is an address-space limit,
 not a service limit. Strict additionally requires a kernel-enforced service ceiling (cgroup v2
 `memory.max`, e.g. container `--memory` or systemd `MemoryMax=`), and workers are the OOM
 killer's first choice. Provider spend is an estimate per request (`spend_usd`, default 0). A

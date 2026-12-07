@@ -78,10 +78,10 @@ outstanding:
     status: IN_PROGRESS
     category: resource_control
     critical: true
-    remaining: [implementation, verification]
+    remaining: [verification]
     existing: "cooperative per-request CPU (ADR-0017); isolated workers with RLIMIT_CPU/RLIMIT_AS, seccomp (ADR-0025); v0.5 strict profile (ADR-0026): atomic document CPU reservations, Linux /proc supervisor kill (10 ms measured locally), required cgroup v2 service memory ceiling, OOM preference for workers, estimated spend with unknown cost never zero"
-    missing_implementation: "measured worst-case CPU of in-process stages (ranking, dedup, compression, serialization) at maximum inputs, documented as the strict whole-request bound"
-    missing_verification: "CI on Linux for the supervisor overshoot and strict gates; end-to-end cgroup ceiling inside a memory-limited container"
+    missing_implementation: "none known: in-process worst case measured and bounded (REG-030: 355 s -> 4.8 s; max_analyzed_chars_per_document); supervisor and strict gates pass Linux CI (47919194658)"
+    missing_verification: "CI value of the in-process worst case (slow test, integration job); end-to-end cgroup ceiling inside a memory-limited container"
     security: "CPU and memory exhaustion by hostile documents or many requests"
     dependencies: []
     closure: "feature/v05-strict-linux-isolation"

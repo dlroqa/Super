@@ -24,8 +24,10 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
+from dataclasses import dataclass, field
+from functools import lru_cache
 
-from dre.query.planner import content_terms, protected_entities, stem, tokens
+from dre.query.planner import STOPWORDS, content_terms, protected_entities, stem, tokens
 
 _MONTH = re.compile(
     r"\b(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|"
@@ -95,44 +97,118 @@ SLOT_WORDS: dict[str, Callable[[str], bool]] = {
 }
 
 
-def fact_resolved_by(fact: str, passage: str) -> bool:
-    terms = content_terms(fact)
-    if not terms:
+@dataclass(frozen=True)
+class FactView:
+    """Everything coverage needs from a fact, computed once (REG-030)."""
+
+    terms: tuple[str, ...]
+    lexical: frozenset[str]
+    slot_checks: tuple[Callable[[str], bool], ...]
+    protected: tuple[str, ...]
+
+
+@lru_cache(maxsize=256)  # facts are few (<= 20 per request) and short
+def fact_view(fact: str) -> FactView:
+    terms = tuple(content_terms(fact))
+    return FactView(
+        terms=terms,
+        lexical=frozenset(stem(t) for t in terms if t not in SLOT_WORDS),
+        slot_checks=tuple(SLOT_WORDS[t] for t in terms if t in SLOT_WORDS),
+        protected=tuple(
+            p.split(":", 1)[1] for p in protected_entities(fact) if not p.startswith(("name:", "month:"))
+        ),
+    )
+
+
+@dataclass
+class PassageView:
+    """Everything coverage and scoring need from a passage, computed once (REG-030).
+
+    Before, every (fact, passage) pair re-tokenized and re-stemmed the passage, which made
+    in-process CPU grow with facts x passages x rounds (355 s for one worst-case request).
+    """
+
+    text: str
+    tokens: list[str]  # planner.tokens(text)
+    index_terms: list[str]  # stemmed content terms, in order (BM25 input)
+    stems: frozenset[str]
+    rest: str  # the passage minus non-answer sentences
+    has_non_answer: bool
+    rest_stems: frozenset[str]
+    value_tokens: frozenset[str]  # tokens of ``rest``, thousands separators removed
+    _slots: dict[Callable[[str], bool], bool] = field(default_factory=dict)
+
+    def slot(self, check: Callable[[str], bool]) -> bool:
+        if check not in self._slots:
+            self._slots[check] = check(self.rest)
+        return self._slots[check]
+
+
+def _content(toks: list[str]) -> list[str]:
+    return [t for t in toks if t not in STOPWORDS and len(t) > 1]
+
+
+def passage_view(text: str) -> PassageView:
+    toks = tokens(text)
+    idx = [stem(t) for t in _content(toks)]
+    rest = without_absence_statements(text)
+    has_non_answer = rest != " ".join(s for s in _SENT.split(text) if s.strip())
+    rest_toks = tokens(rest) if has_non_answer else None
+    return PassageView(
+        text=text,
+        tokens=toks,
+        index_terms=idx,
+        stems=frozenset(idx),
+        rest=rest,
+        has_non_answer=has_non_answer,
+        rest_stems=frozenset(stem(t) for t in _content(rest_toks))
+        if rest_toks is not None
+        else frozenset(idx),
+        value_tokens=frozenset(
+            t.replace(",", "") for t in (rest_toks if rest_toks is not None else tokens(rest))
+        ),
+    )
+
+
+def resolves(fv: FactView, pv: PassageView) -> bool:
+    """``fact_resolved_by`` on precomputed views; same result, no re-tokenization."""
+    if not fv.terms:
         return False
-    lexical = {stem(t) for t in terms if t not in SLOT_WORDS}
-    rest = without_absence_statements(passage)
-    if rest != " ".join(s for s in _SENT.split(passage) if s.strip()):
+    if pv.has_non_answer:
         # the passage says some information is not available (REG-025): the value must come
         # from the other sentences, and they must be about the fact (>= half of its terms)
-        if not rest:
+        if not pv.rest:
             return False
-        if lexical:
-            rest_toks = {stem(t) for t in content_terms(rest)}
-            if len(lexical & rest_toks) / len(lexical) < 0.5:
-                return False
-    return _resolved(terms, lexical, fact, lexical_text=passage, value_text=rest)
+        if fv.lexical and len(fv.lexical & pv.rest_stems) / len(fv.lexical) < 0.5:
+            return False
+    if not all(pv.slot(check) for check in fv.slot_checks):
+        return False
+    if fv.lexical:
+        hit = len(fv.lexical & pv.stems) / len(fv.lexical)
+        if hit < (1.0 if len(fv.lexical) <= 3 else 0.8):
+            return False
+    elif not fv.slot_checks:
+        return False
+    return all(v in pv.value_tokens for v in fv.protected)
 
 
-def _resolved(terms: list[str], lexical: set[str], fact: str, *, lexical_text: str, value_text: str) -> bool:
-    slot_checks = [SLOT_WORDS[t] for t in terms if t in SLOT_WORDS]
-    if not all(check(value_text) for check in slot_checks):
-        return False
-    if lexical:
-        ptoks = {stem(t) for t in content_terms(lexical_text)}
-        hit = len(lexical & ptoks) / len(lexical)
-        needed = 1.0 if len(lexical) <= 3 else 0.8
-        if hit < needed:
-            return False
-    elif not slot_checks:
-        return False
-    all_toks = {t.replace(",", "") for t in tokens(value_text)}
-    prot = [p.split(":", 1)[1] for p in protected_entities(fact) if not p.startswith(("name:", "month:"))]
-    return all(v in all_toks for v in prot)
+def fact_resolved_by(fact: str, passage: str) -> bool:
+    return resolves(fact_view(fact), passage_view(passage))
 
 
 def assess(required_facts: list[str], passages: list[str]) -> tuple[list[str], list[str]]:
     resolved: list[str] = []
     unresolved: list[str] = []
+    views: list[PassageView | None] = [None] * len(passages)  # built lazily, once per passage
+
+    def view(i: int) -> PassageView:
+        v = views[i]
+        if v is None:
+            v = views[i] = passage_view(passages[i])
+        return v
+
     for fact in required_facts:
-        (resolved if any(fact_resolved_by(fact, p) for p in passages) else unresolved).append(fact)
+        fv = fact_view(fact)
+        hit = any(resolves(fv, view(i)) for i in range(len(passages)))
+        (resolved if hit else unresolved).append(fact)
     return resolved, unresolved

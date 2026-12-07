@@ -11,7 +11,7 @@ import random
 import time
 import uuid
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Any
 
@@ -38,7 +38,7 @@ from dre.contracts.models import (
     Source,
 )
 from dre.evidence import sizing
-from dre.evidence.coverage import assess, fact_resolved_by
+from dre.evidence.coverage import PassageView, assess, fact_view, passage_view, resolves
 from dre.evidence.dedup import (
     PASSAGE_NEAR_DUP_JACCARD,
     DocSignals,
@@ -76,7 +76,6 @@ from dre.query.planner import (
     plan_initial_queries,
     protected_entities,
     select_profile,
-    tokens,
 )
 from dre.ranking.bm25 import BM25, normalize_scores
 from dre.ranking.relevance import (
@@ -144,6 +143,8 @@ class _RunState:
     evidence_token_budget: int
     scope: str
     cpu_charged_ms: float = 0.0  # exact sum; the diagnostic is rounded once (REG-029)
+    # passage analyses reused across rounds (REG-030); bounded by the passages scored
+    passage_views: dict[str, PassageView] = field(default_factory=dict)
     cpu_held_ms: list[float] = field(default_factory=list)  # reservations of documents in flight
     executed_fps: set[str] = field(default_factory=set)
     executed_queries: list[str] = field(default_factory=list)
@@ -900,7 +901,28 @@ class ResearchEngine:
             pending = [it for it in reserved if it[0].canonical_url in retry]
         for c in batch:  # stable insertion order, independent of completion order
             if c.canonical_url in docs:
-                run.docs[c.canonical_url] = docs[c.canonical_url]
+                run.docs[c.canonical_url] = self._bounded(run, docs[c.canonical_url])
+
+    def _bounded(self, run: _RunState, d: _Doc) -> _Doc:
+        """Cap the text the in-process stages analyse (REG-030); disclosed as partial extraction.
+
+        Deterministic (a character count, not a timer), so the same pages always give the same
+        packet. The cache keeps the full extraction; only this request's analysis is bounded.
+        """
+        lim = self.settings.defaults.max_analyzed_chars_per_document
+        ex = d.extracted
+        if len(ex.text) <= lim:
+            return d
+        keep: list[Passage] = []
+        used = 0
+        for p in ex.passages:
+            used += len(p.text)
+            if used > lim:
+                break
+            keep.append(p)
+        self._bump(run, "documents_analysis_capped")
+        d.extracted = replace(ex, text=ex.text[:lim], passages=keep, truncated=True)
+        return d
 
     async def _attempt_fetch(
         self,
@@ -1219,20 +1241,22 @@ class ResearchEngine:
         aliases = alias_terms(objective, [d.extracted.text for d in run.docs.values()])
         if aliases:
             run.diag["alias_terms"] = len(aliases)
-        bm = BM25([index_terms(p.text) for _, p, _, _ in entries])
+        views = [self._view(run, p) for _, p, _, _ in entries]
+        bm = BM25([v.index_terms for v in views])
         lex = normalize_scores(bm.scores(index_terms(" ".join([*qterms, *aliases]))))
         creator_q = is_creator_question(objective)
         wanted_ids = self._requested_identifiers(run)
         raw: list[tuple[str, Passage, float, bool]] = []
-        for (url, p, src, snip), lx in zip(entries, lex, strict=True):
-            fact_hits = sum(1 for f in facts if fact_resolved_by(f, p.text)) / len(facts) if facts else 0.0
+        fviews = [fact_view(f) for f in facts]
+        for (url, p, src, snip), lx, pv in zip(entries, lex, views, strict=True):
+            fact_hits = sum(1 for fv in fviews if resolves(fv, pv)) / len(facts) if facts else 0.0
             if lx <= 0 and fact_hits == 0:
                 continue
             score = 0.6 * lx + 0.25 * src + 0.15 * fact_hits
             if creator_q and states_creator(p.text, objective):
                 score += _ANSWER_TYPE_WEIGHT  # states who created the subject (REG-015)
             if wanted_ids:
-                present = {t.replace(",", "") for t in tokens(p.text)}
+                present = {t.replace(",", "") for t in pv.tokens}
                 if not wanted_ids & present:
                     score *= 0.6  # protected identifier (version/number) mismatch
             if snip:
@@ -1245,6 +1269,15 @@ class ResearchEngine:
             run.note(f"{run.injection_dropped} passage(s) resembling prompt-injection were excluded.")
         run.diag["passages_relevant"] = run.diag.get("passages_relevant", 0) + len(pool)
         run.pool = pool
+
+    @staticmethod
+    def _view(run: _RunState, p: Passage) -> PassageView:
+        key = p.hash if not p.snippet_only else "snippet:" + p.text
+        v = run.passage_views.get(key)
+        if v is None or v.text != p.text:  # the hash normalizes case and spaces; text must match
+            v = passage_view(p.text)
+            run.passage_views[key] = v
+        return v
 
     def _deduplicate_evidence(self, run: _RunState) -> None:
         """Document-level syndication detection, then passage-level deduplication.
@@ -1264,7 +1297,8 @@ class ResearchEngine:
         hashes: dict[str, set[str]] = {}
         for d in docs:
             d.duplicate_of = None
-            d.simhash = simhash(d.extracted.text)
+            if not d.simhash:  # once per document, not once per round (REG-030)
+                d.simhash = simhash(d.extracted.text)
             hashes[d.candidate.canonical_url] = {p.hash for p in d.extracted.passages}
         parent = {d.candidate.canonical_url: d.candidate.canonical_url for d in docs}
 

@@ -118,6 +118,34 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
       the filter takes 0.5 ms locally (0.11 ms build, 0.38 ms install). The cause, runner
       variance or something else, is not established.
     - Worker peak RSS 117.8 MB; isolated p50 overhead 0.315 ms per document.
+  - **REG-030: in-process CPU (found by measuring the worst case for REQ-BUD-004):**
+    - `benchmarks/eval_inprocess_cpu.py` drives the real engine in deep mode: 20 facts, an
+      8,192-character objective, and 2,000,000-character pages. Extraction is replaced by
+      precomputed documents, and only service-thread CPU is measured.
+    - Before the fix: **355 s** for one request (2 runs: 354.2 and 355.2 s), with the 12 s
+      CPU budget and the 45 s deadline both passed unchecked. Even 100,000-character pages
+      cost 55 s.
+    - Causes, from profiling:
+      - `fact_resolved_by` re-tokenized and re-stemmed each passage for every fact:
+        3.1 M `stem` calls, about 2 ms per check;
+      - `simhash` did 64 Python bit operations per shingle and ran again every round;
+      - `normalize_query` used a per-character Unicode category loop.
+    - Fix, with identical results:
+      - fact and passage views computed once (`coverage.FactView`, `PassageView`, reused
+        across rounds);
+      - per-byte table SimHash computed once per document;
+      - an ASCII fast path in normalization.
+      - `tests/regression/test_inprocess_cpu_reg030.py` compares each against verbatim copies
+        of the old code on all fixture documents, 200 random strings and adversarial Unicode.
+        All 556 non-live tests pass unchanged.
+      - Full-size worst case after this fix alone: 23.5 s.
+    - Structural bound: `defaults.max_analyzed_chars_per_document` (200,000). Longer pages are
+      analysed up to the cap and reported as partial extractions. This is deterministic, a
+      character count rather than a timer.
+    - Worst case with all 20 pages analysed: **4.6–4.9 s** (3 runs), below the deep 12 s
+      budget. The slow test asserts < 12 s at full size on CI.
+    - REQ-BUD-004 remains IN_PROGRESS. Still needed: the CI value, and the cgroup ceiling
+      end to end in a memory-limited container.
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 

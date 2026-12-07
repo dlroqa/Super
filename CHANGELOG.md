@@ -18,6 +18,11 @@ All notable changes. Versions follow semantic versioning once released.
 - REG-028: truncated requirement text in REQUIREMENTS.md (unquoted commas in `traceability.yaml`);
   the generator now rejects unknown row keys.
 - REG-029: `cpu_ms_charged` could exceed `cpu_ms_request` by rounding.
+- REG-030: one deep request with maximum-size pages used 355 s of service-thread CPU, far
+  beyond its 12 s budget and 45 s deadline. Passage analysis is now computed once per passage,
+  SimHash is table-based and computed once per document, and Unicode normalization has an
+  ASCII fast path; results are identical. Analysis is now capped at
+  `max_analyzed_chars_per_document` (200,000). Worst case: about 4.8 s.
 
 ### Security
 

@@ -111,6 +111,7 @@ class DefaultsConfig(_Strict):
     max_passages_per_source: int = Field(4, ge=1, le=20)
     min_passage_chars: int = Field(40, ge=1)
     max_passage_chars: int = Field(1200, ge=100)
+    max_analyzed_chars_per_document: int = Field(200_000, ge=10_000, le=2_000_000)
     adaptive_sizing: AdaptiveSizingConfig = Field(default_factory=AdaptiveSizingConfig)
     scheduling: SchedulingConfig = Field(default_factory=SchedulingConfig)
     telemetry: TelemetryConfig = Field(default_factory=TelemetryConfig)

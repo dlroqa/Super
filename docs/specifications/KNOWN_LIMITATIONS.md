@@ -217,9 +217,14 @@ Current as of this branch. Each item links to a requirement ID.
   - Worker start-up costs about 0.4–0.55 s, and memory exposure is `workers × memory_mb`.
   - The request CPU budget itself stays cooperative between documents. Strict mode reserves
     document allowances atomically, and on Linux a supervisor kills a worker within about one
-    20 ms poll of its allowance (ADR-0026). In-process stages (ranking, dedup, compression,
-    serialization) are checked only between stages, and their worst case is not measured: no
-    hard whole-request CPU guarantee exists yet (REQ-BUD-004 IN_PROGRESS).
+    20 ms poll of its allowance (ADR-0026).
+  - In-process stages (ranking, scoring, dedup, coverage, compression, serialization) are
+    checked only between stages. They are bounded structurally: each document's analysis is
+    capped at `max_analyzed_chars_per_document` (200,000 characters; REG-030), and the rest of
+    a longer page is reported as a partial extraction.
+  - Their measured worst case is about 4.8 s of service-thread CPU per deep request locally
+    (`benchmarks/eval_inprocess_cpu.py`). That is a measurement, not a kernel guarantee, and a
+    slower host takes proportionally longer. REQ-BUD-004 is still IN_PROGRESS.
   - Memory: `RLIMIT_AS` is a per-worker address-space limit, not a service limit. Strict needs
     an operator-provided cgroup v2 `memory.max`; DRE does not create cgroups. Without one,
     strict refuses to start unless `service_memory_ceiling: optional` is set explicitly.

@@ -42,16 +42,33 @@ zero". Before this change there were four gaps:
      single-threaded (`RLIMIT_NPROC` 0, seccomp), so CPU grows at most 1 s per wall second.
    - `RLIMIT_CPU` stays as the kernel backstop if the supervisor itself stalls.
    - Measured locally: **10 ms** overshoot for a 300 ms allowance.
-   - Test bound: 150 ms (`tests/security/test_strict_profile.py`). CI measurement is pending.
+   - Test bound: 150 ms (`tests/security/test_strict_profile.py`), passing on Linux CI
+     (ci 47919194658).
 2. **Atomic reservations (strict).** Each document's allowance is
    `min(cap, CPU left unreserved, CPU left / extraction slots)`. It is reserved before dispatch
    and released afterwards, while the actual CPU is charged separately. The sum of in-flight
    allowances never exceeds the request's CPU left.
 3. **Whole-request bound in strict.** Parsing in workers is bounded by `cpu_ms` plus one
-   supervisor overshoot per document in flight. In-process stages are not covered by a kernel
-   kill: ranking, dedup, compression and serialization run in the server process and are
-   checked at stage boundaries only (ADR-0017). Their input is size-bounded, but **their
-   maximum overshoot has not been measured**. This is why REQ-BUD-004 stays IN_PROGRESS.
+   supervisor overshoot per document in flight.
+
+   In-process stages are not covered by a kernel kill. Ranking, scoring, dedup, coverage,
+   compression and serialization run in the server process and are checked at stage boundaries
+   only (ADR-0017). Their cost is bounded **structurally** instead:
+   - at most `page_fetches` documents per request;
+   - at most `defaults.max_analyzed_chars_per_document` (200,000) characters analysed per
+     document (REG-030; the rest is disclosed as a partial extraction);
+   - at most 20 facts and an 8,192-character objective.
+
+   `benchmarks/eval_inprocess_cpu.py` measures the worst case these allow: deep mode, 20 pages
+   of 2,000,000 characters, 20 facts, a maximum-length objective.
+   - **4.6–4.9 s** of service-thread CPU locally (Python 3.14), below the deep profile's 12 s.
+   - Before REG-030 the same input took **355 s**. Per-fact re-tokenization of every passage,
+     a 64-operation-per-shingle SimHash recomputed every round, and a per-character Unicode
+     loop made the cost grow with facts × passages × rounds.
+
+   The strict whole-request CPU bound is therefore `cpu_ms` (workers) plus one overshoot per
+   document in flight plus the measured in-process worst case. That last term is a measurement
+   on one machine, not a kernel guarantee.
 
 A cgroup `cpu.max` quota was considered and rejected for this purpose. It limits rate, not
 cumulative CPU time (V05 §15), and needs cgroup delegation.
@@ -89,7 +106,6 @@ operator provides the ceiling.
   GitHub runner process or a developer shell without `MemoryMax`, unless the operator chooses
   `optional`.
 - Remaining for REQ-BUD-004:
-  - measure the worst case of the in-process stages on pathological maximum-size inputs and
-    document it as the strict whole-request bound;
-  - verify CI on Linux;
+  - record the in-process worst case on CI (`test_worst_case_inprocess_cpu_is_bounded`, slow,
+    integration job);
   - verify the cgroup ceiling end to end inside a memory-limited container.
