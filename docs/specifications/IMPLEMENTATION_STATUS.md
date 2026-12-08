@@ -185,6 +185,9 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
       per threat and the fuzz method.
     - Not done: real-world documents. None are committed, because choosing licensed sources is
       an owner decision. All parser figures come from generated fixtures.
+    - **CI on `7dcb977` (PR #29):** ci 47983169738 (pull_request) and 47983162420 (push), and
+      documentation 47983169744, passed. The fuzz suite ran in the unit jobs on Ubuntu, macOS
+      and Windows.
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 
