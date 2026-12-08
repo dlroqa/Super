@@ -207,9 +207,15 @@ def checks(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         overshoot = r["returned_s"] - CPU_ALLOWANCE_S
         out += [
             {
+                # a parse that finishes inside the allowance has nothing to stop: on a fast runner
+                # the link page did (1.83 s, benchmarks 48087878585). That is reported as not
+                # exercised, never as ok; enforcement is required per mode below.
                 "check": f"{name}: hostile page stopped by the CPU limit",
-                "ok": r["outcome"] == "cpu_limit",
-                "value": r["outcome"],
+                "ok": r["outcome"] == "cpu_limit" or _within_allowance(r),
+                "exercised": r["outcome"] == "cpu_limit",
+                "value": r["outcome"]
+                if r["outcome"] == "cpu_limit" or not _within_allowance(r)
+                else f"NOT EXERCISED: parse finished in {r['returned_s']} s, inside the allowance",
             },
             {
                 "check": f"{name}: stopped within allowance + 1 s",
@@ -232,7 +238,20 @@ def checks(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "value": r.get("live_workers_after_close"),
             },
         ]
+    for mode in sorted({r["mode"] for r in rows if r["mode"] != "off" and r.get("available")}):
+        stopped = [c for c in out if c["check"].startswith(f"{mode}/") and c.get("exercised")]
+        out.append(
+            {
+                "check": f"{mode}: CPU-limit kill exercised by at least one hostile page",
+                "ok": bool(stopped),
+                "value": len(stopped),
+            }
+        )
     return out
+
+
+def _within_allowance(r: dict[str, Any]) -> bool:
+    return r["outcome"] == "result" and r["returned_s"] <= CPU_ALLOWANCE_S
 
 
 def markdown(report: dict[str, Any]) -> str:

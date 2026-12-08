@@ -266,7 +266,7 @@ jobs:
           docker run --rm dre-mcp:ci --version
           test "$(docker run --rm --entrypoint id dre-mcp:ci -u)" = "10001"
           # default process isolation (ADR-0030): read-only root with a bounded tmpfs for worker dirs
-          docker run --rm --read-only --tmpfs /tmp:size=16m,mode=1777 -v "$PWD/tests/fixtures/corpus:/corpus:ro" \
+          docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m,mode=1777 -v "$PWD/tests/fixtures/corpus:/corpus:ro" \
             --entrypoint dre dre-mcp:ci \
             research "When was Quillon 4.2 released?" --fact "Quillon 4.2 release date" --backend fixture --fixture-dir /corpus --no-cache > packet.json
           python3 -c "import json;p=json.load(open('packet.json'));assert p['status']=='COMPLETE',p['status'];assert any(not e['snippet_only'] for e in p['evidence']);print(p['status'])"

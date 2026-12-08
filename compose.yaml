@@ -31,7 +31,7 @@ services:
       - /home/dre/.cache
       # process isolation (the default, ADR-0030): each worker pool needs one empty, private
       # working directory; workers themselves cannot write files (RLIMIT_FSIZE 0). Bounded size.
-      - /tmp:size=16m,mode=1777
+      - /tmp:rw,noexec,nosuid,size=16m,mode=1777
     security_opt:
       - no-new-privileges:true
     cap_drop: [ALL]
