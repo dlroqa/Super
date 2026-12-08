@@ -96,6 +96,13 @@ class BackendError(Exception):
     pass
 
 
+# Replies DRE expects are a few short values; anything larger is a protocol error (REG-034).
+MAX_LINE = 65536
+MAX_BULK = 1 << 20
+MAX_ARRAY = 64
+MAX_DEPTH = 4
+
+
 class RespClient:
     """One connection, serialized by a lock; reconnects after any error."""
 
@@ -153,28 +160,43 @@ class RespClient:
         await self._stream.send(bytes(out))
         return await self._read()
 
-    async def _read(self) -> Any:
+    async def _read(self, depth: int = 0) -> Any:
+        """One RESP2 reply. The server is not trusted to bound it (REG-034): lengths, array sizes
+        and nesting are capped, and any malformed reply closes the connection as a BackendError,
+        so the configured outage policy applies instead of an unexpected exception."""
         if self._rx is None:
             raise BackendError("not connected")
-        line = await self._rx.receive_until(b"\r\n", 65536)
-        kind, rest = line[:1], line[1:]
-        if kind == b"+":
-            return rest.decode()
-        if kind == b"-":
+        try:
+            line = await self._rx.receive_until(b"\r\n", MAX_LINE)
+            kind, rest = line[:1], line[1:]
+            if kind == b"+":
+                return rest.decode()
+            if kind == b"-":
+                await self.close()
+                raise BackendError(rest.decode(errors="replace")[:200])
+            if kind == b":":
+                return int(rest)
+            if kind == b"$":
+                n = int(rest)
+                if n < 0:
+                    return None
+                if n > MAX_BULK:
+                    raise ValueError("bulk reply too large")
+                data = await self._rx.receive_exactly(n + 2)
+                if data[-2:] != b"\r\n":
+                    raise ValueError("bulk reply not terminated")
+                return data[:-2].decode()
+            if kind == b"*":
+                n = int(rest)
+                if n < 0:
+                    return None
+                if n > MAX_ARRAY or depth >= MAX_DEPTH:
+                    raise ValueError("array reply too large or too deep")
+                return [await self._read(depth + 1) for _ in range(n)]
+            raise ValueError("unknown reply type")
+        except (ValueError, UnicodeDecodeError, anyio.DelimiterNotFound) as exc:
             await self.close()
-            raise BackendError(rest.decode()[:200])
-        if kind == b":":
-            return int(rest)
-        if kind == b"$":
-            n = int(rest)
-            if n < 0:
-                return None
-            data = await self._rx.receive_exactly(n + 2)
-            return data[:-2].decode()
-        if kind == b"*":
-            n = int(rest)
-            return None if n < 0 else [await self._read() for _ in range(n)]
-        raise BackendError("protocol error")
+            raise BackendError("protocol error") from exc
 
 
 @dataclass
@@ -207,7 +229,10 @@ class SharedAccessController:
         if self._degraded:
             self._degraded = False
             audit("shared_limits_restored", client="-", transport="shared")
-        ok, reason, retry = int(res[0]), str(res[1] or ""), int(res[2])
+        try:
+            ok, reason, retry = int(res[0]), str(res[1] or ""), int(res[2])
+        except (TypeError, ValueError, IndexError, KeyError):  # unexpected reply shape (REG-034)
+            return self._outage(c, "protocol error")
         return Decision(bool(ok), reason, retry, lease=lease if ok else "", shared=True)
 
     def _outage(self, c: Client, why: str) -> Decision:

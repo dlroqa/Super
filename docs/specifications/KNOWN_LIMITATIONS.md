@@ -111,6 +111,9 @@ Current as of this branch. Each item links to a requirement ID.
   - Admission costs one server round trip, and the backend is a single point of denial under
     `fail_closed`.
   - Audit retention in a shared store is not implemented.
+  - The backend is trusted for counts. Replies are size-bounded and validated (REG-034), but a
+    compromised backend can still admit or deny at will. Use `rediss://` and an ACL user across
+    hosts.
 - **Token strength is not checked** - only the length of `DRE_AUTH_TOKEN` is checked (at least 24
   characters). Clients-file tokens are stored as unsalted SHA-256, which is safe only for random
   tokens. Generate them with `secrets.token_urlsafe(32)` (REQ-SEC-009).

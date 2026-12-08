@@ -334,6 +334,28 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     - Not done: real-world documents. None are committed, because choosing licensed sources is
       an owner decision. All parser figures come from generated fixtures.
 
+- **Security review v0.5 (`feature/v05-security-review`, V05 §32,
+  [SECURITY_REVIEW_V05.md](../architecture/SECURITY_REVIEW_V05.md)):**
+  - The branch merges both open stacks (#27 head plus #30 and #29), so the review and one CI run
+    cover the integrated v0.5 code. Merge conflicts were documentation only. The readiness
+    register now has no critical item open. 680 non-live tests pass locally with a real Valkey.
+  - Methods: automated security tests, static analysis and dependency scanning (CI), a
+    threat-model update, and controlled penetration-style tests against local processes.
+    **No independent penetration test.**
+  - **REG-034 (fixed):** the shared-limits RESP reader trusted the backend.
+    - Unbounded bulk lengths, array sizes and nesting.
+    - `ValueError`, `UnicodeDecodeError` and `DelimiterNotFound` escaped, and admission replies
+      of the wrong shape raised `IndexError`/`TypeError`, bypassing `fail_closed` and
+      `local_fallback`.
+    - Now replies are capped (line 64 KiB, bulk 1 MiB, array 64, depth 4), and any malformed
+      reply closes the connection as `BackendError`.
+    - `tests/security/test_resp_protocol.py` (15 tests, fake server) has 13 cases that fail on
+      the previous code. The real-Valkey tests still pass (17/17).
+  - Accepted and documented: CPU-heavy HTML in `off` mode (about 9.2 s worst case); the JWKS
+    fetch is outside the SSRF policy (operator-configured URI).
+  - The threat model is updated: trust boundaries 5–8 and threats T10–T12.
+  - CI evidence pending.
+
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 
 - Security review v0.4 (`feature/v04-security-review`, stacked on `feature/v04-ranking-calibration`,

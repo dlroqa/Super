@@ -533,6 +533,14 @@ is **off** by default. When on:
   renaming or re-permissioning files by path and signalling other processes, which
   `RLIMIT_NOFILE` did not stop. macOS and Windows have no system-call boundary. None of this
   makes public deployment safe ([v0.4 review](docs/architecture/SECURITY_REVIEW_V04.md)).
+- **v0.5 convergence review** ([SECURITY_REVIEW_V05.md](docs/architecture/SECURITY_REVIEW_V05.md),
+  V05 §32). It is an engineering review of the integrated v0.5 code across 22 areas, **not an
+  independent penetration test**.
+  - It fixed REG-034: the shared-limits RESP reader trusted the backend's lengths and reply
+    shapes, so a malformed reply could bypass the outage policy.
+  - It records the unresolved risks, including CPU-heavy HTML in the default `off` isolation
+    mode.
+  - DRE must not be exposed publicly.
 - Details: [THREAT_MODEL.md](docs/architecture/THREAT_MODEL.md), [SECURITY.md](SECURITY.md).
 
 ## Benchmarks

@@ -48,6 +48,11 @@ All notable changes. Versions follow semantic versioning once released.
   unsupported ZIP "version needed" (`NotImplementedError`) and an unknown declared XML encoding
   (`LookupError`). Workers had contained them, but as a generic `parse_error`. Format matrix and
   hostile-input coverage: `docs/architecture/DOCUMENT_FORMATS.md`.
+- REG-034 (V05 §32 review): the shared-limits RESP reader trusted the backend. Bulk length,
+  array size and nesting were unbounded, and malformed replies or admission replies of the wrong
+  shape raised unexpected exceptions instead of applying the outage policy. Replies are now
+  capped and validated, and any malformed reply is a `BackendError`.
+- v0.5 security review (`docs/architecture/SECURITY_REVIEW_V05.md`) and threat model update.
 - Estimated provider spend per request (`spend_usd`, `unknown_cost_usd`); unknown cost is never
   zero, and the default ceiling of 0 refuses providers that do not declare their cost.
 
