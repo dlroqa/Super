@@ -287,6 +287,7 @@ suite are required for v1.0, and whether locally measured inference is acceptabl
 ## 34–35. Remaining defects, limitations and owner decisions
 
 34. **Open defects and limitations:**
+    - REG-037 (worker start failures failed requests) was found and **fixed** late in the phase.
     - REG-011 (unexplained).
     - Real-document incorrect COMPLETEs (value association).
     - c04 label ambiguity; h02 and h09 lexical stemming.
@@ -380,3 +381,14 @@ On `e769f9f` (PR #32):
   rerun.
 - **REG-037**, found by CI on draft PR #34: worker start failures, such as a read-only container
   with no tmpfs, failed whole requests. Fixed, with a regression test, after `ac2b3e7`.
+- **Final heads, all workflows passed:**
+  - **PR #32 `0651148`:** ci 48086888645 (pull_request) and 48086881271 (push), documentation
+    48086889042, **benchmarks 48086888982: all 21 reports VALID_PASS**, live included. The
+    default-extraction diagnostic passed 20/20 checks, and the real-world results were identical
+    again.
+  - **PR #33 `b808395`:** ci 48087165411 and 48087148313, documentation 48087165605.
+- **Draft PR #34:** ci 48082770556 failed. That is its measured compatibility cost (item 14), not
+  a defect of #32.
+
+**Development stops here (V05-RC §42).** What remains is the owner decisions in item 35 and the
+finite actions in item 42.
