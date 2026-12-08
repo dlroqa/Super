@@ -1,0 +1,250 @@
+{
+ "summary": {
+  "objective": "disc-c11-wheat-conflict",
+  "condition": "A",
+  "outcome": "BUDGET_EXHAUSTED:rounds",
+  "inference_requests": 4,
+  "prompt_tokens": 3789,
+  "cached_tokens": 2508,
+  "completion_tokens": 542,
+  "reasoning_tokens": 315,
+  "provider_latency_ms": 3748.6,
+  "duration_ms": 3839.4,
+  "tool_calls": 8,
+  "search_calls": 6,
+  "fetch_calls": 2,
+  "dre_calls": 0,
+  "repeated_dre_calls": 0,
+  "invalid_tool_calls": 0,
+  "dre_backend_ms": [],
+  "dre_statuses": [],
+  "representations": [],
+  "tool_result_chars": 4615,
+  "calculated_cost_nusd": 538390,
+  "ledger_charge_nusd": 839350,
+  "answer_correct": false,
+  "cited_urls": [],
+  "cites_expected_source": false,
+  "citations_grounded": null,
+  "answer_numbers_grounded": null,
+  "contradiction_reported": false,
+  "answer": "",
+  "order": 2,
+  "session": "disc-c11-wheat-conflict-A-20261208T141056Z",
+  "stage": "broad"
+ },
+ "requests": [
+  {
+   "round": 1,
+   "ledger_id": 164,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 387,
+   "cached_tokens": 320,
+   "completion_tokens": 79,
+   "reasoning_tokens": 45,
+   "input_bound": 2308,
+   "input_estimate": 295,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2394200,
+   "charged_nusd": 97550,
+   "calculated_nusd": 59150,
+   "latency_ms": 613.7,
+   "finish_reason": "tool_calls",
+   "request_bytes": 1268
+  },
+  {
+   "round": 2,
+   "ledger_id": 165,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 653,
+   "cached_tokens": 384,
+   "completion_tokens": 140,
+   "reasoning_tokens": 57,
+   "input_bound": 3756,
+   "input_estimate": 688,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2611400,
+   "charged_nusd": 167950,
+   "calculated_nusd": 121870,
+   "latency_ms": 917.6,
+   "finish_reason": "tool_calls",
+   "request_bytes": 2668
+  },
+  {
+   "round": 3,
+   "ledger_id": 166,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1192,
+   "cached_tokens": 652,
+   "completion_tokens": 169,
+   "reasoning_tokens": 80,
+   "input_bound": 6529,
+   "input_estimate": 1417,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3027350,
+   "charged_nusd": 263300,
+   "calculated_nusd": 185060,
+   "latency_ms": 1073.3,
+   "finish_reason": "tool_calls",
+   "request_bytes": 5377
+  },
+  {
+   "round": 4,
+   "ledger_id": 167,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1557,
+   "cached_tokens": 1152,
+   "completion_tokens": 154,
+   "reasoning_tokens": 133,
+   "input_bound": 8446,
+   "input_estimate": 1917,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3314900,
+   "charged_nusd": 310550,
+   "calculated_nusd": 172310,
+   "latency_ms": 1144.0,
+   "finish_reason": "tool_calls",
+   "request_bytes": 7246
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "Valdora wheat yield 2024"
+   },
+   "ms": 0.3,
+   "result_chars": 412
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "\"Valdora\" wheat average yield"
+   },
+   "ms": 0.2,
+   "result_chars": 412
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://farmtalk.example/valdora-wheat"
+   },
+   "ms": 2.8,
+   "result_chars": 476
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://www.agrimetrics.example/publications/wheat-yield-2024"
+   },
+   "ms": 2.2,
+   "result_chars": 195
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "Valdora Queensland wheat production yield statistics"
+   },
+   "ms": 0.2,
+   "result_chars": 1020
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "\"Valdora\" wheat yield tonnes per hectare 2024 site:abs.gov.au OR site:qld.gov.au OR site:agriculture.gov.au"
+   },
+   "ms": 0.4,
+   "result_chars": 2
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "Valdora farm wheat harvest 2024 report"
+   },
+   "ms": 0.2,
+   "result_chars": 1078
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "\"Valdora\" 2024 crop yield statistics"
+   },
+   "ms": 0.3,
+   "result_chars": 1020
+  }
+ ],
+ "transcript": [
+  {
+   "round": 1,
+   "content": "",
+   "reasoning_chars": 197,
+   "tool_calls": [
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"Valdora wheat yield 2024\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"\\\"Valdora\\\" wheat average yield\"}"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "content": "The initial results look suspicious (placeholder domains). Let me fetch them and also search for more authoritative sources.",
+   "reasoning_chars": 265,
+   "tool_calls": [
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://farmtalk.example/valdora-wheat\"}"
+    },
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://www.agrimetrics.example/publications/wheat-yield-2024\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"Valdora Queensland wheat production yield statistics\"}"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "content": "The two sources conflict (6.8 vs 7.2 t/ha). Let me look for authoritative sources like government statistics.",
+   "reasoning_chars": 328,
+   "tool_calls": [
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"\\\"Valdora\\\" wheat yield tonnes per hectare 2024 site:abs.gov.au OR site:qld.gov.au OR site:agriculture.gov.au\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"Valdora farm wheat harvest 2024 report\"}"
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "content": "",
+   "reasoning_chars": 553,
+   "tool_calls": [
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"\\\"Valdora\\\" 2024 crop yield statistics\"}"
+    }
+   ]
+  }
+ ]
+}

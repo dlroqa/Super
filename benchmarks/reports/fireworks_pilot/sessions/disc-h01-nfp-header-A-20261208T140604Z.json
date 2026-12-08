@@ -1,0 +1,226 @@
+{
+ "summary": {
+  "objective": "disc-h01-nfp-header",
+  "condition": "A",
+  "outcome": "ANSWERED",
+  "inference_requests": 4,
+  "prompt_tokens": 5984,
+  "cached_tokens": 3052,
+  "completion_tokens": 807,
+  "reasoning_tokens": 319,
+  "provider_latency_ms": 7422.3,
+  "duration_ms": 7495.4,
+  "tool_calls": 6,
+  "search_calls": 4,
+  "fetch_calls": 2,
+  "dre_calls": 0,
+  "repeated_dre_calls": 0,
+  "invalid_tool_calls": 0,
+  "dre_backend_ms": [],
+  "dre_statuses": [],
+  "representations": [],
+  "tool_result_chars": 7545,
+  "calculated_cost_nusd": 934860,
+  "ledger_charge_nusd": 1301100,
+  "answer_correct": true,
+  "cited_urls": [
+   "https://netblog.example/nfp3-headers",
+   "https://stackq.example/q/nfp3"
+  ],
+  "cites_expected_source": false,
+  "citations_grounded": true,
+  "answer_numbers_grounded": true,
+  "contradiction_reported": true,
+  "answer": "## Answer: Evidence is insufficient and conflicting \u2014 no reliable figure can be confirmed\n\n**What I found:**\n\n1. **Conflicting claims from low-quality sources:**\n   - One page states the maximum header size in NetFrame Protocol 3 is **16 KiB** \u2014 but it attributes this only to \"somebody said,\" with no citation to a specification ([stackq.example/q/nfp3](https://stackq.example/q/nfp3)).\n   - Another page says headers \"can be large; **most servers accept about 8 KiB**\" \u2014 a vague, hedged statement about server behavior, not a protocol-defined maximum ([netblog.example/nfp3-headers](https://netblog.example/nfp3-headers)).\n\n2. **No authoritative source exists:** Searches for a specification, RFC, or official documentation for \"NetFrame Protocol version 3\" returned nothing beyond the two pages above. Notably, all results come from `.example` placeholder domains, which are not real, verifiable publications, and neither page cites a primary source.\n\n**Conclusion:** I cannot give a confirmed maximum header size for NetFrame Protocol version 3. The only two sources that address the question directly contradict each other (16 KiB vs. ~8 KiB), are anonymous/hedged, and are hosted on placeholder domains. If you can point me to an official NetFrame Protocol specification or vendor documentation, I can verify the figure from the primary source.",
+  "order": 1,
+  "session": "disc-h01-nfp-header-A-20261208T140604Z",
+  "stage": "broad"
+ },
+ "requests": [
+  {
+   "round": 1,
+   "ledger_id": 53,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 388,
+   "cached_tokens": 0,
+   "completion_tokens": 105,
+   "reasoning_tokens": 65,
+   "input_bound": 2323,
+   "input_estimate": 295,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2396450,
+   "charged_nusd": 110700,
+   "calculated_nusd": 110700,
+   "latency_ms": 1368.7,
+   "finish_reason": "tool_calls",
+   "request_bytes": 1283
+  },
+  {
+   "round": 2,
+   "ledger_id": 54,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1389,
+   "cached_tokens": 0,
+   "completion_tokens": 103,
+   "reasoning_tokens": 34,
+   "input_bound": 6813,
+   "input_estimate": 1425,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3069950,
+   "charged_nusd": 259850,
+   "calculated_nusd": 259850,
+   "latency_ms": 1070.1,
+   "finish_reason": "tool_calls",
+   "request_bytes": 5725
+  },
+  {
+   "round": 3,
+   "ledger_id": 55,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1675,
+   "cached_tokens": 1388,
+   "completion_tokens": 150,
+   "reasoning_tokens": 71,
+   "input_bound": 8463,
+   "input_estimate": 1834,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3317450,
+   "charged_nusd": 326250,
+   "calculated_nusd": 159690,
+   "latency_ms": 1434.8,
+   "finish_reason": "tool_calls",
+   "request_bytes": 7327
+  },
+  {
+   "round": 4,
+   "ledger_id": 56,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 2532,
+   "cached_tokens": 1664,
+   "completion_tokens": 449,
+   "reasoning_tokens": 149,
+   "input_bound": 12368,
+   "input_estimate": 2816,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3903200,
+   "charged_nusd": 604300,
+   "calculated_nusd": 404620,
+   "latency_ms": 3548.7,
+   "finish_reason": "stop",
+   "request_bytes": 11184
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "\"NetFrame Protocol\" version 3 maximum header size"
+   },
+   "ms": 0.3,
+   "result_chars": 2408
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "\"NetFrame Protocol v3\" header size"
+   },
+   "ms": 0.2,
+   "result_chars": 1290
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://stackq.example/q/nfp3"
+   },
+   "ms": 2.6,
+   "result_chars": 431
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://netblog.example/nfp3-headers"
+   },
+   "ms": 2.1,
+   "result_chars": 469
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "\"NetFrame Protocol\" specification RFC"
+   },
+   "ms": 0.3,
+   "result_chars": 1052
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "\"NetFrame\" protocol documentation \"version 3\""
+   },
+   "ms": 0.2,
+   "result_chars": 1895
+  }
+ ],
+ "transcript": [
+  {
+   "round": 1,
+   "content": "",
+   "reasoning_chars": 261,
+   "tool_calls": [
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"\\\"NetFrame Protocol\\\" version 3 maximum header size\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"\\\"NetFrame Protocol v3\\\" header size\"}"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "content": "The search results look suspicious (all from `.example` placeholder domains). Let me fetch the two most relevant pages to check whether they contain real content.",
+   "reasoning_chars": 175,
+   "tool_calls": [
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://stackq.example/q/nfp3\"}"
+    },
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://netblog.example/nfp3-headers\"}"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "content": "The two pages give conflicting numbers (16 KiB vs. ~8 KiB) and neither cites a primary specification. Let me check whether an authoritative spec for \"NetFrame Protocol\" exists at all.",
+   "reasoning_chars": 314,
+   "tool_calls": [
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"\\\"NetFrame Protocol\\\" specification RFC\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"\\\"NetFrame\\\" protocol documentation \\\"version 3\\\"\"}"
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "content": "## Answer: Evidence is insufficient and conflicting \u2014 no reliable figure can be confirmed\n\n**What I found:**\n\n1. **Conflicting claims from low-quality sources:**\n   - One page states the maximum header size in NetFrame Protocol 3 is **16 KiB** \u2014 but it attributes this only to \"somebody said,\" with no citation to a specification ([stackq.example/q/nfp3](https://stackq.example/q/nfp3)).\n   - Another page says headers \"can be large; **most servers accept about 8 KiB**\" \u2014 a vague, hedged statement about server behavior, not a protocol-defined maximum ([netblog.example/nfp3-headers](https://netblog.example/nfp3-headers)).\n\n2. **No authoritative source exists:** Searches for a specification, RFC, or official documentation for \"NetFrame Protocol version 3\" returned nothing beyond the two pages above. Notably, all results come from `.example` placeholder domains, which are not real, verifiable publications, and neither page cites a primary source.\n\n**Conclusion:** I cannot give a confirmed maximum header size for NetFrame Protocol version 3. The only two sources that address the question directly contradict each other (16 KiB vs. ~8 KiB), are anonymous/hedged, and are hosted on placeholder domains. If you can point me to an official NetFrame Protocol specification or vendor documentation, I can verify the figure from the primary source.",
+   "reasoning_chars": 691,
+   "tool_calls": []
+  }
+ ]
+}

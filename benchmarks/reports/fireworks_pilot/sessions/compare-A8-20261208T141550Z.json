@@ -1,0 +1,257 @@
+{
+ "summary": {
+  "objective": "compare",
+  "condition": "A8",
+  "outcome": "ANSWERED",
+  "inference_requests": 5,
+  "prompt_tokens": 7847,
+  "cached_tokens": 5868,
+  "completion_tokens": 1279,
+  "reasoning_tokens": 581,
+  "provider_latency_ms": 6838.4,
+  "duration_ms": 7335.8,
+  "tool_calls": 6,
+  "search_calls": 3,
+  "fetch_calls": 3,
+  "dre_calls": 0,
+  "repeated_dre_calls": 0,
+  "invalid_tool_calls": 1,
+  "dre_backend_ms": [],
+  "dre_statuses": [],
+  "representations": [],
+  "tool_result_chars": 5313,
+  "calculated_cost_nusd": 1112390,
+  "ledger_charge_nusd": 1816550,
+  "answer_correct": true,
+  "cited_urls": [
+   "https://bench.example/quillon-vs-brindle-2025",
+   "https://brindle.example/docs",
+   "https://docs.quillon.example/releases/4.2"
+  ],
+  "cites_expected_source": true,
+  "citations_grounded": true,
+  "answer_numbers_grounded": false,
+  "contradiction_reported": null,
+  "answer": "## Answer\n\n**Summary: Quillon 4.2 is faster than Brindle 2.0 on medium and large repositories and uses less peak memory; Brindle 2.0 is only faster on the smallest repository.**\n\n### Indexing time (same hardware: 8 CPU cores, 32 GB RAM)\nSource: https://bench.example/quillon-vs-brindle-2025\n\n| Repository | Quillon 4.2 | Brindle 2.0 | Faster |\n|---|---|---|---|\n| Small (1,000 files) | 6 s | 5 s | Brindle 2.0 |\n| Medium (10,000 files) | 41 s | 63 s | Quillon 4.2 |\n| Large (100,000 files) | 7 min 10 s | 11 min 2 s | Quillon 4.2 |\n\n### Peak memory\nSource: https://bench.example/quillon-vs-brindle-2025 \u2014 on the large repository, Quillon 4.2 used **1.9 GB** vs. Brindle 2.0's **2.6 GB** (Quillon ~27% lower).\n\n### Corroborating evidence\n- Quillon's official 4.2 release notes independently state that cold-start indexing of a 10,000-file repository takes **41 seconds** on the reference machine (down from 57 s in 4.1), matching the benchmark's medium-repository figure: https://docs.quillon.example/releases/4.2\n- The same release notes say 4.2 reduced peak memory by 18% vs. 4.1 on large repositories, consistent with Quillon 4.2 having a memory advantage: https://docs.quillon.example/releases/4.2\n\n### Caveats / sufficiency of evidence\n- The head-to-head numbers come from a **single third-party benchmark**; the source itself warns results may differ on other hardware.\n- I found **no official Brindle 2.0 performance documentation** to cross-check (https://brindle.example/docs returned a 404),",
+  "order": 0,
+  "session": "compare-A8-20261208T141550Z",
+  "stage": "pilot"
+ },
+ "requests": [
+  {
+   "round": 1,
+   "ledger_id": 171,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 394,
+   "cached_tokens": 320,
+   "completion_tokens": 111,
+   "reasoning_tokens": 57,
+   "input_bound": 2325,
+   "input_estimate": 301,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2396750,
+   "charged_nusd": 114600,
+   "calculated_nusd": 76200,
+   "latency_ms": 744.4,
+   "finish_reason": "tool_calls",
+   "request_bytes": 1285
+  },
+  {
+   "round": 2,
+   "ledger_id": 172,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1261,
+   "cached_tokens": 384,
+   "completion_tokens": 115,
+   "reasoning_tokens": 47,
+   "input_bound": 5778,
+   "input_estimate": 1306,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2914700,
+   "charged_nusd": 246650,
+   "calculated_nusd": 200570,
+   "latency_ms": 692.7,
+   "finish_reason": "tool_calls",
+   "request_bytes": 4690
+  },
+  {
+   "round": 3,
+   "ledger_id": 173,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1755,
+   "cached_tokens": 1260,
+   "completion_tokens": 110,
+   "reasoning_tokens": 56,
+   "input_bound": 7953,
+   "input_estimate": 1937,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3240950,
+   "charged_nusd": 318250,
+   "calculated_nusd": 167050,
+   "latency_ms": 723.7,
+   "finish_reason": "tool_calls",
+   "request_bytes": 6817
+  },
+  {
+   "round": 4,
+   "ledger_id": 174,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 2190,
+   "cached_tokens": 1728,
+   "completion_tokens": 162,
+   "reasoning_tokens": 120,
+   "input_bound": 9734,
+   "input_estimate": 2448,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3508100,
+   "charged_nusd": 409500,
+   "calculated_nusd": 202140,
+   "latency_ms": 1116.3,
+   "finish_reason": "tool_calls",
+   "request_bytes": 8566
+  },
+  {
+   "round": 5,
+   "ledger_id": 175,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 2247,
+   "cached_tokens": 2176,
+   "completion_tokens": 781,
+   "reasoning_tokens": 301,
+   "input_bound": 10216,
+   "input_estimate": 2568,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3580400,
+   "charged_nusd": 727550,
+   "calculated_nusd": 466430,
+   "latency_ms": 3561.3,
+   "finish_reason": "stop",
+   "request_bytes": 9016
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "count": 10,
+    "query": "Quillon 4.2 indexing time peak memory benchmark"
+   },
+   "ms": 0.3,
+   "result_chars": 1419
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "count": 10,
+    "query": "Brindle 2.0 indexing time peak memory benchmark"
+   },
+   "ms": 0.1,
+   "result_chars": 1213
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://bench.example/quillon-vs-brindle-2025"
+   },
+   "ms": 114.8,
+   "result_chars": 722
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://docs.quillon.example/releases/4.2"
+   },
+   "ms": 3.9,
+   "result_chars": 725
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "count": 10,
+    "query": "Brindle 2.0 release notes performance memory"
+   },
+   "ms": 0.2,
+   "result_chars": 1197
+  },
+  {
+   "name": "web_fetch",
+   "valid": false,
+   "arguments": {
+    "url": "https://brindle.example/docs"
+   },
+   "error": "fetch failed: http: status 404",
+   "ms": 0.1,
+   "result_chars": 37
+  }
+ ],
+ "transcript": [
+  {
+   "round": 1,
+   "content": "",
+   "reasoning_chars": 229,
+   "tool_calls": [
+    {
+     "name": "web_search",
+     "arguments": "{\"count\": 10, \"query\": \"Quillon 4.2 indexing time peak memory benchmark\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"count\": 10, \"query\": \"Brindle 2.0 indexing time peak memory benchmark\"}"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "content": "The benchmark comparison page looks most relevant. Let me fetch it, along with the Quillon 4.2 release notes.",
+   "reasoning_chars": 177,
+   "tool_calls": [
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://bench.example/quillon-vs-brindle-2025\"}"
+    },
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://docs.quillon.example/releases/4.2\"}"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "content": "The benchmark page gives direct comparison data. Let me check Brindle's own documentation for any official figures that might corroborate or conflict.",
+   "reasoning_chars": 229,
+   "tool_calls": [
+    {
+     "name": "web_search",
+     "arguments": "{\"count\": 10, \"query\": \"Brindle 2.0 release notes performance memory\"}"
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "content": "No official Brindle performance documentation appeared in search results. Let me try one direct check of Brindle's site for docs.",
+   "reasoning_chars": 562,
+   "tool_calls": [
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://brindle.example/docs\"}"
+    }
+   ]
+  },
+  {
+   "round": 5,
+   "content": "## Answer\n\n**Summary: Quillon 4.2 is faster than Brindle 2.0 on medium and large repositories and uses less peak memory; Brindle 2.0 is only faster on the smallest repository.**\n\n### Indexing time (same hardware: 8 CPU cores, 32 GB RAM)\nSource: https://bench.example/quillon-vs-brindle-2025\n\n| Repository | Quillon 4.2 | Brindle 2.0 | Faster |\n|---|---|---|---|\n| Small (1,000 files) | 6 s | 5 s | Brindle 2.0 |\n| Medium (10,000 files) | 41 s | 63 s | Quillon 4.2 |\n| Large (100,000 files) | 7 min 10 s | 11 min 2 s | Quillon 4.2 |\n\n### Peak memory\nSource: https://bench.example/quillon-vs-brindle-2025 \u2014 on the large repository, Quillon 4.2 used **1.9 GB** vs. Brindle 2.0's **2.6 GB** (Quillon ~27% lower).\n\n### Corroborating evidence\n- Quillon's official 4.2 release notes independently state that cold-start indexing of a 10,000-file repository takes **41 seconds** on the reference machine (down from 57 s in 4.1), matching the benchmark's medium-repository figure: https://docs.quillon.example/releases/4.2\n- The same release notes say 4.2 reduced peak memory by 18% vs. 4.1 on large repositories, consistent with Quillon 4.2 having a memory advantage: https://docs.quillon.example/releases/4.2\n\n### Caveats / sufficiency of evidence\n- The head-to-head numbers come from a **single third-party benchmark**; the source itself warns results may differ on other hardware.\n- I found **no official Brindle 2.0 performance documentation** to cross-check (https://brindle.example/docs returned a 404), so Brindle's figures rest on that one benchmark only.\n- No conflicting data was found, but given the single-source nature of the comparison, treat the exact numbers as indicative rather than definitive.",
+   "reasoning_chars": 1039,
+   "tool_calls": []
+  }
+ ]
+}

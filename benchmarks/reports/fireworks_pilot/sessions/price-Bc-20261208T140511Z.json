@@ -1,0 +1,128 @@
+{
+ "summary": {
+  "objective": "price",
+  "condition": "Bc",
+  "outcome": "ANSWERED",
+  "inference_requests": 2,
+  "prompt_tokens": 2364,
+  "cached_tokens": 768,
+  "completion_tokens": 628,
+  "reasoning_tokens": 251,
+  "provider_latency_ms": 4870.2,
+  "duration_ms": 4957.0,
+  "tool_calls": 1,
+  "search_calls": 0,
+  "fetch_calls": 0,
+  "dre_calls": 1,
+  "repeated_dre_calls": 0,
+  "invalid_tool_calls": 0,
+  "dre_backend_ms": [
+   44
+  ],
+  "dre_statuses": [
+   "BUDGET_EXHAUSTED"
+  ],
+  "representations": [
+   "compact"
+  ],
+  "tool_result_chars": 1776,
+  "calculated_cost_nusd": 576440,
+  "ledger_charge_nusd": 668600,
+  "answer_correct": true,
+  "cited_urls": [
+   "https://bench.example/quillon-vs-brindle-2025",
+   "https://brindle.example/pricing"
+  ],
+  "cites_expected_source": true,
+  "citations_grounded": true,
+  "answer_numbers_grounded": true,
+  "contradiction_reported": null,
+  "answer": "**Answer: Brindle 2.0 costs $49 per month (Team plan).**\n\nDetails from the evidence:\n\n- **Team plan: $49/month**, which includes up to 25 users. \u2014 Source: https://brindle.example/pricing\n- **Enterprise plan:** priced per seat and requires an annual contract \u2014 no specific monthly dollar figure is given. \u2014 Source: https://brindle.example/pricing\n- **No free tier**, but a 14-day trial is available without a credit card. \u2014 Source: https://brindle.example/pricing\n\n**Caveats:**\n- The evidence is sufficient for the Team plan price ($49/month), but **insufficient for an exact Enterprise monthly cost**, since it's only described as \"per seat\" with an annual contract.\n- A second source (https://bench.example/quillon-vs-brindle-2025) discusses Brindle 2.0 only in the context of an indexing benchmark and contains no pricing information, so there is no conflicting pricing evidence \u2014 but also no independent corroboration of the $49 figure beyond the vendor's own pricing page.",
+  "order": 1,
+  "session": "price-Bc-20261208T140511Z",
+  "stage": "pilot"
+ },
+ "requests": [
+  {
+   "round": 1,
+   "ledger_id": 35,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 833,
+   "cached_tokens": 0,
+   "completion_tokens": 232,
+   "reasoning_tokens": 85,
+   "input_bound": 3769,
+   "input_estimate": 664,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2613350,
+   "charged_nusd": 240950,
+   "calculated_nusd": 240950,
+   "latency_ms": 1760.9,
+   "finish_reason": "tool_calls",
+   "request_bytes": 2729
+  },
+  {
+   "round": 2,
+   "ledger_id": 36,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1531,
+   "cached_tokens": 768,
+   "completion_tokens": 396,
+   "reasoning_tokens": 166,
+   "input_bound": 6459,
+   "input_estimate": 1457,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3016850,
+   "charged_nusd": 427650,
+   "calculated_nusd": 335490,
+   "latency_ms": 3109.3,
+   "finish_reason": "stop",
+   "request_bytes": 5387
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "dre_web_research",
+   "valid": true,
+   "arguments": {
+    "objective": "Find the monthly price/cost of \"Brindle 2.0\" (a product, software, or service named Brindle 2.0). Determine what Brindle 2.0 is and its per-month pricing, including any subscription tiers.",
+    "queries": [
+     "Brindle 2.0 price per month",
+     "Brindle 2.0 pricing",
+     "\"Brindle 2.0\" cost monthly subscription",
+     "Brindle 2.0 product price"
+    ],
+    "required_facts": [
+     "What Brindle 2.0 is",
+     "Monthly price of Brindle 2.0",
+     "Any pricing tiers or subscription options"
+    ]
+   },
+   "status": "BUDGET_EXHAUSTED",
+   "representation": "compact",
+   "ms": 45.3,
+   "result_chars": 1776
+  }
+ ],
+ "transcript": [
+  {
+   "round": 1,
+   "content": "",
+   "reasoning_chars": 303,
+   "tool_calls": [
+    {
+     "name": "dre_web_research",
+     "arguments": "{\"objective\": \"Find the monthly price/cost of \\\"Brindle 2.0\\\" (a product, software, or service named Brindle 2.0). Determine what Brindle 2.0 is and its per-month pricing, including any subscription tiers.\", \"queries\": [\"Brindle 2.0 price per month\", \"Brindle 2.0 pricing\", \"\\\"Brindle 2.0\\\" cost monthly subscription\", \"Brindle 2.0 product price\"], \"required_facts\": [\"What Brindle 2.0 is\", \"Monthly price of Brindle 2.0\", \"Any pricing tiers or subscription options\"]}"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "content": "**Answer: Brindle 2.0 costs $49 per month (Team plan).**\n\nDetails from the evidence:\n\n- **Team plan: $49/month**, which includes up to 25 users. \u2014 Source: https://brindle.example/pricing\n- **Enterprise plan:** priced per seat and requires an annual contract \u2014 no specific monthly dollar figure is given. \u2014 Source: https://brindle.example/pricing\n- **No free tier**, but a 14-day trial is available without a credit card. \u2014 Source: https://brindle.example/pricing\n\n**Caveats:**\n- The evidence is sufficient for the Team plan price ($49/month), but **insufficient for an exact Enterprise monthly cost**, since it's only described as \"per seat\" with an annual contract.\n- A second source (https://bench.example/quillon-vs-brindle-2025) discusses Brindle 2.0 only in the context of an indexing benchmark and contains no pricing information, so there is no conflicting pricing evidence \u2014 but also no independent corroboration of the $49 figure beyond the vendor's own pricing page.",
+   "reasoning_chars": 675,
+   "tool_calls": []
+  }
+ ]
+}

@@ -1,0 +1,131 @@
+{
+ "summary": {
+  "objective": "compare",
+  "condition": "B",
+  "outcome": "ANSWERED",
+  "inference_requests": 2,
+  "prompt_tokens": 3629,
+  "cached_tokens": 1608,
+  "completion_tokens": 927,
+  "reasoning_tokens": 311,
+  "provider_latency_ms": 4569.0,
+  "duration_ms": 4669.8,
+  "tool_calls": 1,
+  "search_calls": 0,
+  "fetch_calls": 0,
+  "dre_calls": 1,
+  "repeated_dre_calls": 0,
+  "invalid_tool_calls": 0,
+  "dre_backend_ms": [
+   55
+  ],
+  "dre_statuses": [
+   "COMPLETE"
+  ],
+  "representations": [
+   "full"
+  ],
+  "tool_result_chars": 5468,
+  "calculated_cost_nusd": 814890,
+  "ledger_charge_nusd": 1007850,
+  "answer_correct": true,
+  "cited_urls": [
+   "https://bench.example/quillon-vs-brindle-2025",
+   "https://docs.quillon.example/releases/4.2"
+  ],
+  "cites_expected_source": true,
+  "citations_grounded": true,
+  "answer_numbers_grounded": true,
+  "contradiction_reported": null,
+  "answer": "## Answer\n\nA single third-party benchmark (published 15 June 2025) directly compares the two products on identical hardware (8 CPU cores, 32 GB RAM):\n\n**Indexing time** ([bench.example/quillon-vs-brindle-2025](https://bench.example/quillon-vs-brindle-2025))\n\n| Repository | Quillon 4.2 | Brindle 2.0 |\n|---|---|---|\n| Small (1,000 files) | 6 s | **5 s** |\n| Medium (10,000 files) | **41 s** | 63 s |\n| Large (100,000 files) | **7 min 10 s** | 11 min 2 s |\n\nBrindle 2.0 was faster only on the smallest repository; Quillon 4.2 was faster on medium and large ones ([same source](https://bench.example/quillon-vs-brindle-2025)).\n\n**Peak memory** ([same source](https://bench.example/quillon-vs-brindle-2025)): Quillon 4.2 used **1.9 GB** vs. Brindle 2.0's **2.6 GB** on the large repository \u2014 Quillon used ~27% less.\n\n**Corroborating context:** Quillon's own release notes state that 4.2 reduced peak memory by 18% vs. 4.1 when indexing large repositories ([docs.quillon.example/releases/4.2](https://docs.quillon.example/releases/4.2)), which is consistent with the benchmark's memory figures.\n\n## Caveats\n\n- **Single-source comparison:** All head-to-head numbers come from one independent benchmark; I found no vendor-published figures for Brindle 2.0 and no second independent benchmark to confirm them.\n- **Scope limits:** The benchmark notes results \"may differ on other hardware,\" and the peak-memory figures are reported only for the large repository \u2014 no memory numbers for small/medium runs.\n- T",
+  "order": 1,
+  "session": "compare-B-20261208T140411Z",
+  "stage": "pilot"
+ },
+ "requests": [
+  {
+   "round": 1,
+   "ledger_id": 13,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 841,
+   "cached_tokens": 768,
+   "completion_tokens": 260,
+   "reasoning_tokens": 81,
+   "input_bound": 3797,
+   "input_estimate": 672,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2617550,
+   "charged_nusd": 256150,
+   "calculated_nusd": 163990,
+   "latency_ms": 1429.4,
+   "finish_reason": "tool_calls",
+   "request_bytes": 2757
+  },
+  {
+   "round": 2,
+   "ledger_id": 14,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 2788,
+   "cached_tokens": 840,
+   "completion_tokens": 667,
+   "reasoning_tokens": 230,
+   "input_bound": 10648,
+   "input_estimate": 2717,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3645200,
+   "charged_nusd": 751700,
+   "calculated_nusd": 650900,
+   "latency_ms": 3139.6,
+   "finish_reason": "stop",
+   "request_bytes": 9576
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "dre_web_research",
+   "valid": true,
+   "arguments": {
+    "mode": "standard",
+    "objective": "Find benchmark or documentation data comparing Quillon 4.2 and Brindle 2.0 (software products) on indexing time and peak memory usage. Determine whether these products exist and whether any published figures for indexing time and peak memory are available.",
+    "queries": [
+     "Quillon 4.2 indexing time peak memory benchmark",
+     "Brindle 2.0 indexing time peak memory benchmark",
+     "Quillon 4.2 vs Brindle 2.0 comparison",
+     "\"Quillon\" software indexing performance",
+     "\"Brindle\" software indexing performance"
+    ],
+    "required_facts": [
+     "Quillon 4.2 indexing time",
+     "Quillon 4.2 peak memory",
+     "Brindle 2.0 indexing time",
+     "Brindle 2.0 peak memory"
+    ]
+   },
+   "status": "COMPLETE",
+   "representation": "full",
+   "ms": 55.6,
+   "result_chars": 5468
+  }
+ ],
+ "transcript": [
+  {
+   "round": 1,
+   "content": "",
+   "reasoning_chars": 337,
+   "tool_calls": [
+    {
+     "name": "dre_web_research",
+     "arguments": "{\"mode\": \"standard\", \"objective\": \"Find benchmark or documentation data comparing Quillon 4.2 and Brindle 2.0 (software products) on indexing time and peak memory usage. Determine whether these products exist and whether any published figures for indexing time and peak memory are available.\", \"queries\": [\"Quillon 4.2 indexing time peak memory benchmark\", \"Brindle 2.0 indexing time peak memory benchmark\", \"Quillon 4.2 vs Brindle 2.0 comparison\", \"\\\"Quillon\\\" software indexing performance\", \"\\\"Brindle\\\" software indexing performance\"], \"required_facts\": [\"Quillon 4.2 indexing time\", \"Quillon 4.2 peak memory\", \"Brindle 2.0 indexing time\", \"Brindle 2.0 peak memory\"]}"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "content": "## Answer\n\nA single third-party benchmark (published 15 June 2025) directly compares the two products on identical hardware (8 CPU cores, 32 GB RAM):\n\n**Indexing time** ([bench.example/quillon-vs-brindle-2025](https://bench.example/quillon-vs-brindle-2025))\n\n| Repository | Quillon 4.2 | Brindle 2.0 |\n|---|---|---|\n| Small (1,000 files) | 6 s | **5 s** |\n| Medium (10,000 files) | **41 s** | 63 s |\n| Large (100,000 files) | **7 min 10 s** | 11 min 2 s |\n\nBrindle 2.0 was faster only on the smallest repository; Quillon 4.2 was faster on medium and large ones ([same source](https://bench.example/quillon-vs-brindle-2025)).\n\n**Peak memory** ([same source](https://bench.example/quillon-vs-brindle-2025)): Quillon 4.2 used **1.9 GB** vs. Brindle 2.0's **2.6 GB** on the large repository \u2014 Quillon used ~27% less.\n\n**Corroborating context:** Quillon's own release notes state that 4.2 reduced peak memory by 18% vs. 4.1 when indexing large repositories ([docs.quillon.example/releases/4.2](https://docs.quillon.example/releases/4.2)), which is consistent with the benchmark's memory figures.\n\n## Caveats\n\n- **Single-source comparison:** All head-to-head numbers come from one independent benchmark; I found no vendor-published figures for Brindle 2.0 and no second independent benchmark to confirm them.\n- **Scope limits:** The benchmark notes results \"may differ on other hardware,\" and the peak-memory figures are reported only for the large repository \u2014 no memory numbers for small/medium runs.\n- The evidence is sufficient to answer the question as posed, but treat the exact numbers as one benchmark's results rather than an established consensus.",
+   "reasoning_chars": 798,
+   "tool_calls": []
+  }
+ ]
+}

@@ -1,0 +1,193 @@
+{
+ "summary": {
+  "objective": "disc-h03-ostmark-life",
+  "condition": "A8",
+  "outcome": "ANSWERED",
+  "inference_requests": 3,
+  "prompt_tokens": 2978,
+  "cached_tokens": 1472,
+  "completion_tokens": 756,
+  "reasoning_tokens": 339,
+  "provider_latency_ms": 4464.8,
+  "duration_ms": 4532.3,
+  "tool_calls": 5,
+  "search_calls": 2,
+  "fetch_calls": 3,
+  "dre_calls": 0,
+  "repeated_dre_calls": 0,
+  "invalid_tool_calls": 0,
+  "dre_backend_ms": [],
+  "dre_statuses": [],
+  "representations": [],
+  "tool_result_chars": 3467,
+  "calculated_cost_nusd": 648060,
+  "ledger_charge_nusd": 824700,
+  "answer_correct": true,
+  "cited_urls": [
+   "https://healthfacts.example/ostmark-life",
+   "https://worldlists.example/ostmark",
+   "https://www.health-registry-ostmark.example/annual/2025"
+  ],
+  "cites_expected_source": true,
+  "citations_grounded": true,
+  "answer_numbers_grounded": true,
+  "contradiction_reported": null,
+  "answer": "## Answer\n\n**Life expectancy at birth in Ostmark in 2025 was 81.4 years** (whole population).\n\n### Sources and support\n\n- **Official figure \u2014 81.4 years:** The Ostmark health registry's \"Annual health statistics 2025\" states: \"Life expectancy at birth in 2025 was 81.4 years for the whole population.\" (https://www.health-registry-ostmark.example/annual/2025)\n- **Corroborating (less precise):** healthfacts.example says life expectancy in Ostmark in 2025 \"was a little over 81 years,\" which is consistent with the official 81.4 figure, though it cites no exact number. (https://healthfacts.example/ostmark-life)\n- **Consistent but non-numeric:** worldlists.example notes only that Ostmark's 2025 life expectancy at birth \"ranks among the highest in the region,\" providing no figure. (https://worldlists.example/ostmark)\n\n### Assessment of evidence\n\nThe evidence is **sufficient and consistent**: the authoritative primary source (the official health registry) gives a precise value of 81.4 years, and the secondary sources, while vague, do not conflict with it. No source reported a differing figure.",
+  "order": 0,
+  "session": "disc-h03-ostmark-life-A8-20261208T141640Z",
+  "stage": "broad"
+ },
+ "requests": [
+  {
+   "round": 1,
+   "ledger_id": 198,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 387,
+   "cached_tokens": 0,
+   "completion_tokens": 191,
+   "reasoning_tokens": 145,
+   "input_bound": 2309,
+   "input_estimate": 294,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2394350,
+   "charged_nusd": 153550,
+   "calculated_nusd": 153550,
+   "latency_ms": 1096.3,
+   "finish_reason": "tool_calls",
+   "request_bytes": 1269
+  },
+  {
+   "round": 2,
+   "ledger_id": 199,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1110,
+   "cached_tokens": 384,
+   "completion_tokens": 160,
+   "reasoning_tokens": 54,
+   "input_bound": 5496,
+   "input_estimate": 1147,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2872400,
+   "charged_nusd": 246500,
+   "calculated_nusd": 200420,
+   "latency_ms": 1074.4,
+   "finish_reason": "tool_calls",
+   "request_bytes": 4408
+  },
+  {
+   "round": 3,
+   "ledger_id": 200,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1481,
+   "cached_tokens": 1088,
+   "completion_tokens": 405,
+   "reasoning_tokens": 140,
+   "input_bound": 7575,
+   "input_estimate": 1700,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3184250,
+   "charged_nusd": 424650,
+   "calculated_nusd": 294090,
+   "latency_ms": 2294.1,
+   "finish_reason": "stop",
+   "request_bytes": 6423
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "Ostmark life expectancy at birth 2025",
+    "count": 10
+   },
+   "ms": 0.4,
+   "result_chars": 1970
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "Ostmark country",
+    "count": 10
+   },
+   "ms": 0.1,
+   "result_chars": 474
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://www.health-registry-ostmark.example/annual/2025",
+    "max_length": 10000
+   },
+   "ms": 3.0,
+   "result_chars": 202
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://healthfacts.example/ostmark-life",
+    "max_length": 10000
+   },
+   "ms": 2.2,
+   "result_chars": 417
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://worldlists.example/ostmark",
+    "max_length": 10000
+   },
+   "ms": 1.9,
+   "result_chars": 404
+  }
+ ],
+ "transcript": [
+  {
+   "round": 1,
+   "content": "",
+   "reasoning_chars": 572,
+   "tool_calls": [
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"Ostmark life expectancy at birth 2025\", \"count\": 10}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"Ostmark country\", \"count\": 10}"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "content": "The search returned a few promising results. Let me fetch the most relevant pages to find the actual figure.",
+   "reasoning_chars": 294,
+   "tool_calls": [
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://www.health-registry-ostmark.example/annual/2025\", \"max_length\": 10000}"
+    },
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://healthfacts.example/ostmark-life\", \"max_length\": 10000}"
+    },
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://worldlists.example/ostmark\", \"max_length\": 10000}"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "content": "## Answer\n\n**Life expectancy at birth in Ostmark in 2025 was 81.4 years** (whole population).\n\n### Sources and support\n\n- **Official figure \u2014 81.4 years:** The Ostmark health registry's \"Annual health statistics 2025\" states: \"Life expectancy at birth in 2025 was 81.4 years for the whole population.\" (https://www.health-registry-ostmark.example/annual/2025)\n- **Corroborating (less precise):** healthfacts.example says life expectancy in Ostmark in 2025 \"was a little over 81 years,\" which is consistent with the official 81.4 figure, though it cites no exact number. (https://healthfacts.example/ostmark-life)\n- **Consistent but non-numeric:** worldlists.example notes only that Ostmark's 2025 life expectancy at birth \"ranks among the highest in the region,\" providing no figure. (https://worldlists.example/ostmark)\n\n### Assessment of evidence\n\nThe evidence is **sufficient and consistent**: the authoritative primary source (the official health registry) gives a precise value of 81.4 years, and the secondary sources, while vague, do not conflict with it. No source reported a differing figure.",
+   "reasoning_chars": 612,
+   "tool_calls": []
+  }
+ ]
+}

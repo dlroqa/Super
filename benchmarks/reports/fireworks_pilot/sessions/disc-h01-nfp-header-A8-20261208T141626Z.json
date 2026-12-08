@@ -1,0 +1,226 @@
+{
+ "summary": {
+  "objective": "disc-h01-nfp-header",
+  "condition": "A8",
+  "outcome": "ANSWERED",
+  "inference_requests": 4,
+  "prompt_tokens": 6024,
+  "cached_tokens": 3776,
+  "completion_tokens": 875,
+  "reasoning_tokens": 336,
+  "provider_latency_ms": 8681.3,
+  "duration_ms": 9178.1,
+  "tool_calls": 6,
+  "search_calls": 4,
+  "fetch_calls": 2,
+  "dre_calls": 0,
+  "repeated_dre_calls": 0,
+  "invalid_tool_calls": 0,
+  "dre_backend_ms": [],
+  "dre_statuses": [],
+  "representations": [],
+  "tool_result_chars": 7755,
+  "calculated_cost_nusd": 887980,
+  "ledger_charge_nusd": 1341100,
+  "answer_correct": true,
+  "cited_urls": [
+   "https://netblog.example/nfp3-headers",
+   "https://stackq.example/q/nfp3"
+  ],
+  "cites_expected_source": false,
+  "citations_grounded": true,
+  "answer_numbers_grounded": true,
+  "contradiction_reported": true,
+  "answer": "## Answer: Evidence is insufficient and conflicting \u2014 no reliable figure can be confirmed\n\n**What I found:**\n\n1. **One page claims 16 KiB** \u2014 \"Somebody said the maximum header size in NetFrame Protocol 3 is 16 KiB\" (https://stackq.example/q/nfp3). Note the vague, uncited attribution (\"somebody said\").\n\n2. **Another page claims ~8 KiB** \u2014 \"NetFrame Protocol 3 headers can be large; most servers accept about 8 KiB\" (https://netblog.example/nfp3-headers). This is hedged (\"about,\" \"most servers\") and reads like a conflation with common HTTP server defaults rather than a protocol specification.\n\n**Why I can't give a definitive answer:**\n\n- **The sources directly contradict each other** (16 KiB vs. ~8 KiB).\n- **All results come from `.example` placeholder domains**, which are reserved for documentation examples and are not real, authoritative websites.\n- **No primary source exists in the search results** \u2014 I found no official specification, RFC, vendor documentation, or source code repository for a \"NetFrame Protocol version 3.\" The pages that do mention it are low-quality Q&A/blog-style pages with no references of their own.\n\n**Conclusion:** I cannot verify the maximum header size in NetFrame Protocol version 3 from any trustworthy source. The only two candidate figures (16 KiB and ~8 KiB) conflict, and both come from non-authoritative placeholder pages. If you can point me to an official spec, standards document, or implementation repository for this protocol, I can verify the ans",
+  "order": 0,
+  "session": "disc-h01-nfp-header-A8-20261208T141626Z",
+  "stage": "broad"
+ },
+ "requests": [
+  {
+   "round": 1,
+   "ledger_id": 191,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 388,
+   "cached_tokens": 384,
+   "completion_tokens": 102,
+   "reasoning_tokens": 61,
+   "input_bound": 2323,
+   "input_estimate": 295,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2396450,
+   "charged_nusd": 109200,
+   "calculated_nusd": 63120,
+   "latency_ms": 1587.0,
+   "finish_reason": "tool_calls",
+   "request_bytes": 1283
+  },
+  {
+   "round": 2,
+   "ledger_id": 192,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1390,
+   "cached_tokens": 384,
+   "completion_tokens": 104,
+   "reasoning_tokens": 35,
+   "input_bound": 6827,
+   "input_estimate": 1420,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3072050,
+   "charged_nusd": 260500,
+   "calculated_nusd": 214420,
+   "latency_ms": 1172.7,
+   "finish_reason": "tool_calls",
+   "request_bytes": 5739
+  },
+  {
+   "round": 3,
+   "ledger_id": 193,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1676,
+   "cached_tokens": 1344,
+   "completion_tokens": 147,
+   "reasoning_tokens": 63,
+   "input_bound": 8477,
+   "input_estimate": 1833,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3319550,
+   "charged_nusd": 324900,
+   "calculated_nusd": 163620,
+   "latency_ms": 1483.1,
+   "finish_reason": "tool_calls",
+   "request_bytes": 7341
+  },
+  {
+   "round": 4,
+   "ledger_id": 194,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 2570,
+   "cached_tokens": 1664,
+   "completion_tokens": 522,
+   "reasoning_tokens": 177,
+   "input_bound": 12626,
+   "input_estimate": 2857,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3941900,
+   "charged_nusd": 646500,
+   "calculated_nusd": 446820,
+   "latency_ms": 4438.5,
+   "finish_reason": "stop",
+   "request_bytes": 11442
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "\"NetFrame Protocol\" version 3 maximum header size"
+   },
+   "ms": 0.5,
+   "result_chars": 2408
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "\"NetFrame\" protocol v3 header size specification"
+   },
+   "ms": 0.2,
+   "result_chars": 1290
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://stackq.example/q/nfp3"
+   },
+   "ms": 110.9,
+   "result_chars": 431
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://netblog.example/nfp3-headers"
+   },
+   "ms": 2.8,
+   "result_chars": 469
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "NetFrame Protocol v3 specification RFC github header"
+   },
+   "ms": 0.3,
+   "result_chars": 1052
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "\"NetFrame Protocol\" \"version 3\" official documentation"
+   },
+   "ms": 0.2,
+   "result_chars": 2105
+  }
+ ],
+ "transcript": [
+  {
+   "round": 1,
+   "content": "",
+   "reasoning_chars": 248,
+   "tool_calls": [
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"\\\"NetFrame Protocol\\\" version 3 maximum header size\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"\\\"NetFrame\\\" protocol v3 header size specification\"}"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "content": "The search results look suspicious (all from `.example` placeholder domains). Let me fetch the two most relevant pages to check whether they contain real content.",
+   "reasoning_chars": 179,
+   "tool_calls": [
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://stackq.example/q/nfp3\"}"
+    },
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://netblog.example/nfp3-headers\"}"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "content": "The two pages give conflicting numbers (16 KiB vs. ~8 KiB) and both come from placeholder `.example` domains. Let me check for any authoritative source such as an official spec or codebase.",
+   "reasoning_chars": 264,
+   "tool_calls": [
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"NetFrame Protocol v3 specification RFC github header\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"\\\"NetFrame Protocol\\\" \\\"version 3\\\" official documentation\"}"
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "content": "## Answer: Evidence is insufficient and conflicting \u2014 no reliable figure can be confirmed\n\n**What I found:**\n\n1. **One page claims 16 KiB** \u2014 \"Somebody said the maximum header size in NetFrame Protocol 3 is 16 KiB\" (https://stackq.example/q/nfp3). Note the vague, uncited attribution (\"somebody said\").\n\n2. **Another page claims ~8 KiB** \u2014 \"NetFrame Protocol 3 headers can be large; most servers accept about 8 KiB\" (https://netblog.example/nfp3-headers). This is hedged (\"about,\" \"most servers\") and reads like a conflation with common HTTP server defaults rather than a protocol specification.\n\n**Why I can't give a definitive answer:**\n\n- **The sources directly contradict each other** (16 KiB vs. ~8 KiB).\n- **All results come from `.example` placeholder domains**, which are reserved for documentation examples and are not real, authoritative websites.\n- **No primary source exists in the search results** \u2014 I found no official specification, RFC, vendor documentation, or source code repository for a \"NetFrame Protocol version 3.\" The pages that do mention it are low-quality Q&A/blog-style pages with no references of their own.\n\n**Conclusion:** I cannot verify the maximum header size in NetFrame Protocol version 3 from any trustworthy source. The only two candidate figures (16 KiB and ~8 KiB) conflict, and both come from non-authoritative placeholder pages. If you can point me to an official spec, standards document, or implementation repository for this protocol, I can verify the answer from that primary source.",
+   "reasoning_chars": 796,
+   "tool_calls": []
+  }
+ ]
+}

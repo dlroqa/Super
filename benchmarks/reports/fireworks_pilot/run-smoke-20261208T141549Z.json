@@ -1,0 +1,65 @@
+{
+ "stage": "smoke",
+ "model": "accounts/fireworks/models/glm-5p3-flash",
+ "seed": 20261208,
+ "limits": {
+  "max_rounds": 4,
+  "max_completion_tokens": 4096,
+  "max_session_input_tokens": 16384,
+  "max_session_output_tokens": 8192,
+  "min_completion_tokens": 512,
+  "request_timeout_s": 120.0,
+  "session_timeout_s": 600.0,
+  "reasoning_effort": null,
+  "temperature": 0.0
+ },
+ "rows": [
+  {
+   "objective": "rel-date",
+   "condition": "A8",
+   "outcome": "ANSWERED",
+   "inference_requests": 3,
+   "prompt_tokens": 3263,
+   "cached_tokens": 1600,
+   "completion_tokens": 442,
+   "reasoning_tokens": 152,
+   "provider_latency_ms": 2750.6,
+   "duration_ms": 3238.1,
+   "tool_calls": 4,
+   "search_calls": 2,
+   "fetch_calls": 2,
+   "dre_calls": 0,
+   "repeated_dre_calls": 0,
+   "invalid_tool_calls": 1,
+   "dre_backend_ms": [],
+   "dre_statuses": [],
+   "representations": [],
+   "tool_result_chars": 3608,
+   "calculated_cost_nusd": 518450,
+   "ledger_charge_nusd": 710450,
+   "answer_correct": true,
+   "cited_urls": [
+    "https://docs.quillon.example/releases/4.2",
+    "https://mirror.example/quillon/4.2",
+    "https://news-aggregator.example/tech/quillon-4-2-is-out"
+   ],
+   "cites_expected_source": true,
+   "citations_grounded": true,
+   "answer_numbers_grounded": true,
+   "contradiction_reported": null,
+   "answer": "**Answer: Quillon 4.2 was released on 3 June 2025.**\n\nEvidence:\n- The official release notes state: \"Quillon 4.2 was released on 3 June 2025\" \u2014 https://docs.quillon.example/releases/4.2\n- A syndicated news article corroborates the release (citing the same 18% peak-memory reduction described in the official notes), though it doesn't restate the date \u2014 https://news-aggregator.example/tech/quillon-4-2-is-out\n\nNotes on source quality: I attempted to corroborate with a mirror of the release notes (https://mirror.example/quillon/4.2), but the fetch timed out. No source I found gives a conflicting date, and the primary official documentation is unambiguous, so the evidence is sufficient.",
+   "order": 0,
+   "session": "rel-date-A8-20261208T141546Z",
+   "stage": "smoke"
+  }
+ ],
+ "ledger_totals": {
+  "settled_nusd": 66015450,
+  "outstanding_nusd": 0,
+  "remaining_operational_nusd": 733984550,
+  "settled_usd": "0.066015450",
+  "outstanding_usd": "0.000000000",
+  "remaining_operational_usd": "0.733984550",
+  "halted": null
+ }
+}

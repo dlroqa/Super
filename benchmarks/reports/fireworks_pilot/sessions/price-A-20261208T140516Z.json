@@ -1,0 +1,176 @@
+{
+ "summary": {
+  "objective": "price",
+  "condition": "A",
+  "outcome": "ANSWERED",
+  "inference_requests": 3,
+  "prompt_tokens": 2884,
+  "cached_tokens": 1440,
+  "completion_tokens": 524,
+  "reasoning_tokens": 229,
+  "provider_latency_ms": 4284.3,
+  "duration_ms": 4341.4,
+  "tool_calls": 4,
+  "search_calls": 2,
+  "fetch_calls": 2,
+  "dre_calls": 0,
+  "repeated_dre_calls": 0,
+  "invalid_tool_calls": 0,
+  "dre_backend_ms": [],
+  "dre_statuses": [],
+  "representations": [],
+  "tool_result_chars": 3064,
+  "calculated_cost_nusd": 521800,
+  "ledger_charge_nusd": 694600,
+  "answer_correct": true,
+  "cited_urls": [
+   "https://bench.example/quillon-vs-brindle-2025",
+   "https://brindle.example/pricing"
+  ],
+  "cites_expected_source": true,
+  "citations_grounded": true,
+  "answer_numbers_grounded": true,
+  "contradiction_reported": null,
+  "answer": "**Answer: Brindle 2.0 costs $49 per month (Team plan).**\n\nDetails from the official pricing page (https://brindle.example/pricing):\n- **Team plan: $49/month**, which includes up to 25 users.\n- **Enterprise plan**: priced per seat and requires an annual contract \u2014 no flat monthly figure is published.\n- There is **no free tier**, but a **14-day trial** is available without a credit card.\n\n**Caveat on evidence:** This figure comes from a single source \u2014 Brindle's own pricing page. No independent third-party source in the search results confirms the price (the only other Brindle 2.0 result, a benchmark comparison at https://bench.example/quillon-vs-brindle-2025, covers performance, not pricing). The evidence is consistent but not independently corroborated, and the Enterprise plan's per-seat cost is not disclosed.",
+  "order": 2,
+  "session": "price-A-20261208T140516Z",
+  "stage": "pilot"
+ },
+ "requests": [
+  {
+   "round": 1,
+   "ledger_id": 37,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 386,
+   "cached_tokens": 0,
+   "completion_tokens": 113,
+   "reasoning_tokens": 62,
+   "input_bound": 2297,
+   "input_estimate": 293,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2392550,
+   "charged_nusd": 114400,
+   "calculated_nusd": 114400,
+   "latency_ms": 911.9,
+   "finish_reason": "tool_calls",
+   "request_bytes": 1257
+  },
+  {
+   "round": 2,
+   "ledger_id": 38,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1057,
+   "cached_tokens": 384,
+   "completion_tokens": 110,
+   "reasoning_tokens": 53,
+   "input_bound": 5057,
+   "input_estimate": 1099,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2806550,
+   "charged_nusd": 213550,
+   "calculated_nusd": 167470,
+   "latency_ms": 895.5,
+   "finish_reason": "tool_calls",
+   "request_bytes": 3969
+  },
+  {
+   "round": 3,
+   "ledger_id": 39,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1441,
+   "cached_tokens": 1056,
+   "completion_tokens": 301,
+   "reasoning_tokens": 114,
+   "input_bound": 6797,
+   "input_estimate": 1616,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3067550,
+   "charged_nusd": 366650,
+   "calculated_nusd": 239930,
+   "latency_ms": 2476.9,
+   "finish_reason": "stop",
+   "request_bytes": 5661
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "count": 10,
+    "query": "Brindle 2.0 cost per month pricing"
+   },
+   "ms": 0.3,
+   "result_chars": 1671
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "count": 10,
+    "query": "\"Brindle 2.0\" price"
+   },
+   "ms": 0.1,
+   "result_chars": 339
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://brindle.example/pricing"
+   },
+   "ms": 3.0,
+   "result_chars": 332
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://bench.example/quillon-vs-brindle-2025"
+   },
+   "ms": 3.0,
+   "result_chars": 722
+  }
+ ],
+ "transcript": [
+  {
+   "round": 1,
+   "content": "",
+   "reasoning_chars": 214,
+   "tool_calls": [
+    {
+     "name": "web_search",
+     "arguments": "{\"count\": 10, \"query\": \"Brindle 2.0 cost per month pricing\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"count\": 10, \"query\": \"\\\"Brindle 2.0\\\" price\"}"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "content": "The search results point to a pricing page. Let me fetch it to confirm the details.",
+   "reasoning_chars": 234,
+   "tool_calls": [
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://brindle.example/pricing\"}"
+    },
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://bench.example/quillon-vs-brindle-2025\"}"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "content": "**Answer: Brindle 2.0 costs $49 per month (Team plan).**\n\nDetails from the official pricing page (https://brindle.example/pricing):\n- **Team plan: $49/month**, which includes up to 25 users.\n- **Enterprise plan**: priced per seat and requires an annual contract \u2014 no flat monthly figure is published.\n- There is **no free tier**, but a **14-day trial** is available without a credit card.\n\n**Caveat on evidence:** This figure comes from a single source \u2014 Brindle's own pricing page. No independent third-party source in the search results confirms the price (the only other Brindle 2.0 result, a benchmark comparison at https://bench.example/quillon-vs-brindle-2025, covers performance, not pricing). The evidence is consistent but not independently corroborated, and the Enterprise plan's per-seat cost is not disclosed.",
+   "reasoning_chars": 517,
+   "tool_calls": []
+  }
+ ]
+}
