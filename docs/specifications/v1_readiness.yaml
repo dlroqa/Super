@@ -63,17 +63,17 @@ outstanding:
     owner_decisions: []
     blockers: []
   - id: REQ-SEC-005
-    status: IMPLEMENTED
+    status: CONDITIONALLY_SATISFIED
     category: security
     critical: false
-    remaining: [verification]
-    existing: "owner interpretation (V05-RC §8): applies when browser rendering is implemented and enabled. Fail-closed admission gate (ADR-0029, src/dre/security/browser.py) with 27 tests; no browser exists"
-    missing_implementation: "none for the conditional reading. A browser sandbox and subrequest revalidation only if a browser is ever implemented"
-    missing_verification: "security and unit jobs passing on the gate commit; then CONDITIONALLY_SATISFIED (never VERIFIED while no browser exists)"
-    security: "the gate makes any browser activation without strict isolation, declared sandboxing and a refusing subrequest validator a startup failure"
+    remaining: [activation]
+    existing: "owner interpretation (V05-RC §8): applies when browser rendering is implemented and enabled. Fail-closed admission gate (ADR-0029, src/dre/security/browser.py); 27 tests passed in CI 48071714518 (security; unit on Linux, macOS, Windows) on 492c7b0. No browser exists"
+    missing_implementation: "none while no browser exists. If a browser is ever implemented: a browser sandbox and subrequest revalidation, verified against the original text"
+    missing_verification: "none for the gate"
+    security: "any browser activation without strict isolation, declared sandboxing and a refusing subrequest validator is a startup failure"
     dependencies: [REQ-EXT-005]
-    closure: "record the passing CI run and promote to CONDITIONALLY_SATISFIED (remaining becomes [activation])"
-    acceptance: "test_browser_admission.py passes in CI; README and KNOWN_LIMITATIONS say no browser exists"
+    closure: "satisfied conditionally; leaves this status only if browser rendering is introduced"
+    acceptance: "met: gate tests pass in CI; README and KNOWN_LIMITATIONS state no browser exists"
     platforms: [linux, macos, windows]
     ci_method: "security job; unit job (all platforms)"
     owner_decisions: []

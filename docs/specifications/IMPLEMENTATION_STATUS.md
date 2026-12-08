@@ -65,7 +65,16 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   - Benchmarks 48067896266: 16 reports VALID_PASS. The 5 live-discovery reports were
     **INVALID_ENVIRONMENT**: the provider probe returned 0 results, with duckduckgo and google cse
     unresponsive. That failure is recorded here.
-  - The `default_extraction` diagnostic ran on CI, and all 20 isolated-mode checks passed:
+  - **CI on `492c7b0`:** ci 48071714518 passed all 14 jobs; documentation 48071714628 passed;
+    benchmarks 48071714809 passed with **all 21 reports VALID_PASS**, live-discovery included.
+    - `ci_runs` now point at these runs, and `--promote` moved REQ-SEC-005 to
+      **CONDITIONALLY_SATISFIED**.
+    - Mandatory counts: 125 VERIFIED, 1 CONDITIONALLY_SATISFIED, 1 IMPLEMENTED (GOV-001),
+      3 IN_PROGRESS (GOV-008, TST-006, BUD-004), 1 BLOCKED (GOV-007); 131 in total.
+    - The second `default_extraction` run also passed its 20 checks. `off` mode varies between
+      single runs: the parse ended at 5.9 s (8.4 s before), with 0.89 s of CPU after return
+      (3.42 s before) and 1,193 MB peak RSS. Isolated modes killed the page at 2.04 s.
+  - The first `default_extraction` diagnostic run (48067896266) passed all 20 isolated-mode checks:
     - `off` used 3.42 s of CPU after return and peaked at 1,198 MB service RSS;
     - `process` and `strict` killed the page at 2.055 and 2.056 s respectively.
 

@@ -9,8 +9,8 @@ Status values: VERIFIED, CONDITIONALLY_SATISFIED, IMPLEMENTED, IN_PROGRESS, NOT_
 | Status | Count |
 |---|---|
 | VERIFIED | 125 |
-| CONDITIONALLY_SATISFIED | 0 |
-| IMPLEMENTED | 2 |
+| CONDITIONALLY_SATISFIED | 1 |
+| IMPLEMENTED | 1 |
 | IN_PROGRESS | 4 |
 | NOT_STARTED | 7 |
 | BLOCKED | 1 |
@@ -20,21 +20,21 @@ Status values: VERIFIED, CONDITIONALLY_SATISFIED, IMPLEMENTED, IN_PROGRESS, NOT_
 
 | CI job | Passing run |
 |---|---|
-| benchmarks | [47984230727](https://github.com/dlroqa/Super/actions/runs/47984230727) (0dc6707, PR 30) VALID_PASS (all 21 reports incl. live; discovery identical per case to the integrated run 47985756526, whose 4 live-benchmark reports were INVALID_ENVIRONMENT) |
-| build | [47985756518](https://github.com/dlroqa/Super/actions/runs/47985756518) (0064785, integrated) |
-| consistency | [47985756516](https://github.com/dlroqa/Super/actions/runs/47985756516) (0064785, integrated) |
-| container | [47985756518](https://github.com/dlroqa/Super/actions/runs/47985756518) (0064785, integrated) |
-| host-interop | [47985756518](https://github.com/dlroqa/Super/actions/runs/47985756518) (0064785, integrated) |
-| integration | [47985756518](https://github.com/dlroqa/Super/actions/runs/47985756518) (0064785, integrated) |
-| lint | [47985756518](https://github.com/dlroqa/Super/actions/runs/47985756518) (0064785, integrated) |
+| benchmarks | [48071714809](https://github.com/dlroqa/Super/actions/runs/48071714809) (492c7b0, PR 32) VALID_PASS (all 21 reports incl. live; the previous run 48067896266 on 136f6da had 5 live-discovery reports INVALID_ENVIRONMENT, provider empty) |
+| build | [48071714518](https://github.com/dlroqa/Super/actions/runs/48071714518) (492c7b0, PR 32) |
+| consistency | [48071714628](https://github.com/dlroqa/Super/actions/runs/48071714628) (492c7b0, PR 32) |
+| container | [48071714518](https://github.com/dlroqa/Super/actions/runs/48071714518) (492c7b0, PR 32) |
+| host-interop | [48071714518](https://github.com/dlroqa/Super/actions/runs/48071714518) (492c7b0, PR 32) |
+| integration | [48071714518](https://github.com/dlroqa/Super/actions/runs/48071714518) (492c7b0, PR 32) |
+| lint | [48071714518](https://github.com/dlroqa/Super/actions/runs/48071714518) (492c7b0, PR 32) |
 | live-integration | [47663559712](https://github.com/dlroqa/Super/actions/runs/47663559712) (f442645) (on fcf10d6 run 47667560231 was skipped, label-gated) |
-| markdown | [47985756516](https://github.com/dlroqa/Super/actions/runs/47985756516) (0064785, integrated) |
-| mcp-compliance | [47985756518](https://github.com/dlroqa/Super/actions/runs/47985756518) (0064785, integrated) |
-| mermaid | [47985756516](https://github.com/dlroqa/Super/actions/runs/47985756516) (0064785, integrated) |
-| release-mechanics | [47985756518](https://github.com/dlroqa/Super/actions/runs/47985756518) (0064785, integrated) (no upload) |
-| security | [47985756518](https://github.com/dlroqa/Super/actions/runs/47985756518) (0064785, integrated) |
-| shared-limits | [47985756518](https://github.com/dlroqa/Super/actions/runs/47985756518) (0064785, integrated) (valkey/valkey:8.1.12 service; also 47985747613 push) |
-| unit | [47985756518](https://github.com/dlroqa/Super/actions/runs/47985756518) (0064785, integrated) |
+| markdown | [48071714628](https://github.com/dlroqa/Super/actions/runs/48071714628) (492c7b0, PR 32) |
+| mcp-compliance | [48071714518](https://github.com/dlroqa/Super/actions/runs/48071714518) (492c7b0, PR 32) |
+| mermaid | [48071714628](https://github.com/dlroqa/Super/actions/runs/48071714628) (492c7b0, PR 32) |
+| release-mechanics | [48071714518](https://github.com/dlroqa/Super/actions/runs/48071714518) (492c7b0, PR 32) (no upload) |
+| security | [48071714518](https://github.com/dlroqa/Super/actions/runs/48071714518) (492c7b0, PR 32) |
+| shared-limits | [48071714518](https://github.com/dlroqa/Super/actions/runs/48071714518) (492c7b0, PR 32) (valkey/valkey:8.1.12 service) |
+| unit | [48071714518](https://github.com/dlroqa/Super/actions/runs/48071714518) (492c7b0, PR 32) |
 
 ## Matrix
 
@@ -151,7 +151,7 @@ Status values: VERIFIED, CONDITIONALLY_SATISFIED, IMPLEMENTED, IN_PROGRESS, NOT_
 | REQ-SEC-002 | VERIFIED | GuardedNetworkBackend; HttpFetcher | tests/security/test_ssrf.py | security | - |
 | REQ-SEC-003 | VERIFIED | SearxngProvider; NetworkPolicy.trusted_endpoints | tests/security/test_ssrf.py::test_trusted_endpoint_is_narrow | security | - |
 | REQ-SEC-004 | VERIFIED | retrieval/http.py; extraction.py | tests/security/test_ssrf.py | security | - |
-| REQ-SEC-005 | IMPLEMENTED | src/dre/security/browser.py (fail-closed admission gate); config/security.yaml browser; settings._browser_admission; engine.__init__ admit_browser; ADR-0029 | tests/security/test_browser_admission.py | security, unit | Condition: applies when browser rendering is implemented and enabled (owner interpretation, V05-RC §8); DRE has no browser. NOT a browser sandbox: no browser exists. Gate: rendering disabled by default; enabling requires strict isolation and a registered adapter that declares process isolation, a syscall sandbox and full network mediation, and whose subrequest validator refuses 14 probe destinations; none is registered, so enabling fails at startup (exit 2). Budgets, env, request fields and unvalidated settings cannot activate a browser. Becomes CONDITIONALLY_SATISFIED (not VERIFIED) once the security job passes; if a browser is ever implemented, full verification of the original text is required |
+| REQ-SEC-005 | CONDITIONALLY_SATISFIED | src/dre/security/browser.py (fail-closed admission gate); config/security.yaml browser; settings._browser_admission; engine.__init__ admit_browser; ADR-0029 | tests/security/test_browser_admission.py | security, unit | Condition: applies when browser rendering is implemented and enabled (owner interpretation, V05-RC §8); DRE has no browser. NOT a browser sandbox: no browser exists. Gate: rendering disabled by default; enabling requires strict isolation and a registered adapter that declares process isolation, a syscall sandbox and full network mediation, and whose subrequest validator refuses 14 probe destinations; none is registered, so enabling fails at startup (exit 2). Budgets, env, request fields and unvalidated settings cannot activate a browser. Becomes CONDITIONALLY_SATISFIED (not VERIFIED) once the security job passes; if a browser is ever implemented, full verification of the original text is required |
 | REQ-SEC-006 | VERIFIED | no such code paths; unix sockets refused; src/dre/isolation/sandbox.py (workers) | tests/security/test_ssrf.py; tests/security/test_parser_sandbox.py | security | V05/ADR-0025: isolated parsers are additionally kernel-denied exec, file opens and path-based fs changes on Linux (seccomp) |
 | REQ-SEC-007 | VERIFIED | security/content.py | tests/security/test_untrusted_content.py; tests/regression/test_integrity_audit.py (REG-005) | security, unit | Filter narrowed to imperatives aimed at an AI (REG-005); re-verified in CI on 882a92d |
 | REQ-SEC-008 | VERIFIED | transports/http_security.py | tests/security/test_http_transport_security.py; tests/mcp_compliance/test_mcp_transports.py | security, mcp-compliance | - |

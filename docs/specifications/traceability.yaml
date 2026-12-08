@@ -5,21 +5,21 @@
 # Status: NOT_STARTED | IN_PROGRESS | IMPLEMENTED | VERIFIED | BLOCKED | DEFERRED_WITH_APPROVAL
 # VERIFIED requires a passing GitHub Actions run recorded in `ci_run`.
 ci_runs:
-  lint: https://github.com/dlroqa/Super/actions/runs/47985756518 (0064785, integrated)
-  unit: https://github.com/dlroqa/Super/actions/runs/47985756518 (0064785, integrated)
-  integration: https://github.com/dlroqa/Super/actions/runs/47985756518 (0064785, integrated)
-  mcp-compliance: https://github.com/dlroqa/Super/actions/runs/47985756518 (0064785, integrated)
-  security: https://github.com/dlroqa/Super/actions/runs/47985756518 (0064785, integrated)
-  build: https://github.com/dlroqa/Super/actions/runs/47985756518 (0064785, integrated)
-  container: https://github.com/dlroqa/Super/actions/runs/47985756518 (0064785, integrated)
-  markdown: https://github.com/dlroqa/Super/actions/runs/47985756516 (0064785, integrated)
-  consistency: https://github.com/dlroqa/Super/actions/runs/47985756516 (0064785, integrated)
-  mermaid: https://github.com/dlroqa/Super/actions/runs/47985756516 (0064785, integrated)
+  lint: https://github.com/dlroqa/Super/actions/runs/48071714518 (492c7b0, PR 32)
+  unit: https://github.com/dlroqa/Super/actions/runs/48071714518 (492c7b0, PR 32)
+  integration: https://github.com/dlroqa/Super/actions/runs/48071714518 (492c7b0, PR 32)
+  mcp-compliance: https://github.com/dlroqa/Super/actions/runs/48071714518 (492c7b0, PR 32)
+  security: https://github.com/dlroqa/Super/actions/runs/48071714518 (492c7b0, PR 32)
+  build: https://github.com/dlroqa/Super/actions/runs/48071714518 (492c7b0, PR 32)
+  container: https://github.com/dlroqa/Super/actions/runs/48071714518 (492c7b0, PR 32)
+  markdown: https://github.com/dlroqa/Super/actions/runs/48071714628 (492c7b0, PR 32)
+  consistency: https://github.com/dlroqa/Super/actions/runs/48071714628 (492c7b0, PR 32)
+  mermaid: https://github.com/dlroqa/Super/actions/runs/48071714628 (492c7b0, PR 32)
   live-integration: https://github.com/dlroqa/Super/actions/runs/47663559712 (f442645) (on fcf10d6 run 47667560231 was skipped, label-gated)
-  benchmarks: https://github.com/dlroqa/Super/actions/runs/47984230727 (0dc6707, PR 30) VALID_PASS (all 21 reports incl. live; discovery identical per case to the integrated run 47985756526, whose 4 live-benchmark reports were INVALID_ENVIRONMENT)
-  host-interop: https://github.com/dlroqa/Super/actions/runs/47985756518 (0064785, integrated)
-  release-mechanics: https://github.com/dlroqa/Super/actions/runs/47985756518 (0064785, integrated) (no upload)
-  shared-limits: https://github.com/dlroqa/Super/actions/runs/47985756518 (0064785, integrated) (valkey/valkey:8.1.12 service; also 47985747613 push)
+  benchmarks: https://github.com/dlroqa/Super/actions/runs/48071714809 (492c7b0, PR 32) VALID_PASS (all 21 reports incl. live; the previous run 48067896266 on 136f6da had 5 live-discovery reports INVALID_ENVIRONMENT, provider empty)
+  host-interop: https://github.com/dlroqa/Super/actions/runs/48071714518 (492c7b0, PR 32)
+  release-mechanics: https://github.com/dlroqa/Super/actions/runs/48071714518 (492c7b0, PR 32) (no upload)
+  shared-limits: https://github.com/dlroqa/Super/actions/runs/48071714518 (492c7b0, PR 32) (valkey/valkey:8.1.12 service)
 requirements:
   # ------------------------------------------------------------------ invariants
   - {id: INV-001, src: MASTER/Invariants, text: Research execution independent of primary LLM, status: VERIFIED, impl: src/dre/orchestration/engine.py, tests: tests/integration/test_engine_fixture.py, ci: [integration]}
@@ -146,7 +146,7 @@ requirements:
   - {id: REQ-SEC-002, src: MASTER/Security, text: Validate DNS and actual connection destination; prevent rebinding; revalidate redirects, status: VERIFIED, impl: GuardedNetworkBackend; HttpFetcher, tests: tests/security/test_ssrf.py, ci: [security]}
   - {id: REQ-SEC-003, src: MASTER/Security, text: Trusted provider endpoints as narrow admin-configured exceptions only, status: VERIFIED, impl: SearxngProvider; NetworkPolicy.trusted_endpoints, tests: tests/security/test_ssrf.py::test_trusted_endpoint_is_narrow, ci: [security]}
   - {id: REQ-SEC-004, src: MASTER/Security, text: Bound downloads/decompression/parsers, status: VERIFIED, impl: retrieval/http.py; extraction.py, tests: tests/security/test_ssrf.py, ci: [security]}
-  - {id: REQ-SEC-005, src: MASTER/Security, text: Revalidate browser subrequests; sandbox browsers, status: IMPLEMENTED, condition: 'applies when browser rendering is implemented and enabled (owner interpretation, V05-RC §8); DRE has no browser', impl: 'src/dre/security/browser.py (fail-closed admission gate); config/security.yaml browser; settings._browser_admission; engine.__init__ admit_browser; ADR-0029', tests: tests/security/test_browser_admission.py, ci: [security, unit], notes: 'NOT a browser sandbox: no browser exists. Gate: rendering disabled by default; enabling requires strict isolation and a registered adapter that declares process isolation, a syscall sandbox and full network mediation, and whose subrequest validator refuses 14 probe destinations; none is registered, so enabling fails at startup (exit 2). Budgets, env, request fields and unvalidated settings cannot activate a browser. Becomes CONDITIONALLY_SATISFIED (not VERIFIED) once the security job passes; if a browser is ever implemented, full verification of the original text is required'}
+  - {id: REQ-SEC-005, src: MASTER/Security, text: Revalidate browser subrequests; sandbox browsers, status: CONDITIONALLY_SATISFIED, condition: 'applies when browser rendering is implemented and enabled (owner interpretation, V05-RC §8); DRE has no browser', impl: 'src/dre/security/browser.py (fail-closed admission gate); config/security.yaml browser; settings._browser_admission; engine.__init__ admit_browser; ADR-0029', tests: tests/security/test_browser_admission.py, ci: [security, unit], notes: 'NOT a browser sandbox: no browser exists. Gate: rendering disabled by default; enabling requires strict isolation and a registered adapter that declares process isolation, a syscall sandbox and full network mediation, and whose subrequest validator refuses 14 probe destinations; none is registered, so enabling fails at startup (exit 2). Budgets, env, request fields and unvalidated settings cannot activate a browser. Becomes CONDITIONALLY_SATISFIED (not VERIFIED) once the security job passes; if a browser is ever implemented, full verification of the original text is required'}
   - {id: REQ-SEC-006, src: MASTER/Security, text: No arbitrary execution or file access, status: VERIFIED, impl: no such code paths; unix sockets refused; src/dre/isolation/sandbox.py (workers), tests: tests/security/test_ssrf.py; tests/security/test_parser_sandbox.py, ci: [security], notes: 'V05/ADR-0025: isolated parsers are additionally kernel-denied exec, file opens and path-based fs changes on Linux (seccomp)'}
   - {id: REQ-SEC-007, src: MASTER/Security, text: Web instructions cannot alter config/security/budgets/credentials; injection filter defense-in-depth, status: VERIFIED, impl: security/content.py, tests: tests/security/test_untrusted_content.py; tests/regression/test_integrity_audit.py (REG-005), ci: [security, unit], notes: Filter narrowed to imperatives aimed at an AI (REG-005); re-verified in CI on 882a92d}
   - {id: REQ-SEC-008, src: MASTER/Security, text: Auth for network transports; refuse insecure remote bind, status: VERIFIED, impl: transports/http_security.py, tests: tests/security/test_http_transport_security.py; tests/mcp_compliance/test_mcp_transports.py, ci: [security, mcp-compliance]}
