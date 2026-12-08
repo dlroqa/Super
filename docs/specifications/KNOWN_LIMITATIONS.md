@@ -27,9 +27,22 @@ Current as of this branch. Each item links to a requirement ID.
     under every condition. The absence and question patterns are English only and are not
     exhaustive; a paraphrased absence statement ("the figure is still being finalised") can still
     resolve a fact.
-  - Incorrect COMPLETE remains in the discovery corpus for undiscoverable-primary and cited-primary
-    topics (c04, c08, c12, h08, h11, h12): secondary pages that state the value satisfy coverage.
-    Coverage does not check whether the cited page is the primary source (ADR-0020).
+  - REG-031 (fixed, V05 §12): coverage now needs evidence of the value itself. A quantity fact
+    needs a numeric value (not a date, a bare year or a number taken from the fact). `date`/`day`
+    facts need a calendar day. The page title and host may supply the subject but never the
+    value. Local discovery re-run: incorrect COMPLETE fell from 69 to 3 of 384 cases.
+    Remaining limits:
+    - The 3 left (c04, quick) have an under-specified required fact: "first measurement of
+      orbit decay" does not say a person is wanted. Coverage judges the required facts, not the
+      objective's question word.
+    - Coverage is lexical. An answer phrased without the fact's words is not recognised: the
+      Copperline page states the quota but never says "API", so h02 dropped from COMPLETE (16
+      cases, previously reached only through a question echo) to BUDGET_EXHAUSTED.
+    - Any numeric value satisfies a quantity fact; units are not matched to the quantity. A
+      secondary page that states the right kind of value still satisfies coverage, and coverage
+      does not check whether the cited page is the primary source (ADR-0020).
+    - The quantity vocabulary, bound phrases ("at most", "up to", "at least") and date patterns
+      are English only.
 - **Source discovery is the main primary-source gap, and it is not solved** (ADR-0020, REQ-DISC-001).
   - On the synthetic held-out set, only the oracle diagnostic (the labelled URL as a hint) lifts
     primary inclusion in `quick` mode.

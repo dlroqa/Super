@@ -38,7 +38,7 @@ from dre.contracts.models import (
     Source,
 )
 from dre.evidence import sizing
-from dre.evidence.coverage import PassageView, assess, fact_view, passage_view, resolves
+from dre.evidence.coverage import PassageView, assess, fact_view, passage_view, resolves, source_context
 from dre.evidence.dedup import (
     PASSAGE_NEAR_DUP_JACCARD,
     DocSignals,
@@ -145,6 +145,7 @@ class _RunState:
     cpu_charged_ms: float = 0.0  # exact sum; the diagnostic is rounded once (REG-029)
     # passage analyses reused across rounds (REG-030); bounded by the passages scored
     passage_views: dict[str, PassageView] = field(default_factory=dict)
+    contexts: dict[str, str] = field(default_factory=dict)  # url -> page title + host (REG-031)
     cpu_held_ms: list[float] = field(default_factory=list)  # reservations of documents in flight
     executed_fps: set[str] = field(default_factory=set)
     executed_queries: list[str] = field(default_factory=list)
@@ -533,7 +534,11 @@ class ResearchEngine:
             self._deduplicate_evidence(run)
             self._charge_cpu(run, (time.thread_time() - t_cpu) * 1000)
             sm.to(State.ASSESS_COVERAGE)
-            _, unresolved = assess(list(req.required_facts or []), [p.passage.text for p in run.pool])
+            _, unresolved = assess(
+                list(req.required_facts or []),
+                [p.passage.text for p in run.pool],
+                [self._context(run, p.key) for p in run.pool],
+            )
             gained = len(run.pool) - pool_before
             if round_no + 1 >= rounds:
                 break
@@ -1241,7 +1246,7 @@ class ResearchEngine:
         aliases = alias_terms(objective, [d.extracted.text for d in run.docs.values()])
         if aliases:
             run.diag["alias_terms"] = len(aliases)
-        views = [self._view(run, p) for _, p, _, _ in entries]
+        views = [self._view(run, p, url) for url, p, _, _ in entries]
         bm = BM25([v.index_terms for v in views])
         lex = normalize_scores(bm.scores(index_terms(" ".join([*qterms, *aliases]))))
         creator_q = is_creator_question(objective)
@@ -1271,11 +1276,22 @@ class ResearchEngine:
         run.pool = pool
 
     @staticmethod
-    def _view(run: _RunState, p: Passage) -> PassageView:
-        key = p.hash if not p.snippet_only else "snippet:" + p.text
+    def _context(run: _RunState, url: str) -> str:
+        """The page-level subject of a source: its title and host (REG-031)."""
+        c = run.contexts.get(url)
+        if c is None:
+            d = run.docs.get(url)
+            title = d.extracted.title if d is not None else ""
+            if d is None:
+                title = next((x.title for x in run.ranked if x.canonical_url == url), "")
+            c = run.contexts[url] = source_context(title or "", url)
+        return c
+
+    def _view(self, run: _RunState, p: Passage, url: str) -> PassageView:
+        key = url + "\x00" + (p.hash if not p.snippet_only else "snippet:" + p.text)
         v = run.passage_views.get(key)
         if v is None or v.text != p.text:  # the hash normalizes case and spaces; text must match
-            v = passage_view(p.text)
+            v = passage_view(p.text, self._context(run, url))
             run.passage_views[key] = v
         return v
 
@@ -1428,6 +1444,7 @@ class ResearchEngine:
                 min_sources=run.budget.limits.target_sources_min,
                 relative_floor=sizing_cfg.relative_floor,
                 coverage_floor=sizing_cfg.coverage_floor,
+                context=lambda key: self._context(run, key),
             )
             ordered = [ordered[i] for i in sized.kept]
             run.diag["omitted_low_gain"] = sized.omitted
@@ -1493,7 +1510,11 @@ class ResearchEngine:
             ids: dict[str, str],
             status: ResearchStatus,
         ) -> EvidencePacket:
-            resolved, unresolved = assess(list(req.required_facts or []), [t for _, t, _ in its])
+            resolved, unresolved = assess(
+                list(req.required_facts or []),
+                [t for _, t, _ in its],
+                [self._context(run, e.key) for e, _, _ in its],
+            )
             return EvidencePacket(
                 request_id=request_id,
                 status=status,
@@ -1688,7 +1709,11 @@ class ResearchEngine:
             if run.budget.exhausted:
                 return ResearchStatus.BUDGET_EXHAUSTED
             return ResearchStatus.INSUFFICIENT_EVIDENCE
-        _, unresolved = assess(list(run.request.required_facts or []), [t for _, t, _ in items])
+        _, unresolved = assess(
+            list(run.request.required_facts or []),
+            [t for _, t, _ in items],
+            [self._context(run, e.key) for e, _, _ in items],
+        )
         full_sources = {e.key for e, _, _ in items if not e.snippet_only}
         objective = run.request.objective
         if (

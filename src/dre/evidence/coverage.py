@@ -23,11 +23,12 @@ unanswerable question.
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from functools import lru_cache
+from urllib.parse import urlsplit
 
-from dre.query.planner import STOPWORDS, content_terms, protected_entities, stem, tokens
+from dre.query.planner import STOPWORDS, UNITS, content_terms, protected_entities, stem, tokens
 
 _MONTH = re.compile(
     r"\b(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|"
@@ -80,10 +81,28 @@ def _has_date(text: str) -> bool:
     return bool(_ISO_DATE.search(text) or (_YEAR.search(text) and _MONTH.search(text)) or _YEAR.search(text))
 
 
+_MONTH_NAME = (
+    r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|"
+    r"sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+)
+_DAY_DATE = re.compile(
+    rf"\b(?:{_MONTH_NAME}\.?\s+(?:0?[1-9]|[12]\d|3[01])(?:st|nd|rd|th)?\b"
+    rf"|(?:0?[1-9]|[12]\d|3[01])(?:st|nd|rd|th)?\s+(?:of\s+)?{_MONTH_NAME}\b"
+    r"|\d{1,2}[/.]\d{1,2}[/.]\d{2,4}\b)",
+    re.IGNORECASE,
+)
+
+
+def _has_day_date(text: str) -> bool:
+    """A calendar date to the day (REG-031): "a date" is answered by a day, not by "December 2026"
+    or a year echoed from the question; ``when`` and ``year`` still accept coarser values."""
+    return bool(_ISO_DATE.search(text) or _DAY_DATE.search(text))
+
+
 SLOT_WORDS: dict[str, Callable[[str], bool]] = {
-    "date": _has_date,
+    "date": _has_day_date,
     "when": _has_date,
-    "day": _has_date,
+    "day": _has_day_date,
     "year": lambda t: bool(_YEAR.search(t)),
     "price": lambda t: bool(_CURRENCY.search(t)),
     "cost": lambda t: bool(_CURRENCY.search(t)),
@@ -97,6 +116,37 @@ SLOT_WORDS: dict[str, Callable[[str], bool]] = {
 }
 
 
+# Facts naming a measurable quantity are answered by a number, never by the words alone
+# (REG-031): without this, a heading or question echo containing "maximum frame length" resolved
+# "LX-2 maximum frame length" with no value, and packets were COMPLETE with the value missing.
+QUANTITY_WORDS = frozenset(
+    """maximum minimum max min length size limit capacity throughput output consumption range
+    distance rate timeout memory temperature power population budget quota yield expectancy
+    connections speed weight height width depth duration frequency voltage life latency""".split()
+)
+_DIGIT_START = re.compile(r"^[+-]?\d")
+_YEAR_TOKEN = re.compile(r"^(1[5-9]\d\d|2[01]\d\d)$")
+_ISO_TOKEN = re.compile(r"^\d{4}-\d{2}-\d{2}")
+
+
+def _numbers(toks: list[str]) -> tuple[tuple[str, str], ...]:
+    """Candidate quantity values in order, as (number, next token).
+
+    Dates are excluded: ISO dates, a day or year next to a month name ("October 3", "3 October",
+    "mid-December 2026"). Bare years are kept here and judged per fact (see ``resolves``).
+    """
+    out: list[tuple[str, str]] = []
+    for i, t in enumerate(toks):
+        if not _DIGIT_START.match(t) or _ISO_TOKEN.match(t):
+            continue
+        prev = toks[i - 1] if i > 0 else ""
+        nxt = toks[i + 1] if i + 1 < len(toks) else ""
+        if _MONTH.search(prev) or _MONTH.fullmatch(nxt):
+            continue
+        out.append((t.replace(",", ""), nxt))
+    return tuple(out)
+
+
 @dataclass(frozen=True)
 class FactView:
     """Everything coverage needs from a fact, computed once (REG-030)."""
@@ -105,6 +155,8 @@ class FactView:
     lexical: frozenset[str]
     slot_checks: tuple[Callable[[str], bool], ...]
     protected: tuple[str, ...]
+    quantity: bool = False  # names a measurable quantity: a numeric value is required
+    own_tokens: frozenset[str] = frozenset()  # numbers in the fact itself never answer it
 
 
 @lru_cache(maxsize=256)  # facts are few (<= 20 per request) and short
@@ -117,6 +169,8 @@ def fact_view(fact: str) -> FactView:
         protected=tuple(
             p.split(":", 1)[1] for p in protected_entities(fact) if not p.startswith(("name:", "month:"))
         ),
+        quantity=any(t in QUANTITY_WORDS for t in terms),
+        own_tokens=frozenset(t.replace(",", "") for t in tokens(fact)),
     )
 
 
@@ -136,6 +190,9 @@ class PassageView:
     has_non_answer: bool
     rest_stems: frozenset[str]
     value_tokens: frozenset[str]  # tokens of ``rest``, thousands separators removed
+    numbers: tuple[tuple[str, str], ...] = ()  # candidate quantity values in ``rest`` (REG-031)
+    # stems of the source page's title and host: what the passage is about, not its value
+    context_stems: frozenset[str] = frozenset()
     _slots: dict[Callable[[str], bool], bool] = field(default_factory=dict)
 
     def slot(self, check: Callable[[str], bool]) -> bool:
@@ -148,26 +205,66 @@ def _content(toks: list[str]) -> list[str]:
     return [t for t in toks if t not in STOPWORDS and len(t) > 1]
 
 
-def passage_view(text: str) -> PassageView:
+def source_context(title: str, url: str) -> str:
+    """The page-level subject of a passage: its document title and host labels (REG-031).
+
+    An answer passage on a primary page often omits the subject ("Each project has a default
+    quota of 10,000 requests per day" on docs.copperline.example, "Quotas"). Hyphenated labels
+    also appear squashed ("harbor-db" -> "harbordb")."""
+    host = urlsplit(url).hostname or ""
+    labels = [lb for lb in host.split(".")[:-1] if lb and lb != "www"]
+    return " ".join([title, *labels, *(lb.replace("-", "") for lb in labels if "-" in lb)])
+
+
+_BOUND_MAX = re.compile(r"\b(?:at\s+most|up\s+to|no\s+more\s+than|not\s+(?:to\s+)?exceed)\s+[+-]?\d", re.I)
+_BOUND_MIN = re.compile(r"\b(?:at\s+least|no\s+(?:fewer|less)\s+than)\s+[+-]?\d", re.I)
+
+
+def _bound_stems(text: str) -> frozenset[str]:
+    """A numeric bound phrased without the word (REG-031): "at most 4096 connections" states a
+    maximum, "at least 8 GB" a minimum. Only a phrase followed by a number counts."""
+    out = set()
+    if _BOUND_MAX.search(text):
+        out.add(stem("maximum"))
+    if _BOUND_MIN.search(text):
+        out.add(stem("minimum"))
+    return frozenset(out)
+
+
+def passage_view(text: str, context: str = "") -> PassageView:
     toks = tokens(text)
     idx = [stem(t) for t in _content(toks)]
     rest = without_absence_statements(text)
     has_non_answer = rest != " ".join(s for s in _SENT.split(text) if s.strip())
     rest_toks = tokens(rest) if has_non_answer else None
+    vtoks = rest_toks if rest_toks is not None else tokens(rest)
     return PassageView(
         text=text,
         tokens=toks,
         index_terms=idx,
-        stems=frozenset(idx),
+        stems=frozenset(idx) | _bound_stems(text),
         rest=rest,
         has_non_answer=has_non_answer,
-        rest_stems=frozenset(stem(t) for t in _content(rest_toks))
-        if rest_toks is not None
-        else frozenset(idx),
-        value_tokens=frozenset(
-            t.replace(",", "") for t in (rest_toks if rest_toks is not None else tokens(rest))
-        ),
+        rest_stems=(
+            frozenset(stem(t) for t in _content(rest_toks)) if rest_toks is not None else frozenset(idx)
+        )
+        | _bound_stems(rest),
+        value_tokens=frozenset(t.replace(",", "") for t in vtoks),
+        numbers=_numbers(vtoks),
+        context_stems=frozenset(stem(t) for t in content_terms(context)) if context else frozenset(),
     )
+
+
+def _has_quantity(fv: FactView, pv: PassageView) -> bool:
+    for n, nxt in pv.numbers:
+        if n in fv.own_tokens:
+            continue
+        # a bare year is a quantity only when a unit or the fact's own term follows ("2000 MW",
+        # "2000 connections"), not in "in 2025" or "since 2019"
+        if _YEAR_TOKEN.match(n) and not (nxt in UNITS or stem(nxt) in fv.lexical):
+            continue
+        return True
+    return False
 
 
 def resolves(fv: FactView, pv: PassageView) -> bool:
@@ -179,12 +276,18 @@ def resolves(fv: FactView, pv: PassageView) -> bool:
         # from the other sentences, and they must be about the fact (>= half of its terms)
         if not pv.rest:
             return False
-        if fv.lexical and len(fv.lexical & pv.rest_stems) / len(fv.lexical) < 0.5:
+        if fv.lexical and len(fv.lexical & (pv.rest_stems | pv.context_stems)) / len(fv.lexical) < 0.5:
             return False
     if not all(pv.slot(check) for check in fv.slot_checks):
         return False
+    if fv.quantity and not _has_quantity(fv, pv):
+        return False
     if fv.lexical:
-        hit = len(fv.lexical & pv.stems) / len(fv.lexical)
+        # the page title and host may name the subject; the passage itself must still be about
+        # the fact (at least one of its terms), and the value must come from the passage
+        if not fv.lexical & pv.stems:
+            return False
+        hit = len(fv.lexical & (pv.stems | pv.context_stems)) / len(fv.lexical)
         if hit < (1.0 if len(fv.lexical) <= 3 else 0.8):
             return False
     elif not fv.slot_checks:
@@ -192,11 +295,13 @@ def resolves(fv: FactView, pv: PassageView) -> bool:
     return all(v in pv.value_tokens for v in fv.protected)
 
 
-def fact_resolved_by(fact: str, passage: str) -> bool:
-    return resolves(fact_view(fact), passage_view(passage))
+def fact_resolved_by(fact: str, passage: str, context: str = "") -> bool:
+    return resolves(fact_view(fact), passage_view(passage, context))
 
 
-def assess(required_facts: list[str], passages: list[str]) -> tuple[list[str], list[str]]:
+def assess(
+    required_facts: list[str], passages: list[str], contexts: Sequence[str] | None = None
+) -> tuple[list[str], list[str]]:
     resolved: list[str] = []
     unresolved: list[str] = []
     views: list[PassageView | None] = [None] * len(passages)  # built lazily, once per passage
@@ -204,7 +309,7 @@ def assess(required_facts: list[str], passages: list[str]) -> tuple[list[str], l
     def view(i: int) -> PassageView:
         v = views[i]
         if v is None:
-            v = views[i] = passage_view(passages[i])
+            v = views[i] = passage_view(passages[i], contexts[i] if contexts else "")
         return v
 
     for fact in required_facts:

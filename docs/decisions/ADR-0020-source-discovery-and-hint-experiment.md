@@ -167,6 +167,21 @@ must also share at least half of the fact's terms. A local re-run of `eval_sourc
   reports VALID_PASS). c07 and h07 were never COMPLETE in any of their 32 runs, and the
   incorrect-COMPLETE counts equal the local run.
 
+**REG-031 (V05 §12).** Coverage now needs evidence of the value itself:
+
+- quantity facts need a numeric value;
+- `date` and `day` facts need a calendar day;
+- page title and host may supply the subject, never the value.
+
+A local re-run (not CI evidence) over the same 384 cases:
+
+- incorrect COMPLETE fell from 69 to 3;
+- the 3 left are c04 in quick mode, where the required fact does not ask for a person;
+- fact recall (sum 242), first-call answerability (242), primary inclusion (201), contradiction
+  retention (57) and citation correctness (384) are unchanged in every case;
+- 16 correct COMPLETEs on h02 became BUDGET_EXHAUSTED: the primary page never says "API", and
+  those cases had resolved only through a question echo.
+
 The held-out gate figures above predate REG-025 and are not recomputed here; the fix applies to
 every condition equally, so the S1-versus-S0 comparison is unaffected.
 

@@ -666,6 +666,19 @@ What this shows:
   noise. The live S1 and S2 hints were written by the benchmark author and overlap the labels:
   they show what a host that already knows the source could gain, not that hosts know it.
 
+**Incorrect COMPLETE (REG-031, V05 §12; local run, CI pending).** Coverage used to accept any
+passage that repeated enough of a required fact's words. Question echoes, vague secondary pages
+and month-only dates therefore produced COMPLETE packets with no answer. Now:
+
+- a quantity fact needs a numeric value (not a date, a bare year or a number from the fact);
+- a `date` fact needs a calendar day;
+- the page title and host may name the subject, never the value.
+
+Over the 384 discovery cases, incorrect COMPLETE fell from **69 to 3**. Fact recall,
+answerability, primary inclusion, contradiction retention and citation correctness are
+unchanged. 16 h02 cases are now BUDGET_EXHAUSTED: the quota page never says "API", and those
+cases had matched only a question echo. See [KNOWN_LIMITATIONS](docs/specifications/KNOWN_LIMITATIONS.md).
+
 Details and limitations are in
 [ADR-0020](docs/decisions/ADR-0020-source-discovery-and-hint-experiment.md).
 

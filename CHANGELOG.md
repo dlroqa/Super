@@ -23,6 +23,12 @@ All notable changes. Versions follow semantic versioning once released.
   SimHash is table-based and computed once per document, and Unicode normalization has an
   ASCII fast path; results are identical. Analysis is now capped at
   `max_analyzed_chars_per_document` (200,000). Worst case: about 4.8 s.
+- REG-031 (V05 §12): packets were COMPLETE when no passage answered the required fact; question
+  echoes, vague secondary pages and coarse dates matched it by word overlap. A quantity fact now
+  needs a numeric value that is not a date, a bare year or a number from the fact itself.
+  `date` and `day` facts need a calendar day. The page title and host may name the subject, but
+  the value must be in the passage. Discovery benchmark (local, 384 cases): incorrect COMPLETE
+  69 -> 3. Recall, answerability, primary inclusion, contradictions and citations unchanged.
 - `dre` printed a Python traceback when strict isolation was refused (no memory ceiling); it now
   exits 2 with one error line.
 

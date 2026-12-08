@@ -165,6 +165,39 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     - Benchmarks: isolation parity 0/75; worker cold start 494.5 ms. The earlier 663.5 ms
       reading did not recur, which points to runner variance, but this is not proven.
     - REQ-BUD-004 is **VERIFIED** and leaves the readiness register.
+  - **REG-031: incorrect COMPLETE (V05 §12; branch `feature/v05-complete-classification`):**
+    - Baseline, local `eval_source_discovery.py` (384 cases): 69 incorrect COMPLETE, on c08 (16),
+      h08 (14), h12 (14), h11 (12), c12 (10) and c04 (3).
+    - Causes:
+      - question echoes and vague secondary pages ("depends on the device") shared every term
+        of the fact;
+      - the comet page's "closest approach in October 2025" satisfied a distance fact;
+      - "starts in mid-December 2026" satisfied a `date` fact.
+    - Fix in `dre.evidence.coverage`:
+      - quantity facts (`QUANTITY_WORDS`) need a numeric value that is not a date, a bare year
+        or a number from the fact itself;
+      - `date`/`day` slots need a calendar day;
+      - the page title and host labels (`source_context`) count toward the subject, but at least
+        one fact term must be in the passage, and values come only from the passage text;
+      - "at most / up to N" states a maximum, "at least N" a minimum.
+    - First attempt, without page context: incorrect COMPLETE fell to 3, but 36 correct
+      COMPLETEs were lost (c05, h02, h11). Primary answer passages omit the subject ("Each
+      project has a default quota of 10,000 requests per day"). Page context and bound phrases
+      recovered c05 and h11.
+    - Result:
+      - incorrect COMPLETE fell from 69 to 3 (c04 quick: the required fact does not ask for a
+        person);
+      - recall sum 242, answerability 242, primary inclusion 201, contradictions 57 and
+        citations 384 are all unchanged, and no case became newly COMPLETE;
+      - h02 lost 16 COMPLETEs that had resolved only through a question echo (KNOWN_LIMITATIONS).
+    - Ranking and representation evals: identical. Adaptive sizing: same recall, pilot packets
+      about 18 bytes smaller.
+    - `tests/regression/test_complete_classification_reg031.py` (33 tests) covers each §12
+      category. 20 of them fail on the previous code.
+    - The source-hints security test pinned the exact evidence list under malicious hints. A
+      different, equally valid knapsack choice now fills the last slot, so the test asserts the
+      documented property: identical except the last slot, same length ±1.
+    - 590 non-live tests pass locally. CI evidence pending.
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 
