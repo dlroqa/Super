@@ -66,6 +66,143 @@ What remains uncertain is handled conservatively:
 - A failed or ambiguous request keeps its full reservation.
 - Any response that contradicts a bound halts paid execution.
 
+## Results (2026-12-08; GLM 5.3 Flash; captured fixtures; one session per objective and condition)
+
+**Scope used:**
+
+- 81 sessions: 60 matched A/B/Bc sessions, 20 A8 sessions and the failed GPT-OSS attempt.
+- 248 inference requests: 247 with GLM and 1 with GPT-OSS, which got HTTP 404.
+- Within the 90-session ceiling. No repeated trials.
+
+**Spending:**
+
+- Ledger settled: **USD 0.088012600**. Cached input is charged at the uncached rate, and the
+  written-off 404 request is included.
+- Calculated at published rates, with the cache discount: USD 0.062636 for GLM. This is
+  COMPUTED, not a bill.
+- Outstanding reservations: **0**. Halts: 1, the 404, cleared with a recorded reason after the
+  write-off.
+- Remaining operational allowance: USD 0.711987400.
+- Provider billing records were not available to this session (UNAVAILABLE). The owner can
+  compare against the Fireworks usage page.
+
+**Usage (MEASURED, provider-reported, GLM):**
+
+- 321,208 input tokens, of which 186,268 were cached.
+- 73,613 output tokens, of which 33,432 were reasoning tokens.
+- Every response satisfied the bounds:
+  - `completion_tokens` ≤ `max_tokens` (the largest was 1421 of 4,096);
+  - reasoning ≤ completion;
+  - `total_tokens` = prompt + completion;
+  - prompt tokens at most 0.26 × the reserved input bound.
+
+### Per condition (20 objectives each)
+
+A8 is a sensitivity condition: conventional tools with an 8-round cap. It was added because
+6 of 20 A sessions hit the directive's suggested 4-round cap before answering. That cap
+handicapped A, so **A8 is the fair conventional baseline**. A is reported unchanged.
+
+| Metric | A | A8 | B | Bc |
+|---|---:|---:|---:|---:|
+| Sessions | 20 | 20 | 20 | 20 |
+| Correct (expected answer) | 10 | 15 | 15 | 15 |
+| Appropriate abstention | 3 | 4 | 5 | 4 |
+| Other (incl. budget exhausted) | 7 | 1 | 0 | 1 |
+| Budget exhausted (4-round cap) | 6 | 0 | 0 | 0 |
+| Citations grounded / answers with citations | 14/14 | 20/20 | 20/20 | 19/20 |
+| Primary source cited / labelled | 8/18 | 12/18 | 12/18 | 12/18 |
+| Both conflicting values reported / conflict cases | 2/3 | 3/3 | 3/3 | 3/3 |
+| Input tokens, sum (MEASURED) | 81716 | 96404 | 80951 | 62137 |
+| of which cached (MEASURED) | 47892 | 61248 | 41980 | 35148 |
+| Uncached input, sum | 33824 | 35156 | 38971 | 26989 |
+| Output tokens, sum (MEASURED) | 13667 | 16494 | 22554 | 20898 |
+| of which reasoning (MEASURED) | 5969 | 6352 | 11012 | 10099 |
+| Input tokens, median | 3859.5 | 4187.0 | 3108.0 | 2604.0 |
+| Inference requests, median | 4.0 | 4.0 | 2.0 | 2.0 |
+| Tool calls, median / sum | 6.0 / 123 | 6.0 / 125 | 1.0 / 27 | 1.0 / 27 |
+| Repeated DRE calls | 0 | 0 | 7 | 7 |
+| Tool-result chars, median | 4181.0 | 3693.0 | 3966.0 | 2541.5 |
+| Session duration ms, median | 5172.9 | 6527.5 | 7325.4 | 6855.9 |
+| Provider latency ms, median | 5101.8 | 6453.2 | 7239.8 | 6761.5 |
+| DRE backend ms, median | 0.0 | 0.0 | 41.0 | 46.0 |
+| Calculated cost USD (COMPUTED) | 0.013344 | 0.015358 | 0.018382 | 0.015552 |
+
+### Paired comparisons (same objectives)
+
+| Pair (first → second) | Median input Δ % | Total input Δ % | Total output Δ % | Calculated cost Δ % | Correct | Objectives where second costs more |
+|---|---:|---:|---:|---:|---|---:|
+| A → B | -2.3 | -0.9 | 65.0 | 37.8 | 10 → 15 | 16/20 |
+| B → Bc | -18.7 | -23.2 | -7.3 | -15.4 | 15 → 15 | 6/20 |
+| A → Bc | -21.9 | -24.0 | 52.9 | 16.5 | 10 → 15 | 15/20 |
+| A8 → B | -10.9 | -16.0 | 36.7 | 19.7 | 15 → 15 | 14/20 |
+| A8 → Bc | -25.7 | -35.5 | 26.7 | 1.3 | 15 → 15 | 11/20 |
+
+### By objective set
+
+The pilot set is 6 simpler objectives; the discovery set is 14 harder ones (primary ranked low,
+cited, unavailable or undiscoverable, conflicts).
+
+| Set | A correct / input / USD | A8 | B | Bc |
+|---|---|---|---|---|
+| pilot set | 4 / 28489 / 0.004003 | 6 / 32494 / 0.004488 | 6 / 23955 / 0.005216 | 6 / 18759 / 0.004645 |
+| discovery set | 6 / 53227 / 0.009341 | 9 / 63910 / 0.01087 | 9 / 56996 / 0.013166 | 9 / 43378 / 0.010907 |
+
+### Interpretation
+
+- **Correctness and citations.** Against the fair baseline A8, DRE (B, Bc) is **at parity**:
+  15/20 correct each, primary cited 12/18, conflicts reported 3/3.
+  - A alone is worse (10/20), but only because of the 4-round cap.
+  - The 5 objectives no condition answered (h04, h08, h11, h12, c04) have their primary source
+    out of reach of ordinary search. Most sessions abstained honestly rather than inventing a
+    value.
+  - Bc had one citation-grounding miss (19/20).
+- **Orchestration.** DRE needed a median of 1 tool call and 2 inference requests, against 6
+  and 4 for A8. 7 of 20 sessions made a second DRE call in both B and Bc.
+- **Input tokens.** Against A8: B −16.0 % in total, Bc −35.5 %. Compact against full: −23.2 %.
+- **Output tokens and cost: no saving shown on this model.**
+  - DRE sessions produced 27–37 % more output tokens than A8, about half of it reasoning.
+    The model writes longer, evidence-discussing answers when handed a packet.
+  - Output is priced at 3.3 × input ($0.50 against $0.15 per 1M), so the calculated cost is
+    **B +19.7 % and Bc +1.3 % against A8**. Bc is at parity; B is more expensive.
+  - Against the capped A: B +37.8 %, Bc +16.5 %.
+- **Latency.** The median session was longer for B and Bc (7.3 and 6.9 s) than for A8 (6.5 s),
+  because of the longer outputs. DRE's own backend took a median 41–46 ms.
+- **Where DRE was less efficient:** B cost more than A8 on 14 of 20 objectives, and Bc on 11.
+  The per-objective rows are in `benchmarks/reports/fireworks_pilot/summary.json`.
+- **Not claimed:**
+  - any primary-model cost saving;
+  - generalization beyond one model, one provider and 20 synthetic-corpus objectives;
+  - anything about GPU use or FLOPs, which are not exposed.
+
+### Cross-provider interpretation
+
+The historical Claude Code pilots (v0.2, v0.3) used a coding-agent host with large system
+prompts and prompt caching. This harness is minimal, with no system prompt. Tokenizers differ
+too. Raw token counts are therefore not comparable across the two.
+
+Only the relative directions are compared:
+
+| Finding | Claude v0.3 | This pilot |
+|---|---|---|
+| DRE reduces tool calls and rounds | yes | yes |
+| Compact reduces input against full | yes | yes |
+| No overall cost saving over conventional research | yes | yes |
+
+Here the reason is output and reasoning tokens. In v0.3 it was a second DRE call outweighing
+the encoding gain.
+
+### Limitations
+
+- One model, one session per cell (no repeats), and 20 objectives on project-authored
+  synthetic corpora (captured replay, no live web).
+- Grading is deterministic and lexical (expected substrings, abstention patterns, grounded
+  URLs), with no LLM judge.
+- The reasoning parameter is the provider default. GLM 5.3 Flash's reasoning controls are not
+  documented.
+- `temperature: 0` does not guarantee identical repeats.
+- A8 deviates from the directive's suggested 4-round limit, to avoid handicapping the
+  conventional condition. All other limits were unchanged.
+
 ## Spending controls (implemented; tested without network)
 
 - **Ledger** (`benchmarks/fireworks_pilot/ledger.py`): SQLite, persistent across restarts,
@@ -109,7 +246,7 @@ What remains uncertain is handled conservatively:
 - **Objective gate:** an objective starts only if the ledger can cover 3 worst-case sessions.
 - **Run gate:** `run` requires `--owner-billing-confirmed`.
 
-Tests: `tests/unit/test_fireworks_pilot.py` (47) cover every item in directive §22. They check
+Tests: `tests/unit/test_fireworks_pilot.py` (50) cover every item in directive §22. They check
 that a refused request never reaches the (mock) network.
 
 ## Harness and conditions

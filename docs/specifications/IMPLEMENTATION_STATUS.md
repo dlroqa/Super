@@ -2,6 +2,32 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-08 - Fireworks pilot run (GLM 5.3 Flash), owner-authorized, Codespace only
+
+- **Billing.** The owner confirmed the billing environment (account, auto-reload off, balance at
+  least $1, a provider spend limit). The spending-control tests passed in CI: ci 48073862198,
+  then 48075897532 for the model change and 48078799032 for A8.
+- **GPT-OSS 120B.** The first request returned HTTP 404 (not deployed on serverless). It was
+  halted, written off at USD 0.0030249, and the availability claim was corrected. The owner
+  selected GLM 5.3 Flash.
+- **Sessions run:** smoke (3), pilot (15) and broad (42) for A/B/Bc, plus 20 A8 sessions.
+  - Total: 81 sessions and 248 requests, all on the frozen 20 objectives. No repeats.
+  - Ledger: USD 0.088 settled, 0 outstanding.
+- **Bounds held on every response:**
+  - `completion_tokens` ≤ `max_tokens` (largest 1,421);
+  - reasoning ≤ completion;
+  - `total_tokens` = prompt + completion;
+  - prompt ≤ 0.27 × the reserved bound.
+- **Results:**
+  - A8 (the fair conventional baseline) against B and Bc: correct 15/15/15, primary cited
+    12/12/12.
+  - Input: B −16.0 %, Bc −35.5 %. Output: +36.7 % and +26.7 %. Calculated cost: B +19.7 %,
+    Bc +1.3 %.
+  - Median tool calls 6 against 1; requests 4 against 2.
+  - **No cost saving is claimed.**
+- **REQ-TST-006** stays IN_PROGRESS. Measured host inference rounds and tokens now exist for A
+  and B on one provider. Baseline C and the 850-case suite are not started.
+
 ## 2026-12-08 - Remaining incorrect COMPLETE (V05-RC §14): c04, h02, h09; REG-036
 
 The baseline is benchmarks 48071714809 (`492c7b0`), discovery 384/384 VALID_PASS: 3 incorrect

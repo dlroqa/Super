@@ -47,8 +47,10 @@ and a CLI. No generative model runs inside the pipeline.
     ([directive](docs/specifications/FIREWORKS_BENCHMARK_DIRECTIVE.md)): a Fireworks.ai
     GPT-OSS benchmark capped at USD 1.00 in total, run from the development Codespace only and
     never in CI. Fireworks is an optional benchmark provider, **not** a DRE dependency.
-    The harness and spending ledger are in `benchmarks/fireworks_pilot`; see
-    [FIREWORKS_PILOT.md](docs/benchmarks/FIREWORKS_PILOT.md).
+    It ran on 2026-12-08 with GLM 5.3 Flash (GPT-OSS 120B is not on serverless). The total ledger
+    spend was USD 0.088. DRE matched conventional research on correctness, with fewer tool calls
+    and less input, but showed **no cost saving**, because its sessions produced more output
+    ([FIREWORKS_PILOT.md](docs/benchmarks/FIREWORKS_PILOT.md)).
 
 Fixture behaviour and, through the label-gated `live-integration` workflow, live SearXNG/web operation
 and the Compose deployment are CI-verified. Nothing in this README is production-ready, and remote
@@ -861,19 +863,35 @@ the account cannot be seen from this environment. The harness is prepared:
 
 The blocker and the design are in [HOST_PILOT_V04.md](docs/benchmarks/HOST_PILOT_V04.md).
 
-#### Fireworks.ai pilot (GPT-OSS 120B; A vs B vs Bc): harness ready, no paid request yet
+#### Fireworks.ai pilot (GLM 5.3 Flash; A vs A8 vs B vs Bc): run on 2026-12-08
 
-This is a separate, owner-authorized benchmark on a second provider
+This is an owner-authorized benchmark on a second provider
 ([directive](docs/specifications/FIREWORKS_BENCHMARK_DIRECTIVE.md),
-[report](docs/benchmarks/FIREWORKS_PILOT.md)). **Fireworks is an optional benchmark provider,
-not a DRE dependency.**
+[report](docs/benchmarks/FIREWORKS_PILOT.md),
+[records](benchmarks/reports/fireworks_pilot/)). It ran from the development Codespace only,
+never in CI. **Fireworks is an optional benchmark provider, not a DRE dependency.**
 
-- **Spending:** USD 1.00 cumulative at most. A persistent ledger reserves a guaranteed upper
-  bound before every request and refuses beyond USD 0.80.
-- **Where:** from the development Codespace only. The client refuses in CI.
-- **Matching:** the same fixture corpus, prompt, model settings and grading for every condition.
-- **Selection:** 20 objectives frozen before any request (60 sessions at most).
-- **Status:** no results yet.
+- **Model:** GPT-OSS 120B is not on Fireworks serverless (HTTP 404). The owner chose GLM 5.3
+  Flash.
+- **Spend:** 81 sessions and 248 requests; ledger settled **USD 0.088** of the USD 1.00 limit
+  (operational limit USD 0.80), with nothing outstanding.
+- **Design:** 20 matched objectives on captured fixtures, one session each. A8 is the
+  conventional condition with an 8-round cap: plain A (4 rounds) hit its cap 6 times.
+
+| 20 objectives each | A (4 rounds) | A8 (8 rounds) | B DRE full | Bc DRE compact |
+|---|---:|---:|---:|---:|
+| Correct / primary cited | 10 / 8 | 15 / 12 | 15 / 12 | 15 / 12 |
+| Median tool calls / requests | 6 / 4 | 6 / 4 | 1 / 2 | 1 / 2 |
+| Input tokens (MEASURED) | 81,716 | 96,404 | 80,951 | 62,137 |
+| Output tokens, incl. reasoning (MEASURED) | 13,667 | 16,494 | 22,554 | 20,898 |
+| Calculated cost, USD (COMPUTED, not billing) | 0.0133 | 0.0154 | 0.0184 | 0.0156 |
+
+Against the fair baseline A8, DRE was at parity on correctness and citations. It needed far fewer
+tool calls and requests.
+Input tokens: B −16 %, Bc −35 % ([records](benchmarks/reports/fireworks_pilot/summary.md)).
+Output and reasoning tokens: +27–37 % ([records](benchmarks/reports/fireworks_pilot/summary.md)).
+Calculated cost: B +19.7 %, Bc +1.3 % ([records](benchmarks/reports/fireworks_pilot/summary.md)).
+**No cost saving is shown on this model.**
 
 ### PDF and Office extraction (ADR-0022, ADR-0023)
 
