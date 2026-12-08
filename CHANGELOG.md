@@ -42,6 +42,12 @@ All notable changes. Versions follow semantic versioning once released.
   deny-list; `strict` isolation requires it and fails closed. macOS/Windows unchanged.
 - Strict Linux profile (ADR-0026): Linux CPU supervisor (20 ms poll), atomic CPU reservations
   in strict, required cgroup v2 service memory ceiling, workers first for the OOM killer.
+- REG-032 (V05 §20): bounded deterministic fuzzing of every parser (about 3,000 cases per run,
+  `tests/security/test_parser_fuzz.py`). It found three OOXML exceptions that escaped instead
+  of `DocumentRejected("malformed_container")`: a corrupt deflate stream (`zlib.error`), an
+  unsupported ZIP "version needed" (`NotImplementedError`) and an unknown declared XML encoding
+  (`LookupError`). Workers had contained them, but as a generic `parse_error`. Format matrix and
+  hostile-input coverage: `docs/architecture/DOCUMENT_FORMATS.md`.
 - Estimated provider spend per request (`spend_usd`, `unknown_cost_usd`); unknown cost is never
   zero, and the default ceiling of 0 refuses providers that do not declare their cost.
 

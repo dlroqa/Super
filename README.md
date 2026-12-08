@@ -829,6 +829,12 @@ to `fcf10d6`) passed every job, live-discovery included:
 | Hostile documents contained, PDF and Office ([report](https://github.com/dlroqa/Super/actions/runs/47667560204)) | 17/17 |
 | Office extraction p50 ([report](https://github.com/dlroqa/Super/actions/runs/47667560204)) | 0.54 ms |
 
+Parser security validation (V05 §20) is recorded in
+[DOCUMENT_FORMATS.md](docs/architecture/DOCUMENT_FORMATS.md). It covers the supported-format
+matrix, the limits, coverage for each threat, bounded deterministic fuzzing (about 3,000 cases
+in each CI unit run; REG-032 fixed three OOXML exceptions that escaped as raw errors) and the
+measured CPU-heavy HTML case.
+
 The same run's PDF timings ([report](https://github.com/dlroqa/Super/actions/runs/47667560204)) are
 slower than in run 47666364267 for the same code. Both are shared runners, so this is treated as
 runner variance. Office fixtures are
