@@ -228,7 +228,8 @@ Current as of this branch. Each item links to a requirement ID.
   be interrupted, so a request can exceed `cpu_ms` by the extractions already in flight (at most
   `max_concurrent_extractions`, each bounded by `max_parse_chars`) plus finalization. A slow
   extraction is abandoned after `extraction_timeout_s`. Its thread keeps running in the background
-  and holds a limiter slot until it finishes. Ranking and dedup run on the event loop; a deadline or
+  and holds a limiter slot until it finishes. (Correction, 2026-12-08: before REG-035 the slot was
+  in fact released when the request stopped waiting, so abandoned threads ran outside the cap.) Ranking and dedup run on the event loop; a deadline or
   cancellation takes effect at the next await. There are no memory limits beyond the byte and
   parser-size bounds in the default mode (REQ-BUD-004 stays in progress).
   - Measured worst case for one HTML page (V05 §20,
@@ -236,6 +237,19 @@ Current as of this branch. Each item links to a requirement ID.
     400,000 `<p>` elements costs about 9.2 s of CPU in trafilatura, which checks its tree-size
     bound only on the output. In `off` mode that thread runs to completion after the request
     stops waiting. `process` and `strict` kill it at 2 s.
+  - V05-RC acceptance review ([ADR-0030](../decisions/ADR-0030-resource-control-acceptance-review.md)),
+    measured locally on 2026-12-08 with `benchmarks/eval_default_extraction.py`:
+    - `off`: the request returned at 5.0 s; the parse ended at 9.7 s; 4.7 s of CPU was used after
+      return; about 1.2 GB peak RSS.
+    - With 4 such pages in flight, a benign page timed out waiting for a slot, and the slots
+      drained after 31 s.
+    - `process` and `strict` killed the page at 2.07 s, with no CPU used after return, and served
+      the benign page.
+    - Because of this, **REQ-BUD-004 is IN_PROGRESS again**. No profile has a hard whole-request
+      CPU ceiling: in-process stages are bounded by measurement only (REG-030).
+    - Recommended: `process` for untrusted content; `strict` (Linux) for untrusted content at
+      volume or for several tenants. A default change is prepared for owner review and is not
+      applied.
 - **Process isolation is partial by platform; the system-call sandbox is Linux-only** ([ADR-0021](../decisions/ADR-0021-process-isolated-extraction.md), [ADR-0025](../decisions/ADR-0025-parser-sandbox.md)).
   - Hard CPU limits apply on Linux, with 1 s granularity: a 1 s allowance is killed between 1 and
     2 s. On macOS `RLIMIT_CPU` is set, but on shared CI runners the kill came late (14.8 s for a
@@ -284,3 +298,11 @@ Current as of this branch. Each item links to a requirement ID.
   JWT access tokens only, no opaque-token introspection, no revocation before `exp`, one
   research scope and no roles, and no bundled identity provider. It was tested with local keys
   only; no real identity provider was exercised.
+
+- **No browser rendering** (REQ-SEC-005 conditional, [ADR-0029](../decisions/ADR-0029-browser-admission-gate.md)).
+  - Pages that need JavaScript yield little or no text.
+  - Browser rendering cannot be enabled: the admission gate refuses it unless isolation is
+    `strict` and an installed adapter proves sandboxing and subrequest validation, and no adapter
+    exists.
+  - The gate checks declarations and probes a validator. It cannot prove a future adapter's
+    sandbox is real; that would need its own tests.

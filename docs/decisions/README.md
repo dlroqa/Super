@@ -30,6 +30,12 @@ also listed in [DEVIATIONS.md](../specifications/DEVIATIONS.md).
 | [0022](ADR-0022-pdf-extraction.md) | Opt-in PDF extraction in isolated workers, format routing, page attribution | REQ-EXT-006 | accepted |
 | [0023](ADR-0023-office-extraction.md) | Opt-in DOCX, XLSX and PPTX extraction with ZIP and XML containment | REQ-EXT-006 | accepted |
 | [0024](ADR-0024-ranking-calibration.md) | Ranking-weight calibration on a labelled candidate set; defaults retained; REG-026 | REQ-RANK-005 | accepted |
+| [0025](ADR-0025-parser-sandbox.md) | Linux parser sandbox (no_new_privs + seccomp) | security-critical change | accepted |
+| [0026](ADR-0026-strict-linux-profile.md) | Strict Linux profile | security-critical change | accepted |
+| [0027](ADR-0027-oauth-resource-server.md) | Optional OAuth 2.1/OIDC resource server | security-critical change | accepted |
+| [0028](ADR-0028-shared-resource-controls.md) | Optional shared resource controls on Redis/Valkey | architecture decision | accepted |
+| [0029](ADR-0029-browser-admission-gate.md) | Conditional REQ-SEC-005; fail-closed browser admission gate; `CONDITIONALLY_SATISFIED` status | security-critical change; governance extension | accepted |
+| [0030](ADR-0030-resource-control-acceptance-review.md) | Resource-control acceptance review (REQ-BUD-004 reopened), REG-035, default isolation proposal | verification policy; defect fix; proposed default | review accepted; default change proposed |
 
 Assessments (no decision taken): [Apache-2.0 dependency-license compatibility](LICENSE_ASSESSMENT_APACHE-2.0.md)
 (license choice is the owner's, REQ-GOV-007).

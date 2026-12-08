@@ -28,8 +28,25 @@ and a CLI. No generative model runs inside the pipeline.
   are in the [v1.0 readiness register](docs/specifications/V1_READINESS.md): technically **not
   ready** (critical requirements open) and administratively **blocked** (no license, no release
   authorization).
-- **Model-driven inference testing is suspended** (V05 §8) until the owner confirms billing
-  settings. The latest actual model-driven comparison is still the v0.3 pilot.
+- v0.5 merged on 2026-12-08 through the integrated PR #31 (`18a6389`; PRs #21–#30 were
+  incorporated through it). The `main` tree is identical to the validated head `c181d97`.
+  Post-merge [ci 48064210182](https://github.com/dlroqa/Super/actions/runs/48064210182) and
+  [documentation 48064209817](https://github.com/dlroqa/Super/actions/runs/48064209817) passed.
+  This is the accepted v0.5 engineering baseline.
+- **v0.5-RC acceptance** ([directive](docs/specifications/V05_RC_ACCEPTANCE_DIRECTIVE.md)):
+  feature freeze. Only requirement closure, defect fixes and verification are in scope. Open
+  acceptance PRs are listed in [IMPLEMENTATION_STATUS](docs/specifications/IMPLEMENTATION_STATUS.md).
+  - REQ-BUD-004 was **reopened** (IN_PROGRESS): the default `off` isolation mode limits neither
+    running CPU nor memory ([ADR-0030](docs/decisions/ADR-0030-resource-control-acceptance-review.md)).
+  - REQ-SEC-005 is handled as conditional on browser rendering, behind a fail-closed admission
+    gate ([ADR-0029](docs/decisions/ADR-0029-browser-admission-gate.md)). DRE has **no browser**.
+- **Model-driven inference:**
+  - Claude Code benchmarking stays suspended (V05 §8). The latest Claude comparison is still the
+    v0.3 pilot.
+  - The owner authorized one narrow exception
+    ([directive](docs/specifications/FIREWORKS_BENCHMARK_DIRECTIVE.md)): a Fireworks.ai
+    GPT-OSS benchmark capped at USD 1.00 in total, run from the development Codespace only and
+    never in CI. Fireworks is an optional benchmark provider, **not** a DRE dependency.
 
 Fixture behaviour and, through the label-gated `live-integration` workflow, live SearXNG/web operation
 and the Compose deployment are CI-verified. Nothing in this README is production-ready, and remote
@@ -56,12 +73,14 @@ job passes and the run is recorded in the
 | Fixture and live backend benchmarks | VERIFIED | [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47566012958): reports as artifacts; see Benchmarks |
 | Benchmark validity gate (VALID_PASS / VALID_TARGET_MISS / INVALID_ENVIRONMENT / INCOMPLETE / EXECUTION_FAILURE) | VERIFIED | [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47651806208) on `0fa7359`: probe 20 results, all 8 reports VALID_PASS; REG-019 in [ci run](https://github.com/dlroqa/Super/actions/runs/47651804804); void run 47600079635 classifies as INVALID_ENVIRONMENT (ADR-0014) |
 | Compact evidence representation `dre-compact/1` (opt-in; MCP, REST, CLI, SDK) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47652922118) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47652925411) on `9af91ad` (ADR-0015). Model effect: small local pilot only, EXPERIMENTAL for model use ([HOST_PILOT_V03.md](docs/benchmarks/HOST_PILOT_V03.md)) |
-| Browser fallback (Crawl4AI), semantic ranking/dedup, LLMLingua-2 | PLANNED | Phase 5, optional |
+| Browser fallback (Crawl4AI), semantic ranking/dedup, LLMLingua-2 | PLANNED | Phase 5, optional; deferred by the v0.5-RC feature freeze. **No browser exists** |
+| Fail-closed browser admission gate (REQ-SEC-005 conditional; refuses rendering without strict isolation, a declared sandbox and a refusing subrequest validator; no adapter installed) | IMPLEMENTED | [ADR-0029](docs/decisions/ADR-0029-browser-admission-gate.md); `tests/security/test_browser_admission.py` (27). CI pending. This is not a browser sandbox |
 | MCP interoperability with an independent client (MCP Inspector CLI, stdio + HTTP) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47566869497): `host-interop` |
 | v0.2 (merged, `e977c54`): adaptive evidence sizing, primary-source signal, access-control review fixes, REG-015–REG-018 | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47600513509) on `8469cf6`; live and benchmarks in [run](https://github.com/dlroqa/Super/actions/runs/47600433340) and [run](https://github.com/dlroqa/Super/actions/runs/47600433361) on `a7a0e0b` |
 | Model-driven host: Claude Code CLI over stdio | IMPLEMENTED | Local owner-authorized pilot only, not CI ([HOST_PILOT.md](docs/benchmarks/HOST_PILOT.md)); other hosts PENDING |
 | Per-client tokens, rate limits, quotas, audit log (process-local; not OAuth) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47567391892): `security` (REST and MCP HTTP end to end); Compose with shared token in [live run](https://github.com/dlroqa/Super/actions/runs/47567403669) |
-| Per-request CPU budget (cooperative), extraction wait bound, extraction thread cap | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47655545915) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47655546033) on `1706d05` (ADR-0017). Not a hard CPU limit; no memory limit |
+| Per-request CPU budget (cooperative), extraction wait bound | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47655545915) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47655546033) on `1706d05` (ADR-0017). Not a hard CPU limit; no memory limit |
+| Extraction thread cap for timed-out (abandoned) parses (REG-035) | IMPLEMENTED | The earlier claim was wrong: abandoned threads gave their slot back and kept running ([ADR-0030](docs/decisions/ADR-0030-resource-control-acceptance-review.md)). Fixed, with a regression test; CI pending |
 | REST load and reliability test (fixture backend, loopback; REG-021 graceful shutdown) | VERIFIED | [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47656700932) on `a509617`: `load-test` 11/11 checks VALID_PASS; [ci run](https://github.com/dlroqa/Super/actions/runs/47656700966). Bounded workload, not a capacity estimate |
 | Operational metrics (in-process, low-cardinality) and optional OpenTelemetry bridge | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47657659568) (OTel SDK in-memory reader) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47657659594) on `f108fd8`: overhead +0.07 ms p50 per warm request (ADR-0018). No exporter is bundled |
 | Source-discovery benchmark S0–S3 (labelled calibration/held-out corpus; oracle, wrong and malicious hints) | VERIFIED | ADR-0020; [benchmarks run 47663559754](https://github.com/dlroqa/Super/actions/runs/47663559754) on `f442645`: fixture `source_discovery` and live S0, S1, S2, S3, S1+S3 all VALID_PASS (measurement, not a gate pass for public hints) |
@@ -372,7 +391,18 @@ sizing off with `defaults.adaptive_sizing.enabled: false` in `config/defaults.ya
 processing. Once spent, no new fetch or extraction starts, and `limitations` reports `cpu_ms`. The
 limit is **cooperative, not hard**: extractions already running finish. Each extraction is waited
 for at most `defaults.scheduling.extraction_timeout_s` (5 s), and at most
-`max_concurrent_extractions` (4) extraction threads run at once.
+`max_concurrent_extractions` (4) extraction threads run at once. Before REG-035, a timed-out parse
+gave its slot back while its thread kept running; it now keeps the slot until the thread ends.
+
+**Default-mode limitation, and which mode to use** ([ADR-0030](docs/decisions/ADR-0030-resource-control-acceptance-review.md)).
+In `off` (the default) a hostile HTML page cannot be stopped, and there is no memory limit.
+
+- Measured locally on a 2,000,000-character page of small elements: the request stopped waiting
+  at 5 s, but the parse ended at 9.7 s, and about 1.2 GB peak RSS was used.
+- `process` and `strict` killed the same page at 2.07 s, with no CPU used after the request.
+- Use **`process`** for untrusted web content, and **`strict`** (Linux) for untrusted content
+  at volume or for several tenants.
+- Making `process` the default is prepared for owner review. It is not applied.
 
 **Process-isolated extraction** ([ADR-0021](docs/decisions/ADR-0021-process-isolated-extraction.md), opt-in). With
 `defaults.isolation.mode: process` (or `DRE_ISOLATION=process`), HTML is parsed in separate worker
@@ -554,6 +584,12 @@ is **off** by default. When on:
   renaming or re-permissioning files by path and signalling other processes, which
   `RLIMIT_NOFILE` did not stop. macOS and Windows have no system-call boundary. None of this
   makes public deployment safe ([v0.4 review](docs/architecture/SECURITY_REVIEW_V04.md)).
+- Browser rendering: DRE has none. A fail-closed admission gate
+  ([ADR-0029](docs/decisions/ADR-0029-browser-admission-gate.md)) refuses to start a browser
+  unless isolation is `strict` and an installed adapter declares process isolation, a
+  system-call sandbox and full network mediation, and its subrequest validator refuses loopback,
+  private, metadata and non-HTTP destinations. No adapter is installed, so
+  `security.browser.rendering: enabled` always fails at startup (exit 2).
 - **v0.5 convergence review** ([SECURITY_REVIEW_V05.md](docs/architecture/SECURITY_REVIEW_V05.md),
   V05 §32). It is an engineering review of the integrated v0.5 code across 22 areas, **not an
   independent penetration test**.

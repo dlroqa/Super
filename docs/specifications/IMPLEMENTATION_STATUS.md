@@ -2,6 +2,63 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-08 - v0.5 merged; v0.5-RC acceptance (directives [V05_RC_ACCEPTANCE_DIRECTIVE.md](V05_RC_ACCEPTANCE_DIRECTIVE.md), [FIREWORKS_BENCHMARK_DIRECTIVE.md](FIREWORKS_BENCHMARK_DIRECTIVE.md))
+
+- **Evidence reconciliation (§4).**
+  - PR #31 head `c181d97`: ci 47986724727, documentation 47986724693 and benchmarks 47986724758
+    passed; live-integration 47986724701 was skipped (label-gated).
+  - Benchmark artifacts were downloaded and inspected: all 21 reports are VALID_PASS, every
+    sample is valid and no target was missed:
+    - fixture 10/10, baseline 36/36, no-sizing 36/36, discovery 384/384, documents 65/65,
+      isolation 75/75, ranking 84/84, representation 10/10, telemetry 3/3;
+    - the six live-benchmark and five live-discovery reports, 8/8 each;
+    - load 11/11.
+  - The earlier integrated run 47985756526 (`0064785`) stays recorded as a failure: 4 live
+    reports were INVALID_ENVIRONMENT.
+- **Merge (§5–§6).**
+  - Dependency graph: `main` ← #21; #21 ← #22 ← #23 ← {#28 ← #30, #29}; #21 ← #24 ← #25 ←
+    #26 ← #27 ← #31. #31 merges #29 and #30 (`646fb80`) and the earlier joins.
+  - All 11 heads matched the reviewed heads, and all were ancestors of `c181d97`. `main`
+    (`517e2db`) was also an ancestor.
+  - A local simulation of sequential merging conflicted at #24, in IMPLEMENTATION_STATUS,
+    KNOWN_LIMITATIONS, the traceability files and the readiness files. #31 already holds the
+    reviewed resolution of those conflicts.
+  - Strategy: retarget #22–#31 to `main`, then merge #31 alone with a merge commit and
+    `--match-head-commit c181d97…`. Base changes do not trigger workflows, and the merge
+    result's tree equals `c181d97`'s, which is the tree validated by the runs above.
+  - Result: `main` = `18a6389`, with a tree **identical** to `c181d97`, and no duplicated
+    commits.
+  - GitHub then marked #21–#30 merged automatically, because their heads became reachable from
+    `main`. Their merge-commit fields name commits from the stack. Accurate classification:
+    **#31 directly merged; #21–#30 incorporated through #31.**
+  - No branch was deleted and no protection was bypassed. Protection settings are not readable
+    with this token (403).
+  - Post-merge: ci 48064210182 and documentation 48064209817 passed on `18a6389`.
+- **Register reconciliation (§7).**
+  - Recomputed from `traceability.yaml`: 131 mandatory (126 VERIFIED, 1 IMPLEMENTED,
+    2 IN_PROGRESS, 1 NOT_STARTED, 1 BLOCKED) and 8 optional, which matches the v0.5 report.
+  - Reassessment: REQ-BUD-004 returns to **IN_PROGRESS** (ADR-0030). INV-006 stays VERIFIED,
+    because the counted budgets are hard; it now cross-references BUD-004.
+- **REQ-SEC-005 (§8–§9).** Conditional on browser rendering ([ADR-0029](../decisions/ADR-0029-browser-admission-gate.md)).
+  - Implemented the fail-closed admission gate `src/dre/security/browser.py`, checked by settings
+    validation and by the engine.
+  - Added the governance status `CONDITIONALLY_SATISFIED`.
+  - 27 tests in `tests/security/test_browser_admission.py`; 5 tests in
+    `tests/unit/test_conditional_status.py`.
+  - Status is IMPLEMENTED until CI passes, then CONDITIONALLY_SATISFIED, never VERIFIED.
+- **REQ-BUD-004 and default extraction (§10–§11).** [ADR-0030](../decisions/ADR-0030-resource-control-acceptance-review.md).
+  - `benchmarks/eval_default_extraction.py` compares off, process and strict, and runs in the
+    benchmarks fixture job.
+  - **REG-035 found and fixed:** abandoned extraction threads released their limiter slot and
+    kept running. The fix is `extraction._run_in_slot`, with regression test
+    `tests/regression/test_abandoned_extraction_slot_reg035.py`, which fails without the fix.
+  - Local measurement: in `off`, 4.7 s of CPU after the request returned and about 1.2 GB peak
+    RSS; `process` and `strict` killed the page at 2.07 s.
+  - The default change to `process` is prepared as a proposal for owner review and is not
+    applied.
+- Local checks: ruff, mypy, and 597 non-live unit/security/regression tests passed (7 Valkey
+  tests skipped; they run in CI).
+
 ## 2026-12-07 - v0.4 merged; v0.5 convergence started (directive [V05_DIRECTIVE.md](V05_DIRECTIVE.md))
 
 - **Benchmark reconciliation (V05 §4).** All eight PR heads matched the reviewed commits.
