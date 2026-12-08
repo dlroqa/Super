@@ -2,6 +2,21 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-08 - Acceptance report; CI on `e769f9f`; security addendum
+
+- **Benchmarks 48082471970:** success, 21/21 VALID_PASS.
+  - The new steps ran: `realworld` (deterministic, identical to local), `worker_startup` and the
+    determinism matrix (one packet per objective across 8 hash seeds × 10 orders).
+  - Worker start-up within one job: median 319.5 ms (stdev 1.3 ms). The cross-run spread of
+    424–736 ms is therefore runner variance between jobs, not variance within a job; no defect.
+- **ci 48082472030:** failed in `unit (windows-2025)`. Windows `autocrlf` changed the stored text
+  documents and the hash check caught it. Fixed with `.gitattributes`.
+- **Added:**
+  - the JWKS trust-boundary test (`jku`, `x5u`, `jwk` ignored);
+  - the SECURITY_REVIEW_V05 addendum;
+  - V05_RC_ACCEPTANCE_REPORT.md;
+  - draft proposal PR #34 (default isolation `process`).
+
 ## 2026-12-08 - Strict Linux enforcement and whole-request bounds (V05-RC §12–§13)
 
 - **§12 coverage**, by existing tests (CI `security`, `container`) plus new evidence:

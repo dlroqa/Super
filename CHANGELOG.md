@@ -15,6 +15,18 @@ All notable changes. Versions follow semantic versioning once released.
   (ADR-0030).
 - New status `CONDITIONALLY_SATISFIED` (ADR-0029).
 
+### Acceptance
+
+- V05_RC_ACCEPTANCE_REPORT.md.
+- `realworld_v1`: 14 real documents with verified reuse terms, and its evaluation
+  (REAL_WORLD_EVAL.md).
+- REG-011 investigation (still open), with `eval_determinism.py`.
+- Worker start-up decomposition.
+- The release workflow is enforced validation-only and gains a clean install step.
+- A JWKS trust-boundary test.
+- A strict reservation-release test.
+- Draft proposal PR #34: default isolation `process`.
+
 ### Security
 
 - Fail-closed browser admission gate (REQ-SEC-005 conditional, ADR-0029). DRE has no browser,
