@@ -108,3 +108,36 @@ On the integrated head `0064785`:
 - Worker cold start was 736 ms, against 423.6 ms in the #30 run. Local measurement of both
   branches shows no difference (568–615 ms against 579–703 ms), so this is treated as runner
   variance, as with the earlier 663.5 ms reading. It is not proven.
+
+## Addendum 2026-12-08: V05-RC residual-risk re-assessment (V05-RC §29)
+
+This is an engineering re-assessment on the acceptance branch. It is **not an independent
+penetration test**. No paid security service was used. An independent external test remains an
+outstanding consideration before any public or multi-tenant production exposure.
+
+| Area | Re-assessment | Evidence |
+|---|---|---|
+| Parser resource exhaustion (finding 3) | **Worse than recorded, then partly fixed.** REG-035: timed-out `off`-mode threads gave back their slot and stacked without a cap. Fixed: the cap now holds, so sustained hostile input starves instead of stacking. `off` still has no running-CPU or memory limit (REQ-BUD-004 reopened). | ADR-0030; REG-035 test; `default_extraction` CI diagnostic |
+| Strict Linux enforcement | Holds on CI: kill at allowance +40 to +56 ms; no CPU after return; workers gone after close. New test: failed workers release every CPU reservation. | `test_strict_profile.py`; benchmarks `default_extraction` |
+| Seccomp sandbox boundaries | Unchanged. Linux x86_64/aarch64 only; macOS and Windows have no syscall boundary. | `test_parser_sandbox.py` |
+| SSRF, DNS rebinding, redirects | Unchanged and still verified. The browser gate reuses the same URL policy for future subrequests (14 refused probes). | `test_ssrf.py`; `test_browser_admission.py` |
+| Browser activation (REQ-SEC-005) | New fail-closed gate. No browser exists, and none can be enabled. | ADR-0029 |
+| JWT validation, JWKS trust | The accepted exception (JWKS fetch outside the research SSRF policy) is confined to operator configuration. **New test:** `jku`, `x5u` and an embedded `jwk` in a token are ignored; the only fetch is the configured URI; a token from another issuer triggers no fetch. | `test_token_headers_cannot_redirect_the_jwks_destination` |
+| Tenant isolation, cache boundaries, archive isolation | Unchanged (single-process tenancy remains a documented risk). | as before |
+| Shared controls, RESP handling (REG-034) | Preserved. Malformed replies take the configured outage path. | `test_resp_protocol.py` in the `security` job |
+| Audit retention, graceful shutdown | Unchanged. | as before |
+| Dependency vulnerabilities | `pip-audit --strict` passes in the `security` job on the acceptance commits. Point in time. | CI `security` |
+| Secret handling | The Fireworks key is read only from the Codespaces secret, sent only in the Authorization header to a fixed HTTPS endpoint with no redirects, never logged or stored. Staged diffs and records were scanned for it before each commit (never present). No credential reaches CI. | `test_fireworks_pilot.py` (redaction, CI refusal) |
+| Real-world documents | A real 58-page PDF needs 5.7 s of extraction CPU (killed and disclosed under `process`/`strict` defaults). The 200k analysis cap truncates long documents (disclosed). | REAL_WORLD_EVAL.md |
+
+Accepted residual risks, with scope:
+
+1. The `off` isolation default limits neither running CPU nor memory. It is safe only for trusted
+   input. Use `process` for untrusted content, and `strict` (Linux) for volume or multi-tenant use.
+   The default change is prepared, not applied (ADR-0030).
+2. There is no hard whole-request CPU ceiling in any profile. In-process stages are bounded by
+   measurement (7.5 s deep worst case locally).
+3. Single-process tenancy, static tokens without expiry, no RBAC: as before.
+4. Lexical coverage can report COMPLETE with a wrong value on real documents. This is a
+   correctness risk, not a security one, but hosts must treat COMPLETE as heuristic.
+5. No independent penetration test. DRE must not be exposed publicly.

@@ -374,3 +374,13 @@ Current as of this branch. Each item links to a requirement ID.
     column headers.
   - Real search-result snapshots and real DOCX/PPTX documents are not in the corpus (DEV-007,
     DEV-008 partially open).
+
+- **Worker start-up overhead** (V05-RC §16). A cold worker costs about 0.32 s on a CI runner
+  (one job: median 319.5 ms, stdev 1.3 ms) and about 0.55 s locally. Most of it is imports
+  (trafilatura, pypdf); strict adds under 1 ms. Different CI runs measured 424–736 ms: that is
+  runner variance between jobs. No defect was found and no optimization is claimed.
+
+- **Read-only containers and isolated extraction** (REG-037). `process` and `strict` workers need
+  a writable temporary directory. With `docker run --read-only`, mount a tmpfs at `/tmp`, for
+  example `--tmpfs /tmp:rw,noexec,nosuid,size=64m`. Without one, every page is skipped as
+  "Isolated extraction unavailable (start_failed)". Before REG-037 the request failed outright.

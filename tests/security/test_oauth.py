@@ -262,3 +262,41 @@ def test_static_ids_cannot_claim_the_oauth_namespace() -> None:
 
     with pytest.raises(ClientsFileError):
         ClientRegistry([Client("oidc.corp.abc", "0" * 64, Limits())])
+
+
+@pytest.mark.anyio
+async def test_token_headers_cannot_redirect_the_jwks_destination(tmp_path: Path) -> None:
+    """V05-RC §29: the JWKS location is operator configuration only. ``jku``, ``x5u`` and an
+    embedded ``jwk`` in an attacker's token are ignored: the only fetch goes to the configured
+    URI, and a token signed with the attacker's key is rejected."""
+    good, evil = _rsa(), _rsa()
+    fetches: list[str] = []
+
+    async def fetch(uri: str, _timeout: float, max_bytes: int) -> bytes:
+        fetches.append(uri)
+        return json.dumps({"keys": [_jwk(good, "k1")]}).encode()
+
+    cfg = {
+        "resource": RES,
+        "issuers": [{"alias": "corp", "issuer": ISS, "jwks_uri": "https://idp.example.test/jwks"}],
+    }
+    p = tmp_path / "o.yaml"
+    p.write_text(json.dumps(cfg))
+    v = OAuthVerifier(OAuthConfig.from_file(p), http=fetch)
+    now = int(time.time())
+    body = {"iss": ISS, "aud": RES, "sub": "attacker", "exp": now + 300, "iat": now, "scope": "dre.research"}
+    headers = {
+        "kid": "evil",
+        "jku": "https://attacker.example/jwks.json",
+        "x5u": "https://attacker.example/cert.pem",
+        "jwk": _jwk(evil, "evil"),
+    }
+    forged = jwt.encode(body, evil, algorithm="RS256", headers=headers)
+    assert await _reason(v, forged) != "accepted"
+    headers["kid"] = "k1"  # claims the configured kid, still signed by the attacker
+    assert await _reason(v, jwt.encode(body, evil, algorithm="RS256", headers=headers)) != "accepted"
+    assert set(fetches) == {"https://idp.example.test/jwks"}
+    # a token naming another issuer never causes a fetch anywhere
+    other = jwt.encode({**body, "iss": "https://attacker.example"}, evil, algorithm="RS256", headers=headers)
+    n = len(fetches)
+    assert await _reason(v, other) == "untrusted_issuer" and len(fetches) == n

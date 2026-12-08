@@ -15,6 +15,18 @@ All notable changes. Versions follow semantic versioning once released.
   (ADR-0030).
 - New status `CONDITIONALLY_SATISFIED` (ADR-0029).
 
+### Acceptance
+
+- V05_RC_ACCEPTANCE_REPORT.md.
+- `realworld_v1`: 14 real documents with verified reuse terms, and its evaluation
+  (REAL_WORLD_EVAL.md).
+- REG-011 investigation (still open), with `eval_determinism.py`.
+- Worker start-up decomposition.
+- The release workflow is enforced validation-only and gains a clean install step.
+- A JWKS trust-boundary test.
+- A strict reservation-release test.
+- Draft proposal PR #34: default isolation `process`.
+
 ### Security
 
 - Fail-closed browser admission gate (REQ-SEC-005 conditional, ADR-0029). DRE has no browser,
@@ -22,6 +34,10 @@ All notable changes. Versions follow semantic versioning once released.
 
 ### Fixed
 
+- REG-037: with `process` or `strict` isolation, a worker that could not start (no writable
+  temp directory, as in `docker run --read-only` without a tmpfs, or a spawn failure) failed the
+  whole request with an unhandled error. It is now `start_failed`: the page is skipped with a
+  disclosure. Found by CI on the default-isolation proposal (PR #34).
 - REG-036: a required fact that asks who (or names an author, creator, inventor, founder or
   discoverer) was resolved by a passage that names nobody. It now needs a name. Discovery
   benchmark: incorrect COMPLETE unchanged at 3 (c04's original label does not ask who, and is

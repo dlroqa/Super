@@ -40,6 +40,13 @@ and a CLI. No generative model runs inside the pipeline.
     running CPU nor memory ([ADR-0030](docs/decisions/ADR-0030-resource-control-acceptance-review.md)).
   - REQ-SEC-005 is handled as conditional on browser rendering, behind a fail-closed admission
     gate ([ADR-0029](docs/decisions/ADR-0029-browser-admission-gate.md)). DRE has **no browser**.
+  - **Acceptance report:** [V05_RC_ACCEPTANCE_REPORT.md](docs/specifications/V05_RC_ACCEPTANCE_REPORT.md).
+    It recommends accepting v0.5-RC as an internal engineering milestone, scoped to trusted
+    deployments using `strict` for untrusted content. It is not a v1.0 designation.
+    - Mandatory requirements: 125 VERIFIED, 1 CONDITIONALLY_SATISFIED, 1 IMPLEMENTED,
+      3 IN_PROGRESS, 1 BLOCKED (131 in total).
+    - Release workflow: never run, because the agent token cannot dispatch it. The owner must
+      start it.
 - **Model-driven inference:**
   - Claude Code benchmarking stays suspended (V05 §8). The latest Claude comparison is still the
     v0.3 pilot.
