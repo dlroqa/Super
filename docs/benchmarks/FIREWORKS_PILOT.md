@@ -319,3 +319,38 @@ for Baselines A and B, on one provider and one model. It does not address:
 - Claude inference (blocked).
 
 REQ-TST-006 stays IN_PROGRESS whatever the result.
+
+## Completion report (FIREWORKS_BENCHMARK_DIRECTIVE §27)
+
+| # | Item | Answer |
+|---|---|---|
+| 1 | Model | `accounts/fireworks/models/glm-5p3-flash`. The owner chose it after `gpt-oss-120b` returned HTTP 404 (not on serverless) |
+| 2 | Pricing and sources | $0.15 / $0.03 / $0.50 per 1M (input / cached / output). Sources: fireworks.ai model page and docs.fireworks.ai/serverless/pricing, plus the metadata API (`supportsServerless: true`), all on 2026-12-08. See `benchmarks/fireworks_pilot/pricing.json` |
+| 3 | Authentication | `FIREWORKS_API_KEY` from the Codespaces secret, checked for presence only; never displayed. Authentication worked (HTTP 200) |
+| 4 | Spending controls | Persistent SQLite ledger in integer nano-USD; atomic reservations; guaranteed input bound; settlement from usage; halts; one process per ledger; CI refusal (see "Spending controls") |
+| 5 | CI test results | ci 48073862198 (before any paid request), 48075897532 and 48078799032: all jobs passed, including 50 offline tests |
+| 6 | Operational ceiling | USD 0.80 (USD 1.00 absolute) |
+| 7 | Inference requests | 248: 247 GLM and 1 GPT-OSS (404) |
+| 8 | Sessions | 81: 60 A/B/Bc, 20 A8 and 1 failed GPT-OSS session |
+| 9 | Completed matched objectives | 20 (A/B/Bc); 20 for A8 |
+| 10 | Smoke test | First attempt: 404 → halt and write-off. Second attempt (GLM): 3/3 correct and grounded; every check passed |
+| 11–12 | Provider-reported tokens | 321,208 input, 73,613 output (GLM sessions) |
+| 13 | Cached tokens | 186,268 reported as cached; charged at the uncached rate in the ledger |
+| 14 | Reasoning tokens | 33,432 reported, always ≤ completion tokens |
+| 15 | Rounds and tool calls | Median requests: A 4, A8 4, B 2, Bc 2. Median tool calls: 6, 6, 1, 1 |
+| 16–19 | Results, correctness, citations, latency | See "Results" above: A8, B and Bc are 15/20 correct each; citations grounded 20/20, 20/20 and 19/20; median session 6.5, 7.3 and 6.9 s |
+| 20 | Calculated expenditure | USD 0.0626 at published rates (COMPUTED). The ledger's conservative charge is USD 0.0880 |
+| 21 | Provider billing evidence | UNAVAILABLE to this session (no account access). The owner can compare against the Fireworks usage page |
+| 22 | Outstanding or ambiguous reservations | 0 |
+| 23 | Remaining allowance | USD 0.711987400 operational |
+| 24 | Failed or incomplete sessions | 1 GPT-OSS 404; 6 A sessions hit the 4-round cap |
+| 25 | Budget enforcement evidence | The 404 halted the run and kept its reservation (written off); no retry. Every response passed the bound checks |
+| 26 | Traceability | REQ-TST-006 notes updated; still IN_PROGRESS |
+| 27 | CI references | Items 5 and 28 |
+| 28 | Branch and PR | `feature/rc-fireworks-benchmark`, PR #33 (base #32), open for owner review |
+| 29 | Limitations | See "Limitations" above |
+| 30 | **No paid inference in GitHub Actions** | Confirmed. The client refuses CI environments, and no secret exists in Actions |
+| 31 | **No Claude benchmark sessions** | Confirmed |
+| 32 | **No credentials disclosed or committed** | Confirmed. Staged diffs and every record file were scanned for the key before each commit |
+| 33 | **No credit purchases** | Confirmed. No billing setting was touched |
+| 34 | **No publication, deployment or licensing change** | Confirmed |
