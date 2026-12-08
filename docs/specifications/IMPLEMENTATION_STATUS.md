@@ -2,6 +2,33 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-08 - Fireworks bounded inference pilot: harness and spending controls (no paid request yet)
+
+Branch `feature/rc-fireworks-benchmark`, stacked on `feature/rc-acceptance` (PR #32).
+
+- **Fireworks verification (§3).**
+  - Documentation and pricing were read on 2026-12-08: GPT-OSS 120B standard serverless is
+    $0.15 / $0.015 / $0.60 per 1M tokens (input / cached / output).
+  - A zero-cost `GET /inference/v1/models` call with the Codespace credential returned HTTP 200.
+    It lists `accounts/fireworks/models/gpt-oss-120b` with `supports_tools: true` and a 131072
+    context. This contradicts the model page's "Serverless: Not Supported" metadata.
+  - Not documented: reasoning-token billing, minimum charges, failed-request billing, and the
+    date on the pricing page. All of these are handled conservatively.
+- **Credential (§4).** `FIREWORKS_API_KEY` is set (non-empty) as a Codespaces secret; its value
+  was never displayed. `CODESPACES=true`, with no CI variables.
+- **Implementation** (`benchmarks/fireworks_pilot/`): pricing, ledger, provider, harness,
+  run_pilot and the frozen `objectives.json` (20 objectives).
+  - The conventional tools are now one shared module
+    (`benchmarks/host_pilot/conventional_tools.py`), also used by the Claude pilot's MCP server.
+    Its behaviour is unchanged, checked by a stdio smoke test.
+  - No new dependencies: httpx is core, and tiktoken is in the existing `bench` group.
+- **Tests.** 47 tests in `tests/unit/test_fireworks_pilot.py` cover every §22 item. They run
+  without network, through a mock transport.
+- **Paid execution: blocked pending:**
+  1. GitHub Actions passing on these tests (§22);
+  2. owner confirmation of the billing environment (§5): account, balance, auto-reload off,
+     and a provider monthly spend limit.
+
 ## 2026-12-08 - v0.5 merged; v0.5-RC acceptance (directives [V05_RC_ACCEPTANCE_DIRECTIVE.md](V05_RC_ACCEPTANCE_DIRECTIVE.md), [FIREWORKS_BENCHMARK_DIRECTIVE.md](FIREWORKS_BENCHMARK_DIRECTIVE.md))
 
 - **Evidence reconciliation (§4).**

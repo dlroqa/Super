@@ -47,6 +47,8 @@ and a CLI. No generative model runs inside the pipeline.
     ([directive](docs/specifications/FIREWORKS_BENCHMARK_DIRECTIVE.md)): a Fireworks.ai
     GPT-OSS benchmark capped at USD 1.00 in total, run from the development Codespace only and
     never in CI. Fireworks is an optional benchmark provider, **not** a DRE dependency.
+    The harness and spending ledger are in `benchmarks/fireworks_pilot`; see
+    [FIREWORKS_PILOT.md](docs/benchmarks/FIREWORKS_PILOT.md).
 
 Fixture behaviour and, through the label-gated `live-integration` workflow, live SearXNG/web operation
 and the Compose deployment are CI-verified. Nothing in this README is production-ready, and remote
@@ -858,6 +860,20 @@ the account cannot be seen from this environment. The harness is prepared:
 - 6 sessions planned out of the 36 authorized.
 
 The blocker and the design are in [HOST_PILOT_V04.md](docs/benchmarks/HOST_PILOT_V04.md).
+
+#### Fireworks.ai pilot (GPT-OSS 120B; A vs B vs Bc): harness ready, no paid request yet
+
+This is a separate, owner-authorized benchmark on a second provider
+([directive](docs/specifications/FIREWORKS_BENCHMARK_DIRECTIVE.md),
+[report](docs/benchmarks/FIREWORKS_PILOT.md)). **Fireworks is an optional benchmark provider,
+not a DRE dependency.**
+
+- **Spending:** USD 1.00 cumulative at most. A persistent ledger reserves a guaranteed upper
+  bound before every request and refuses beyond USD 0.80.
+- **Where:** from the development Codespace only. The client refuses in CI.
+- **Matching:** the same fixture corpus, prompt, model settings and grading for every condition.
+- **Selection:** 20 objectives frozen before any request (60 sessions at most).
+- **Status:** no results yet.
 
 ### PDF and Office extraction (ADR-0022, ADR-0023)
 

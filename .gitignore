@@ -12,6 +12,8 @@ reports-reqs.txt
 benchmarks/reports/*
 !benchmarks/reports/host_pilot/
 !benchmarks/reports/host_pilot_v03/
+!benchmarks/reports/fireworks_pilot/
+benchmarks/reports/fireworks_pilot/*.lock
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/

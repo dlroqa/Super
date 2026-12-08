@@ -20,6 +20,14 @@ All notable changes. Versions follow semantic versioning once released.
 - Fail-closed browser admission gate (REQ-SEC-005 conditional, ADR-0029). DRE has no browser,
   and `security.browser.rendering: enabled` is refused at startup.
 
+### Benchmarks
+
+- Fireworks.ai bounded inference pilot harness (`benchmarks/fireworks_pilot`, optional; not a
+  DRE dependency). It has a persistent USD 1.00 / 0.80 spending ledger, reserves a guaranteed
+  input bound before every request, refuses in CI, and has a frozen 20-objective selection.
+  The conventional search and fetch tools are now shared between harnesses
+  (`benchmarks/host_pilot/conventional_tools.py`).
+
 ### Fixed
 
 - REG-035: a timed-out (abandoned) extraction thread gave its limiter slot back and kept

@@ -1,0 +1,22 @@
+{
+  "note": "Fireworks serverless (standard) prices in USD per 1,000,000 tokens. Reference values for spending reservations; verify before every paid stage (FIREWORKS_BENCHMARK_DIRECTIVE.md section 3).",
+  "verified_on": "2026-12-08",
+  "sources": [
+    "https://fireworks.ai/pricing (Highlighted Serverless rates: OpenAI GPT OSS 120B $0.15 / $0.015 / $0.60, Standard input / cached input / output)",
+    "https://fireworks.ai/models/fireworks/gpt-oss-120b (FAQ: $0.15 input, $0.60 output; context 131k)",
+    "GET https://api.fireworks.ai/inference/v1/models on 2026-12-08: accounts/fireworks/models/gpt-oss-120b listed, supports_chat true, supports_tools true, context_length 131072"
+  ],
+  "unverified": [
+    "no date is shown on the pricing page",
+    "whether reasoning tokens are billed as output tokens is not documented (reservations assume they are, and that max_tokens bounds them; checked on every response)",
+    "no minimum or per-request charge is documented; failed-request billing is not documented (failed requests keep their reservation)"
+  ],
+  "models": {
+    "accounts/fireworks/models/gpt-oss-120b": {
+      "input_usd_per_million": "0.15",
+      "cached_input_usd_per_million": "0.015",
+      "output_usd_per_million": "0.60",
+      "context_length": 131072
+    }
+  }
+}
