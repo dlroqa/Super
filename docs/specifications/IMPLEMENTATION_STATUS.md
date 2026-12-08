@@ -354,7 +354,25 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   - Accepted and documented: CPU-heavy HTML in `off` mode (about 9.2 s worst case); the JWKS
     fetch is outside the SSRF policy (operator-configured URI).
   - The threat model is updated: trust boundaries 5–8 and threats T10–T12.
-  - CI evidence pending.
+  - **CI on the integrated head `0064785` (PR #31):**
+    - [ci 47985756518](https://github.com/dlroqa/Super/actions/runs/47985756518) (pull_request) and [ci 47985747613](https://github.com/dlroqa/Super/actions/runs/47985747613) (push) passed all 14 jobs:
+      - lint and types;
+      - unit on Ubuntu (Python 3.11–3.13), macOS and Windows;
+      - integration, MCP compliance and host interop;
+      - security (`pip-audit --strict`, `bandit`, regression);
+      - build, container (with the strict checks), release mechanics;
+      - shared limits against a real Valkey.
+    - Documentation passed (47985756516, 47985747656).
+    - [Benchmarks 47985756526](https://github.com/dlroqa/Super/actions/runs/47985756526) concluded **failure**:
+      - all fixture reports were VALID_PASS (discovery, documents, isolation with parity 0/75,
+        ranking, representation, telemetry, baseline), and so were load and the 5 live-discovery
+        conditions;
+      - 4 live-benchmark reports were INVALID_ENVIRONMENT, because the search provider returned no
+        results (8/8 cases `provider_empty`). They are not evidence for or against this code;
+      - the discovery report is identical per case to PR #30's fully passing run 47984230727.
+    - Worker cold start was 736 ms, against 423.6 ms in the #30 run. Local measurement of both
+      branches shows no difference (568–615 ms against 579–703 ms), so this is treated as runner
+      variance, as with the earlier 663.5 ms reading. It is not proven.
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 
