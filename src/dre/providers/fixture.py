@@ -107,6 +107,7 @@ def _visible(d: FixtureDoc, site: str | None) -> bool:
 
 class FixtureProvider:
     name = "fixture"
+    cost_per_request_usd = 0.0  # local recorded corpus
 
     def __init__(self, corpus: FixtureCorpus, *, fail_queries: frozenset[str] = frozenset()) -> None:
         self.corpus = corpus

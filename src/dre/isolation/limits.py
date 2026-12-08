@@ -13,8 +13,14 @@ What is enforced, per platform:
 - Parent death: ``PR_SET_PDEATHSIG`` on Linux; stdin EOF everywhere.
 - Sockets: ``socket.socket`` is replaced in the worker (defence in depth, not containment).
 
-``strict`` isolation needs hard CPU and hard memory, so it is available on Linux only; elsewhere
-the engine refuses to start in strict mode rather than promise a guarantee it cannot keep.
+- System calls: ``no_new_privs`` and a seccomp-BPF deny-list (``sandbox.py``, ADR-0025) on Linux
+  x86_64 and aarch64: no sockets, exec, fork, file opens, path-based filesystem changes or
+  signals to other processes. macOS and Windows: **none**.
+
+``strict`` isolation needs hard CPU, hard memory and the system-call filter, so it is available on
+Linux x86_64/aarch64 only; elsewhere the engine refuses to start in strict mode rather than
+promise a guarantee it cannot keep, and a strict worker that does not confirm every protection is
+discarded (fail closed).
 """
 
 from __future__ import annotations
@@ -23,6 +29,8 @@ import math
 import os
 import sys
 from dataclasses import asdict, dataclass
+
+from dre.isolation.sandbox import supported as sandbox_supported
 
 try:  # POSIX only
     import resource
@@ -41,10 +49,11 @@ class Capabilities:
     no_new_descriptors: bool
     cpu_mechanism: str
     memory_mechanism: str
+    syscall_filter: bool = False
 
     @property
     def strict_available(self) -> bool:
-        return self.hard_cpu and self.hard_memory
+        return self.hard_cpu and self.hard_memory and self.syscall_filter
 
     def to_dict(self) -> dict[str, object]:
         return {**asdict(self), "strict_available": self.strict_available}
@@ -62,12 +71,17 @@ def capabilities(platform: str | None = None) -> Capabilities:
         no_file_write=posix,
         no_fork=posix,
         no_new_descriptors=posix,
-        cpu_mechanism="RLIMIT_CPU per document + supervisor wall-clock kill"
+        cpu_mechanism=(
+            "RLIMIT_CPU per document + /proc CPU supervisor + wall-clock kill"
+            if linux
+            else "RLIMIT_CPU per document + supervisor wall-clock kill"
+        )
         if posix
         else "none (supervisor wall-clock kill only)",
         memory_mechanism="RLIMIT_AS per worker"
         if posix and linux
         else "none (input, output and frame size limits only)",
+        syscall_filter=linux and sandbox_supported(),
     )
 
 
@@ -168,4 +182,45 @@ def die_with_parent() -> bool:
         libc = ctypes.CDLL(None, use_errno=True)
         return bool(libc.prctl(1, int(signal.SIGKILL), 0, 0, 0) == 0)  # PR_SET_PDEATHSIG
     except (OSError, AttributeError):
+        return False
+
+
+def service_memory_ceiling(
+    proc_cgroup: str = "/proc/self/cgroup", root: str = "/sys/fs/cgroup"
+) -> int | None:
+    """Linux cgroup v2: the tightest ``memory.max`` (bytes) on this process's cgroup or an
+    ancestor, i.e. a kernel-enforced ceiling on the whole service (container ``--memory``,
+    systemd ``MemoryMax=``). None when there is none, on cgroup v1, or off Linux (ADR-0026)."""
+    try:
+        with open(proc_cgroup, encoding="utf-8") as fh:
+            lines = fh.read().splitlines()
+    except OSError:
+        return None
+    path = next((ln[3:] for ln in lines if ln.startswith("0::")), None)
+    if path is None:
+        return None
+    best: int | None = None
+    parts = [p for p in path.strip("/").split("/") if p]
+    for i in range(len(parts), -1, -1):
+        d = os.path.join(root, *parts[:i])
+        try:
+            with open(os.path.join(d, "memory.max"), encoding="utf-8") as fh:
+                raw = fh.read().strip()
+        except OSError:
+            continue
+        if raw.isdigit():
+            best = int(raw) if best is None else min(best, int(raw))
+    return best
+
+
+def prefer_oom_kill() -> bool:
+    """Linux: make this worker the OOM killer's first choice (``oom_score_adj`` 1000), so a
+    service-level memory ceiling ends a parser, not the server. Unprivileged (raising only)."""
+    if not sys.platform.startswith("linux"):
+        return False
+    try:
+        with open("/proc/self/oom_score_adj", "w", encoding="ascii") as fh:
+            fh.write("1000")
+        return True
+    except OSError:
         return False

@@ -7,7 +7,7 @@
 #
 # remaining: any of implementation | verification | environment | owner_decision | release_authorization
 # Closed in v0.5 (removed from this register): REQ-GOV-003, REQ-GOV-011 (VERIFIED on PR #21 CI),
-# REQ-IF-010 (PR #24 CI), REQ-SEC-009 (PR #25 CI), REQ-SEC-012 (PR #27 CI).
+# REQ-IF-010 (PR #24 CI), REQ-SEC-009 (PR #25 CI), REQ-SEC-012 (PR #27 CI), REQ-BUD-004 (PR #23 CI).
 # critical: true when an open item alone prevents TECHNICAL readiness (V05 §41).
 baseline: "main 517e2db (merged v0.4 stack, PRs #13-#20, 2026-12-07)"
 outstanding:
@@ -59,20 +59,6 @@ outstanding:
     ci_method: "ci.yml release-mechanics job (PR-triggered, no upload)"
     owner_decisions: ["license", "publication authorization", "registry and credentials"]
     blockers: ["license", "publication not authorized"]
-  - id: REQ-BUD-004
-    status: IN_PROGRESS
-    category: resource_control
-    critical: true
-    remaining: [implementation, verification]
-    existing: "cooperative per-request CPU accounting with stage checks (ADR-0017); opt-in worker isolation with RLIMIT_CPU per document (Linux, macOS), RLIMIT_AS per worker (Linux), wall-clock kill (all)"
-    missing_implementation: "strict Linux profile with a defined whole-request CPU bound (kernel-enforced for parsing; measured maximum overshoot for in-process stages) and service-level memory ceiling; spend estimate is zero-provider (no paid providers) and must stay explicit, never silently zero"
-    missing_verification: "pathological CPU/memory workloads proving termination and measured overshoot on Linux"
-    security: "CPU and memory exhaustion by hostile documents or many requests"
-    dependencies: []
-    closure: "feature/v05-strict-linux-isolation"
-    acceptance: "strict profile fails closed when protections are missing; measured overshoot below the documented bound; memory ceiling yields bounded explicit failure"
-    platforms: [linux]
-    ci_method: "ci.yml unit/security on ubuntu; isolation benchmark"
     owner_decisions: []
     blockers: []
   - id: REQ-SEC-005

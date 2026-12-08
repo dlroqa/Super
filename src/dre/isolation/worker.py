@@ -16,6 +16,7 @@ import time
 from collections.abc import Callable
 from typing import Any
 
+from dre.isolation import sandbox
 from dre.isolation.limits import (
     allow_document_cpu,
     apply_worker_limits,
@@ -23,6 +24,7 @@ from dre.isolation.limits import (
     deny_new_descriptors,
     deny_new_processes,
     die_with_parent,
+    prefer_oom_kill,
 )
 from dre.isolation.protocol import (
     MAX_REQUEST_BYTES,
@@ -217,6 +219,16 @@ def _test_hooks() -> dict[str, Handler]:
             elif what == "read":
                 with open(str(req.get("path", os.devnull)), "rb") as fh:
                     fh.read(1)
+            elif what == "unlink":  # path-based: needs no descriptor (ADR-0025)
+                os.unlink(str(req["path"]))
+            elif what == "rename":
+                os.rename(str(req["path"]), str(req["path"]) + ".moved")
+            elif what == "chmod":
+                os.chmod(str(req["path"]), 0o777)  # nosec B103 - test probe: must be denied  # noqa: S103
+            elif what == "mkdir":
+                os.mkdir(str(req["path"]))
+            elif what == "signal_parent":
+                os.kill(os.getppid(), 0)
             elif what == "env":
                 return {"text": ",".join(sorted(os.environ)), "title": "", "date": None, "canonical": None}
             outcome = "allowed"
@@ -251,7 +263,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--test-hooks", action="store_true")
     args = ap.parse_args(argv)
     die_with_parent()
+    oom_first = prefer_oom_kill()  # before RLIMIT_FSIZE 0 and the descriptor cap
     applied = apply_worker_limits(memory_bytes=args.memory_mb * 1024 * 1024, cpu_hard_s=args.cpu_hard_s)
+    applied["oom_first"] = oom_first
     # warm imports before fork/exec is denied (imports never fork, but some probe for helpers)
     import trafilatura  # noqa: F401
 
@@ -269,7 +283,8 @@ def main(argv: list[str] | None = None) -> int:
     _warm_up()
     applied["nproc"] = deny_new_processes()
     _disable_sockets()
-    applied["nofile"] = deny_new_descriptors()  # last: imports above need descriptors
+    applied["nofile"] = deny_new_descriptors()  # imports above need descriptors
+    applied.update(sandbox.install())  # last: seccomp + no_new_privs on Linux (ADR-0025)
     _write({"ready": True, "pid": os.getpid(), "applied": applied, "kinds": sorted(HANDLERS)})
     stdin = sys.stdin.buffer
     while True:

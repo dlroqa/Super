@@ -68,6 +68,9 @@ flowchart LR
   up to the hard limits, but no higher.
 - **Amended 2026-12-06 (SECURITY_REVIEW_V04, REG-027):** on Linux and macOS the worker can no
   longer read files or open sockets.
+- **Amended 2026-12-07 ([ADR-0025](ADR-0025-parser-sandbox.md)):** on Linux x86_64/aarch64 the
+  worker also runs under `no_new_privs` and a seccomp deny-list, and `strict` requires both.
+  The statements above about seccomp remain true for macOS and Windows.
   - Before reading any input, it loads every codec, trafilatura's settings and its lazy imports,
     then sets `RLIMIT_NOFILE` at its lowest free descriptor.
   - Any new file, socket or pipe then fails with EMFILE, enforced by the kernel, even for native

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
@@ -29,19 +30,28 @@ def _h64(s: str) -> int:
 
 
 def simhash(text: str) -> int:
+    """64-bit SimHash over word 3-shingles.
+
+    Equivalent to summing +1/-1 per bit for every shingle, but each distinct shingle is hashed
+    once and counted per byte (8 table updates instead of 64 bit operations; REG-030).
+    """
     toks = tokens(text)
     shingles: Iterable[str] = (
         (" ".join(toks[i : i + 3]) for i in range(len(toks) - 2)) if len(toks) >= 3 else toks
     )
-    v = [0] * SIMHASH_BITS
-    for sh in shingles:
+    counts = Counter(shingles)
+    total = sum(counts.values())
+    tables = [[0] * 256 for _ in range(SIMHASH_BITS // 8)]
+    for sh, n in counts.items():
         h = _h64(sh)
-        for bit in range(SIMHASH_BITS):
-            v[bit] += 1 if (h >> bit) & 1 else -1
+        for i in range(SIMHASH_BITS // 8):
+            tables[i][(h >> (8 * i)) & 0xFF] += n
     out = 0
-    for bit in range(SIMHASH_BITS):
-        if v[bit] > 0:
-            out |= 1 << bit
+    for i, table in enumerate(tables):
+        for b in range(8):
+            ones = sum(c for value, c in enumerate(table) if c and (value >> b) & 1)
+            if 2 * ones - total > 0:  # (+1 per set bit) + (-1 per clear bit) > 0
+                out |= 1 << (8 * i + b)
     return out
 
 

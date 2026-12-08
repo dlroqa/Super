@@ -371,13 +371,42 @@ processes instead of threads:
 | Hard CPU per document (`cpu_s_per_document`, 2 s, capped by the request's CPU left) | yes, `RLIMIT_CPU` | yes, `RLIMIT_CPU` | no: wall-clock kill only |
 | Hard memory per worker (`memory_mb`, 768) | yes, `RLIMIT_AS` | no | no |
 | Wall-clock kill, bounded queue, no writes, no fork | yes | yes | wall-clock kill only |
-| `mode: strict` (refuses to start without hard CPU **and** memory) | available | refused | refused |
+| System-call filter: `no_new_privs` + seccomp deny-list ([ADR-0025](docs/decisions/ADR-0025-parser-sandbox.md); x86_64, aarch64) | yes | no | no |
+| CPU supervisor: kill at the document allowance, checked every 20 ms from `/proc` ([ADR-0026](docs/decisions/ADR-0026-strict-linux-profile.md)) | yes | no | no |
+| `mode: strict` (refuses to start without hard CPU, hard memory, the system-call filter **and** a cgroup v2 service memory ceiling; reserves document CPU atomically; a worker that does not confirm every protection is discarded) | available | refused | refused |
 
 In `off` (the default) and in `process` the request CPU budget above stays cooperative. In
 `process`, a parse that exceeds its allowance is **killed** where the platform enforces the limit.
 Worst-case worker memory is `workers × memory_mb` (2 × 768 MiB). Each worker costs about 0.4 s to
-start, paid on first use and after each failure. This is **not a security sandbox**: there is no
-seccomp, no namespaces and no privilege separation.
+start, paid on first use and after each failure.
+
+Two execution profiles (V05 §14): **portable** (`off` or `process`) runs everywhere with the
+guarantees in the table for each platform; **strict** (`strict`) is Linux-only and fails closed.
+On Linux the system-call filter denies sockets, exec/fork, file opens, path-based filesystem
+changes (`unlink`, `rename`, `chmod`, `mkdir`, ...) and signals to other processes, without
+root, namespaces or containers. It is a boundary around a compromised parser, not a VM: it does
+not hide whether a path exists (`stat` is allowed), and on macOS and Windows there is **no**
+system-call boundary.
+
+Strict CPU and memory ([ADR-0026](docs/decisions/ADR-0026-strict-linux-profile.md)): document
+CPU allowances are reserved so that concurrent documents never jointly exceed the request's CPU
+left. The supervisor's measured overshoot is 10 ms locally (test bound 150 ms, passing on Linux
+CI). Ranking, scoring, dedup, coverage, compression and serialization run in the server process
+and are checked only between stages. Each document's analysis is capped at
+`defaults.max_analyzed_chars_per_document` (200,000 characters; longer pages are reported as
+partially extracted).
+
+The worst case this allows was measured with `benchmarks/eval_inprocess_cpu.py`: deep mode,
+20 pages of 2,000,000 characters, 20 facts. It takes about **4.8 s** of service-thread CPU
+locally and 2.8 s on a CI runner ([ci run](https://github.com/dlroqa/Super/actions/runs/47948712543)),
+below the deep CPU budget of 12 s. Before REG-030 it took 355 s. This is a measured bound, not a
+kernel guarantee. The strict profile is also checked end to end in a memory-limited container
+(CI `container` job): the kernel OOM killer picks the parser worker, not the service. Memory: `RLIMIT_AS` per worker is an address-space limit,
+not a service limit. Strict additionally requires a kernel-enforced service ceiling (cgroup v2
+`memory.max`, e.g. container `--memory` or systemd `MemoryMax=`), and workers are the OOM
+killer's first choice. Provider spend is an estimate per request (`spend_usd`, default 0). A
+provider that does not declare its cost is charged a non-zero estimate, so it is refused by
+default.
 
 **PDF extraction** ([ADR-0022](docs/decisions/ADR-0022-pdf-extraction.md), opt-in). Set
 `security.documents.formats: [pdf]` (or `DRE_DOCUMENT_FORMATS=pdf`), install the `pdf` extra and
@@ -498,9 +527,12 @@ is **off** by default. When on:
   Truncation of a chain's tail needs an external anchor ([DEPLOYMENT.md](docs/integration/DEPLOYMENT.md)).
 - Isolated extraction workers (opt-in) cannot write files, fork, open files or open sockets on
   Linux and macOS. The last two are kernel-enforced through `RLIMIT_NOFILE` (REG-027;
-  [benchmarks run 47672323607](https://github.com/dlroqa/Super/actions/runs/47672323607): isolation parity 0/75, 17/17 hostile documents contained). This is
-  still not a sandbox, and it does not make public deployment safe
-  ([v0.4 review](docs/architecture/SECURITY_REVIEW_V04.md)).
+  [benchmarks run 47672323607](https://github.com/dlroqa/Super/actions/runs/47672323607): isolation parity 0/75, 17/17 hostile documents contained).
+  On Linux (x86_64, aarch64) workers also run under `no_new_privs` and a seccomp filter
+  ([ADR-0025](docs/decisions/ADR-0025-parser-sandbox.md)). The filter also blocks deleting,
+  renaming or re-permissioning files by path and signalling other processes, which
+  `RLIMIT_NOFILE` did not stop. macOS and Windows have no system-call boundary. None of this
+  makes public deployment safe ([v0.4 review](docs/architecture/SECURITY_REVIEW_V04.md)).
 - Details: [THREAT_MODEL.md](docs/architecture/THREAT_MODEL.md), [SECURITY.md](SECURITY.md).
 
 ## Benchmarks
@@ -650,6 +682,30 @@ What this shows:
   One run per condition on live search, so differences of one objective are within run-to-run
   noise. The live S1 and S2 hints were written by the benchmark author and overlap the labels:
   they show what a host that already knows the source could gain, not that hosts know it.
+
+**Incorrect COMPLETE (REG-031, V05 §12; [benchmarks run 47981995697](https://github.com/dlroqa/Super/actions/runs/47981995697) on `250d35a`, `source_discovery` VALID_PASS, identical to the local run).** Coverage used to accept any
+passage that repeated enough of a required fact's words. Question echoes, vague secondary pages
+and month-only dates therefore produced COMPLETE packets with no answer. Now:
+
+- a quantity fact needs a numeric value (not a date, a bare year or a number from the fact);
+- a `date` fact needs a calendar day;
+- the page title and host may name the subject, never the value.
+
+Over the 384 discovery cases, incorrect COMPLETE fell from **69 to 3**. Fact recall,
+answerability, primary inclusion, contradiction retention and citation correctness are
+unchanged. 16 h02 cases are now BUDGET_EXHAUSTED: the quota page never says "API", and those
+cases had matched only a question echo. See [KNOWN_LIMITATIONS](docs/specifications/KNOWN_LIMITATIONS.md).
+
+**Quick-mode authority (REG-033, V05 §10; local run, CI pending).**
+
+- With authoritative discovery on, a document cue (such as a `/docs/` path) now counts only on a
+  page that names the objective's subject. Before, an off-subject docs page could take quick
+  mode's single held-back fetch slot.
+- Held-out quick primary inclusion for S3 and S1+S3 rises from +0 to **+9.1 pp**, with the same
+  query and fetch budgets and no other case changed.
+- On this corpus every primary that becomes a candidate is fetched. The remaining quick-mode gap
+  is primaries that search never returns.
+- Authoritative discovery remains off by default.
 
 Details and limitations are in
 [ADR-0020](docs/decisions/ADR-0020-source-discovery-and-hint-experiment.md).
@@ -873,8 +929,8 @@ questions and live answers cited secondary sources; the creator-question signal 
 rule that absence statements and question echoes do not resolve a fact (REG-025) and the brand
 subject rule (REG-026) are English-only heuristics; ranking weights are uncalibrated defaults
 (a synthetic calibration did not justify a change, ADR-0024); the CPU budget is cooperative by default (a running parse is not interrupted). Opt-in
-process isolation adds hard CPU limits on Linux (on macOS they fired late or not at all on CI runners, so the wall-clock kill is the bound there) and hard memory limits on Linux only, and
-is not a security sandbox.
+process isolation adds hard CPU limits on Linux (on macOS they fired late or not at all on CI runners, so the wall-clock kill is the bound there) and hard memory limits on Linux only; the
+system-call filter exists on Linux x86_64/aarch64 only, and strict mode is refused elsewhere.
 
 ## Contributing
 

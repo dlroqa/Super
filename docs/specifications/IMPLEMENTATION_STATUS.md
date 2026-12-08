@@ -151,6 +151,168 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   - CI on `aa505fb` (PR #27): ci 47949402335 (pull_request) and 47949376368 (push),
     documentation 47949402005; every job passed. REQ-SEC-012 is **VERIFIED** and leaves the
     readiness register.
+- **Parser sandbox (`feature/v05-parser-sandbox`, stacked on `feature/v05-requirement-closure`,
+  V05 §17–§18, [ADR-0025](../decisions/ADR-0025-parser-sandbox.md)):** extraction workers on Linux
+  x86_64/aarch64 install `no_new_privs` and a seccomp-BPF deny-list as their last start-up step.
+  - The filter denies sockets, exec/fork (root included), file opens, path-based filesystem
+    changes (`unlink`, `rename`, `chmod`, `mkdir`, ...: not stopped by `RLIMIT_NOFILE` before),
+    signals to other processes, and kernel attack surface.
+  - `strict` now requires the filter. A strict worker must confirm `cpu`, `memory`, `fsize`,
+    `nofile`, `no_new_privs` and `seccomp`, or it is discarded (fail closed).
+  - Defect found during implementation: on Python 3.14, defining a `ctypes.Structure` subclass
+    lazily imports a module, which failed after `RLIMIT_NOFILE`. The filter was silently not
+    installed, and strict refused to start, as designed. Fixed by defining the struct at import.
+  - Tests: `tests/security/test_parser_sandbox.py` covers home-directory secrets, repository
+    files, path-based changes, sockets (so loopback and metadata destinations are unreachable),
+    fork, signals, environment credentials and the fail-closed path.
+  - Locally: 534 non-live tests pass. CI pending.
+  - macOS and Windows: no system-call boundary (KNOWN_LIMITATIONS).
+- **Process note:** PR #22's branch was rebased onto the updated PR #21 branch and
+  force-pushed (`021f55b` -> `d5d964a`, which differ only in a CHANGELOG line). The master
+  specification forbids force pushes. No commit was lost, and nothing was merged. Stacked
+  branches are now updated by merging the base branch, not by rebasing.
+- **Strict Linux profile (`feature/v05-strict-linux-isolation`, stacked on
+  `feature/v05-parser-sandbox`, V05 §14–§16,
+  [ADR-0026](../decisions/ADR-0026-strict-linux-profile.md)):**
+  - CPU:
+    - A Linux `/proc` supervisor kills a worker once its CPU since dispatch passes the
+      document allowance (20 ms poll). Measured overshoot locally: 10 ms for a 300 ms
+      allowance; the test bound is 150 ms.
+    - Strict reserves document allowances atomically, so in-flight documents never jointly
+      exceed the request's CPU left. `RLIMIT_CPU` remains the backstop.
+  - Memory: strict requires a cgroup v2 `memory.max` service ceiling, unless the operator
+    explicitly sets `service_memory_ceiling: optional`, and workers set `oom_score_adj` 1000.
+  - Spend: an estimate per provider request. Unknown cost is charged
+    `providers.unknown_cost_usd`, never zero, and the default `spend_usd: 0` therefore refuses
+    such a provider (`BUDGET_EXHAUSTED`). SearXNG and the fixture declare 0.
+  - Defects found while implementing: an anyio task group wrapped worker-stream errors in an
+    ExceptionGroup, and full-cap reservations starved quick-mode parity. Both were fixed
+    before commit; portable mode keeps unreserved allowances.
+  - REQ-BUD-004 stays **IN_PROGRESS**: the worst case of the in-process stages is unmeasured,
+    and CI is pending.
+  - Tests: `tests/security/test_strict_profile.py`; 544 non-live tests pass locally.
+  - **CI on `ddf1beb` (PR #23, sandbox and strict profile together):**
+    - ci 47919194658 (PR event) and 47919147736 (push) passed every job. On Ubuntu the
+      sandbox and strict tests ran (none skipped) on Python 3.11–3.13; on macOS and Windows
+      they skip as documented.
+    - The supervisor overshoot stayed within the 150 ms bound. The exact CI value was not
+      captured, because pytest hides output of passing tests.
+    - Benchmarks 47919307959 (`run-benchmarks` label): 21/21 reports VALID_PASS.
+    - Isolation report: parity 0/75 and `syscall_filter: true`. The hard CPU kill
+      (`cpu_limit`) came at 1020 ms wall for a 1 s allowance.
+    - Worker cold start was 663.5 ms, against 515 ms on PR #20 (v0.4). This is an
+      unexplained regression of about 150 ms. It is not the sandbox: building and installing
+      the filter takes 0.5 ms locally (0.11 ms build, 0.38 ms install). The cause, runner
+      variance or something else, is not established.
+    - Worker peak RSS 117.8 MB; isolated p50 overhead 0.315 ms per document.
+  - **REG-030: in-process CPU (found by measuring the worst case for REQ-BUD-004):**
+    - `benchmarks/eval_inprocess_cpu.py` drives the real engine in deep mode: 20 facts, an
+      8,192-character objective, and 2,000,000-character pages. Extraction is replaced by
+      precomputed documents, and only service-thread CPU is measured.
+    - Before the fix: **355 s** for one request (2 runs: 354.2 and 355.2 s), with the 12 s
+      CPU budget and the 45 s deadline both passed unchecked. Even 100,000-character pages
+      cost 55 s.
+    - Causes, from profiling:
+      - `fact_resolved_by` re-tokenized and re-stemmed each passage for every fact:
+        3.1 M `stem` calls, about 2 ms per check;
+      - `simhash` did 64 Python bit operations per shingle and ran again every round;
+      - `normalize_query` used a per-character Unicode category loop.
+    - Fix, with identical results:
+      - fact and passage views computed once (`coverage.FactView`, `PassageView`, reused
+        across rounds);
+      - per-byte table SimHash computed once per document;
+      - an ASCII fast path in normalization.
+      - `tests/regression/test_inprocess_cpu_reg030.py` compares each against verbatim copies
+        of the old code on all fixture documents, 200 random strings and adversarial Unicode.
+        All 556 non-live tests pass unchanged.
+      - Full-size worst case after this fix alone: 23.5 s.
+    - Structural bound: `defaults.max_analyzed_chars_per_document` (200,000). Longer pages are
+      analysed up to the cap and reported as partial extractions. This is deterministic, a
+      character count rather than a timer.
+    - Worst case with all 20 pages analysed: **4.6–4.9 s** (3 runs), below the deep 12 s
+      budget. The slow test asserts < 12 s at full size on CI.
+  - **Strict profile end to end in a memory-limited container** (`scripts/container_strict_check.py`,
+    run by the CI `container` job in the real image with `--memory 768m --memory-swap 768m`).
+    Locally with Docker (cgroup v2):
+    - the ceiling is detected (805306368 bytes), with hard CPU, hard memory and the syscall
+      filter available;
+    - strict research COMPLETE;
+    - a worker under `RLIMIT_AS` 256 MB ends with `memory_limit`;
+    - a worker allowed 3072 MB is SIGKILLed by the kernel OOM killer (`killed`), while the
+      service process survives and the pool serves the next request.
+    - Without `--memory`, strict fails closed. It used to print a Python traceback (defect
+      found here). The CLI now exits 2 with one `error:` line, covered by
+      `test_cli_strict_without_ceiling_fails_closed_without_traceback`.
+  - **CI on `486cc0d` (PR #23):** ci 47948712543 (pull_request) and 47948703995 (push),
+    documentation 47948712722, benchmarks 47948712501; every job passed.
+    - Integration job: the full-size in-process worst case measured **2,755 ms** (JUnit
+      property; bound 12,000 ms).
+    - Container job: every strict check passed. The OOM-killed worker was classified `killed`,
+      and without a ceiling the CLI exited 2 with one error line.
+    - Benchmarks: isolation parity 0/75; worker cold start 494.5 ms. The earlier 663.5 ms
+      reading did not recur, which points to runner variance, but this is not proven.
+    - REQ-BUD-004 is **VERIFIED** and leaves the readiness register.
+  - **V05 §10 quick-mode authority, REG-033 (branch `feature/v05-quick-authority`, stacked on REG-031):**
+    - Investigation on the discovery corpus (384 cases):
+      - every primary that became a candidate was fetched in every cell, so fetch-slot allocation
+        is not the bottleneck;
+      - quick gaps are site-indexed, cited-without-cue, undiscoverable and unavailable primaries;
+      - quick S3 gained 3 calibration topics but 0 held-out topics.
+    - Cause on h04: the off-subject page `meridian-maps.example/docs/tiles` set the document cue,
+      so the discovery slot was not held. The reserve rule spent the slot on that page (a timeout)
+      instead of on the institute report that both fetched pages cite.
+    - Fix: `relevance.about_subject`. A cue needs the subject's squashed name, or its acronym as a
+      whole token, in the URL, title or snippet. The acronym was added after c01 regressed: its
+      spec is named "KMP 1.1".
+    - Result:
+      - quick S3 and S1+S3 held-out primary inclusion went from +0 to +9.1 pp;
+      - recall 242 -> 244, answerability 242 -> 244;
+      - incorrect COMPLETE 3, contradictions 57 and citations 384 are unchanged;
+      - searches are unchanged; fetches went from 1381 to 1383 within the same budgets;
+      - ranking eval identical.
+    - `tests/regression/test_quick_authority_reg033.py` (5 tests; 3 fail on the previous code).
+    - No budget change, no contract change, discovery still off by default.
+  - **REG-031: incorrect COMPLETE (V05 §12; branch `feature/v05-complete-classification`):**
+    - Baseline, local `eval_source_discovery.py` (384 cases): 69 incorrect COMPLETE, on c08 (16),
+      h08 (14), h12 (14), h11 (12), c12 (10) and c04 (3).
+    - Causes:
+      - question echoes and vague secondary pages ("depends on the device") shared every term
+        of the fact;
+      - the comet page's "closest approach in October 2025" satisfied a distance fact;
+      - "starts in mid-December 2026" satisfied a `date` fact.
+    - Fix in `dre.evidence.coverage`:
+      - quantity facts (`QUANTITY_WORDS`) need a numeric value that is not a date, a bare year
+        or a number from the fact itself;
+      - `date`/`day` slots need a calendar day;
+      - the page title and host labels (`source_context`) count toward the subject, but at least
+        one fact term must be in the passage, and values come only from the passage text;
+      - "at most / up to N" states a maximum, "at least N" a minimum.
+    - First attempt, without page context: incorrect COMPLETE fell to 3, but 36 correct
+      COMPLETEs were lost (c05, h02, h11). Primary answer passages omit the subject ("Each
+      project has a default quota of 10,000 requests per day"). Page context and bound phrases
+      recovered c05 and h11.
+    - Result:
+      - incorrect COMPLETE fell from 69 to 3 (c04 quick: the required fact does not ask for a
+        person);
+      - recall sum 242, answerability 242, primary inclusion 201, contradictions 57 and
+        citations 384 are all unchanged, and no case became newly COMPLETE;
+      - h02 lost 16 COMPLETEs that had resolved only through a question echo (KNOWN_LIMITATIONS).
+    - Ranking and representation evals: identical. Adaptive sizing: same recall, pilot packets
+      about 18 bytes smaller.
+    - `tests/regression/test_complete_classification_reg031.py` (33 tests) covers each §12
+      category. 20 of them fail on the previous code.
+    - The source-hints security test pinned the exact evidence list under malicious hints. A
+      different, equally valid knapsack choice now fills the last slot, so the test asserts the
+      documented property: identical except the last slot, same length ±1.
+    - 590 non-live tests pass locally.
+    - **CI on `250d35a` (PR #28):**
+      - ci 47981993226 (pull_request) and 47981965434 (push) passed; documentation passed.
+      - Benchmarks 47981995697: every fixture report is VALID_PASS (discovery, baseline, ranking,
+        documents, isolation, representation, telemetry, load) and live-discovery is VALID_PASS.
+        The discovery report matches the local run exactly: 384 statuses, incorrect COMPLETE 3.
+      - That workflow run concluded **failure**: the six live-benchmark reports were
+        INVALID_ENVIRONMENT (the provider probe returned no results). They are not evidence for
+        or against this change.
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 

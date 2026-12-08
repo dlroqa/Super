@@ -167,6 +167,38 @@ must also share at least half of the fact's terms. A local re-run of `eval_sourc
   reports VALID_PASS). c07 and h07 were never COMPLETE in any of their 32 runs, and the
   incorrect-COMPLETE counts equal the local run.
 
+**REG-031 (V05 §12).** Coverage now needs evidence of the value itself:
+
+- quantity facts need a numeric value;
+- `date` and `day` facts need a calendar day;
+- page title and host may supply the subject, never the value.
+
+A local re-run over the same 384 cases, confirmed in CI ([benchmarks run 47981995697](https://github.com/dlroqa/Super/actions/runs/47981995697) on `250d35a`: discovery VALID_PASS, all 384 statuses identical to the local run):
+
+- incorrect COMPLETE fell from 69 to 3;
+- the 3 left are c04 in quick mode, where the required fact does not ask for a person;
+- fact recall (sum 242), first-call answerability (242), primary inclusion (201), contradiction
+  retention (57) and citation correctness (384) are unchanged in every case;
+- 16 correct COMPLETEs on h02 became BUDGET_EXHAUSTED: the primary page never says "API", and
+  those cases had resolved only through a question echo.
+
+**REG-033 (V05 §10, quick-mode authority).**
+
+- Problem: quick S3 gained nothing on the held-out set. On h04, an off-subject page
+  (`meridian-maps.example/docs/tiles`) carried the `/docs/` cue. It counted as an authoritative
+  candidate in sight, so the discovery slot was not held, and the reserve rule then spent that
+  slot on it.
+- Fix: a cue counts only when the candidate's URL, title or snippet names the objective's
+  subject (squashed name, or the subject's acronym as a whole token).
+- Result, local re-run over 384 cases:
+  - quick S3 and S1+S3 held-out primary inclusion went from +0 to **+9.1 pp** (h04);
+  - every other case is unchanged;
+  - searches are unchanged (640), and fetches went from 1381 to 1383 within the same per-request
+    budgets (`fetches_not_increased` holds in quick);
+  - incorrect COMPLETE (3), contradictions and citations are unchanged.
+- Still below the 15 pp gate, so the public hint field stays unadmitted, and the directive does
+  not ask for it.
+
 The held-out gate figures above predate REG-025 and are not recomputed here; the fix applies to
 every condition equally, so the S1-versus-S0 comparison is unaffected.
 

@@ -21,7 +21,8 @@ async def test_reg027_worker_cannot_read_files_or_open_sockets() -> None:
     try:
         for what, extra in (("read", {"path": str(Path(__file__))}), ("raw_socket", {})):
             res, _ = await pool.run("_probe", {"what": what, **extra}, cpu_s=2, wall_s=20, queue_s=5)
-            assert res["text"].startswith("denied:OSError"), (what, res["text"])
+            # EMFILE (RLIMIT_NOFILE) or, on Linux, EPERM from the seccomp filter first (ADR-0025)
+            assert res["text"] in ("denied:OSError", "denied:PermissionError"), (what, res["text"])
         assert pool.stats["started"] == 1  # the probes were refused, not crashes
     finally:
         await pool.aclose()

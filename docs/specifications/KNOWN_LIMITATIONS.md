@@ -30,14 +30,35 @@ Current as of this branch. Each item links to a requirement ID.
     under every condition. The absence and question patterns are English only and are not
     exhaustive; a paraphrased absence statement ("the figure is still being finalised") can still
     resolve a fact.
-  - Incorrect COMPLETE remains in the discovery corpus for undiscoverable-primary and cited-primary
-    topics (c04, c08, c12, h08, h11, h12): secondary pages that state the value satisfy coverage.
-    Coverage does not check whether the cited page is the primary source (ADR-0020).
+  - REG-031 (fixed, V05 §12): coverage now needs evidence of the value itself. A quantity fact
+    needs a numeric value (not a date, a bare year or a number taken from the fact). `date`/`day`
+    facts need a calendar day. The page title and host may supply the subject but never the
+    value. Local discovery re-run: incorrect COMPLETE fell from 69 to 3 of 384 cases.
+    Remaining limits:
+    - The 3 left (c04, quick) have an under-specified required fact: "first measurement of
+      orbit decay" does not say a person is wanted. Coverage judges the required facts, not the
+      objective's question word.
+    - Coverage is lexical. An answer phrased without the fact's words is not recognised: the
+      Copperline page states the quota but never says "API", so h02 dropped from COMPLETE (16
+      cases, previously reached only through a question echo) to BUDGET_EXHAUSTED.
+    - Any numeric value satisfies a quantity fact; units are not matched to the quantity. A
+      secondary page that states the right kind of value still satisfies coverage, and coverage
+      does not check whether the cited page is the primary source (ADR-0020).
+    - The quantity vocabulary, bound phrases ("at most", "up to", "at least") and date patterns
+      are English only.
 - **Source discovery is the main primary-source gap, and it is not solved** (ADR-0020, REQ-DISC-001).
-  - On the synthetic held-out set, only the oracle diagnostic (the labelled URL as a hint) lifts
-    primary inclusion in `quick` mode.
-  - User domain hints help only in `standard`, and only through a spare `site:` query. The same is
-    true of authoritative discovery (cues and citation lineage, off by default).
+  - On the synthetic held-out set the oracle diagnostic (the labelled URL as a hint) lifts quick
+    primary inclusion by 45.5 pp. Authoritative discovery (cues and citation lineage, off by
+    default) lifts it by 9.1 pp, one topic, since REG-033 (V05 §10).
+  - User domain hints help only in `standard`, and only through a spare `site:` query.
+  - V05 §10 investigation (fixture corpus): fetch-slot allocation is not the bottleneck. Every
+    primary that became a candidate was fetched, in every condition and mode. The remaining
+    quick-mode gaps are primaries that search never returns:
+    - site-indexed pages (they need a `site:` query, and quick has one query);
+    - cited pages without a document cue or a second citing domain;
+    - undiscoverable or unavailable pages.
+    Closing these within one query and three fetches would need a larger quick budget, which the
+    directive rules out.
   - Sources that search never returns and that no fetched page cites stay out of reach.
   - Source hints are an experimental engine argument. They are not part of the public tool
     contract (REQ-DISC-003: gate not met).
@@ -204,7 +225,7 @@ Current as of this branch. Each item links to a requirement ID.
   and holds a limiter slot until it finishes. Ranking and dedup run on the event loop; a deadline or
   cancellation takes effect at the next await. There are no memory limits beyond the byte and
   parser-size bounds in the default mode (REQ-BUD-004 stays in progress).
-- **Process isolation is partial by platform and not a sandbox** ([ADR-0021](../decisions/ADR-0021-process-isolated-extraction.md)).
+- **Process isolation is partial by platform; the system-call sandbox is Linux-only** ([ADR-0021](../decisions/ADR-0021-process-isolated-extraction.md), [ADR-0025](../decisions/ADR-0025-parser-sandbox.md)).
   - Hard CPU limits apply on Linux, with 1 s granularity: a 1 s allowance is killed between 1 and
     2 s. On macOS `RLIMIT_CPU` is set, but on shared CI runners the kill came late (14.8 s for a
     1 s allowance, run 47668630976) or not before the 30 s wall bound (run 47671881023). There, the
@@ -212,16 +233,41 @@ Current as of this branch. Each item links to a requirement ID.
   - Hard memory limits apply on Linux only (`RLIMIT_AS`, which counts virtual address space, so
     it is conservative for mmap-heavy code). Windows has wall-clock kills only, and job objects
     are not implemented. `strict` is refused outside Linux.
-  - The no-fork limit (`RLIMIT_NPROC`) does not bind root.
+  - The no-fork limit (`RLIMIT_NPROC`) does not bind root. On Linux the seccomp filter denies
+    fork/exec for root too; on macOS a worker running as root can fork.
   - On Linux and macOS, workers cannot open files or sockets once started (`RLIMIT_NOFILE`,
     REG-027). On Windows, only the Python-level socket block applies.
-  - Workers run as the server's user, with no seccomp or namespaces. Syscalls that need no new
-    descriptor are not filtered.
+  - Workers run as the server's user, without namespaces. On Linux x86_64/aarch64 a seccomp
+    deny-list with `no_new_privs` blocks sockets, exec/fork, file opens, path-based filesystem
+    changes and signals to other processes (ADR-0025). It still allows `stat`/`access`, so a
+    worker can learn whether a path exists, and it is not a VM or container boundary.
+  - **macOS and Windows have no system-call boundary:** there, a parser exploit can still
+    delete, rename or re-permission the service user's files by path and signal its processes.
+    Use Linux for strict operation; `strict` is refused elsewhere.
+  - Other Linux architectures (e.g. riscv64, ppc64le) have no syscall table: the filter is not
+    installed there, and `strict` is refused.
   - A module or data file that a parser loads lazily, and that the warm-up does not load, fails
     inside the worker (EMFILE) and becomes `parse_error`. A sweep over every fixture found only
     `_strptime`, which is now pre-loaded.
   - Worker start-up costs about 0.4–0.55 s, and memory exposure is `workers × memory_mb`.
-  - The request CPU budget itself stays cooperative between documents.
+  - The request CPU budget itself stays cooperative between documents. Strict mode reserves
+    document allowances atomically, and on Linux a supervisor kills a worker within about one
+    20 ms poll of its allowance (ADR-0026).
+  - In-process stages (ranking, scoring, dedup, coverage, compression, serialization) are
+    checked only between stages. They are bounded structurally: each document's analysis is
+    capped at `max_analyzed_chars_per_document` (200,000 characters; REG-030), and the rest of
+    a longer page is reported as a partial extraction.
+  - Their measured worst case is about 4.8 s of service-thread CPU per deep request locally
+    (`benchmarks/eval_inprocess_cpu.py`). That is a measurement, not a kernel guarantee, and a
+    slower host takes proportionally longer. REQ-BUD-004 is VERIFIED on this basis (PR #23 CI).
+  - Memory: `RLIMIT_AS` is a per-worker address-space limit, not a service limit. Strict needs
+    an operator-provided cgroup v2 `memory.max`; DRE does not create cgroups. Without one,
+    strict refuses to start (exit 2) unless `service_memory_ceiling: optional` is set
+    explicitly. When the ceiling is reached, the kernel OOM killer chooses a parser worker
+    (`oom_score_adj` 1000), not the service. This is checked in one container configuration
+    (768 MB, no swap) only.
+  - Provider spend is an estimate, never a billed amount. Providers of unknown cost are refused
+    under the default `spend_usd: 0`.
 
 - **OAuth/OIDC is resource-server only** ([ADR-0027](../decisions/ADR-0027-oauth-resource-server.md)):
   JWT access tokens only, no opaque-token introspection, no revocation before `exp`, one

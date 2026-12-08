@@ -172,6 +172,23 @@ def names_subject(host: str, subjects: set[str]) -> bool:
     return False
 
 
+def about_subject(text: str, subjects: set[str], acronyms: Iterable[str] = ()) -> bool:
+    """True when ``text`` (a candidate's URL, title and snippet) names one of the subjects.
+
+    Names are compared squashed ("Harbor DB", "harbor-db", "harbordb"). A subject's acronym
+    ("KMP" for "Krell Messaging Protocol") counts as a whole token only ("kmp-1-1", "KMP 1.1").
+    With no subject in the objective there is nothing to compare, so every text is on-subject.
+    """
+    if not subjects:
+        return True
+    low = text.casefold()
+    squashed = re.sub(r"[^a-z0-9]", "", low)
+    if any(s in squashed for s in subjects):
+        return True
+    words = set(re.findall(r"[a-z0-9]+", low))
+    return any(a.casefold() in words for a in acronyms)
+
+
 # Authoritative discovery (ADR-0020): generic document-type cues, no domain list. A cue makes
 # a candidate eligible for the one reserved fetch slot; it never changes a score and is no
 # proof of authority.

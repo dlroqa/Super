@@ -40,6 +40,7 @@ class BudgetLimits:
     target_sources_min: int
     target_sources_max: int
     cpu_ms: int = 10_000
+    spend_usd: float = 0.0
 
     @classmethod
     def from_profile(
@@ -59,6 +60,7 @@ class BudgetLimits:
             target_sources_min=p.target_sources_min,
             target_sources_max=p.target_sources_max,
             cpu_ms=p.cpu_ms,
+            spend_usd=p.spend_usd,
         )
 
 
@@ -73,6 +75,11 @@ class BudgetController:
     cache_hits: int = 0
     exhausted: set[str] = field(default_factory=set)
     cpu_used_ms: float = 0.0
+    # CPU promised to documents in flight (ADR-0026): allowances are reserved before dispatch so
+    # concurrent documents can never jointly exceed the request's CPU left
+    cpu_reserved_ms: float = 0.0
+    spend_used_usd: float = 0.0
+    spend_unknown_requests: int = 0
 
     def remaining(self, resource: str) -> int:
         limit = int(getattr(self.limits, resource))
@@ -125,6 +132,42 @@ class BudgetController:
         if self.cpu_exhausted():
             self.exhausted.add("cpu_ms")
             return False
+        return True
+
+    def reserve_cpu(self, cap_ms: float, min_ms: float = 10.0) -> float:
+        """Atomically reserve a document CPU allowance: ``min(cap, limit - used - reserved)``.
+
+        Returns 0 (and records ``cpu_ms`` exhaustion) when less than ``min_ms`` is left, so the
+        sum of in-flight allowances never exceeds the request's CPU budget."""
+        if self._stopped():
+            return 0.0
+        left = self.limits.cpu_ms - self.cpu_used_ms - self.cpu_reserved_ms
+        granted = min(max(0.0, cap_ms), left)
+        if granted < min_ms:
+            self.exhausted.add("cpu_ms")
+            return 0.0
+        self.cpu_reserved_ms += granted
+        return granted
+
+    def release_cpu(self, reserved_ms: float) -> None:
+        self.cpu_reserved_ms = max(0.0, self.cpu_reserved_ms - max(0.0, reserved_ms))
+
+    def try_spend(self, cost_usd: float | None, unknown_estimate_usd: float) -> bool:
+        """Charge one provider request's estimated cost before it starts (MASTER "Budgets").
+
+        An unknown cost (None) is never zero: it is charged ``unknown_estimate_usd`` (> 0) and
+        counted. False (``spend_usd`` exhausted) when the estimate would pass the limit."""
+        if cost_usd is None:
+            cost = max(unknown_estimate_usd, 1e-9)
+            unknown = True
+        else:
+            cost = max(0.0, cost_usd)
+            unknown = False
+        if self.spend_used_usd + cost > self.limits.spend_usd + 1e-12:
+            self.exhausted.add("spend_usd")
+            return False
+        self.spend_used_usd += cost
+        self.spend_unknown_requests += unknown
         return True
 
     def cpu_exhausted(self) -> bool:

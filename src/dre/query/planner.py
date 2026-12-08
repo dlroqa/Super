@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 _WS = re.compile(r"\s+")
+_ASCII_CONTROL = re.compile(r"[\x00-\x1f\x7f]")  # Unicode category C within ASCII is exactly Cc
 _TOKEN = re.compile(r"[\w][\w.\-+/]*", re.UNICODE)
 
 STOPWORDS = frozenset(
@@ -43,7 +44,10 @@ _MONTHS = frozenset(
 def normalize_query(text: str) -> str:
     """Unicode NFKC + whitespace normalization; preserves case for execution."""
     t = unicodedata.normalize("NFKC", text)
-    t = "".join(ch if unicodedata.category(ch)[0] != "C" else " " for ch in t)
+    if t.isascii():  # fast path, same result (REG-030): the per-character loop dominated CPU
+        t = _ASCII_CONTROL.sub(" ", t)
+    else:
+        t = "".join(ch if unicodedata.category(ch)[0] != "C" else " " for ch in t)
     return _WS.sub(" ", t).strip()
 
 
