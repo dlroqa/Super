@@ -6,6 +6,7 @@ ignores:
   - docs/specifications/V03_DIRECTIVE.md
   - docs/specifications/V05_RC_ACCEPTANCE_DIRECTIVE.md
   - docs/specifications/FIREWORKS_BENCHMARK_DIRECTIVE.md
+  - docs/specifications/V05_RC_CORRECTIVE_ACCEPTANCE_DIRECTIVE.md
   - START_HERE.md
   - .venv/**
 config:

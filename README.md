@@ -47,6 +47,13 @@ and a CLI. No generative model runs inside the pipeline.
       3 IN_PROGRESS, 1 BLOCKED (131 in total).
     - Release workflow: never run, because the agent token cannot dispatch it. The owner must
       start it.
+- **v0.5-RC corrective acceptance** ([directive](docs/specifications/V05_RC_CORRECTIVE_ACCEPTANCE_DIRECTIVE.md)):
+  PRs #32 and #33 merged (`main` = `1372e37`). PR #34 (default `process` isolation) and the
+  corrective evidence PR wait for owner review.
+  - Real-world evidence corrections REG-040–REG-044
+    ([ADR-0031](docs/decisions/ADR-0031-real-world-evidence-corrections.md)): realworld_v1 recall
+    0.379 → 0.621 (quick) and 0.431 → 0.672 (standard), incorrect COMPLETE 4 → 0 per mode.
+    Local measurements; CI pending.
 - **Model-driven inference:**
   - Claude Code benchmarking stays suspended (V05 §8). The latest Claude comparison is still the
     v0.3 pilot.
@@ -613,9 +620,10 @@ is **off** by default. When on:
 
 ## Benchmarks
 
-All retrieval-quality corpora are synthetic or small live runs. A real-world snapshot corpus is
-specified in [REAL_WORLD_SNAPSHOTS.md](docs/benchmarks/REAL_WORLD_SNAPSHOTS.md) (V05 §11) but not
-acquired: which sources may be stored in this public repository is an owner decision.
+Retrieval-quality corpora: synthetic (`discovery_v1`, ranking), small live runs, real documents
+(`realworld_v1`), and real search result lists without pages (`realworld_v2`; page acquisition
+blocked by Wikimedia's robot policy, DEV-007). Method:
+[REAL_WORLD_SNAPSHOTS.md](docs/benchmarks/REAL_WORLD_SNAPSHOTS.md).
 
 Backend measurements (Baseline B) are below. Host inference was measured only in a small local pilot
 (see [Model-driven host pilot](#model-driven-host-pilot-claude-code-a-vs-b)). A simulated
@@ -907,9 +915,24 @@ Python release notes and PEPs, a W3C Recommendation, and an EIA PDF report and X
 ([report](docs/benchmarks/REAL_WORLD_EVAL.md), [dataset](benchmarks/datasets/realworld_v1/README.md)).
 Search is the fixture backend over those documents, not live search.
 
-The evaluation shows weaknesses the synthetic corpora hid: long documents truncated by the
+The evaluation showed weaknesses the synthetic corpora hid: long documents truncated by the
 analysis cap, incorrect COMPLETEs from value association, and a real PDF above the default CPU
-allowance. They are listed in KNOWN_LIMITATIONS.
+allowance. A per-stage attribution (`benchmarks/attribute_realworld.py`) located them, and
+REG-040–REG-044 corrected them ([ADR-0031](docs/decisions/ADR-0031-real-world-evidence-corrections.md)).
+Measured locally on one machine, true `main` (`1372e37`) against the corrective branch,
+process isolation ([records](benchmarks/reports/corrective/)):
+
+| realworld_v1 | before | after |
+|---|---:|---:|
+| Fact recall, quick / standard | 0.379 / 0.431 | 0.621 / 0.672 |
+| Held-out only, quick / standard | 0.444 / 0.528 | 0.556 / 0.639 |
+| Incorrect COMPLETE per mode | 4 | 0 |
+| Abstention on unanswerable | 3/3 | 3/3 |
+| Standard backend p50 / CPU p50 ([before](benchmarks/reports/corrective/realworld_before_main/report.json), [after](benchmarks/reports/corrective/realworld_after/report.json)) | 1,712 / 1,990 ms | 1,999 / 2,427 ms |
+
+`discovery_v1` (384 runs) is unchanged case by case. The REG-030 worst case rose from 7.2 s to
+7.8 s (bound 12 s). The largest remaining loss is evidence selection (11 of 31 values in quick).
+The held-out partition was seen during attribution. See KNOWN_LIMITATIONS.
 
 ### PDF and Office extraction (ADR-0022, ADR-0023)
 

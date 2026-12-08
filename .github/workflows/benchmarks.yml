@@ -72,6 +72,10 @@ jobs:
         run: uv run python benchmarks/eval_determinism.py orders --hash-seeds 0,1,2,3,4,5,6,7 --orders 10 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Real-world corpus realworld_v1, real documents, fixture search (V05-RC §19-§21; measurement)
         run: uv run python benchmarks/eval_realworld.py --out benchmarks/reports/ci/realworld
+      - name: Real-world per-stage failure attribution, realworld_v1 (corrective §5; diagnostic)
+        run: uv run python benchmarks/attribute_realworld.py --out benchmarks/reports/ci/realworld_attribution
+      - name: Benchmark case inventory against the 850-case suite (corrective §11; inventory)
+        run: uv run python benchmarks/inventory_cases.py --out benchmarks/reports/ci/inventory
       - name: Worker start-up decomposition within one job (V05-RC §16; diagnostic)
         run: uv run python benchmarks/eval_worker_startup.py --reps 10 --out benchmarks/reports/ci/worker_startup
       - name: Default-mode extraction resource control, off vs process vs strict (V05-RC §11, REG-035; diagnostic)

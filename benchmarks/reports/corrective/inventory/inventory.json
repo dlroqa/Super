@@ -1,0 +1,60 @@
+{
+ "target": 850,
+ "datasets": [
+  {
+   "dataset": "fixture_v1",
+   "level": "end-to-end, scored",
+   "unique_cases": 10,
+   "permutations": "repetitions (warm) only"
+  },
+  {
+   "dataset": "discovery_v1",
+   "level": "end-to-end, scored",
+   "unique_cases": 24,
+   "permutations": "24 topics x 8 source conditions x 2 modes = 384 runs"
+  },
+  {
+   "dataset": "realworld_v1",
+   "level": "end-to-end, scored (real documents)",
+   "unique_cases": 32,
+   "permutations": "x 2 modes"
+  },
+  {
+   "dataset": "realworld_v2",
+   "level": "written, NOT scored (page acquisition blocked)",
+   "unique_cases": 16,
+   "counted": false
+  },
+  {
+   "dataset": "ranking_v1",
+   "level": "component (candidate ranking), scored",
+   "unique_cases": 84,
+   "permutations": "weight grid"
+  }
+ ],
+ "end_to_end_unique_cases_scored": 66,
+ "component_unique_cases_scored": 84,
+ "unique_cases_scored_total": 150,
+ "end_to_end_by_category": {
+  "nonresearch": 1,
+  "simple": 18,
+  "current": 9,
+  "technical": 21,
+  "comparison": 3,
+  "deep": 3,
+  "duplicates": 1,
+  "security": 1,
+  "failure": 9,
+  "concurrency": 0
+ },
+ "categories_without_end_to_end_cases": [
+  "concurrency"
+ ],
+ "gap_to_target_end_to_end": 784,
+ "not_counted": [
+  "repetitions and condition x mode permutations (listed per dataset)",
+  "unit, regression and security tests (pass/fail checks, not evaluation cases)",
+  "isolation parity documents, document-extraction fixtures, hostile documents, load-test calls",
+  "model-driven pilots (Fireworks: 20 objectives from discovery_v1/fixture_v1; host pilot: 9) reuse objectives above and are reported separately"
+ ]
+}

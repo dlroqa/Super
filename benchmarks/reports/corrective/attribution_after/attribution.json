@@ -1,0 +1,1552 @@
+{
+ "rows": [
+  {
+   "id": "q01",
+   "partition": "heldout",
+   "mode": "quick",
+   "status": "BUDGET_EXHAUSTED",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "Misdirected Request",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 784,
+    "cpu_ms_request": 818,
+    "document_chars": 272604,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q02",
+   "partition": "heldout",
+   "mode": "quick",
+   "status": "BUDGET_EXHAUSTED",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "418",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 741,
+    "cpu_ms_request": 775,
+    "document_chars": 272507,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q03",
+   "partition": "calibration",
+   "mode": "quick",
+   "status": "BUDGET_EXHAUSTED",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "Unprocessable Content",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 706,
+    "cpu_ms_request": 737,
+    "document_chars": 272534,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q04",
+   "partition": "calibration",
+   "mode": "quick",
+   "status": "BUDGET_EXHAUSTED",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "Content Too Large",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 729,
+    "cpu_ms_request": 763,
+    "document_chars": 272525,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q05",
+   "partition": "heldout",
+   "mode": "quick",
+   "status": "BUDGET_EXHAUSTED",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "7540",
+     "stage": "recovered"
+    },
+    {
+     "value": "8740",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1436,
+    "cpu_ms_request": 1471,
+    "document_chars": 490574,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q06",
+   "partition": "heldout",
+   "mode": "quick",
+   "status": "BUDGET_EXHAUSTED",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "16,384",
+     "stage": "selection",
+     "best_pool_rank": 42,
+     "pool_size": 861
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1552,
+    "cpu_ms_request": 1587,
+    "document_chars": 490588,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q07",
+   "partition": "calibration",
+   "mode": "quick",
+   "status": "COMPLETE",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "128",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1169,
+    "cpu_ms_request": 1200,
+    "document_chars": 374041
+   }
+  },
+  {
+   "id": "q08",
+   "partition": "heldout",
+   "mode": "quick",
+   "status": "BUDGET_EXHAUSTED",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "4122",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 944,
+    "cpu_ms_request": 957,
+    "document_chars": 313272
+   }
+  },
+  {
+   "id": "q09",
+   "partition": "heldout",
+   "mode": "quick",
+   "status": "BUDGET_EXHAUSTED",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "unix_ts_ms",
+     "stage": "selection",
+     "best_pool_rank": 10,
+     "pool_size": 1506
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1319,
+    "cpu_ms_request": 1354,
+    "document_chars": 401665,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q10",
+   "partition": "heldout",
+   "mode": "quick",
+   "status": "BUDGET_EXHAUSTED",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "0x0304",
+     "stage": "selection",
+     "best_pool_rank": 69,
+     "pool_size": 1191
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1385,
+    "cpu_ms_request": 1420,
+    "document_chars": 477125,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q11",
+   "partition": "heldout",
+   "mode": "quick",
+   "status": "BUDGET_EXHAUSTED",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "5077",
+     "stage": "selection",
+     "best_pool_rank": 26,
+     "pool_size": 665
+    },
+    {
+     "value": "5246",
+     "stage": "selection",
+     "best_pool_rank": 103,
+     "pool_size": 665
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1391,
+    "cpu_ms_request": 1435,
+    "document_chars": 490613,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q12",
+   "partition": "heldout",
+   "mode": "quick",
+   "status": "BUDGET_EXHAUSTED",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "application/problem+json",
+     "stage": "selection",
+     "best_pool_rank": 9,
+     "pool_size": 297
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 685,
+    "cpu_ms_request": 702,
+    "document_chars": 154642
+   }
+  },
+  {
+   "id": "q13",
+   "partition": "heldout",
+   "mode": "quick",
+   "status": "BUDGET_EXHAUSTED",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "7807",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 715,
+    "cpu_ms_request": 741,
+    "document_chars": 272568,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q14",
+   "partition": "heldout",
+   "mode": "quick",
+   "status": "BUDGET_EXHAUSTED",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "UTF-8",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 259,
+    "cpu_ms_request": 274,
+    "document_chars": 94169
+   }
+  },
+  {
+   "id": "q15",
+   "partition": "calibration",
+   "mode": "quick",
+   "status": "BUDGET_EXHAUSTED",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "ECMA-404",
+     "stage": "selection",
+     "best_pool_rank": 15,
+     "pool_size": 150
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 667,
+    "cpu_ms_request": 676,
+    "document_chars": 154642
+   }
+  },
+  {
+   "id": "q16",
+   "partition": "calibration",
+   "mode": "quick",
+   "status": "BUDGET_EXHAUSTED",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "traceparent",
+     "stage": "selection",
+     "best_pool_rank": 8,
+     "pool_size": 1393
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 835,
+    "cpu_ms_request": 858,
+    "document_chars": 341273,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q17",
+   "partition": "calibration",
+   "mode": "quick",
+   "status": "BUDGET_EXHAUSTED",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "16-byte",
+     "stage": "selection",
+     "best_pool_rank": 32,
+     "pool_size": 257
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1232,
+    "cpu_ms_request": 1247,
+    "document_chars": 355253,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q18",
+   "partition": "calibration",
+   "mode": "quick",
+   "status": "COMPLETE",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "32",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 777,
+    "cpu_ms_request": 801,
+    "document_chars": 272478,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q19",
+   "partition": "heldout",
+   "mode": "quick",
+   "status": "COMPLETE",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "703",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 648,
+    "cpu_ms_request": 663,
+    "document_chars": 118501
+   }
+  },
+  {
+   "id": "q20",
+   "partition": "heldout",
+   "mode": "quick",
+   "status": "BUDGET_EXHAUSTED",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "PyPy",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1323,
+    "cpu_ms_request": 1348,
+    "document_chars": 215930
+   }
+  },
+  {
+   "id": "q21",
+   "partition": "calibration",
+   "mode": "quick",
+   "status": "COMPLETE",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "594",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 694,
+    "cpu_ms_request": 713,
+    "document_chars": 118501
+   }
+  },
+  {
+   "id": "q22",
+   "partition": "heldout",
+   "mode": "quick",
+   "status": "BUDGET_EXHAUSTED",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "701",
+     "stage": "selection",
+     "best_pool_rank": 9,
+     "pool_size": 193
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 609,
+    "cpu_ms_request": 625,
+    "document_chars": 105026
+   }
+  },
+  {
+   "id": "q23",
+   "partition": "heldout",
+   "mode": "quick",
+   "status": "BUDGET_EXHAUSTED",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "632",
+     "stage": "download",
+     "why": "primary not fetched (rank or fetch budget)"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 633,
+    "cpu_ms_request": 648,
+    "document_chars": 118501
+   }
+  },
+  {
+   "id": "q24",
+   "partition": "calibration",
+   "mode": "quick",
+   "status": "COMPLETE",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "2024-10-07",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 692,
+    "cpu_ms_request": 697,
+    "document_chars": 118501
+   }
+  },
+  {
+   "id": "q25",
+   "partition": "calibration",
+   "mode": "quick",
+   "status": "COMPLETE",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "2025-10-07",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 679,
+    "cpu_ms_request": 685,
+    "document_chars": 118501
+   }
+  },
+  {
+   "id": "q26",
+   "partition": "heldout",
+   "mode": "quick",
+   "status": "COMPLETE",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "Hugo van Kemenade",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 658,
+    "cpu_ms_request": 665,
+    "document_chars": 118501
+   }
+  },
+  {
+   "id": "q27",
+   "partition": "calibration",
+   "mode": "quick",
+   "status": "COMPLETE",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "$97",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [
+    "CPU budget (2000 ms) exhausted; no further pages were extracted.",
+    "A document was read to part 31 of 58 within its per-document CPU allowance; later parts were not analysed (REG-043).",
+    "Limits reached: bytes, cpu_ms, queries."
+   ],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 2921,
+    "cpu_ms_request": 2938,
+    "document_chars": 363182,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q28",
+   "partition": "heldout",
+   "mode": "quick",
+   "status": "BUDGET_EXHAUSTED",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "14.3",
+     "stage": "selection",
+     "best_pool_rank": 4,
+     "pool_size": 314
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [
+    "A document was read to part 31 of 58 within its per-document CPU allowance; later parts were not analysed (REG-043).",
+    "CPU budget (2000 ms) exhausted; no further pages were extracted.",
+    "Limits reached: bytes, cpu_ms, queries."
+   ],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 2642,
+    "cpu_ms_request": 2661,
+    "document_chars": 453818,
+    "documents_analysis_capped": 2,
+    "documents_analysis_query_directed": 2
+   }
+  },
+  {
+   "id": "q29",
+   "partition": "heldout",
+   "mode": "quick",
+   "status": "COMPLETE",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "November 5, 2026",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [
+    "A document was read to part 31 of 58 within its per-document CPU allowance; later parts were not analysed (REG-043).",
+    "CPU budget (2000 ms) exhausted; no further pages were extracted.",
+    "Limits reached: bytes, cpu_ms, queries."
+   ],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 2401,
+    "cpu_ms_request": 2413,
+    "document_chars": 350710,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q30",
+   "partition": "heldout",
+   "mode": "quick",
+   "status": "BUDGET_EXHAUSTED",
+   "expect_insufficient": true,
+   "values": [],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 666,
+    "cpu_ms_request": 675,
+    "document_chars": 118501
+   }
+  },
+  {
+   "id": "q31",
+   "partition": "heldout",
+   "mode": "quick",
+   "status": "BUDGET_EXHAUSTED",
+   "expect_insufficient": true,
+   "values": [],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [
+    "A document was read to part 31 of 58 within its per-document CPU allowance; later parts were not analysed (REG-043).",
+    "CPU budget (2000 ms) exhausted; no further pages were extracted.",
+    "Limits reached: bytes, cpu_ms, queries."
+   ],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 2239,
+    "cpu_ms_request": 2258,
+    "document_chars": 252989,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q32",
+   "partition": "calibration",
+   "mode": "quick",
+   "status": "BUDGET_EXHAUSTED",
+   "expect_insufficient": true,
+   "values": [],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 748,
+    "cpu_ms_request": 784,
+    "document_chars": 272576,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q01",
+   "partition": "heldout",
+   "mode": "standard",
+   "status": "PARTIAL",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "Misdirected Request",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 2000,
+    "cpu_ms_request": 2036,
+    "document_chars": 488500,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q02",
+   "partition": "heldout",
+   "mode": "standard",
+   "status": "PARTIAL",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "418",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1894,
+    "cpu_ms_request": 1933,
+    "document_chars": 488403,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q03",
+   "partition": "calibration",
+   "mode": "standard",
+   "status": "PARTIAL",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "Unprocessable Content",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1419,
+    "cpu_ms_request": 1454,
+    "document_chars": 391035,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q04",
+   "partition": "calibration",
+   "mode": "standard",
+   "status": "PARTIAL",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "Content Too Large",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1400,
+    "cpu_ms_request": 1442,
+    "document_chars": 391026,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q05",
+   "partition": "heldout",
+   "mode": "standard",
+   "status": "PARTIAL",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "7540",
+     "stage": "recovered"
+    },
+    {
+     "value": "8740",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 2367,
+    "cpu_ms_request": 2423,
+    "document_chars": 730476,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q06",
+   "partition": "heldout",
+   "mode": "standard",
+   "status": "PARTIAL",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "16,384",
+     "stage": "selection",
+     "best_pool_rank": 47,
+     "pool_size": 943
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 2613,
+    "cpu_ms_request": 2667,
+    "document_chars": 832536,
+    "documents_analysis_capped": 2,
+    "documents_analysis_query_directed": 2
+   }
+  },
+  {
+   "id": "q07",
+   "partition": "calibration",
+   "mode": "standard",
+   "status": "COMPLETE",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "128",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 2488,
+    "cpu_ms_request": 2550,
+    "document_chars": 729479,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q08",
+   "partition": "heldout",
+   "mode": "standard",
+   "status": "PARTIAL",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "4122",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1967,
+    "cpu_ms_request": 2011,
+    "document_chars": 627418
+   }
+  },
+  {
+   "id": "q09",
+   "partition": "heldout",
+   "mode": "standard",
+   "status": "PARTIAL",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "unix_ts_ms",
+     "stage": "selection",
+     "best_pool_rank": 10,
+     "pool_size": 1834
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 2447,
+    "cpu_ms_request": 2497,
+    "document_chars": 757047,
+    "documents_analysis_capped": 2,
+    "documents_analysis_query_directed": 2
+   }
+  },
+  {
+   "id": "q10",
+   "partition": "heldout",
+   "mode": "standard",
+   "status": "PARTIAL",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "0x0304",
+     "stage": "selection",
+     "best_pool_rank": 69,
+     "pool_size": 1409
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 2366,
+    "cpu_ms_request": 2416,
+    "document_chars": 730502,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q11",
+   "partition": "heldout",
+   "mode": "standard",
+   "status": "PARTIAL",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "5077",
+     "stage": "selection",
+     "best_pool_rank": 39,
+     "pool_size": 756
+    },
+    {
+     "value": "5246",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 2302,
+    "cpu_ms_request": 2356,
+    "document_chars": 730515,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q12",
+   "partition": "heldout",
+   "mode": "standard",
+   "status": "PARTIAL",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "application/problem+json",
+     "stage": "selection",
+     "best_pool_rank": 9,
+     "pool_size": 356
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1359,
+    "cpu_ms_request": 1386,
+    "document_chars": 273143
+   }
+  },
+  {
+   "id": "q13",
+   "partition": "heldout",
+   "mode": "standard",
+   "status": "PARTIAL",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "7807",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 2162,
+    "cpu_ms_request": 2207,
+    "document_chars": 586418,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q14",
+   "partition": "heldout",
+   "mode": "standard",
+   "status": "PARTIAL",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "UTF-8",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1745,
+    "cpu_ms_request": 1778,
+    "document_chars": 310065
+   }
+  },
+  {
+   "id": "q15",
+   "partition": "calibration",
+   "mode": "standard",
+   "status": "PARTIAL",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "ECMA-404",
+     "stage": "selection",
+     "best_pool_rank": 15,
+     "pool_size": 246
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1618,
+    "cpu_ms_request": 1641,
+    "document_chars": 408019
+   }
+  },
+  {
+   "id": "q16",
+   "partition": "calibration",
+   "mode": "standard",
+   "status": "PARTIAL",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "traceparent",
+     "stage": "selection",
+     "best_pool_rank": 8,
+     "pool_size": 1561
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 2099,
+    "cpu_ms_request": 2133,
+    "document_chars": 585320,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q17",
+   "partition": "calibration",
+   "mode": "standard",
+   "status": "PARTIAL",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "16-byte",
+     "stage": "selection",
+     "best_pool_rank": 38,
+     "pool_size": 327
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 2110,
+    "cpu_ms_request": 2148,
+    "document_chars": 585247,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q18",
+   "partition": "calibration",
+   "mode": "standard",
+   "status": "COMPLETE",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "32",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 2384,
+    "cpu_ms_request": 2458,
+    "document_chars": 660572,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q19",
+   "partition": "heldout",
+   "mode": "standard",
+   "status": "COMPLETE",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "703",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1771,
+    "cpu_ms_request": 1807,
+    "document_chars": 492542
+   }
+  },
+  {
+   "id": "q20",
+   "partition": "heldout",
+   "mode": "standard",
+   "status": "PARTIAL",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "PyPy",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 2183,
+    "cpu_ms_request": 2241,
+    "document_chars": 521238,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q21",
+   "partition": "calibration",
+   "mode": "standard",
+   "status": "COMPLETE",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "594",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1906,
+    "cpu_ms_request": 1947,
+    "document_chars": 520213,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q22",
+   "partition": "heldout",
+   "mode": "standard",
+   "status": "PARTIAL",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "701",
+     "stage": "selection",
+     "best_pool_rank": 10,
+     "pool_size": 372
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1607,
+    "cpu_ms_request": 1656,
+    "document_chars": 418298
+   }
+  },
+  {
+   "id": "q23",
+   "partition": "heldout",
+   "mode": "standard",
+   "status": "COMPLETE",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "632",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1839,
+    "cpu_ms_request": 1863,
+    "document_chars": 460374,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  },
+  {
+   "id": "q24",
+   "partition": "calibration",
+   "mode": "standard",
+   "status": "COMPLETE",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "2024-10-07",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1554,
+    "cpu_ms_request": 1571,
+    "document_chars": 341843
+   }
+  },
+  {
+   "id": "q25",
+   "partition": "calibration",
+   "mode": "standard",
+   "status": "COMPLETE",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "2025-10-07",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1507,
+    "cpu_ms_request": 1524,
+    "document_chars": 341843
+   }
+  },
+  {
+   "id": "q26",
+   "partition": "heldout",
+   "mode": "standard",
+   "status": "COMPLETE",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "Hugo van Kemenade",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1451,
+    "cpu_ms_request": 1479,
+    "document_chars": 341843
+   }
+  },
+  {
+   "id": "q27",
+   "partition": "calibration",
+   "mode": "standard",
+   "status": "COMPLETE",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "$97",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [
+    "A document was read to part 29 of 58 within its per-document CPU allowance; later parts were not analysed (REG-043)."
+   ],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 4063,
+    "cpu_ms_request": 4109,
+    "document_chars": 702467,
+    "documents_analysis_capped": 2,
+    "documents_analysis_query_directed": 2
+   }
+  },
+  {
+   "id": "q28",
+   "partition": "heldout",
+   "mode": "standard",
+   "status": "PARTIAL",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "14.3",
+     "stage": "selection",
+     "best_pool_rank": 30,
+     "pool_size": 338
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [
+    "A document was read to part 31 of 58 within its per-document CPU allowance; later parts were not analysed (REG-043)."
+   ],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 4518,
+    "cpu_ms_request": 4582,
+    "document_chars": 869709,
+    "documents_analysis_capped": 3,
+    "documents_analysis_query_directed": 3
+   }
+  },
+  {
+   "id": "q29",
+   "partition": "heldout",
+   "mode": "standard",
+   "status": "COMPLETE",
+   "expect_insufficient": false,
+   "values": [
+    {
+     "value": "November 5, 2026",
+     "stage": "recovered"
+    }
+   ],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [
+    "A document was read to part 31 of 58 within its per-document CPU allowance; later parts were not analysed (REG-043)."
+   ],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 3932,
+    "cpu_ms_request": 3980,
+    "document_chars": 766641,
+    "documents_analysis_capped": 2,
+    "documents_analysis_query_directed": 2
+   }
+  },
+  {
+   "id": "q30",
+   "partition": "heldout",
+   "mode": "standard",
+   "status": "PARTIAL",
+   "expect_insufficient": true,
+   "values": [],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1442,
+    "cpu_ms_request": 1493,
+    "document_chars": 341843
+   }
+  },
+  {
+   "id": "q31",
+   "partition": "heldout",
+   "mode": "standard",
+   "status": "PARTIAL",
+   "expect_insufficient": true,
+   "values": [],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [
+    "A document was read to part 31 of 58 within its per-document CPU allowance; later parts were not analysed (REG-043)."
+   ],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 4233,
+    "cpu_ms_request": 4280,
+    "document_chars": 668880,
+    "documents_analysis_capped": 2,
+    "documents_analysis_query_directed": 2
+   }
+  },
+  {
+   "id": "q32",
+   "partition": "calibration",
+   "mode": "standard",
+   "status": "PARTIAL",
+   "expect_insufficient": true,
+   "values": [],
+   "false_complete": false,
+   "association_failure": false,
+   "resource_limitations": [],
+   "unresolved_facts": [],
+   "diag": {
+    "cpu_ms_charged": 1833,
+    "cpu_ms_request": 1872,
+    "document_chars": 391077,
+    "documents_analysis_capped": 1,
+    "documents_analysis_query_directed": 1
+   }
+  }
+ ],
+ "counts": {
+  "quick:recovered": 19,
+  "quick:selection": 11,
+  "quick:download": 1,
+  "standard:recovered": 21,
+  "standard:selection": 10
+ }
+}

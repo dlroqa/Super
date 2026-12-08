@@ -2,6 +2,36 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-08 - Corrective directive §5–§11, §16: real-world evidence corrections (branch `feature/rc-corrective-evidence`)
+
+- **Merges (§2):** #32 at `3ae2fe8` → `412c8b4`; #33 synchronized by merge `b67474d`, verified
+  (ci, documentation, benchmarks 48091167989 all passed), merged → `main` = `1372e37`.
+  Post-merge ci 48120091817 and documentation 48120091803 passed. Details are in PR #34's entry.
+- **Attribution (§5):** `benchmarks/attribute_realworld.py`; records in
+  `benchmarks/reports/corrective/`. Misses on true `main`: selection 12/11, analysis truncation
+  3/3, segmentation 2/2, resource exhaustion 1/1, download 1/0 (quick/standard, 31 values).
+- **Corrections (§6–§8), ADR-0031:**
+  - REG-040 list-item segmentation;
+  - REG-041 pre-release, cell reference and comparative association;
+  - REG-042 query-directed analysis cap (same 200k);
+  - REG-043 soft PDF page deadline at 75 % of the allowance;
+  - REG-044 flow-quantity association.
+
+  Each has a regression test that fails without it.
+- **Results (local, one machine, true `main` vs branch):** recall 0.379→0.621 / 0.431→0.672;
+  held-out 0.444→0.556 / 0.528→0.639; incorrect COMPLETE 4→0 per mode; discovery_v1 unchanged
+  in all 384 runs (3 = c04); REG-030 worst case 7.2→7.8 s (bound 12 s); 816 tests pass.
+  - **A measurement error caught and discarded:** a first "main" baseline ran from a git
+    worktree, but isolated workers start with `python -I` and imported the branch's worker. It
+    was rerun with `main` checked out.
+- **Snapshots (§10):** `realworld_v2` objectives committed (`7f86161`) before acquisition; 33 live
+  Wikipedia result lists recorded; all 106 page fetches refused (Wikimedia robot policy, HTTP
+  403). **Blocked on an owner action** (DEV-007).
+- **TST-006 (§11):** owner interpretation recorded; inventory: 66 unique end-to-end scored cases
+  plus 84 component cases, gap 784 to 850; stays IN_PROGRESS.
+- **Release (§16):** workflow re-verified validation-only; dispatch HTTP 403 again; owner action.
+- **DEV-010** records the two earlier force-pushes; none in this phase.
+
 ## 2026-12-08 - REG-037; proposal PR #34 compatibility; PR #32 CI on `ac2b3e7`
 
 - **PR #32 on `ac2b3e7`:** ci 48083748792 passed (the Windows hash fix works); documentation

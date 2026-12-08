@@ -1,6 +1,6 @@
 # Real-world retrieval snapshots: methodology (V05 §11)
 
-**Status (2026-12-08): real documents acquired; real search snapshots not acquired.** The owner authorized storage (V05-RC §17). `realworld_v1` holds 14 documents with verified reuse terms, replayed with hash checks ([REAL_WORLD_EVAL.md](REAL_WORLD_EVAL.md)). Search over them is the fixture backend's BM25, not a recorded search engine. The text below is the original methodology, unchanged.
+**Status (2026-12-08, corrective §10): real search result lists recorded, their pages not.** `realworld_v2` holds 33 live English-Wikipedia result lists (150 results, CC BY-SA 4.0) recorded by `benchmarks/snapshot_realworld.py`. Every page fetch was refused by Wikimedia's robot policy (HTTP 403), which asks for a User-Agent with contact information. That needs owner approval, so no page-level replay is scored ([dataset](../../benchmarks/datasets/realworld_v2/README.md)). Earlier status: **real documents acquired; real search snapshots not acquired.** The owner authorized storage (V05-RC §17). `realworld_v1` holds 14 documents with verified reuse terms, replayed with hash checks ([REAL_WORLD_EVAL.md](REAL_WORLD_EVAL.md)). Search over them is the fixture backend's BM25, not a recorded search engine. The text below is the original methodology, unchanged.
 
 Earlier status: **methodology defined, corpus not acquired.** Every retrieval and ranking figure in this
 repository so far comes from synthetic, single-author corpora (`discovery_v1`, the ranking
