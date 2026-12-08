@@ -37,7 +37,13 @@ from dre.isolation.pool import IsolationError, WorkerPool
 from dre.orchestration.factory import create_engine
 
 
+def stage(name: str) -> None:
+    """Progress on stderr, flushed: if this process is killed (REG-039) the log shows where."""
+    print(f"[strict-check pid={os.getpid()}] {name}", file=sys.stderr, flush=True)
+
+
 async def main(corpus: Path) -> dict[str, Any]:
+    stage("start")
     rep: dict[str, Any] = {"checks": {}}
     ok = rep["checks"]
     ceiling = service_memory_ceiling()
@@ -53,6 +59,7 @@ async def main(corpus: Path) -> dict[str, Any]:
 
     settings = load_settings()  # bundled config; DRE_ISOLATION=strict from the environment
     ok["strict_configured"] = settings.defaults.isolation.mode == "strict"
+    stage("2 strict research")
     eng = create_engine(settings, backend="fixture", fixture_dir=corpus)
     try:
         packet = await eng.research(
@@ -64,6 +71,7 @@ async def main(corpus: Path) -> dict[str, Any]:
         await eng.aclose()
 
     # 3. per-worker address-space limit below the service ceiling
+    stage("3 RLIMIT_AS worker")
     small = WorkerPool(test_hooks=True, size=1, memory_mb=256)
     try:
         try:
@@ -78,6 +86,7 @@ async def main(corpus: Path) -> dict[str, Any]:
     # 4. worker allowed more than the ceiling: the cgroup OOM killer must choose the worker
     assert ceiling is not None
     big_mb = int(ceiling / (1024 * 1024)) * 4
+    stage(f"4 OOM worker ({big_mb} MB against a {ceiling} byte ceiling)")
     big = WorkerPool(test_hooks=True, size=1, memory_mb=big_mb)
     try:
         try:
@@ -86,12 +95,14 @@ async def main(corpus: Path) -> dict[str, Any]:
         except IsolationError as exc:
             rep["oom_kind"] = exc.kind
         ok["oom_killed_worker_not_service"] = rep["oom_kind"] == "killed"  # SIGKILL from the OOM killer
+        stage(f"4 OOM outcome: {rep['oom_kind']}")
         res, _ = await big.run("_probe", {"what": "env"}, cpu_s=5, wall_s=30, queue_s=10)
         ok["pool_serves_after_oom"] = "PATH" in res["text"]
     finally:
         await big.aclose()
     rep["service_pid_alive"] = os.getpid()
     rep["ok"] = all(ok.values())
+    stage("done")
     return rep
 
 

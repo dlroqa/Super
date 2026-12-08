@@ -186,8 +186,14 @@ class WorkerPool:
         wall_s: float,
         queue_s: float,
         validate: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+        should_start: Callable[[], bool] | None = None,
     ) -> tuple[dict[str, Any], float]:
-        """Run one document. Returns (validated result, CPU ms to charge). Raises IsolationError."""
+        """Run one document. Returns (validated result, CPU ms to charge). Raises IsolationError.
+
+        ``should_start`` is asked once a worker slot is held, just before dispatch: a request whose
+        CPU budget was spent while this document queued is refused (``IsolationError("not_started")``)
+        instead of starting new work (REG-038; the thread path checks at the same point).
+        """
         if self._closed:
             raise IsolationError("closed")
         rid = self._next_id()
@@ -202,6 +208,10 @@ class WorkerPool:
         except TimeoutError:
             self.stats["queue_timeout"] += 1
             raise IsolationError("queue_timeout") from None
+        if should_start is not None and not should_start():
+            sem.release()
+            self.stats["not_started"] += 1
+            raise IsolationError("not_started")
         w: _Worker | None = None
         t0 = time.perf_counter()
         try:

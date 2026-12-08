@@ -1,4 +1,9 @@
-"""REQ-BUD-004 / ADR-0017: per-request CPU accounting, extraction wait bound and thread cap."""
+"""REQ-BUD-004 / ADR-0017: per-request CPU accounting, extraction wait bound and thread cap.
+
+Tests that substitute the in-process parser (``_extract_sync_meta``) exercise the explicit ``off``
+compatibility mode, so they select it: a worker process cannot see the substitution. Since
+ADR-0030 the default is ``process``; its accounting has a counterpart below.
+"""
 
 from __future__ import annotations
 
@@ -20,14 +25,17 @@ pytestmark = pytest.mark.anyio
 REQ = {"objective": "When was Quillon 4.2 released and how much did it reduce memory use?", "mode": "deep"}
 
 
-def _with(settings: Settings, *, cpu_ms: int | None = None, **sched: Any) -> Settings:
+def _with(
+    settings: Settings, *, cpu_ms: int | None = None, isolation: str | None = None, **sched: Any
+) -> Settings:
     profiles = dict(settings.budgets.profiles)
     if cpu_ms is not None:
         profiles = {k: v.model_copy(update={"cpu_ms": cpu_ms}) for k, v in profiles.items()}
     budgets = settings.budgets.model_copy(update={"profiles": profiles})
-    defaults = settings.defaults.model_copy(
-        update={"scheduling": settings.defaults.scheduling.model_copy(update=sched)}
-    )
+    update: dict[str, Any] = {"scheduling": settings.defaults.scheduling.model_copy(update=sched)}
+    if isolation is not None:
+        update["isolation"] = settings.defaults.isolation.model_copy(update={"mode": isolation})
+    defaults = settings.defaults.model_copy(update=update)
     return settings.model_copy(update={"budgets": budgets, "defaults": defaults})
 
 
@@ -58,11 +66,11 @@ async def test_spent_cpu_budget_stops_further_work(
         return real(html, url, n)
 
     monkeypatch.setattr(extraction, "_extract_sync_meta", heavy)
-    unlimited = make_engine(persistent=False)
+    unlimited = make_engine(persistent=False, settings=_with(settings, isolation="off"))
     full = await unlimited.research(REQ)
     await unlimited.aclose()
 
-    limited = make_engine(persistent=False, settings=_with(settings, cpu_ms=100))
+    limited = make_engine(persistent=False, settings=_with(settings, cpu_ms=100, isolation="off"))
     d: dict[str, int] = {}
     p = await limited.research(REQ, diagnostics=d)
     await limited.aclose()
@@ -71,6 +79,33 @@ async def test_spent_cpu_budget_stops_further_work(
     assert p.status.value != "COMPLETE"
     assert d["cpu_ms_charged"] >= 100
     # work already in flight finishes; nothing new is started after the budget is spent
+    assert d["extractions_skipped_cpu"] >= 1
+    assert len(p.sources) < len(full.sources)
+
+
+async def test_spent_cpu_budget_stops_further_work_under_process_isolation(
+    make_engine: Callable[..., ResearchEngine], settings: Settings
+) -> None:
+    """Default mode (ADR-0030): worker CPU is charged to the request budget like thread CPU."""
+    unlimited = make_engine(persistent=False, settings=_with(settings, isolation="process"))
+    full = await unlimited.research(REQ)
+    await unlimited.aclose()
+
+    limited = make_engine(persistent=False, settings=_with(settings, cpu_ms=100, isolation="process"))
+    assert limited.pool is not None
+    real_run = limited.pool.run
+
+    async def heavy(*a: Any, **k: Any) -> Any:  # each isolated parse reports 150 ms of worker CPU
+        res, worker_ms = await real_run(*a, **k)
+        return res, worker_ms + 150.0
+
+    limited.pool.run = heavy  # type: ignore[method-assign]
+    d: dict[str, int] = {}
+    p = await limited.research(REQ, diagnostics=d)
+    await limited.aclose()
+    assert any("CPU budget (100 ms) exhausted" in lim for lim in p.limitations)
+    assert p.status.value != "COMPLETE"
+    assert d["cpu_ms_charged"] >= 100
     assert d["extractions_skipped_cpu"] >= 1
     assert len(p.sources) < len(full.sources)
 
@@ -85,7 +120,7 @@ async def test_slow_extraction_is_abandoned_not_waited_for(
         return ("", "", None, None)
 
     monkeypatch.setattr(extraction, "_extract_sync_meta", stuck)
-    e = make_engine(persistent=False, settings=_with(settings, extraction_timeout_s=0.2))
+    e = make_engine(persistent=False, settings=_with(settings, extraction_timeout_s=0.2, isolation="off"))
     d: dict[str, int] = {}
     t0 = time.monotonic()
     try:

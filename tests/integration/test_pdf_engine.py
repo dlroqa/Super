@@ -137,8 +137,16 @@ async def test_pdf_disabled_by_default_means_not_extracted(tmp_path: Path) -> No
 
 
 def test_pdf_requires_isolation() -> None:
+    # explicit trusted-input compatibility mode: binary document parsing stays refused
     with pytest.raises(ValueError, match="isolation"):
-        load_settings(security__documents={"formats": ["pdf"]})
+        load_settings(security__documents={"formats": ["pdf"]}, defaults__isolation={"mode": "off"})
+
+
+def test_pdf_accepted_under_default_process_isolation() -> None:
+    # ADR-0030: process is the default, so enabling the format needs no isolation change
+    s = load_settings(security__documents={"formats": ["pdf"]})
+    assert s.defaults.isolation.mode == "process"
+    assert "pdf" in s.security.documents.formats
 
 
 @pytest.mark.anyio
