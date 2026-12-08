@@ -185,6 +185,11 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
       - ranking eval identical.
     - `tests/regression/test_quick_authority_reg033.py` (5 tests; 3 fail on the previous code).
     - No budget change, no contract change, discovery still off by default.
+    - **CI on `0dc6707` (PR #30):** ci 47984227834 (pull_request) and 47984222156 (push), and
+      documentation, passed. Benchmarks 47984230727: **all 21 reports VALID_PASS**, live
+      benchmark and live discovery included. The workflow concluded success. The discovery
+      report matches the local run per case (quick S3 and S1+S3 held-out +9.1 pp, incorrect
+      COMPLETE 3).
   - **REG-031: incorrect COMPLETE (V05 §12; branch `feature/v05-complete-classification`):**
     - Baseline, local `eval_source_discovery.py` (384 cases): 69 incorrect COMPLETE, on c08 (16),
       h08 (14), h12 (14), h11 (12), c12 (10) and c04 (3).
