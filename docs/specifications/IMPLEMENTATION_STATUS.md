@@ -2,6 +2,27 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-08 - REG-037; proposal PR #34 compatibility; PR #32 CI on `ac2b3e7`
+
+- **PR #32 on `ac2b3e7`:** ci 48083748792 passed (the Windows hash fix works); documentation
+  48083748711 passed.
+  - Benchmarks 48083748701 concluded **failure**: 4 live-benchmark reports were
+    INVALID_ENVIRONMENT (most cases had no usable search results, though the probe passed).
+  - The fixture job passed: realworld, worker start-up, determinism, default extraction.
+  - It is recorded and not rerun (bounded retries). The last fully valid run is 48082471970 on
+    `e769f9f`.
+- **Draft PR #34** (default `process`) **on `cbb3a50`:** ci 48082770556 failed. The failures
+  measure the change's compatibility cost:
+  - 5 tests assume the `off` default;
+  - the read-only container smoke test fails (no writable `/tmp` for workers);
+  - Windows fails from the corpus line endings (fixed on #32).
+
+  Recorded in ADR-0030.
+- **REG-037 (fixed):** an `OSError` when starting a worker (`mkdtemp` with no writable temp
+  directory, or a spawn failure) escaped as an unhandled `ExceptionGroup` and failed the request.
+  It is now `IsolationError("start_failed")`, so the page is skipped with a disclosure.
+  `tests/regression/test_worker_start_failure_reg037.py` fails without the fix.
+
 ## 2026-12-08 - Acceptance report; CI on `e769f9f`; security addendum
 
 - **Benchmarks 48082471970:** success, 21/21 VALID_PASS.
