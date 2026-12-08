@@ -419,4 +419,3 @@ Objectives were chosen before any execution, from `realworld_v1`, one per §15 c
     engine needs a harness change that has not been made or verified in CI.
 
   No paid request was made under the corrective directive.
-
