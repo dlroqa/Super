@@ -16,11 +16,20 @@ and a CLI. No generative model runs inside the pipeline.
 - v0.3 ([directive](docs/specifications/V03_DIRECTIVE.md)): benchmark validity, compact evidence,
   evaluation quality, cooperative CPU budget, load testing, telemetry and the v0.3 security review.
   Merged on 2026-12-06 (PRs #6–#12, `77d785b`). This is the v0.4 baseline.
-- v0.4 ([directive](docs/specifications/V04_DIRECTIVE.md)): in development on focused `feature/v04-*`
-  branches. Planned: source discovery and source-hint experiments, process-isolated extraction with
-  hard CPU and memory limits, and PDF and Office extraction.
-  - Implemented so far on a branch: the source-discovery benchmark and experimental, non-public
-    source hints (ADR-0020; the public-field gate is not met).
+- v0.4 ([directive](docs/specifications/V04_DIRECTIVE.md)): source-discovery experiments (the
+  public source-hint gate was not met), process-isolated extraction, opt-in PDF and Office
+  extraction, coverage fixes, ranking calibration (defaults retained) and the v0.4 security review.
+  Merged on 2026-12-07 (PRs #13–#20, `517e2db`); post-merge CI
+  [47910138424](https://github.com/dlroqa/Super/actions/runs/47910138424) passed. This is the v0.5
+  baseline.
+- v0.5 ([directive](docs/specifications/V05_DIRECTIVE.md)): engineering convergence toward v1.0
+  technical readiness, with a feature freeze on nonessential functionality. In development on
+  focused `feature/v05-*` branches. The outstanding mandatory requirements and the readiness verdict
+  are in the [v1.0 readiness register](docs/specifications/V1_READINESS.md): technically **not
+  ready** (critical requirements open) and administratively **blocked** (no license, no release
+  authorization).
+- **Model-driven inference testing is suspended** (V05 §8) until the owner confirms billing
+  settings. The latest actual model-driven comparison is still the v0.3 pilot.
 
 Fixture behaviour and, through the label-gated `live-integration` workflow, live SearXNG/web operation
 and the Compose deployment are CI-verified. Nothing in this README is production-ready, and remote
@@ -61,7 +70,9 @@ job passes and the run is recorded in the
 | Process-isolated HTML extraction (opt-in `defaults.isolation.mode`), hard CPU limit (Linux; macOS unreliable on CI, wall-clock kill holds) and hard memory limit (Linux) | VERIFIED | [ADR-0021](docs/decisions/ADR-0021-process-isolated-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47664979570) (enforcement tests on Linux, macOS, Windows) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47664979600) on `73763a8`: `isolation` VALID_PASS, 0/75 parity mismatches, CPU limit kill on Linux. Opt-in; Windows has wall-clock kills only |
 | PDF extraction (opt-in, isolated workers only; page attribution `#page=N`; type/signature routing) | VERIFIED | [ADR-0022](docs/decisions/ADR-0022-pdf-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47666363725) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47666364267) on `3cc432f`: `documents` VALID_PASS, fact recall and page attribution 1.0 on 24 generated reports, 9/9 hostile PDFs contained. Generated fixtures only; no OCR; real-world layouts not measured |
 | DOCX, XLSX and PPTX extraction (opt-in per format, isolated workers; ZIP/XML containment; `#section=N`, `#sheet=Name`, `#slide=N`; formulas never evaluated) | VERIFIED | [ADR-0023](docs/decisions/ADR-0023-office-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47667560140) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47667560204) on `fcf10d6` (`documents` VALID_PASS). Generated fixtures only. Legacy binary and macro-enabled formats refused |
-| OAuth/OIDC, distributed limits | PLANNED | Phase 6 |
+| Optional OAuth 2.1/OIDC resource server: trusted issuers, JWKS, audience, scope, tenant mapping ([ADR-0027](docs/decisions/ADR-0027-oauth-resource-server.md)) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47920701806) on `3558c8e` (`security`, `unit` on Linux, macOS, Windows). Local signing keys; no external IdP tested |
+| Optional shared limits on Valkey/Redis: rate, concurrency, daily quota and global cap across instances and restarts; leases; fail-closed or bounded local fallback ([ADR-0028](docs/decisions/ADR-0028-shared-resource-controls.md)) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47944302846) on `224a642`: `shared-limits` (Valkey 8.1.12 service container; multi-process, multi-instance, restart, lease expiry, outage). One runner; not a multi-host capacity test |
+| Release mechanics without publishing: reproducible wheel/sdist, metadata and content checks, CycloneDX SBOM, SHA-256 checksums, hash-locked clean install (`scripts/release_check.py`) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47944325172) on `4ac663f`: `release-mechanics` (two builds byte-identical, 47 SBOM components matching `uv export`, hash-locked install). Nothing uploaded; publishing not implemented (REQ-GOV-008) |
 | Release publishing | BLOCKED | Needs owner-approved LICENSE and authorization |
 <!-- STATUS-TABLE:END -->
 
@@ -216,6 +227,27 @@ uv sync --extra pdf  # optional: PDF extraction (ADR-0022; needs process isolati
 
 Docker: `docker build -t dre-mcp .` (see [Deployment](docs/integration/DEPLOYMENT.md)).
 
+**Installation profiles (V05 §29).** There is one optional extra.
+
+| Profile | Extra | Added packages | Notes |
+|---|---|---|---|
+| Core: research, MCP stdio and HTTP, REST, HTML | none | — | includes PyJWT, which the MCP SDK already requires |
+| Documents: PDF | `pdf` | `pypdf` (pure Python) | DOCX, XLSX and PPTX use the standard library and need no extra |
+| Strict Linux isolation and parser sandbox | none | — | standard library (`resource`, seccomp through `prctl`); Linux only |
+| OAuth/OIDC resource server | none | — | PyJWT with `cryptography`, already in core |
+| Shared limits (Valkey/Redis) | none | — | DRE's own RESP client; the server is the operator's |
+| Telemetry export | none | — | the OpenTelemetry API ships with the MCP SDK; the SDK and exporter are the operator's |
+
+Clean installs, measured locally with `pip install .` into a new venv on Linux, Python 3.14,
+2026-12-08. This is not CI evidence.
+
+- Core: 45 packages and 96 MB in site-packages. Adding `[pdf]` makes it 46 packages and 101 MB.
+- Importing the engine, MCP server and REST app takes about 0.55 s (`-X importtime`, 3 runs) and
+  peaks at 77 MB RSS. The figures are the same with or without `pypdf`.
+- Enabling PDF without the extra gives the explicit worker outcome `unsupported_kind` for each
+  PDF, never a crash.
+- No language model and no GPU are required.
+
 ## Quick start
 
 These examples use the bundled deterministic fixture corpus (fictional products on `.example` domains)
@@ -360,13 +392,42 @@ processes instead of threads:
 | Hard CPU per document (`cpu_s_per_document`, 2 s, capped by the request's CPU left) | yes, `RLIMIT_CPU` | yes, `RLIMIT_CPU` | no: wall-clock kill only |
 | Hard memory per worker (`memory_mb`, 768) | yes, `RLIMIT_AS` | no | no |
 | Wall-clock kill, bounded queue, no writes, no fork | yes | yes | wall-clock kill only |
-| `mode: strict` (refuses to start without hard CPU **and** memory) | available | refused | refused |
+| System-call filter: `no_new_privs` + seccomp deny-list ([ADR-0025](docs/decisions/ADR-0025-parser-sandbox.md); x86_64, aarch64) | yes | no | no |
+| CPU supervisor: kill at the document allowance, checked every 20 ms from `/proc` ([ADR-0026](docs/decisions/ADR-0026-strict-linux-profile.md)) | yes | no | no |
+| `mode: strict` (refuses to start without hard CPU, hard memory, the system-call filter **and** a cgroup v2 service memory ceiling; reserves document CPU atomically; a worker that does not confirm every protection is discarded) | available | refused | refused |
 
 In `off` (the default) and in `process` the request CPU budget above stays cooperative. In
 `process`, a parse that exceeds its allowance is **killed** where the platform enforces the limit.
 Worst-case worker memory is `workers × memory_mb` (2 × 768 MiB). Each worker costs about 0.4 s to
-start, paid on first use and after each failure. This is **not a security sandbox**: there is no
-seccomp, no namespaces and no privilege separation.
+start, paid on first use and after each failure.
+
+Two execution profiles (V05 §14): **portable** (`off` or `process`) runs everywhere with the
+guarantees in the table for each platform; **strict** (`strict`) is Linux-only and fails closed.
+On Linux the system-call filter denies sockets, exec/fork, file opens, path-based filesystem
+changes (`unlink`, `rename`, `chmod`, `mkdir`, ...) and signals to other processes, without
+root, namespaces or containers. It is a boundary around a compromised parser, not a VM: it does
+not hide whether a path exists (`stat` is allowed), and on macOS and Windows there is **no**
+system-call boundary.
+
+Strict CPU and memory ([ADR-0026](docs/decisions/ADR-0026-strict-linux-profile.md)): document
+CPU allowances are reserved so that concurrent documents never jointly exceed the request's CPU
+left. The supervisor's measured overshoot is 10 ms locally (test bound 150 ms, passing on Linux
+CI). Ranking, scoring, dedup, coverage, compression and serialization run in the server process
+and are checked only between stages. Each document's analysis is capped at
+`defaults.max_analyzed_chars_per_document` (200,000 characters; longer pages are reported as
+partially extracted).
+
+The worst case this allows was measured with `benchmarks/eval_inprocess_cpu.py`: deep mode,
+20 pages of 2,000,000 characters, 20 facts. It takes about **4.8 s** of service-thread CPU
+locally and 2.8 s on a CI runner ([ci run](https://github.com/dlroqa/Super/actions/runs/47948712543)),
+below the deep CPU budget of 12 s. Before REG-030 it took 355 s. This is a measured bound, not a
+kernel guarantee. The strict profile is also checked end to end in a memory-limited container
+(CI `container` job): the kernel OOM killer picks the parser worker, not the service. Memory: `RLIMIT_AS` per worker is an address-space limit,
+not a service limit. Strict additionally requires a kernel-enforced service ceiling (cgroup v2
+`memory.max`, e.g. container `--memory` or systemd `MemoryMax=`), and workers are the OOM
+killer's first choice. Provider spend is an estimate per request (`spend_usd`, default 0). A
+provider that does not declare its cost is charged a non-zero estimate, so it is refused by
+default.
 
 **PDF extraction** ([ADR-0022](docs/decisions/ADR-0022-pdf-extraction.md), opt-in). Set
 `security.documents.formats: [pdf]` (or `DRE_DOCUMENT_FORMATS=pdf`), install the `pdf` extra and
@@ -458,26 +519,56 @@ is **off** by default. When on:
 - Per client: identity, separate cache scope, rate limit, concurrent-call limit and daily quota. A JSON
   audit log (`DRE_AUDIT_LOG`) records authentication failures, denials and research outcomes, without
   tokens or objective text ([DEPLOYMENT.md](docs/integration/DEPLOYMENT.md)).
-- **This is not production multi-tenant security.** There is no OAuth/OIDC and no token expiry. There
-  is no role-based authorization. Limits are in memory per process, and TLS must be terminated by a
-  reverse proxy. Do not expose DRE publicly (REQ-SEC-012, [ADR-0010](docs/decisions/ADR-0010-per-client-access-control.md)).
+- Optional OAuth 2.1/OIDC ([ADR-0027](docs/decisions/ADR-0027-oauth-resource-server.md)): with
+  `DRE_OAUTH_CONFIG`, the HTTP transports also accept access tokens. Issuers must be listed by the
+  operator, and keys come from each issuer's configured JWKS (HTTPS, bounded, no redirects).
+  Tokens must use asymmetric algorithms only and carry `exp`, `aud` (this server's URL) and the
+  configured scope. The tenant is derived from the validated issuer and a hash of `sub`, and it
+  keys cache, archive, limits and audit. The protected-resource metadata (RFC 9728) and the 401
+  and 403 challenges follow the MCP authorization specification. stdio does not use it. No
+  identity provider is bundled or required.
+- Optional shared limits ([ADR-0028](docs/decisions/ADR-0028-shared-resource-controls.md)): with
+  `DRE_SHARED_LIMITS_URL` pointing at a self-hosted Valkey or Redis, client rate, concurrency and
+  daily quota and the global cap hold across instances and restarts. Admission is one atomic
+  server-side script, and leases expire after a crash. If the backend is unavailable, DRE fails
+  closed by default; `local_fallback` applies bounded per-process limits instead.
+- **This is not production multi-tenant security.** Static tokens do not expire, and there is no
+  role-based authorization beyond the one research scope. Limits are in memory per process unless
+  shared limits are configured, and TLS must be terminated by a reverse proxy. Do not expose DRE publicly (REQ-SEC-012, [ADR-0010](docs/decisions/ADR-0010-per-client-access-control.md)).
 - Audit records carry a keyed objective fingerprint, never the objective. Failed logins are sampled
   per peer, and a cross-client cap limits concurrent calls on REST and MCP HTTP
   ([security review](docs/architecture/SECURITY_REVIEW_2026-12.md), [v0.3 review](docs/architecture/SECURITY_REVIEW_V03.md)).
 - Generate client tokens with `dre token` (256 bits; register only the printed SHA-256).
-- Retention: the audit log follows `logrotate` on Linux and macOS. Canonical-archive packets
-  expire across every scope and across restarts (REG-022, REG-023).
+- Retention: the audit log follows `logrotate` on Linux and macOS. Alternatively, built-in
+  bounded rotation (`DRE_AUDIT_MAX_BYTES`, `DRE_AUDIT_BACKUPS`) keeps at most that many old
+  files, and a chained log still verifies after the oldest expire (`retained_from_seq`).
+  Canonical-archive packets expire across every scope and across restarts (REG-022, REG-023).
 - Opt-in audit tamper evidence: with `DRE_AUDIT_CHAIN=1` and `DRE_AUDIT_KEY`, records form a keyed
   HMAC chain, and `dre audit-verify` detects modified, removed, inserted or reordered records.
   Truncation of a chain's tail needs an external anchor ([DEPLOYMENT.md](docs/integration/DEPLOYMENT.md)).
 - Isolated extraction workers (opt-in) cannot write files, fork, open files or open sockets on
   Linux and macOS. The last two are kernel-enforced through `RLIMIT_NOFILE` (REG-027;
-  [benchmarks run 47672323607](https://github.com/dlroqa/Super/actions/runs/47672323607): isolation parity 0/75, 17/17 hostile documents contained). This is
-  still not a sandbox, and it does not make public deployment safe
-  ([v0.4 review](docs/architecture/SECURITY_REVIEW_V04.md)).
+  [benchmarks run 47672323607](https://github.com/dlroqa/Super/actions/runs/47672323607): isolation parity 0/75, 17/17 hostile documents contained).
+  On Linux (x86_64, aarch64) workers also run under `no_new_privs` and a seccomp filter
+  ([ADR-0025](docs/decisions/ADR-0025-parser-sandbox.md)). The filter also blocks deleting,
+  renaming or re-permissioning files by path and signalling other processes, which
+  `RLIMIT_NOFILE` did not stop. macOS and Windows have no system-call boundary. None of this
+  makes public deployment safe ([v0.4 review](docs/architecture/SECURITY_REVIEW_V04.md)).
+- **v0.5 convergence review** ([SECURITY_REVIEW_V05.md](docs/architecture/SECURITY_REVIEW_V05.md),
+  V05 §32). It is an engineering review of the integrated v0.5 code across 22 areas, **not an
+  independent penetration test**.
+  - It fixed REG-034: the shared-limits RESP reader trusted the backend's lengths and reply
+    shapes, so a malformed reply could bypass the outage policy.
+  - It records the unresolved risks, including CPU-heavy HTML in the default `off` isolation
+    mode.
+  - DRE must not be exposed publicly.
 - Details: [THREAT_MODEL.md](docs/architecture/THREAT_MODEL.md), [SECURITY.md](SECURITY.md).
 
 ## Benchmarks
+
+All retrieval-quality corpora are synthetic or small live runs. A real-world snapshot corpus is
+specified in [REAL_WORLD_SNAPSHOTS.md](docs/benchmarks/REAL_WORLD_SNAPSHOTS.md) (V05 §11) but not
+acquired: which sources may be stored in this public repository is an owner decision.
 
 Backend measurements (Baseline B) are below. Host inference was measured only in a small local pilot
 (see [Model-driven host pilot](#model-driven-host-pilot-claude-code-a-vs-b)). A simulated
@@ -625,6 +716,30 @@ What this shows:
   noise. The live S1 and S2 hints were written by the benchmark author and overlap the labels:
   they show what a host that already knows the source could gain, not that hosts know it.
 
+**Incorrect COMPLETE (REG-031, V05 §12; [benchmarks run 47981995697](https://github.com/dlroqa/Super/actions/runs/47981995697) on `250d35a`, `source_discovery` VALID_PASS, identical to the local run).** Coverage used to accept any
+passage that repeated enough of a required fact's words. Question echoes, vague secondary pages
+and month-only dates therefore produced COMPLETE packets with no answer. Now:
+
+- a quantity fact needs a numeric value (not a date, a bare year or a number from the fact);
+- a `date` fact needs a calendar day;
+- the page title and host may name the subject, never the value.
+
+Over the 384 discovery cases, incorrect COMPLETE fell from **69 to 3**. Fact recall,
+answerability, primary inclusion, contradiction retention and citation correctness are
+unchanged. 16 h02 cases are now BUDGET_EXHAUSTED: the quota page never says "API", and those
+cases had matched only a question echo. See [KNOWN_LIMITATIONS](docs/specifications/KNOWN_LIMITATIONS.md).
+
+**Quick-mode authority (REG-033, V05 §10; [benchmarks run 47984230727](https://github.com/dlroqa/Super/actions/runs/47984230727) on `0dc6707`, all 21 reports VALID_PASS, discovery identical to the local run).**
+
+- With authoritative discovery on, a document cue (such as a `/docs/` path) now counts only on a
+  page that names the objective's subject. Before, an off-subject docs page could take quick
+  mode's single held-back fetch slot.
+- Held-out quick primary inclusion for S3 and S1+S3 rises from +0 to **+9.1 pp**, with the same
+  query and fetch budgets and no other case changed.
+- On this corpus every primary that becomes a candidate is fetched. The remaining quick-mode gap
+  is primaries that search never returns.
+- Authoritative discovery remains off by default.
+
 Details and limitations are in
 [ADR-0020](docs/decisions/ADR-0020-source-discovery-and-hint-experiment.md).
 
@@ -734,13 +849,24 @@ The Office part of the same benchmark covers 24 generated DOCX, XLSX and PPTX fi
 known section, sheet or slide) and 8 hostile Office files: a ZIP bomb, billion laughs, XXE, path
 traversal, an encrypted entry, a macro project, a DOCX served as XLSX, and active content.
 
-CI ([benchmarks run 47667560204](https://github.com/dlroqa/Super/actions/runs/47667560204) on `fcf10d6`, Linux, 4 CPUs, 3 reps; `documents` VALID_PASS):
+CI ([benchmarks run 47667560204](https://github.com/dlroqa/Super/actions/runs/47667560204) on `fcf10d6`, Linux, 4 CPUs, 3 reps; `documents` VALID_PASS).
+That workflow run concluded **failure**: its five live-discovery reports were INVALID_ENVIRONMENT
+(the search provider returned no results) and do not count as evidence. The `documents` report is a
+fixture gate and was valid. Run
+[47668605412](https://github.com/dlroqa/Super/actions/runs/47668605412) on `160a897` (code identical
+to `fcf10d6`) passed every job, live-discovery included:
 
 | Metric | Value |
 |---|---|
 | Office fact recall, locator accuracy ([report](https://github.com/dlroqa/Super/actions/runs/47667560204)) | 1.0, 1.0 (24 files) |
 | Hostile documents contained, PDF and Office ([report](https://github.com/dlroqa/Super/actions/runs/47667560204)) | 17/17 |
 | Office extraction p50 ([report](https://github.com/dlroqa/Super/actions/runs/47667560204)) | 0.54 ms |
+
+Parser security validation (V05 §20) is recorded in
+[DOCUMENT_FORMATS.md](docs/architecture/DOCUMENT_FORMATS.md). It covers the supported-format
+matrix, the limits, coverage for each threat, bounded deterministic fuzzing (about 3,000 cases
+in each CI unit run; REG-032 fixed three OOXML exceptions that escaped as raw errors) and the
+measured CPU-heavy HTML case.
 
 The same run's PDF timings ([report](https://github.com/dlroqa/Super/actions/runs/47667560204)) are
 slower than in run 47666364267 for the same code. Both are shared runners, so this is treated as
@@ -794,11 +920,11 @@ CI ([benchmarks run 47664979600](https://github.com/dlroqa/Super/actions/runs/47
 
 | Workflow | Trigger | Jobs |
 |---|---|---|
-| `ci` | push, PR | format/lint/types; unit (Linux py3.11–3.13, macOS, Windows); integration; mcp-compliance; host-interop (MCP Inspector CLI); security (pip-audit, bandit, tests); build (wheel/sdist + clean install smoke); container (build + smoke) |
+| `ci` | push, PR | format/lint/types; unit (Linux py3.11–3.13, macOS, Windows); integration; mcp-compliance; host-interop (MCP Inspector CLI); security (pip-audit, bandit, tests); shared-limits (Valkey service); build (wheel/sdist + clean install smoke); release-mechanics (two clean builds byte-identical, metadata, CycloneDX SBOM from `uv.lock`, checksums, hash-locked clean install; no upload); container (build + smoke). No job uploads built distributions |
 | `documentation` | push, PR, weekly | markdown lint, offline links, Mermaid render, contract/status consistency, README examples; external links weekly |
 | `benchmarks` | manual; PR label `run-benchmarks` (same-repo PRs only) | fixture benchmark, live SearXNG benchmark and REST load test (fixture backend) report artifacts; SearXNG probe and validity gate (ADR-0014): the job fails unless every report is VALID_PASS or VALID_TARGET_MISS |
 | `live-integration` | manual; PR label `run-live` (same-repo PRs only) | private SearXNG container: search, grounded evidence, deadlines, cache freshness, serialized size, MCP over HTTP incl. cancellation, provider outage/recovery; `docker compose` stack with bearer auth |
-| `release` | tag / manual | build artifacts + checksums (no publishing) |
+| `release` | tag / manual | the release-mechanics checks; no upload, no publishing |
 
 ## Repository structure
 
@@ -822,11 +948,12 @@ scripts/                documentation and traceability tooling
 v0.1 (merged pre-release): CI, live SearXNG run, fixture and live benchmark reports, simulated
 Baseline A. v0.2 (merged): model-driven host pilot, recall fixes (REG-015), adaptive evidence sizing,
 primary-source signal, access-control review. v0.3 (merged): benchmark validity, compact evidence,
-cooperative CPU budget, load test, telemetry, security review. v0.4 (in development): first-call
-evidence sufficiency, source-hint experiments (a public field only if the V04 §9 gate is met),
-deterministic authoritative discovery, ranking calibration (REQ-RANK-005), process-isolated extraction
-with hard CPU and memory limits where the platform supports them, opt-in PDF and Office extraction, and a
-bounded model-driven pilot. Phase 5 optional capabilities need measured benefit. v1.0: Phase 6
+cooperative CPU budget, load test, telemetry, security review. v0.4 (merged): source-discovery
+experiments, process-isolated extraction, opt-in PDF and Office extraction, ranking calibration and
+security review. v0.5 (in development, feature freeze): close the outstanding mandatory requirements
+in the [readiness register](docs/specifications/V1_READINESS.md), namely remote OAuth/OIDC
+authorization, shared resource controls, a strict Linux execution profile with a parser sandbox, and
+release mechanics verified without publishing. Phase 5 optional capabilities need measured benefit. v1.0: Phase 6
 production security/reliability and Phase 7 release with every mandatory requirement verified.
 Details: [IMPLEMENTATION_PLAN.md](docs/specifications/IMPLEMENTATION_PLAN.md).
 
@@ -841,8 +968,8 @@ questions and live answers cited secondary sources; the creator-question signal 
 rule that absence statements and question echoes do not resolve a fact (REG-025) and the brand
 subject rule (REG-026) are English-only heuristics; ranking weights are uncalibrated defaults
 (a synthetic calibration did not justify a change, ADR-0024); the CPU budget is cooperative by default (a running parse is not interrupted). Opt-in
-process isolation adds hard CPU limits on Linux (on macOS they fired late or not at all on CI runners, so the wall-clock kill is the bound there) and hard memory limits on Linux only, and
-is not a security sandbox.
+process isolation adds hard CPU limits on Linux (on macOS they fired late or not at all on CI runners, so the wall-clock kill is the bound there) and hard memory limits on Linux only; the
+system-call filter exists on Linux x86_64/aarch64 only, and strict mode is refused elsewhere.
 
 ## Contributing
 

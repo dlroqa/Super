@@ -9,6 +9,10 @@ safety_margin_ratio: 0.05
 max_passages_per_source: 4
 min_passage_chars: 40
 max_passage_chars: 1200
+# REG-030: in-process stages (scoring, dedup, coverage) analyse at most this many characters of
+# each document's extracted text; the rest is disclosed as a partial extraction. Bounds the
+# service-thread CPU of a request (~1 s per million characters measured; ADR-0026).
+max_analyzed_chars_per_document: 200000
 # Adaptive evidence sizing (ADR-0012): max_evidence_tokens is a ceiling, not a target. Passages
 # below relative_floor x top score enter the packet only if they add a required fact, a query
 # term or an independent source (and score >= coverage_floor), or conflict with kept evidence.
@@ -49,9 +53,10 @@ isolation:
   mode: "off"
   workers: 2
   memory_mb: 768
-  cpu_s_per_document: 2.0        # hard RLIMIT_CPU allowance per document (1 s granularity)
+  cpu_s_per_document: 2.0        # per-document allowance: Linux supervisor kill (~20 ms poll), RLIMIT_CPU backstop
   cpu_hard_s_per_worker: 300     # lifetime backstop; workers recycle before reaching it
   max_documents_per_worker: 50
   max_restarts: 10               # failure-driven replacements per window, then fail fast
   restart_window_s: 60
   max_output_chars: 2000000
+  service_memory_ceiling: required   # strict only: need cgroup v2 memory.max (ADR-0026)

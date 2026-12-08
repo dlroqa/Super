@@ -17,6 +17,8 @@ Kind: architecture decision. Status: accepted (2026-12-05). Versions verified on
 | LLMLingua-2 | - | MIT | Optional compression | Deferred to Phase 5; off by default; would require model downloads |
 | Valkey | - | BSD-3-Clause | Optional L2 cache | Deferred; no mandatory distributed services |
 | ONNX Runtime | - | MIT | Optional CPU semantic models | Deferred to Phase 5 |
+| PyJWT (+ cryptography) | 2.15.x / 51.x | MIT / Apache-2.0 or BSD-3-Clause | OAuth access-token validation (JWS, JWKS), used only when `DRE_OAUTH_CONFIG` is set | Adopted; already a hard dependency of the MCP SDK, so no new package ([ADR-0027](ADR-0027-oauth-resource-server.md)) |
+| pypdf | 6.21.x | BSD-3-Clause | Optional `pdf` extra: PDF text layer, parsed only in isolated workers | Adopted as an optional extra; evaluated against pdfminer.six, pypdfium2 and PyMuPDF in [ADR-0022](ADR-0022-pdf-extraction.md) |
 | UTCP code-mode | - | MPL-2.0 | Optional | Not adopted: must not replace fixed orchestration (INV-017) |
 
 Transitive cost: the runtime lock resolves 85 packages (including dev/security groups); trafilatura

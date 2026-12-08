@@ -171,6 +171,65 @@ def stale_claims(texts: dict[str, str], ci_runs: dict[str, str]) -> list[str]:
     return errs
 
 
+def _dist_name(spec: str) -> str:
+    return re.split(r"[<>=!~\[ ;]", spec.strip(), maxsplit=1)[0].lower().replace("_", "-")
+
+
+def dependency_record_errors() -> list[str]:
+    """REQ-GOV-011: every runtime and optional dependency has a row with a license in ADR-0003."""
+    import tomllib
+
+    meta = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    names = {_dist_name(d) for d in meta.get("dependencies", [])}
+    for group in meta.get("optional-dependencies", {}).values():
+        names |= {_dist_name(d) for d in group}
+    adr = (ROOT / "docs/decisions/ADR-0003-dependencies.md").read_text(encoding="utf-8")
+    rows: dict[str, str] = {}
+    for line in adr.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 5 and cells[0] not in ("Dependency", "") and not set(cells[0]) <= {"-"}:
+            for part in re.split(r"[ /]+", re.sub(r"\(.*?\)", "", cells[0]).lower()):
+                if part:
+                    rows[part] = cells[2]
+    errs = []
+    for n in sorted(names):
+        lic = rows.get(n)
+        if lic is None:
+            errs.append(f"dependency {n} has no evaluation row in ADR-0003 (REQ-GOV-011)")
+        elif lic in ("", "-", "?"):
+            errs.append(f"dependency {n} has no license recorded in ADR-0003 (REQ-GOV-011)")
+    return errs
+
+
+# README_GOVERNANCE "PR checklist" items, each matched case-insensitively in the template
+PR_CHECKLIST = (
+    "requirement",
+    "invariant",
+    "tests",
+    "readme",
+    "diagram",
+    "example",
+    "status",
+    "traceability",
+    "limitation",
+    "github actions",
+)
+DEPENDABOT_ECOSYSTEMS = ("uv", "github-actions", "docker")
+
+
+def dependency_automation_errors() -> list[str]:
+    """REQ-GOV-003: Dependabot covers every ecosystem the repository ships; PR checklist complete."""
+    errs = []
+    bot = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text(encoding="utf-8")) or {}
+    have = {u.get("package-ecosystem") for u in bot.get("updates", [])}
+    errs += [
+        f"dependabot.yml does not cover {e} (REQ-GOV-003)" for e in DEPENDABOT_ECOSYSTEMS if e not in have
+    ]
+    tpl = (ROOT / ".github/pull_request_template.md").read_text(encoding="utf-8").lower()
+    errs += [f"PR template checklist lacks '{i}' (REQ-GOV-003)" for i in PR_CHECKLIST if i not in tpl]
+    return errs
+
+
 def check(write: bool) -> list[str]:
     errs: list[str] = []
     text = README.read_text(encoding="utf-8")
@@ -254,6 +313,8 @@ def check(write: bool) -> list[str]:
                         errs.append(
                             f"core module {f.relative_to(ROOT)} imports adapter/MCP module {m} (INV-004)"
                         )
+
+    errs += dependency_record_errors() + dependency_automation_errors()
 
     if (ROOT / "CLAUDE.md").read_text() != (ROOT / "AGENTS.md").read_text():
         errs.append("CLAUDE.md and AGENTS.md are not synchronized")

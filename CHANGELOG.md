@@ -2,7 +2,78 @@
 
 All notable changes. Versions follow semantic versioning once released.
 
-## [Unreleased] - v0.4 development
+## [Unreleased] - v0.5 development
+
+### Process
+
+- v0.4 stack (PRs #13–#20) merged into `main` at `517e2db` with merge commits; post-merge ci
+  47910138424 and documentation 47910138364 passed. V05 directive persisted.
+- Benchmark evidence reconciled: PR #17 run 47667560204 and PR #19 run 47672317438 concluded
+  failure (INVALID_ENVIRONMENT live reports); valid replacement runs on identical code are recorded.
+- v1.0 readiness register (`v1_readiness.yaml`, `V1_READINESS.md`) and gate
+  `scripts/readiness_gate.py`, checked in CI.
+
+### Fixed
+
+- REG-028: truncated requirement text in REQUIREMENTS.md (unquoted commas in `traceability.yaml`);
+  the generator now rejects unknown row keys.
+- REG-029: `cpu_ms_charged` could exceed `cpu_ms_request` by rounding.
+- REG-030: one deep request with maximum-size pages used 355 s of service-thread CPU, far
+  beyond its 12 s budget and 45 s deadline. Passage analysis is now computed once per passage,
+  SimHash is table-based and computed once per document, and Unicode normalization has an
+  ASCII fast path; results are identical. Analysis is now capped at
+  `max_analyzed_chars_per_document` (200,000). Worst case: about 4.8 s.
+- REG-031 (V05 §12): packets were COMPLETE when no passage answered the required fact; question
+  echoes, vague secondary pages and coarse dates matched it by word overlap. A quantity fact now
+  needs a numeric value that is not a date, a bare year or a number from the fact itself.
+  `date` and `day` facts need a calendar day. The page title and host may name the subject, but
+  the value must be in the passage. Discovery benchmark (local, 384 cases): incorrect COMPLETE
+  69 -> 3. Recall, answerability, primary inclusion, contradictions and citations unchanged.
+- REG-033 (V05 §10): with authoritative discovery on, an off-subject documentation page could
+  take or block quick mode's discovery fetch slot. A document-type cue now counts only on a
+  page that names the objective's subject. Quick S3 held-out primary inclusion: +0 -> +9.1 pp,
+  with the same budgets. Authoritative discovery stays off by default.
+- `dre` printed a Python traceback when strict isolation was refused (no memory ceiling); it now
+  exits 2 with one error line.
+
+### Security
+
+- Parser sandbox (ADR-0025): Linux extraction workers run under `no_new_privs` and a seccomp
+  deny-list; `strict` isolation requires it and fails closed. macOS/Windows unchanged.
+- Strict Linux profile (ADR-0026): Linux CPU supervisor (20 ms poll), atomic CPU reservations
+  in strict, required cgroup v2 service memory ceiling, workers first for the OOM killer.
+- REG-032 (V05 §20): bounded deterministic fuzzing of every parser (about 3,000 cases per run,
+  `tests/security/test_parser_fuzz.py`). It found three OOXML exceptions that escaped instead
+  of `DocumentRejected("malformed_container")`: a corrupt deflate stream (`zlib.error`), an
+  unsupported ZIP "version needed" (`NotImplementedError`) and an unknown declared XML encoding
+  (`LookupError`). Workers had contained them, but as a generic `parse_error`. Format matrix and
+  hostile-input coverage: `docs/architecture/DOCUMENT_FORMATS.md`.
+- REG-034 (V05 §32 review): the shared-limits RESP reader trusted the backend. Bulk length,
+  array size and nesting were unbounded, and malformed replies or admission replies of the wrong
+  shape raised unexpected exceptions instead of applying the outage policy. Replies are now
+  capped and validated, and any malformed reply is a `BackendError`.
+- v0.5 security review (`docs/architecture/SECURITY_REVIEW_V05.md`) and threat model update.
+- Estimated provider spend per request (`spend_usd`, `unknown_cost_usd`); unknown cost is never
+  zero, and the default ceiling of 0 refuses providers that do not declare their cost.
+
+- Release mechanics without publishing: reproducible-build check, CycloneDX SBOM from `uv.lock`,
+  checksums and a hash-locked clean install (`scripts/release_check.py`, CI `release-mechanics`).
+  CI no longer uploads built distributions as artifacts.
+- Optional bounded audit retention (`DRE_AUDIT_MAX_BYTES`, `DRE_AUDIT_BACKUPS`): DRE rotates and
+  expires audit files itself, and chained logs still verify after expiry (`retained_from_seq`).
+  REQ-SEC-012 VERIFIED on ci 47949402335 (`aa505fb`).
+- Optional shared limits on a self-hosted Valkey/Redis (ADR-0028, `DRE_SHARED_LIMITS_URL`): atomic
+  admission across instances and restarts, leases, fail-closed by default. REQ-SEC-009 VERIFIED on
+  ci 47944302846 (`224a642`).
+- Optional OAuth 2.1/OIDC resource server for the HTTP transports (ADR-0027, `DRE_OAUTH_CONFIG`) REQ-IF-010 VERIFIED on ci 47920701806 (`3558c8e`).
+
+### Documentation
+
+- CI checks for Dependabot coverage, the PR checklist and the dependency evaluation record
+  (REQ-GOV-003, REQ-GOV-011); pypdf added to ADR-0003. Both VERIFIED on ci 47911915448 and
+  documentation 47911915637 (`4b5ce52`); mandatory: 122 of 131 VERIFIED.
+
+## v0.4 (merged 2026-12-07, not released)
 
 ### Process
 

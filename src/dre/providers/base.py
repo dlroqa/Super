@@ -15,6 +15,8 @@ class ProviderError(Exception):
 @runtime_checkable
 class SearchProvider(Protocol):
     name: str
+    # Optional attribute ``cost_per_request_usd: float``: estimated cost of one request. A provider
+    # without it has an UNKNOWN cost, which the budget never treats as zero (REQ-BUD-004).
 
     async def search(
         self,
@@ -53,3 +55,9 @@ class ProviderRegistry:
         except KeyError as exc:
             raise ProviderError(f"unknown provider: {name}") from exc
         return factory(**kwargs)
+
+
+def provider_cost_usd(provider: object) -> float | None:
+    """The provider's declared per-request cost, or None when unknown."""
+    c = getattr(provider, "cost_per_request_usd", None)
+    return float(c) if isinstance(c, (int, float)) and not isinstance(c, bool) else None

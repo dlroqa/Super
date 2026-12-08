@@ -93,6 +93,35 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: integration-report, path: reports/, retention-days: 14 }
 
+  shared-limits:
+    name: shared limits (Valkey service, multi-instance)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      valkey:
+        # free, self-hosted service container; no external credentials (ADR-0028)
+        image: valkey/valkey:8.1.12@sha256:834e588e42f3fbed0a43899ce655e5426b5315752170c8f9d80056ec6b3f0c5f
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "valkey-cli ping" --health-interval 2s --health-timeout 2s --health-retries 15
+    env:
+      DRE_TEST_VALKEY_URL: redis://127.0.0.1:6379/0
+      DRE_REQUIRE_VALKEY: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+          save-cache: ${{ github.event_name != 'pull_request' }}
+      - run: uv sync --group dev
+      - run: uv run pytest tests/security/test_shared_limits.py --junitxml=reports/shared-limits.xml
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: shared-limits-report, path: reports/, retention-days: 14 }
+
   mcp-compliance:
     name: mcp compliance (in-process, stdio, streamable-http)
     runs-on: ubuntu-24.04
@@ -183,8 +212,40 @@ jobs:
           /tmp/wheel-env/bin/dre research "When was Quillon 4.2 released?" --fact "Quillon 4.2 release date" \
             --backend fixture --fixture-dir "$GITHUB_WORKSPACE/tests/fixtures/corpus" > /tmp/packet.json
           python3 -c "import json;p=json.load(open('/tmp/packet.json'));assert p['status']=='COMPLETE',p['status'];print(p['status'],len(p['evidence']),'evidence')"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: dist, path: dist/, retention-days: 14 }
+      # No upload: Actions artifacts of a public repository are public (V05 §31, REQ-GOV-008).
+
+  release-mechanics:
+    name: release mechanics (reproducible build, SBOM, checksums; no upload)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { python-version: "3.13" }
+      - name: Two independent builds from clean source trees
+        run: |
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          for x in a b; do
+            mkdir -p "/tmp/src-$x"
+            git archive HEAD | tar -x -C "/tmp/src-$x"
+            (cd "/tmp/src-$x" && uv build --no-cache --out-dir "/tmp/dist-$x")
+          done
+      - name: Reproducibility, metadata, contents, checksums
+        run: python3 scripts/release_check.py verify /tmp/dist-a /tmp/dist-b
+      - name: SBOM (CycloneDX 1.5) from uv.lock, cross-checked with uv export
+        run: |
+          uv export --no-dev --all-extras --no-emit-project --format requirements-txt > /tmp/export.txt
+          python3 scripts/release_check.py sbom --out /tmp/sbom.cdx.json --check-against /tmp/export.txt
+          sha256sum /tmp/sbom.cdx.json
+      - name: Clean install of the exact locked set with hashes, then smoke
+        run: |
+          uv venv /tmp/rel-env
+          VIRTUAL_ENV=/tmp/rel-env uv pip install --require-hashes -r /tmp/export.txt
+          VIRTUAL_ENV=/tmp/rel-env uv pip install --no-deps /tmp/dist-a/*.whl
+          VIRTUAL_ENV=/tmp/rel-env uv pip check
+          cd /tmp && /tmp/rel-env/bin/dre --version && /tmp/rel-env/bin/dre-mcp --version
+      # Deliberately no upload-artifact, no tag, no release and no publish step.
 
   container:
     name: container build + smoke
@@ -211,3 +272,21 @@ jobs:
         run: |
           if docker run --rm dre-mcp:ci --transport streamable-http --host 0.0.0.0 2> err.txt; then exit 1; fi
           grep -q "refusing to bind" err.txt
+      - name: Strict profile end to end in a memory-limited container (ADR-0026, REQ-BUD-004)
+        run: |
+          # with a cgroup v2 ceiling: strict starts, researches, and the OOM killer picks the worker
+          docker run --rm --memory 768m --memory-swap 768m -e DRE_ISOLATION=strict -e DRE_CACHE_ENABLED=0 \
+            -v "$PWD/scripts:/check:ro" -v "$PWD/tests/fixtures/corpus:/corpus:ro" \
+            --entrypoint python dre-mcp:ci /check/container_strict_check.py /corpus | tee strict.json
+          python3 -c "import json;r=json.load(open('strict.json'));assert r['ok'],r;print(r['checks'])"
+          # without a ceiling: strict fails closed with exit 2 and one error line
+          set +e
+          docker run --rm -e DRE_ISOLATION=strict -v "$PWD/tests/fixtures/corpus:/corpus:ro" --entrypoint dre \
+            dre-mcp:ci research "When was Quillon 4.2 released?" --backend fixture --fixture-dir /corpus \
+            --no-cache > /dev/null 2> err.txt
+          rc=$?
+          set -e
+          cat err.txt
+          test "$rc" = 2
+          grep -q "service memory ceiling" err.txt
+          if grep -q Traceback err.txt; then exit 1; fi

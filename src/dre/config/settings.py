@@ -81,8 +81,9 @@ class IsolationConfig(_Strict):
     """Process-isolated extraction (ADR-0021). ``off`` keeps the v0.3 in-process thread path.
 
     ``process``: worker processes with every limit the platform enforces (see
-    ``dre.isolation.limits``). ``strict``: refuse to start unless hard CPU *and* hard memory
-    limits are available (Linux only today).
+    ``dre.isolation.limits``). ``strict``: refuse to start unless hard CPU, hard
+    memory, the system-call filter (ADR-0025) and a service memory ceiling (ADR-0026) are
+    available (Linux only).
     """
 
     mode: Literal["off", "process", "strict"] = "off"
@@ -94,6 +95,10 @@ class IsolationConfig(_Strict):
     max_restarts: int = Field(10, ge=1, le=1000)
     restart_window_s: float = Field(60.0, gt=0, le=3600)
     max_output_chars: int = Field(2_000_000, ge=10_000, le=10_000_000)
+    # strict only (ADR-0026): "required" refuses to start unless a kernel-enforced service memory
+    # ceiling exists (cgroup v2 memory.max, e.g. container --memory or systemd MemoryMax=);
+    # "optional" is an explicit operator choice to run strict without one, reported at start
+    service_memory_ceiling: Literal["required", "optional"] = "required"
 
 
 class DefaultsConfig(_Strict):
@@ -106,6 +111,7 @@ class DefaultsConfig(_Strict):
     max_passages_per_source: int = Field(4, ge=1, le=20)
     min_passage_chars: int = Field(40, ge=1)
     max_passage_chars: int = Field(1200, ge=100)
+    max_analyzed_chars_per_document: int = Field(200_000, ge=10_000, le=2_000_000)
     adaptive_sizing: AdaptiveSizingConfig = Field(default_factory=AdaptiveSizingConfig)
     scheduling: SchedulingConfig = Field(default_factory=SchedulingConfig)
     telemetry: TelemetryConfig = Field(default_factory=TelemetryConfig)
@@ -128,6 +134,10 @@ class ProfileBudget(_Strict):
     # per-request CPU time (ms) charged by extraction and processing stages (REQ-BUD-004, ADR-0017);
     # a cooperative limit: no new work starts once it is spent
     cpu_ms: int = Field(10_000, ge=100)
+    # per-request ceiling on ESTIMATED provider spend (USD). Unknown provider cost is never zero
+    # (charged providers.unknown_cost_usd), so with the default 0 a provider of unknown cost is
+    # refused until the operator declares its cost or raises this ceiling (REQ-BUD-004)
+    spend_usd: float = Field(0.0, ge=0, le=100)
 
 
 class AdminCeilings(_Strict):
@@ -160,6 +170,8 @@ class FixtureConfig(_Strict):
 
 class ProvidersConfig(_Strict):
     default: str = "searxng"
+    # conservative estimate charged per request to a provider that does not declare its cost
+    unknown_cost_usd: float = Field(0.01, gt=0, le=10)
     searxng: SearxngConfig
     fixture: FixtureConfig = Field(default_factory=FixtureConfig)
 

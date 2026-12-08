@@ -1,0 +1,100 @@
+# v1.0 readiness register (V05 §6, §30). Source of truth for every OUTSTANDING mandatory
+# requirement. `scripts/readiness_gate.py --check` (CI) fails if this register and
+# traceability.yaml disagree: every non-VERIFIED mandatory requirement must have exactly one
+# entry, its status must match, and no VERIFIED requirement may remain listed.
+# The requirement TEXT is not repeated here: the gate reads it from traceability.yaml, and the
+# authoritative wording is the cited specification section (`src`).
+#
+# remaining: any of implementation | verification | environment | owner_decision | release_authorization
+# Closed in v0.5 (removed from this register): REQ-GOV-003, REQ-GOV-011 (VERIFIED on PR #21 CI),
+# REQ-IF-010 (PR #24 CI), REQ-SEC-009 (PR #25 CI), REQ-SEC-012 (PR #27 CI), REQ-BUD-004 (PR #23 CI).
+# critical: true when an open item alone prevents TECHNICAL readiness (V05 §41).
+baseline: "main 517e2db (merged v0.4 stack, PRs #13-#20, 2026-12-07)"
+outstanding:
+  - id: REQ-GOV-001
+    status: IMPLEMENTED
+    category: governance
+    critical: false
+    remaining: [verification, release_authorization]
+    existing: ".github/workflows/{ci,documentation,benchmarks,live-integration,release}.yml; every job except release has passing recorded runs"
+    missing_implementation: "none for the eight non-release responsibilities"
+    missing_verification: "the release workflow has never run; the same checks run in the PR-triggered release-mechanics job, which the owner may accept as evidence"
+    security: "a release run on a public repository uploads artifacts to public storage (V05 §31)"
+    dependencies: [REQ-GOV-008]
+    closure: "verify release mechanics without publishing (REQ-GOV-008 closure); then a recorded release-workflow run"
+    acceptance: "release workflow run passes on main with no public artifact upload"
+    platforms: [linux]
+    ci_method: "release.yml (workflow_dispatch needs owner: this token cannot dispatch)"
+    owner_decisions: ["authorize a non-publishing release-workflow run, or accept the release-mechanics CI job as its evidence"]
+    blockers: ["agent token cannot workflow_dispatch (403)"]
+  - id: REQ-GOV-007
+    status: BLOCKED
+    category: administrative
+    critical: false
+    remaining: [owner_decision]
+    existing: "docs/decisions/LICENSE_ASSESSMENT_APACHE-2.0.md (assessment only; no license applied)"
+    missing_implementation: "LICENSE file"
+    missing_verification: "-"
+    security: "-"
+    dependencies: []
+    closure: "owner selects a license; agent adds it and re-runs the dependency license review"
+    acceptance: "LICENSE present, pyproject license metadata matches, dependency licenses compatible"
+    platforms: []
+    ci_method: "build job metadata check"
+    owner_decisions: ["select a project license"]
+    blockers: ["no owner license decision"]
+  - id: REQ-GOV-008
+    status: IN_PROGRESS
+    category: release
+    critical: false
+    remaining: [release_authorization, owner_decision]
+    existing: "ci.yml release-mechanics job and release.yml run scripts/release_check.py: two clean builds byte-identical, metadata and content checks, CycloneDX SBOM from uv.lock, SHA256SUMS, hash-locked clean install; no artifact is uploaded (feature/v05-release-mechanics)"
+    missing_implementation: "authorized publishing step and build provenance/attestation (both need owner authorization and a license)"
+    missing_verification: "release-mechanics verified (ci 47944325172 on 4ac663f); a release-workflow run needs owner dispatch"
+    security: "public Actions artifacts are world-readable on a public repository"
+    dependencies: [REQ-GOV-007]
+    closure: "release-mechanics job (reproducible wheel/sdist, checksums, SBOM, metadata, clean install) with no upload; publishing only after license + owner authorization"
+    acceptance: "two independent builds are byte-identical; SBOM covers the lock; install smoke passes; no artifact uploaded"
+    platforms: [linux]
+    ci_method: "ci.yml release-mechanics job (PR-triggered, no upload)"
+    owner_decisions: ["license", "publication authorization", "registry and credentials"]
+    blockers: ["license", "publication not authorized"]
+    owner_decisions: []
+    blockers: []
+  - id: REQ-SEC-005
+    status: NOT_STARTED
+    category: security
+    critical: false
+    remaining: [implementation, verification, owner_decision]
+    existing: "no browser in the baseline; Crawl4AI not installed (REQ-EXT-005 optional, NOT_STARTED)"
+    missing_implementation: "if read unconditionally: a browser sandbox and subrequest revalidation. If conditional on browser rendering: an admission gate proving no browser can be enabled"
+    missing_verification: "either a browser sandbox test suite or a test that no configuration path starts a browser"
+    security: "browser subrequests bypass the HTTP SSRF guard if ever enabled"
+    dependencies: [REQ-EXT-005]
+    closure: "the master text 'Revalidate browser subrequests; sandbox browsers' attaches to optional Crawl4AI. Reclassifying it as conditional needs owner approval (V05 §19); until then it stays NOT_STARTED"
+    acceptance: "owner decision recorded; then the matching test set passes"
+    platforms: [linux]
+    ci_method: "security job"
+    owner_decisions: ["confirm REQ-SEC-005 is conditional on enabling browser rendering, or require a browser sandbox for v1.0"]
+    blockers: ["owner interpretation decision"]
+  - id: REQ-TST-006
+    status: IN_PROGRESS
+    category: inference
+    critical: false
+    remaining: [verification, owner_decision, environment]
+    existing: "Baseline B measured; Baseline A simulated (labelled) and a 9-objective real-model pilot (v0.3); v0.4 pilot prepared (HOST_PILOT_V04.md)"
+    missing_implementation: "Baseline C (auxiliary models: deferred by feature freeze); 850-case suite"
+    missing_verification: "actual model-driven inference runs"
+    security: "-"
+    dependencies: []
+    closure: "after owner confirms billing: run the prepared pilot; Baseline C only if auxiliary models are admitted"
+    acceptance: "recorded host-reported tokens/rounds for the planned conditions"
+    platforms: []
+    ci_method: "not CI: needs paid inference"
+    owner_decisions: ["confirm billing settings and authorize inference"]
+    blockers: ["model-driven inference suspended (V05 §8)"]
+administrative:
+  - {item: license, status: BLOCKED, note: "REQ-GOV-007"}
+  - {item: release_authorization, status: BLOCKED, note: "no public release authorized"}
+  - {item: publication_authorization, status: BLOCKED, note: "packages and images not to be published"}
+  - {item: deployment_authorization, status: BLOCKED, note: "no public deployment"}

@@ -2,6 +2,386 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-07 - v0.4 merged; v0.5 convergence started (directive [V05_DIRECTIVE.md](V05_DIRECTIVE.md))
+
+- **Benchmark reconciliation (V05 §4).** All eight PR heads matched the reviewed commits.
+  - PR #17: benchmarks 47667560204 ran on `fcf10d6`, not the reviewed head `160a897`. Its workflow
+    conclusion is **failure**: the 5 live-discovery reports were INVALID_ENVIRONMENT (provider
+    probe returned no results). The other 16 reports were VALID_PASS, `documents` among them.
+    That run stays on record as failed.
+    - `160a897` changes only documentation (`git diff fcf10d6 160a897`: 5 docs files).
+    - Benchmarks 47668605412 on `160a897` passed every job (live-discovery included), so it is
+      valid replacement evidence for the same code.
+    - REQ-EXT-006 rests on the `documents` fixture gate, which was valid in both runs, so its
+      status is unaffected. The earlier completion report's statement that every PR's latest
+      push was fully valid was **inaccurate**, as the next three items show.
+  - PR #19: benchmarks 47672317438 on head `11f482a` concluded failure. `representation_live`
+    was INVALID_ENVIRONMENT (6/8 cases `provider_empty`); the other 5 live reports were
+    VALID_PASS. Valid replacement evidence: benchmarks 47671878499 on `c23c48b` (code identical,
+    docs-only difference) and 47678471423 on `ba9fc38` (superset) passed every job.
+  - PR #16: push-event ci 47666956846 on `e318fea` failed on macOS (`test_cpu_burn_is_stopped`
+    took 10.4 s). The PR-event run of the same SHA passed. Fixed in the stack by `3b27714`
+    (ADR-0021: the wall-clock kill is the bound on macOS).
+  - PR #17: push-event ci 47668602110 on `160a897` failed `test_cpu_is_measured_and_reported`
+    (`cpu_ms_request` 34 < `cpu_ms_charged` 35). The PR-event run of the same SHA passed. This
+    is a pre-existing defect from `10ddaaf` (v0.3), fixed here as **REG-029**.
+  - PR #13: ci 47661048883 / 47661044485 and documentation 47661048697 / 47661044489 passed
+    (push and PR events). It is docs-only; `benchmarks` is label-gated and did not apply.
+  - No rerun was needed. This token cannot rerun or dispatch workflows (403).
+- **Merges (V05 §5).** Merged in order with merge commits and `--match-head-commit`, retargeting
+  each PR to `main` first; no branch was deleted and no protection was bypassed (protection
+  settings are not readable with this token, HTTP 403).
+  - Merge commits: #13 `cc5d970`, #14 `3078c00`, #15 `39feae1`, #16 `40c0c60`, #17 `5558286`,
+    #18 `a178e6a`, #19 `a427bc9`, #20 `517e2db`.
+  - After every merge the `main` tree equalled the validated PR head's tree.
+  - 20 non-merge commits were added, none duplicated or omitted.
+  - Main CI on the intermediate merge commits was cancelled by the concurrency group; those
+    trees are identical to PR heads with passing PR-event CI.
+  - Post-merge on `517e2db`: ci 47910138424 and documentation 47910138364 passed (all jobs).
+- **Requirement register (V05 §6).** Counts confirmed from `traceability.yaml`:
+  - 131 mandatory: 120 VERIFIED, 3 IMPLEMENTED, 6 IN_PROGRESS, 1 NOT_STARTED, 1 BLOCKED.
+  - 8 optional.
+  - Outstanding: REQ-GOV-001, GOV-003, GOV-007, GOV-008, GOV-011, IF-010, BUD-004, SEC-005,
+    SEC-009, SEC-012, TST-006.
+  - New register `v1_readiness.yaml`, a gate `scripts/readiness_gate.py` (CI `--check`) and the
+    generated `V1_READINESS.md`.
+  - REQ-DISC-001/002/003 reconcile with V04 §7–14. DISC-003 is optional and conditional on the
+    V04 §9 gate, which was not met.
+  - REQ-RANK-005: V04 §14 requires the calibration methodology, not adopted weights. VERIFIED
+    stands, and the row now states that no weight change was adopted.
+- **REG-028:** 34 `traceability.yaml` rows had unquoted commas inside flow mappings. YAML split
+  them into extra keys, so REQUIREMENTS.md showed truncated requirement text, for example
+  REQ-SEC-009 "Rate limits" instead of "Rate limits, secrets handling, redaction, safe errors".
+  The values are recovered, and the generator now rejects unknown row keys.
+- **REG-029:** `cpu_ms_charged` summed rounded charges. It now sums exactly and rounds once.
+- **REQ-GOV-003 / REQ-GOV-011:** these had no machine check, so `scripts/check_docs.py` now
+  verifies two things:
+  - Dependabot covers uv, github-actions and docker, and the PR template carries every
+    README_GOVERNANCE checklist item.
+  - Every runtime and optional dependency has an evaluated row with a license in ADR-0003.
+    pypdf was missing and was added.
+  - CI on `4b5ce52` (PR #21): ci 47911915448 and documentation 47911915637 passed (all jobs,
+    both events). REQ-GOV-003 and REQ-GOV-011 are **VERIFIED** (122 VERIFIED, 1 IMPLEMENTED).
+    `ci_runs` now point at these runs.
+- Tests: `tests/regression/test_governance_v05_reg028_029.py`.
+- **OAuth/OIDC (`feature/v05-auth-oidc`, stacked on `feature/v05-requirement-closure`, V05
+  §22–§24, [ADR-0027](../decisions/ADR-0027-oauth-resource-server.md)):** an optional resource
+  server for REST and MCP Streamable HTTP, enabled by `DRE_OAUTH_CONFIG`.
+  - Trusted issuers only, with bounded JWKS, asymmetric algorithms only, and required audience
+    and scope. The tenant is `oidc.<alias>.<hash(iss, sub)>`. Follows the RFC 9728 metadata and
+    the 401/403 challenges of the MCP authorization specification (2026-07-28, read from the
+    spec site).
+  - The MCP SDK already depends on PyJWT, so no new package. It is declared directly, and the
+    `uv.lock` project entry was edited by hand because `uv` is not installed in this
+    environment.
+  - Defect found by the rotation test: the initial TTL fetch had started the unknown-`kid`
+    refetch window. Fixed before commit.
+  - Tests: `tests/security/test_oauth.py`; 553 non-live tests pass locally.
+  - CI on `3558c8e` (PR #24): ci 47920701806 (pull_request) and 47920687747 (push),
+    documentation 47920701659 and 47920687784; every job passed. REQ-IF-010 is **VERIFIED**
+    and leaves the v1.0 readiness register. No external identity provider was used: tests sign
+    tokens with local keys.
+- **Shared limits (`feature/v05-shared-controls`, stacked on `feature/v05-auth-oidc`, V05
+  §25–§26, [ADR-0028](../decisions/ADR-0028-shared-resource-controls.md)):** optional, enabled by
+  `DRE_SHARED_LIMITS_URL`.
+  - One atomic Lua admission script on Valkey/Redis covers the global cap, the per-client daily
+    quota (server `TIME`), per-client concurrency and the token bucket.
+  - Leases expire after `max_deadline_s` + 30 s.
+  - The outage policy is `fail_closed` (default) or a bounded `local_fallback`. Both the outage
+    and the recovery are audited.
+  - A minimal RESP2 client over anyio: no new dependency.
+  - Wired into `dre serve` (REST) and MCP Streamable HTTP. stdio is unchanged.
+  - Tests: `tests/security/test_shared_limits.py`, 17 tests, run against a local `valkey/valkey:8.1.12`
+    container (17 passed). Without a server, 9 pass and 8 skip.
+  - A mutation check confirmed the tests catch the change: with the quota and global checks
+    removed from the script, 4 tests fail.
+  - New CI job `shared-limits` with a Valkey service container pinned by digest. It sets
+    `DRE_REQUIRE_VALKEY=1` so the job cannot pass by skipping.
+  - REQ-SEC-009 is IMPLEMENTED (VERIFIED after that job passes). REQ-SEC-012 stays IN_PROGRESS:
+    audit retention is still missing.
+  - CI on `de73621`: `shared-limits` passed (runs 47922887801 and 47922932307). `security`
+    failed on bandit B101 (an `assert` in the RESP reader), fixed in `6baf932`.
+  - CI on `6baf932`: `unit (ubuntu-24.04, py3.13)` failed once in
+    `test_reg011_same_packet_regardless_of_fetch_completion_order` (pull_request run
+    47943126450). The push run on the same commit passed. This is the first REG-011 failure in
+    the last 80 ci runs, and it is **unexplained**:
+    - It did not reproduce locally: 80 trials, also pinned to one core under CPU contention.
+    - Code review found no remaining completion-order or clock dependence: reservations are in
+      rank order, failure kinds are sorted, docs are inserted in batch order, and freshness is
+      `any` by default.
+    - The test now runs 12 seeds instead of 6 and reports the differing packet fields, so the
+      next occurrence is diagnosable. The change touches no transport code. Determinism (INV) is
+      not claimed to be fixed by this.
+  - CI on `224a642`: ci 47944302846 (pull_request) and 47944290356 (push), documentation
+    47944303104; every job passed, including `shared-limits` and REG-011 with 12 seeds.
+    REQ-SEC-009 is **VERIFIED** and leaves the readiness register.
+- **Release mechanics without publishing (`feature/v05-release-mechanics`, stacked on
+  `feature/v05-shared-controls`, V05 §31, REQ-GOV-008):**
+  - `scripts/release_check.py` and a PR-triggered `release-mechanics` CI job build twice from
+    clean `git archive` trees with `SOURCE_DATE_EPOCH`, and require the two builds to be
+    byte-identical.
+  - They check that metadata matches pyproject, including no declared license, and that no
+    secrets, caches or bytecode are packaged.
+  - They emit a deterministic CycloneDX 1.5 SBOM of the runtime closure of `uv.lock`,
+    cross-checked with `uv export`, plus SHA256SUMS.
+  - They install the exact locked set with `--require-hashes` and run a smoke test.
+  - Nothing is uploaded. The `build` job's public `dist` artifact upload is removed, and
+    `release.yml` no longer uploads `release-dist`.
+  - Locally (build 1.6.1 with hatchling, Python 3.14): both builds identical, 47 SBOM
+    components, 16 unit tests. No tag, release or publication was created.
+  - REQ-GOV-008 stays IN_PROGRESS: publishing needs a license and owner authorization.
+  - CI on `4ac663f` (PR #26): ci 47944325172 (pull_request) and 47944319019 (push),
+    documentation 47944325445; every job passed. `release-mechanics` built the wheel
+    `4be6aca3…` and the sdist `dcb0c4b1…` identically twice, and produced 47 SBOM components
+    that match `uv export`. The run uploaded nothing.
+- **Bounded audit retention (`feature/v05-audit-retention`, stacked on
+  `feature/v05-release-mechanics`, V05 §26, REQ-SEC-012):** opt-in
+  `DRE_AUDIT_MAX_BYTES` / `DRE_AUDIT_BACKUPS`.
+  - DRE rotates the audit file itself, under the lock that orders chained records, and keeps
+    at most `backups` old files. Disk use is about (backups + 1) × max bytes per instance.
+  - Each new file starts with a chained `audit_segment` record that carries the previous
+    `chain` value. `dre audit-verify` therefore accepts a retained set whose oldest files
+    expired, reports `retained_from_seq`, and still fails on a dropped middle file, a cut head,
+    an edit or reordered files.
+  - Without these settings nothing changes (`logrotate` path, REG-023).
+  - Tests: `tests/security/test_audit_retention.py` (13). A mutation check (verifier
+    segment start disabled, rotation disabled) makes 2 and 7 of them fail.
+  - Not provided, and recorded in KNOWN_LIMITATIONS: a central or shared audit store,
+    multi-host capacity tests, and RBAC beyond the research scope.
+  - CI on `aa505fb` (PR #27): ci 47949402335 (pull_request) and 47949376368 (push),
+    documentation 47949402005; every job passed. REQ-SEC-012 is **VERIFIED** and leaves the
+    readiness register.
+- **Parser sandbox (`feature/v05-parser-sandbox`, stacked on `feature/v05-requirement-closure`,
+  V05 §17–§18, [ADR-0025](../decisions/ADR-0025-parser-sandbox.md)):** extraction workers on Linux
+  x86_64/aarch64 install `no_new_privs` and a seccomp-BPF deny-list as their last start-up step.
+  - The filter denies sockets, exec/fork (root included), file opens, path-based filesystem
+    changes (`unlink`, `rename`, `chmod`, `mkdir`, ...: not stopped by `RLIMIT_NOFILE` before),
+    signals to other processes, and kernel attack surface.
+  - `strict` now requires the filter. A strict worker must confirm `cpu`, `memory`, `fsize`,
+    `nofile`, `no_new_privs` and `seccomp`, or it is discarded (fail closed).
+  - Defect found during implementation: on Python 3.14, defining a `ctypes.Structure` subclass
+    lazily imports a module, which failed after `RLIMIT_NOFILE`. The filter was silently not
+    installed, and strict refused to start, as designed. Fixed by defining the struct at import.
+  - Tests: `tests/security/test_parser_sandbox.py` covers home-directory secrets, repository
+    files, path-based changes, sockets (so loopback and metadata destinations are unreachable),
+    fork, signals, environment credentials and the fail-closed path.
+  - Locally: 534 non-live tests pass. CI pending.
+  - macOS and Windows: no system-call boundary (KNOWN_LIMITATIONS).
+- **Process note:** PR #22's branch was rebased onto the updated PR #21 branch and
+  force-pushed (`021f55b` -> `d5d964a`, which differ only in a CHANGELOG line). The master
+  specification forbids force pushes. No commit was lost, and nothing was merged. Stacked
+  branches are now updated by merging the base branch, not by rebasing.
+- **Strict Linux profile (`feature/v05-strict-linux-isolation`, stacked on
+  `feature/v05-parser-sandbox`, V05 §14–§16,
+  [ADR-0026](../decisions/ADR-0026-strict-linux-profile.md)):**
+  - CPU:
+    - A Linux `/proc` supervisor kills a worker once its CPU since dispatch passes the
+      document allowance (20 ms poll). Measured overshoot locally: 10 ms for a 300 ms
+      allowance; the test bound is 150 ms.
+    - Strict reserves document allowances atomically, so in-flight documents never jointly
+      exceed the request's CPU left. `RLIMIT_CPU` remains the backstop.
+  - Memory: strict requires a cgroup v2 `memory.max` service ceiling, unless the operator
+    explicitly sets `service_memory_ceiling: optional`, and workers set `oom_score_adj` 1000.
+  - Spend: an estimate per provider request. Unknown cost is charged
+    `providers.unknown_cost_usd`, never zero, and the default `spend_usd: 0` therefore refuses
+    such a provider (`BUDGET_EXHAUSTED`). SearXNG and the fixture declare 0.
+  - Defects found while implementing: an anyio task group wrapped worker-stream errors in an
+    ExceptionGroup, and full-cap reservations starved quick-mode parity. Both were fixed
+    before commit; portable mode keeps unreserved allowances.
+  - REQ-BUD-004 stays **IN_PROGRESS**: the worst case of the in-process stages is unmeasured,
+    and CI is pending.
+  - Tests: `tests/security/test_strict_profile.py`; 544 non-live tests pass locally.
+  - **CI on `ddf1beb` (PR #23, sandbox and strict profile together):**
+    - ci 47919194658 (PR event) and 47919147736 (push) passed every job. On Ubuntu the
+      sandbox and strict tests ran (none skipped) on Python 3.11–3.13; on macOS and Windows
+      they skip as documented.
+    - The supervisor overshoot stayed within the 150 ms bound. The exact CI value was not
+      captured, because pytest hides output of passing tests.
+    - Benchmarks 47919307959 (`run-benchmarks` label): 21/21 reports VALID_PASS.
+    - Isolation report: parity 0/75 and `syscall_filter: true`. The hard CPU kill
+      (`cpu_limit`) came at 1020 ms wall for a 1 s allowance.
+    - Worker cold start was 663.5 ms, against 515 ms on PR #20 (v0.4). This is an
+      unexplained regression of about 150 ms. It is not the sandbox: building and installing
+      the filter takes 0.5 ms locally (0.11 ms build, 0.38 ms install). The cause, runner
+      variance or something else, is not established.
+    - Worker peak RSS 117.8 MB; isolated p50 overhead 0.315 ms per document.
+  - **REG-030: in-process CPU (found by measuring the worst case for REQ-BUD-004):**
+    - `benchmarks/eval_inprocess_cpu.py` drives the real engine in deep mode: 20 facts, an
+      8,192-character objective, and 2,000,000-character pages. Extraction is replaced by
+      precomputed documents, and only service-thread CPU is measured.
+    - Before the fix: **355 s** for one request (2 runs: 354.2 and 355.2 s), with the 12 s
+      CPU budget and the 45 s deadline both passed unchecked. Even 100,000-character pages
+      cost 55 s.
+    - Causes, from profiling:
+      - `fact_resolved_by` re-tokenized and re-stemmed each passage for every fact:
+        3.1 M `stem` calls, about 2 ms per check;
+      - `simhash` did 64 Python bit operations per shingle and ran again every round;
+      - `normalize_query` used a per-character Unicode category loop.
+    - Fix, with identical results:
+      - fact and passage views computed once (`coverage.FactView`, `PassageView`, reused
+        across rounds);
+      - per-byte table SimHash computed once per document;
+      - an ASCII fast path in normalization.
+      - `tests/regression/test_inprocess_cpu_reg030.py` compares each against verbatim copies
+        of the old code on all fixture documents, 200 random strings and adversarial Unicode.
+        All 556 non-live tests pass unchanged.
+      - Full-size worst case after this fix alone: 23.5 s.
+    - Structural bound: `defaults.max_analyzed_chars_per_document` (200,000). Longer pages are
+      analysed up to the cap and reported as partial extractions. This is deterministic, a
+      character count rather than a timer.
+    - Worst case with all 20 pages analysed: **4.6–4.9 s** (3 runs), below the deep 12 s
+      budget. The slow test asserts < 12 s at full size on CI.
+  - **Strict profile end to end in a memory-limited container** (`scripts/container_strict_check.py`,
+    run by the CI `container` job in the real image with `--memory 768m --memory-swap 768m`).
+    Locally with Docker (cgroup v2):
+    - the ceiling is detected (805306368 bytes), with hard CPU, hard memory and the syscall
+      filter available;
+    - strict research COMPLETE;
+    - a worker under `RLIMIT_AS` 256 MB ends with `memory_limit`;
+    - a worker allowed 3072 MB is SIGKILLed by the kernel OOM killer (`killed`), while the
+      service process survives and the pool serves the next request.
+    - Without `--memory`, strict fails closed. It used to print a Python traceback (defect
+      found here). The CLI now exits 2 with one `error:` line, covered by
+      `test_cli_strict_without_ceiling_fails_closed_without_traceback`.
+  - **CI on `486cc0d` (PR #23):** ci 47948712543 (pull_request) and 47948703995 (push),
+    documentation 47948712722, benchmarks 47948712501; every job passed.
+    - Integration job: the full-size in-process worst case measured **2,755 ms** (JUnit
+      property; bound 12,000 ms).
+    - Container job: every strict check passed. The OOM-killed worker was classified `killed`,
+      and without a ceiling the CLI exited 2 with one error line.
+    - Benchmarks: isolation parity 0/75; worker cold start 494.5 ms. The earlier 663.5 ms
+      reading did not recur, which points to runner variance, but this is not proven.
+    - REQ-BUD-004 is **VERIFIED** and leaves the readiness register.
+  - **V05 §10 quick-mode authority, REG-033 (branch `feature/v05-quick-authority`, stacked on REG-031):**
+    - Investigation on the discovery corpus (384 cases):
+      - every primary that became a candidate was fetched in every cell, so fetch-slot allocation
+        is not the bottleneck;
+      - quick gaps are site-indexed, cited-without-cue, undiscoverable and unavailable primaries;
+      - quick S3 gained 3 calibration topics but 0 held-out topics.
+    - Cause on h04: the off-subject page `meridian-maps.example/docs/tiles` set the document cue,
+      so the discovery slot was not held. The reserve rule spent the slot on that page (a timeout)
+      instead of on the institute report that both fetched pages cite.
+    - Fix: `relevance.about_subject`. A cue needs the subject's squashed name, or its acronym as a
+      whole token, in the URL, title or snippet. The acronym was added after c01 regressed: its
+      spec is named "KMP 1.1".
+    - Result:
+      - quick S3 and S1+S3 held-out primary inclusion went from +0 to +9.1 pp;
+      - recall 242 -> 244, answerability 242 -> 244;
+      - incorrect COMPLETE 3, contradictions 57 and citations 384 are unchanged;
+      - searches are unchanged; fetches went from 1381 to 1383 within the same budgets;
+      - ranking eval identical.
+    - `tests/regression/test_quick_authority_reg033.py` (5 tests; 3 fail on the previous code).
+    - No budget change, no contract change, discovery still off by default.
+    - **CI on `0dc6707` (PR #30):** ci 47984227834 (pull_request) and 47984222156 (push), and
+      documentation, passed. Benchmarks 47984230727: **all 21 reports VALID_PASS**, live
+      benchmark and live discovery included. The workflow concluded success. The discovery
+      report matches the local run per case (quick S3 and S1+S3 held-out +9.1 pp, incorrect
+      COMPLETE 3).
+  - **REG-031: incorrect COMPLETE (V05 §12; branch `feature/v05-complete-classification`):**
+    - Baseline, local `eval_source_discovery.py` (384 cases): 69 incorrect COMPLETE, on c08 (16),
+      h08 (14), h12 (14), h11 (12), c12 (10) and c04 (3).
+    - Causes:
+      - question echoes and vague secondary pages ("depends on the device") shared every term
+        of the fact;
+      - the comet page's "closest approach in October 2025" satisfied a distance fact;
+      - "starts in mid-December 2026" satisfied a `date` fact.
+    - Fix in `dre.evidence.coverage`:
+      - quantity facts (`QUANTITY_WORDS`) need a numeric value that is not a date, a bare year
+        or a number from the fact itself;
+      - `date`/`day` slots need a calendar day;
+      - the page title and host labels (`source_context`) count toward the subject, but at least
+        one fact term must be in the passage, and values come only from the passage text;
+      - "at most / up to N" states a maximum, "at least N" a minimum.
+    - First attempt, without page context: incorrect COMPLETE fell to 3, but 36 correct
+      COMPLETEs were lost (c05, h02, h11). Primary answer passages omit the subject ("Each
+      project has a default quota of 10,000 requests per day"). Page context and bound phrases
+      recovered c05 and h11.
+    - Result:
+      - incorrect COMPLETE fell from 69 to 3 (c04 quick: the required fact does not ask for a
+        person);
+      - recall sum 242, answerability 242, primary inclusion 201, contradictions 57 and
+        citations 384 are all unchanged, and no case became newly COMPLETE;
+      - h02 lost 16 COMPLETEs that had resolved only through a question echo (KNOWN_LIMITATIONS).
+    - Ranking and representation evals: identical. Adaptive sizing: same recall, pilot packets
+      about 18 bytes smaller.
+    - `tests/regression/test_complete_classification_reg031.py` (33 tests) covers each §12
+      category. 20 of them fail on the previous code.
+    - The source-hints security test pinned the exact evidence list under malicious hints. A
+      different, equally valid knapsack choice now fills the last slot, so the test asserts the
+      documented property: identical except the last slot, same length ±1.
+    - 590 non-live tests pass locally.
+    - **CI on `250d35a` (PR #28):**
+      - ci 47981993226 (pull_request) and 47981965434 (push) passed; documentation passed.
+      - Benchmarks 47981995697: every fixture report is VALID_PASS (discovery, baseline, ranking,
+        documents, isolation, representation, telemetry, load) and live-discovery is VALID_PASS.
+        The discovery report matches the local run exactly: 384 statuses, incorrect COMPLETE 3.
+      - That workflow run concluded **failure**: the six live-benchmark reports were
+        INVALID_ENVIRONMENT (the provider probe returned no results). They are not evidence for
+        or against this change.
+  - **Parser fuzzing, REG-032 (V05 §20; branch `feature/v05-parser-fuzz`):**
+    - `tests/security/test_parser_fuzz.py` holds 30 tests, about 3,000 seeded cases in about 4 s:
+      - OOXML container bytes, XML tokens and well-formed XML trees;
+      - PDF bytes;
+      - HTML bytes and hostile shapes;
+      - relationship targets and shared-string indexes;
+      - a sample of every format through an isolated worker, with recovery checked.
+    - Found and fixed: three OOXML exceptions escaped `extract_office_sync` instead of
+      `DocumentRejected("malformed_container")`:
+      - `zlib.error` (corrupt deflate stream);
+      - `NotImplementedError` (unsupported ZIP "version needed" in the central directory);
+      - `LookupError` (unknown declared XML encoding).
+      Workers had contained them, but reported them as `parse_error`. 9 tests fail on the
+      previous code.
+    - Measured, not fixed: a 2,000,000-character page of `<p>` elements costs about 9.2 s of
+      trafilatura CPU. In `off` mode this is within the documented cooperative-budget limitation.
+    - Recorded in `docs/architecture/DOCUMENT_FORMATS.md`: the format matrix, limits, coverage
+      per threat and the fuzz method.
+    - Not done: real-world documents. None are committed, because choosing licensed sources is
+      an owner decision. All parser figures come from generated fixtures.
+    - **CI on `7dcb977` (PR #29):** ci 47983169738 (pull_request) and 47983162420 (push), and
+      documentation 47983169744, passed. The fuzz suite ran in the unit jobs on Ubuntu, macOS
+      and Windows.
+
+- **Security review v0.5 (`feature/v05-security-review`, V05 §32,
+  [SECURITY_REVIEW_V05.md](../architecture/SECURITY_REVIEW_V05.md)):**
+  - The branch merges both open stacks (#27 head plus #30 and #29), so the review and one CI run
+    cover the integrated v0.5 code. Merge conflicts were documentation only. The readiness
+    register now has no critical item open. 680 non-live tests pass locally with a real Valkey.
+  - Methods: automated security tests, static analysis and dependency scanning (CI), a
+    threat-model update, and controlled penetration-style tests against local processes.
+    **No independent penetration test.**
+  - **REG-034 (fixed):** the shared-limits RESP reader trusted the backend.
+    - Unbounded bulk lengths, array sizes and nesting.
+    - `ValueError`, `UnicodeDecodeError` and `DelimiterNotFound` escaped, and admission replies
+      of the wrong shape raised `IndexError`/`TypeError`, bypassing `fail_closed` and
+      `local_fallback`.
+    - Now replies are capped (line 64 KiB, bulk 1 MiB, array 64, depth 4), and any malformed
+      reply closes the connection as `BackendError`.
+    - `tests/security/test_resp_protocol.py` (15 tests, fake server) has 13 cases that fail on
+      the previous code. The real-Valkey tests still pass (17/17).
+  - Accepted and documented: CPU-heavy HTML in `off` mode (about 9.2 s worst case); the JWKS
+    fetch is outside the SSRF policy (operator-configured URI).
+  - The threat model is updated: trust boundaries 5–8 and threats T10–T12.
+  - **CI on the integrated head `0064785` (PR #31):**
+    - [ci 47985756518](https://github.com/dlroqa/Super/actions/runs/47985756518) (pull_request) and [ci 47985747613](https://github.com/dlroqa/Super/actions/runs/47985747613) (push) passed all 14 jobs:
+      - lint and types;
+      - unit on Ubuntu (Python 3.11–3.13), macOS and Windows;
+      - integration, MCP compliance and host interop;
+      - security (`pip-audit --strict`, `bandit`, regression);
+      - build, container (with the strict checks), release mechanics;
+      - shared limits against a real Valkey.
+    - Documentation passed (47985756516, 47985747656).
+    - [Benchmarks 47985756526](https://github.com/dlroqa/Super/actions/runs/47985756526) concluded **failure**:
+      - all fixture reports were VALID_PASS (discovery, documents, isolation with parity 0/75,
+        ranking, representation, telemetry, baseline), and so were load and the 5 live-discovery
+        conditions;
+      - 4 live-benchmark reports were INVALID_ENVIRONMENT, because the search provider returned no
+        results (8/8 cases `provider_empty`). They are not evidence for or against this code;
+      - the discovery report is identical per case to PR #30's fully passing run 47984230727.
+    - Worker cold start was 736 ms, against 423.6 ms in the #30 run. Local measurement of both
+      branches shows no difference (568–615 ms against 579–703 ms), so this is treated as runner
+      variance, as with the earlier 663.5 ms reading. It is not proven.
+
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 
 - Security review v0.4 (`feature/v04-security-review`, stacked on `feature/v04-ranking-calibration`,

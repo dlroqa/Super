@@ -29,6 +29,7 @@ from dre.transports.access import (
 )
 from dre.transports.delivery import archive_from_settings, deliver, resolve_representation
 from dre.transports.http_security import HostCheckMiddleware, default_allowed_hosts
+from dre.transports.shared_limits import SharedAccessController
 
 DEFAULT_MAX_CONCURRENT = 8
 
@@ -47,7 +48,7 @@ def build_rest_app(
     max_body: int = 65536,
     max_concurrent: int = DEFAULT_MAX_CONCURRENT,
     registry: ClientRegistry | None = None,
-    access: AccessController | None = None,
+    access: AccessController | SharedAccessController | None = None,
 ) -> Any:
     limiter = anyio.Semaphore(max_concurrent)  # global, across clients
     if registry is None:
@@ -89,7 +90,7 @@ def build_rest_app(
             audit("denied", client=client.id, transport="rest", reason="server busy")
             engine.metrics.add("dre.transport.denied", 1, {"transport": "rest", "reason": "server_busy"})
             return JSONResponse({"error": "server busy"}, status_code=429, headers={"retry-after": "1"})
-        decision = access.acquire(client)
+        decision = await access.acquire_async(client)
         if not decision.ok:
             audit("denied", client=client.id, transport="rest", reason=decision.reason)
             engine.metrics.add(
@@ -105,7 +106,7 @@ def build_rest_app(
             async with limiter:
                 packet = await engine.research(req, scope=scope if client is LOCAL else client.scope)
         finally:
-            access.release(client)
+            await access.release_async(client, decision)
         audit(
             "research",
             client=client.id,

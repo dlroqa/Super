@@ -273,7 +273,7 @@ async def test_reg011_same_packet_regardless_of_fetch_completion_order(
 
     req = {"objective": "When was Quillon 4.2 released?", "required_facts": ["Quillon 4.2 release date"]}
     packets = []
-    for seed in range(6):
+    for seed in range(12):
         eng = create_engine(
             settings, backend="fixture", fixture_dir=CORPUS, cache=Cache(sqlite_path=tmp_path / f"{seed}.db")
         )
@@ -287,7 +287,27 @@ async def test_reg011_same_packet_regardless_of_fetch_completion_order(
         eng.fetcher.fetch = jittered
         packets.append(comparable(await eng.research(req)))
         await eng.aclose()
-    assert all(p == packets[0] for p in packets[1:])
+    # an intermittent mismatch was seen once in CI (run 47943126450, not reproduced locally in 80
+    # trials): report the differing fields so the next occurrence is diagnosable
+    diffs = {i: _paths_differing(packets[0], p) for i, p in enumerate(packets) if p != packets[0]}
+    assert not diffs, diffs
+
+
+def _paths_differing(a: object, b: object, path: str = "") -> list[str]:
+    if type(a) is not type(b):
+        return [f"{path}: {a!r:.200} != {b!r:.200}"]
+    if isinstance(a, dict) and isinstance(b, dict):
+        return [
+            d for k in sorted(set(a) | set(b)) for d in _paths_differing(a.get(k), b.get(k), f"{path}.{k}")
+        ]
+    if isinstance(a, list) and isinstance(b, list):
+        out = [f"{path}: length {len(a)} != {len(b)}"] if len(a) != len(b) else []
+        return out + [
+            d
+            for i, (x, y) in enumerate(zip(a, b, strict=False))
+            for d in _paths_differing(x, y, f"{path}[{i}]")
+        ]
+    return [] if a == b else [f"{path}: {a!r:.200} != {b!r:.200}"]
 
 
 @pytest.mark.anyio

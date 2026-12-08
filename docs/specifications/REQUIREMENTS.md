@@ -48,15 +48,15 @@ README_GOVERNANCE. Optional capabilities are marked. Status and evidence live in
 | REQ-GOV-008 | MASTER/GitHub Actions first | Release workflow with authorized publishing only | no |
 | REQ-GOV-009 | MASTER/Repository | Specification and architecture documents maintained | no |
 | REQ-GOV-010 | MASTER/Repository | CLAUDE.md and AGENTS.md synchronized and enforce README policy | no |
-| REQ-GOV-011 | MASTER/Dependencies | Dependency evaluation recorded (license | no |
+| REQ-GOV-011 | MASTER/Dependencies | Dependency evaluation recorded (license, maintenance, security, Python, cost) | no |
 | REQ-IF-001 | MASTER/Architecture | Native async Python SDK | no |
 | REQ-IF-002 | MASTER/Architecture | REST POST /api/v1/research | no |
 | REQ-IF-003 | MASTER/Architecture | CLI dre research "objective" | no |
 | REQ-IF-004 | MASTER/Architecture | MCP dre-mcp --transport stdio | no |
 | REQ-IF-005 | MASTER/Architecture | MCP dre-mcp --transport streamable-http | no |
-| REQ-IF-006 | MASTER/Architecture | Official MCP Python SDK; discovery | no |
+| REQ-IF-006 | MASTER/Architecture | Official MCP Python SDK; discovery, typed input/output, structured results, protocol errors, read-only annotations | no |
 | REQ-IF-007 | MASTER/Architecture | MCP cancellation and capability negotiation tested | no |
-| REQ-IF-008 | MASTER/Architecture | No sampling | no |
+| REQ-IF-008 | MASTER/Architecture | No sampling, recursion, shell or filesystem tools | no |
 | REQ-IF-009 | MASTER/Architecture | Logs to stderr for stdio | no |
 | REQ-IF-010 | MASTER/Architecture | Remote authentication/authorization and TLS deployment guidance | no |
 | REQ-IF-011 | MASTER/Architecture | Avoid double injection of text+structured result; document host differences and context allowance | no |
@@ -69,52 +69,52 @@ README_GOVERNANCE. Optional capabilities are marked. Status and evidence live in
 | REQ-PIPE-003 | MASTER/Pipeline | No unbounded loops or recursion; expansion bounded | no |
 | REQ-QRY-001 | MASTER/Query planning | Unicode/whitespace normalization and fingerprints | no |
 | REQ-QRY-002 | MASTER/Query planning | Exact matching and lexical similarity dedup with recorded retain/merge/reject reasons and stable ties | no |
-| REQ-QRY-003 | MASTER/Query planning | Protect dates | no |
+| REQ-QRY-003 | MASTER/Query planning | Protect dates, regions, versions, numbers, negations, names, units, required facts | no |
 | REQ-QRY-004 | MASTER/Query planning | Bounded expansion for uncovered facts and history of executed queries | no |
 | REQ-QRY-005 | MASTER/Query planning | Optional semantic deduplication (0.92) | yes |
 | REQ-PRV-001 | MASTER/Provider | SearXNG initial provider; no mandatory paid API | no |
 | REQ-PRV-002 | MASTER/Provider | Optional Brave/Firecrawl/custom adapters | yes |
 | REQ-PRV-003 | MASTER/Provider | Typed async SearchResult with url/title/snippet/provider/rank/published/retrieved/metadata | no |
-| REQ-PRV-004 | MASTER/Provider | Timeouts | no |
+| REQ-PRV-004 | MASTER/Provider | Timeouts, rate limiting, retries, circuit breaker, failure isolation, registry | no |
 | REQ-PRV-005 | MASTER/Provider | Defaults: 4 concurrent queries, 6 fetches, 2 per domain; 4s/5s/10s timeouts; 1 retry | no |
-| REQ-PRV-006 | MASTER/Provider | Global and per-request limits | no |
+| REQ-PRV-006 | MASTER/Provider | Global and per-request limits, fair bounded queues, pooled connections, deadline/cancellation propagation, atomic reservations, backoff with jitter | no |
 | REQ-PRV-007 | MASTER/Provider | Cancel outstanding work and preserve valid partial evidence | no |
 | REQ-PRV-008 | MASTER/Provider | Distinguish DRE requests from upstream metasearch fan-out | no |
 | REQ-CACHE-001 | MASTER/Cache | L1 memory + persistent SQLite; live retrieval on miss; no mandatory distributed services | no |
-| REQ-CACHE-002 | MASTER/Cache | Key by normalized query | no |
-| REQ-CACHE-003 | MASTER/Cache | TTL | no |
+| REQ-CACHE-002 | MASTER/Cache | Key by normalized query, language, region, freshness, provider config, scope, pipeline version | no |
+| REQ-CACHE-003 | MASTER/Cache | TTL, LRU/eviction, single-flight, negative caching, invalidation | no |
 | REQ-CACHE-004 | MASTER/Cache | Conditional HTTP (ETag/Last-Modified) | no |
 | REQ-CACHE-005 | MASTER/Cache | Never silently serve stale when fresh required; public docs separate from private queries | no |
 | REQ-CACHE-006 | MASTER/Cache | Content-class TTL policy (breaking/prices/products/news/docs/publications/historical/static) | no |
 | REQ-CACHE-007 | MASTER/Cache | Optional L2 Redis/Valkey; optional PostgreSQL | yes |
 | REQ-RANK-001 | MASTER/Ranking | Conservative canonical URLs and URL dedup | no |
-| REQ-RANK-002 | MASTER/Ranking | RRF | no |
+| REQ-RANK-002 | MASTER/Ranking | RRF, BM25, freshness/metadata filters, source quality, diversity, fact coverage; stable ties | no |
 | REQ-RANK-003 | MASTER/Ranking | Initial weights .30/.25/.20/.15/.10 with explicit redistribution when semantic off | no |
 | REQ-RANK-004 | MASTER/Ranking | Prefer primary evidence; popularity not authority; preserve contradictions and syndication lineage | no |
 | REQ-RANK-005 | MASTER/Ranking; V04/§14 | Weight calibration | no |
 | REQ-RANK-006 | MASTER/Ranking | Optional semantic rerank | yes |
 | REQ-EXT-001 | MASTER/Extraction | Snippets labeled preliminary (snippet_only) | no |
 | REQ-EXT-002 | MASTER/Extraction | Static HTTP + Trafilatura baseline | no |
-| REQ-EXT-003 | MASTER/Extraction | Validate type | no |
-| REQ-EXT-004 | MASTER/Extraction | Remove chrome; retain headings | no |
-| REQ-EXT-005 | MASTER/Extraction | Optional Crawl4AI browser fallback (sandboxed | yes |
+| REQ-EXT-003 | MASTER/Extraction | Validate type, redirects, download/decompression/parser sizes | no |
+| REQ-EXT-004 | MASTER/Extraction | Remove chrome; retain headings, paragraphs, tables with headers, units, dates, negations | no |
+| REQ-EXT-005 | MASTER/Extraction | Optional Crawl4AI browser fallback (sandboxed, pooled, on failure only) | yes |
 | REQ-EXT-006 | MASTER/Extraction | Isolated bounded document parser adapters (PDF etc.) | no |
 | REQ-EVD-001 | MASTER/Evidence | URL/SHA-256/SimHash/paragraph-hash/passage similarity dedup; syndication lineage | no |
 | REQ-EVD-002 | MASTER/Evidence | Pipeline: cleaning, relevant passages, dedup, diversity, token packing | no |
 | REQ-EVD-003 | MASTER/Evidence | Optional LLMLingua-2 off by default; no model load unless enabled | yes |
 | REQ-EVD-004 | MASTER/Evidence | Preserve numbers/dates/names/versions/currency/units/negations/qualifiers/quotations | no |
-| REQ-EVD-005 | MASTER/Evidence | Reject integrity failures | no |
+| REQ-EVD-005 | MASTER/Evidence | Reject integrity failures, revert to intact passages, disclose omissions | no |
 | REQ-EVD-006 | MASTER/Evidence | Count entire serialized result; conservative estimate disclosed; never silently truncate | no |
 | REQ-EVD-007 | MASTER/Evidence | Model-specific tokenizer when available | yes |
 | REQ-BUD-001 | MASTER/Budgets | Quick/standard/deep profile limits table | no |
 | REQ-BUD-002 | MASTER/Budgets | Deterministic auto profile selection | no |
-| REQ-BUD-003 | MASTER/Budgets | Central atomic controller incl. provider requests | no |
+| REQ-BUD-003 | MASTER/Budgets | Central atomic controller incl. provider requests, browser calls, bytes; retries charged; cache hits separate | no |
 | REQ-BUD-004 | MASTER/Budgets | Estimated spend and CPU/memory limits; unknown cost not zero | no |
 | REQ-BUD-005 | MASTER/Budgets | Host context capacity minus reserve and safety margin caps evidence | no |
-| REQ-BUD-006 | MASTER/Budgets | Stop on coverage | no |
-| REQ-BUD-007 | MASTER/Budgets | Coverage heuristic (entities | no |
+| REQ-BUD-006 | MASTER/Budgets | Stop on coverage, low marginal gain, no new queries, deadline, budget, cancellation, blocked retrieval | no |
+| REQ-BUD-007 | MASTER/Budgets | Coverage heuristic (entities, facts, dates, measurements); report unresolved facts | no |
 | REQ-CON-001 | MASTER/Evidence contract | Versioned packet with all listed fields | no |
-| REQ-CON-002 | MASTER/Evidence contract | Stable IDs | no |
+| REQ-CON-002 | MASTER/Evidence contract | Stable IDs, actual measurements, provenance, explicit partial status, no invented metadata | no |
 | REQ-SEC-001 | MASTER/Security | HTTP/S only; block loopback/private/link-local/metadata/nonpublic IPv4/IPv6 | no |
 | REQ-SEC-002 | MASTER/Security | Validate DNS and actual connection destination; prevent rebinding; revalidate redirects | no |
 | REQ-SEC-003 | MASTER/Security | Trusted provider endpoints as narrow admin-configured exceptions only | no |
@@ -123,13 +123,13 @@ README_GOVERNANCE. Optional capabilities are marked. Status and evidence live in
 | REQ-SEC-006 | MASTER/Security | No arbitrary execution or file access | no |
 | REQ-SEC-007 | MASTER/Security | Web instructions cannot alter config/security/budgets/credentials; injection filter defense-in-depth | no |
 | REQ-SEC-008 | MASTER/Security | Auth for network transports; refuse insecure remote bind | no |
-| REQ-SEC-009 | MASTER/Security | Rate limits | no |
+| REQ-SEC-009 | MASTER/Security | Rate limits, secrets handling, redaction, safe errors | no |
 | REQ-SEC-010 | MASTER/Security | DNS-rebinding protection for HTTP transports (Host/Origin validation) | no |
 | REQ-SEC-011 | MASTER/Security | Threat model documented | no |
-| REQ-SEC-012 | MASTER/Phase 6 | Remote multi-tenant auth | no |
-| REQ-TEL-001 | MASTER/Telemetry | Request ID | no |
+| REQ-SEC-012 | MASTER/Phase 6 | Remote multi-tenant auth, tenant/global limits, audit, recovery | no |
+| REQ-TEL-001 | MASTER/Telemetry | Request ID, stage transitions, counters; redaction by default | no |
 | REQ-TST-001 | MASTER/Testing | Deterministic fixtures and mock providers for routine tests; live separately triggered | no |
-| REQ-TST-002 | MASTER/Testing | Test categories (schemas | no |
+| REQ-TST-002 | MASTER/Testing | Test categories (schemas, normalization, ranking, cache, failures, budgets, dedup, compression, termination, MCP, REST/SDK/CLI, SSRF, isolation, injection, exhaustion) | no |
 | REQ-TST-003 | MASTER/Testing | Regression tests for defects | no |
 | REQ-TST-004 | MASTER/Testing | Platform claims tested on actual runners (Linux/macOS/Windows) | no |
 | REQ-TST-005 | MASTER/Benchmarks | Baseline B fixture benchmark with recall/citation/numeric integrity/latency | no |
@@ -143,7 +143,7 @@ README_GOVERNANCE. Optional capabilities are marked. Status and evidence live in
 | REQ-DISC-002 | V04/§11-13 | Experimental source hints treated as untrusted (https only, URL policy, SSRF-guarded fetch, ordinary budgets, dedup, fixed-size disclosure, no scope or config change, not in the public contract) and deterministic authoritative discovery (document-type cues, citation lineage) that cannot displace the subject-domain rule | no |
 | REQ-DISC-003 | V04/§9-10 | Public optional source-hint contract field, admitted only if the V04 §9 gate is met | yes |
 | REQ-PKG-001 | DAY_ONE/MVP | Wheel/sdist build and install smoke | no |
-| REQ-PKG-002 | DAY_ONE/MVP | Docker packaging (non-root | no |
+| REQ-PKG-002 | DAY_ONE/MVP | Docker packaging (non-root, CPU-only) and compose | no |
 | REQ-PKG-003 | DAY_ONE/MVP | Installation and integration docs | no |
-| REQ-MVP-001 | DAY_ONE/MVP gate | Real MCP client discovers tool | no |
+| REQ-MVP-001 | DAY_ONE/MVP gate | Real MCP client discovers tool, submits objective, receives compact source-grounded evidence from deterministic backend; CI succeeds | no |
 | REQ-MVP-002 | DAY_ONE/MVP gate | Live provider access verified separately before claiming live operation | no |

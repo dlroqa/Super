@@ -24,7 +24,7 @@ stay intact. The token budget is applied afterwards, as before.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -65,11 +65,16 @@ def select(
     min_sources: int,
     relative_floor: float,
     coverage_floor: float,
+    context: Callable[[str], str] | None = None,
 ) -> SizingResult:
     """Choose which ranked candidates enter token packing. Pure and deterministic."""
     if not candidates:
         return SizingResult([], 0, {})
     top = max(c.score for c in candidates) or 1.0
+
+    def ctx(key: str) -> str:  # the source page's title and host (REG-031)
+        return context(key) if context is not None else ""
+
     qterms = set(index_terms(query))
     covered: set[str] = set()
     facts_left = list(required_facts)
@@ -86,7 +91,7 @@ def select(
         covered.update(qterms & terms)
         if not c.snippet_only:
             sources.add(c.key)
-        facts_left[:] = [f for f in facts_left if not fact_resolved_by(f, c.passage.text)]
+        facts_left[:] = [f for f in facts_left if not fact_resolved_by(f, c.passage.text, ctx(c.key))]
         reasons[why] = reasons.get(why, 0) + 1
 
     for i, c in enumerate(candidates):
@@ -102,7 +107,7 @@ def select(
             keep(i, "source")
         elif rel < coverage_floor:
             continue
-        elif facts_left and any(fact_resolved_by(f, c.passage.text) for f in facts_left):
+        elif facts_left and any(fact_resolved_by(f, c.passage.text, ctx(c.key)) for f in facts_left):
             keep(i, "fact")
         elif qterms - covered and (qterms - covered) & set(index_terms(c.passage.text)):
             keep(i, "term")

@@ -38,6 +38,9 @@ def esc(v: Any) -> str:
     return str(v).replace("|", "\\|").replace("\n", " ")
 
 
+ROW_KEYS = {"id", "src", "text", "optional", "status", "impl", "tests", "ci", "notes"}
+
+
 def load() -> dict[str, Any]:
     data = yaml.safe_load(SRC.read_text(encoding="utf-8"))
     data.setdefault("ci_runs", {})
@@ -59,6 +62,15 @@ def validate(data: dict[str, Any]) -> list[str]:
     for job in BENCHMARK_JOBS & set(data["ci_runs"]):
         if job not in usable_runs(data["ci_runs"]):
             errors.append(f"ci_runs.{job}: benchmark run recorded without a VALID_* validity outcome")
+    for r in data["requirements"]:
+        # an unquoted comma inside a flow mapping silently splits a value into extra keys
+        # (REG-028: 34 rows had truncated text in REQUIREMENTS.md)
+        extra = sorted(set(r) - ROW_KEYS)
+        if extra:
+            errors.append(f"{r.get('id')}: unknown keys {extra[:3]} (quote values that contain commas)")
+        for k in ("text", "impl", "tests", "notes", "src"):
+            if k in r and r[k] is not None and not isinstance(r[k], str):
+                errors.append(f"{r.get('id')}: {k} must be a string")
     ids = [r["id"] for r in data["requirements"]]
     for dup, n in Counter(ids).items():
         if n > 1:
