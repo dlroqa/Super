@@ -64,6 +64,9 @@ Current as of this branch. Each item links to a requirement ID.
     contract (REQ-DISC-003: gate not met).
   - The corpus is small (11 labelled topics per partition), synthetic, written by one author, and
     not a blind held-out test.
+  - A real-world snapshot corpus (V05 §11) is specified in
+    [REAL_WORLD_SNAPSHOTS](../benchmarks/REAL_WORLD_SNAPSHOTS.md) but not acquired: storing
+    third-party content in this public repository needs an owner decision on sources and reuse.
 - **Token counts are estimates** - conservative bytes/3 over the whole serialized result; no model
   tokenizer at runtime. Benchmarks record OpenAI BPE (tiktoken) counts for calibration; Claude and
   Gemini tokenizers are not available offline and are NOT MEASURED (REQ-EVD-007).

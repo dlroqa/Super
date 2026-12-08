@@ -43,7 +43,6 @@ No other area produced a new finding. The per-area review follows.
 
 Numbers in parentheses are collected test cases (parametrized cases counted).
 
-
 | Area | Controls in the code | Evidence | Residual risk |
 |---|---|---|---|
 | SSRF | URL policy: scheme, port, credentials, local names (trailing-dot and percent-encoded forms), private, link-local, ULA, NAT64, 6to4, Teredo and mapped addresses. Every resolved address is validated at connect time, and the validated IP is dialed. Environment proxies are ignored | `test_ssrf.py` (42 collected tests); live workflow probes from a real runner | IPv6 transition ranges beyond the listed set; no browser (none implemented) |

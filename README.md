@@ -227,6 +227,27 @@ uv sync --extra pdf  # optional: PDF extraction (ADR-0022; needs process isolati
 
 Docker: `docker build -t dre-mcp .` (see [Deployment](docs/integration/DEPLOYMENT.md)).
 
+**Installation profiles (V05 §29).** There is one optional extra.
+
+| Profile | Extra | Added packages | Notes |
+|---|---|---|---|
+| Core: research, MCP stdio and HTTP, REST, HTML | none | — | includes PyJWT, which the MCP SDK already requires |
+| Documents: PDF | `pdf` | `pypdf` (pure Python) | DOCX, XLSX and PPTX use the standard library and need no extra |
+| Strict Linux isolation and parser sandbox | none | — | standard library (`resource`, seccomp through `prctl`); Linux only |
+| OAuth/OIDC resource server | none | — | PyJWT with `cryptography`, already in core |
+| Shared limits (Valkey/Redis) | none | — | DRE's own RESP client; the server is the operator's |
+| Telemetry export | none | — | the OpenTelemetry API ships with the MCP SDK; the SDK and exporter are the operator's |
+
+Clean installs, measured locally with `pip install .` into a new venv on Linux, Python 3.14,
+2026-12-08. This is not CI evidence.
+
+- Core: 45 packages and 96 MB in site-packages. Adding `[pdf]` makes it 46 packages and 101 MB.
+- Importing the engine, MCP server and REST app takes about 0.55 s (`-X importtime`, 3 runs) and
+  peaks at 77 MB RSS. The figures are the same with or without `pypdf`.
+- Enabling PDF without the extra gives the explicit worker outcome `unsupported_kind` for each
+  PDF, never a crash.
+- No language model and no GPU are required.
+
 ## Quick start
 
 These examples use the bundled deterministic fixture corpus (fictional products on `.example` domains)
@@ -544,6 +565,10 @@ is **off** by default. When on:
 - Details: [THREAT_MODEL.md](docs/architecture/THREAT_MODEL.md), [SECURITY.md](SECURITY.md).
 
 ## Benchmarks
+
+All retrieval-quality corpora are synthetic or small live runs. A real-world snapshot corpus is
+specified in [REAL_WORLD_SNAPSHOTS.md](docs/benchmarks/REAL_WORLD_SNAPSHOTS.md) (V05 §11) but not
+acquired: which sources may be stored in this public repository is an owner decision.
 
 Backend measurements (Baseline B) are below. Host inference was measured only in a small local pilot
 (see [Model-driven host pilot](#model-driven-host-pilot-claude-code-a-vs-b)). A simulated

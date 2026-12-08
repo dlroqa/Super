@@ -56,8 +56,6 @@ All notable changes. Versions follow semantic versioning once released.
 - Estimated provider spend per request (`spend_usd`, `unknown_cost_usd`); unknown cost is never
   zero, and the default ceiling of 0 refuses providers that do not declare their cost.
 
-### Security
-
 - Release mechanics without publishing: reproducible-build check, CycloneDX SBOM from `uv.lock`,
   checksums and a hash-locked clean install (`scripts/release_check.py`, CI `release-mechanics`).
   CI no longer uploads built distributions as artifacts.
