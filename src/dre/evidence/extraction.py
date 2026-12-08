@@ -10,9 +10,11 @@ never used (all retrieval goes through the SSRF-guarded client).
 from __future__ import annotations
 
 import base64
+import contextlib
 import hashlib
 import logging
 import re
+import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -332,6 +334,57 @@ class ExtractionSkipped(RuntimeError):
     """The extraction was not started because ``should_start`` said no (spent CPU budget)."""
 
 
+def _call_soon_threadsafe() -> Callable[..., Any]:
+    """Non-blocking scheduler onto the current event loop, callable from any thread."""
+    import asyncio
+
+    try:
+        return asyncio.get_running_loop().call_soon_threadsafe
+    except RuntimeError:  # trio
+        import trio  # type: ignore[import-not-found]
+
+        return trio.lowlevel.current_trio_token().run_sync_soon  # type: ignore[no-any-return]
+
+
+async def _run_in_slot(limiter: anyio.CapacityLimiter | None, func: Callable[..., Any], *args: Any) -> Any:
+    """Run ``func`` in a worker thread that holds one ``limiter`` slot until it really ends.
+
+    REG-035: ``anyio.to_thread.run_sync(..., abandon_on_cancel=True, limiter=...)`` releases the
+    slot as soon as the waiting task is cancelled, while the abandoned thread keeps parsing. The
+    thread cap (ADR-0017) then did not hold: every timed-out pathological page left a thread
+    running outside the cap. Here the slot is taken on behalf of the thread and released by the
+    thread itself when it finishes, or by the caller if the thread never started.
+    """
+    if limiter is None:
+        return await anyio.to_thread.run_sync(func, *args, abandon_on_cancel=True)
+    borrower = object()
+    await limiter.acquire_on_behalf_of(borrower)
+    lock = threading.Lock()
+    state = {"started": False, "skip": False}
+    soon = _call_soon_threadsafe()
+
+    def work() -> Any:
+        with lock:
+            if state["skip"]:
+                return None
+            state["started"] = True
+        try:
+            return func(*args)
+        finally:
+            # never block here: the loop may have stopped (a blocking hand-off hung shutdown)
+            with contextlib.suppress(Exception):  # the event loop is gone, and the limiter with it
+                soon(limiter.release_on_behalf_of, borrower)
+
+    try:
+        return await anyio.to_thread.run_sync(work, abandon_on_cancel=True)
+    except BaseException:
+        with lock:
+            if not state["started"]:
+                state["skip"] = True
+                limiter.release_on_behalf_of(borrower)
+        raise
+
+
 def _timed_extract(
     html: str, url: str, max_tree_size: int, should_start: Callable[[], bool] | None
 ) -> tuple[tuple[str, str, str | None, str | None], float]:
@@ -365,7 +418,7 @@ async def extract_document(
 
     With ``timeout_s`` the caller stops waiting after that long and gets :class:`ExtractionTimeout`;
     ``limiter`` caps concurrent extraction threads across requests (abandoned threads keep their
-    slot until they finish, so they cannot pile up). Loop-thread time is measured only between
+    slot until they finish, so they cannot pile up; REG-035). Loop-thread time is measured only between
     awaits, so other coroutines' work is never attributed to this document.
     """
     fmt = BINARY_FORMATS.get(content_type)
@@ -418,8 +471,8 @@ async def extract_document(
     else:
         try:
             with anyio.fail_after(timeout_s):
-                (text, title, date, canonical), worker_ms = await anyio.to_thread.run_sync(
-                    _timed_extract, raw, url, 50_000, should_start, abandon_on_cancel=True, limiter=limiter
+                (text, title, date, canonical), worker_ms = await _run_in_slot(
+                    limiter, _timed_extract, raw, url, 50_000, should_start
                 )
         except TimeoutError as exc:
             if cpu_ms is not None:

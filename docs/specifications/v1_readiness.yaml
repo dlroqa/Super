@@ -5,28 +5,29 @@
 # The requirement TEXT is not repeated here: the gate reads it from traceability.yaml, and the
 # authoritative wording is the cited specification section (`src`).
 #
-# remaining: any of implementation | verification | environment | owner_decision | release_authorization
+# remaining: any of implementation | verification | environment | owner_decision | release_authorization | activation
+# (activation: only for CONDITIONALLY_SATISFIED rows, ADR-0029)
 # Closed in v0.5 (removed from this register): REQ-GOV-003, REQ-GOV-011 (VERIFIED on PR #21 CI),
-# REQ-IF-010 (PR #24 CI), REQ-SEC-009 (PR #25 CI), REQ-SEC-012 (PR #27 CI), REQ-BUD-004 (PR #23 CI).
+# REQ-IF-010 (PR #24 CI), REQ-SEC-009 (PR #25 CI), REQ-SEC-012 (PR #27 CI), REQ-BUD-004 (PR #23 CI; reopened IN_PROGRESS by the V05-RC review, ADR-0030).
 # critical: true when an open item alone prevents TECHNICAL readiness (V05 §41).
-baseline: "main 517e2db (merged v0.4 stack, PRs #13-#20, 2026-12-07)"
+baseline: "main 18a6389 (v0.5 merged through integrated PR #31, 2026-12-08)"
 outstanding:
   - id: REQ-GOV-001
     status: IMPLEMENTED
     category: governance
     critical: false
-    remaining: [verification, release_authorization]
-    existing: ".github/workflows/{ci,documentation,benchmarks,live-integration,release}.yml; every job except release has passing recorded runs"
-    missing_implementation: "none for the eight non-release responsibilities"
-    missing_verification: "the release workflow has never run; the same checks run in the PR-triggered release-mechanics job, which the owner may accept as evidence"
-    security: "a release run on a public repository uploads artifacts to public storage (V05 §31)"
-    dependencies: [REQ-GOV-008]
-    closure: "verify release mechanics without publishing (REQ-GOV-008 closure); then a recorded release-workflow run"
-    acceptance: "release workflow run passes on main with no public artifact upload"
+    remaining: [verification]
+    existing: ".github/workflows/{ci,documentation,benchmarks,live-integration,release}.yml; every job except release has passing recorded runs. V05-RC: release.yml inspected (contents: read, persist-credentials false, SHA-pinned actions, no secret, upload, release, tag, publish or push); clean hash-locked install step added; check_docs.py enforces validation-only (tests/unit/test_release_workflow_guard.py)"
+    missing_implementation: "none"
+    missing_verification: "one actual release.yml run; the non-publishing run is owner-authorized (V05-RC §23) but the agent token gets HTTP 403 on workflow_dispatch (re-attempted 2026-12-08)"
+    security: "the run is validation-only by enforced design: read-only token, no upload of distributables, no credentials"
+    dependencies: []
+    closure: "owner starts the run: Actions > release > Run workflow, branch main, no inputs (or: gh workflow run release.yml --ref main); then record the run in ci_runs as 'release' and promote"
+    acceptance: "release workflow run passes on main; no artifact uploaded"
     platforms: [linux]
-    ci_method: "release.yml (workflow_dispatch needs owner: this token cannot dispatch)"
-    owner_decisions: ["authorize a non-publishing release-workflow run, or accept the release-mechanics CI job as its evidence"]
-    blockers: ["agent token cannot workflow_dispatch (403)"]
+    ci_method: "release.yml workflow_dispatch (owner)"
+    owner_decisions: ["start the authorized non-publishing release.yml run (workflow_dispatch is not available to the agent token)"]
+    blockers: ["agent token cannot workflow_dispatch (HTTP 403); not bypassed (V05-RC §25)"]
   - id: REQ-GOV-007
     status: BLOCKED
     category: administrative
@@ -62,21 +63,37 @@ outstanding:
     owner_decisions: []
     blockers: []
   - id: REQ-SEC-005
-    status: NOT_STARTED
+    status: CONDITIONALLY_SATISFIED
     category: security
     critical: false
-    remaining: [implementation, verification, owner_decision]
-    existing: "no browser in the baseline; Crawl4AI not installed (REQ-EXT-005 optional, NOT_STARTED)"
-    missing_implementation: "if read unconditionally: a browser sandbox and subrequest revalidation. If conditional on browser rendering: an admission gate proving no browser can be enabled"
-    missing_verification: "either a browser sandbox test suite or a test that no configuration path starts a browser"
-    security: "browser subrequests bypass the HTTP SSRF guard if ever enabled"
+    remaining: [activation]
+    existing: "owner interpretation (V05-RC §8): applies when browser rendering is implemented and enabled. Fail-closed admission gate (ADR-0029, src/dre/security/browser.py); 27 tests passed in CI 48071714518 (security; unit on Linux, macOS, Windows) on 492c7b0. No browser exists"
+    missing_implementation: "none while no browser exists. If a browser is ever implemented: a browser sandbox and subrequest revalidation, verified against the original text"
+    missing_verification: "none for the gate"
+    security: "any browser activation without strict isolation, declared sandboxing and a refusing subrequest validator is a startup failure"
     dependencies: [REQ-EXT-005]
-    closure: "the master text 'Revalidate browser subrequests; sandbox browsers' attaches to optional Crawl4AI. Reclassifying it as conditional needs owner approval (V05 §19); until then it stays NOT_STARTED"
-    acceptance: "owner decision recorded; then the matching test set passes"
-    platforms: [linux]
-    ci_method: "security job"
-    owner_decisions: ["confirm REQ-SEC-005 is conditional on enabling browser rendering, or require a browser sandbox for v1.0"]
-    blockers: ["owner interpretation decision"]
+    closure: "satisfied conditionally; leaves this status only if browser rendering is introduced"
+    acceptance: "met: gate tests pass in CI; README and KNOWN_LIMITATIONS state no browser exists"
+    platforms: [linux, macos, windows]
+    ci_method: "security job; unit job (all platforms)"
+    owner_decisions: []
+    blockers: []
+  - id: REQ-BUD-004
+    status: IN_PROGRESS
+    category: resource
+    critical: false
+    remaining: [owner_decision]
+    existing: "spend estimation, unknown cost non-zero; cooperative per-request CPU accounting; process isolation (hard CPU on Linux/macOS, RLIMIT_AS on Linux); strict (Linux): supervisor, reservations, RLIMIT_CPU/AS, required cgroup memory.max, seccomp; REG-030 in-process bound by measurement; REG-035 fixed (thread cap holds)"
+    missing_implementation: "default off mode limits neither running CPU (4.7 s measured after the request stopped waiting) nor memory (about 1.2 GB peak for one 2M-char page); no profile has a hard whole-request CPU ceiling"
+    missing_verification: "-"
+    security: "untrusted HTML in off mode can occupy all extraction slots and the service memory; process/strict contain it"
+    dependencies: []
+    closure: "owner decision (ADR-0030): accept profile-scoped satisfaction (strict on Linux for untrusted content), apply the prepared default change to process, or keep open as a known limitation"
+    acceptance: "the chosen reading recorded in DEVIATIONS (if profile-scoped) with CI evidence for that profile"
+    platforms: [linux, macos, windows]
+    ci_method: "unit, integration, security, container jobs; benchmarks default_extraction diagnostic"
+    owner_decisions: ["REQ-BUD-004 reading: profile-scoped (strict) acceptance, default isolation change to process, or remain IN_PROGRESS"]
+    blockers: []
   - id: REQ-TST-006
     status: IN_PROGRESS
     category: inference

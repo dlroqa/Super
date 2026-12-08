@@ -92,6 +92,7 @@ from dre.retrieval.hints import SourceHints, ValidatedHints, validate_hints
 from dre.retrieval.http import Fetcher, FetchError, FetchResult
 from dre.retrieval.links import outbound_links
 from dre.retrieval.scheduler import BudgetDenied, DomainLimiter, RetryableError, with_retries
+from dre.security.browser import admit as admit_browser
 from dre.security.content import looks_like_injection
 from dre.security.ssrf import NetworkPolicy
 from dre.telemetry import get_logger
@@ -227,6 +228,9 @@ class ResearchEngine:
         self._log = get_logger()
         # low-cardinality operational metrics (ADR-0018); exported only via telemetry.otel
         self.metrics = OpsMetrics(enabled=settings.defaults.telemetry.metrics_enabled)
+        # REQ-SEC-005 / ADR-0029: fail-closed browser admission. Re-checked here so settings built
+        # without validation (model_construct) cannot activate a browser either. None = disabled.
+        self.browser = admit_browser(settings)
         # ADR-0021: process-isolated extraction; strict mode raises IsolationUnavailable here
         iso = settings.defaults.isolation
         self.pool: WorkerPool | None = None

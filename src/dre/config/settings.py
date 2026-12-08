@@ -244,6 +244,18 @@ class DocumentsConfig(_Strict):
     office_max_cells: int = Field(200_000, ge=100, le=5_000_000)
 
 
+class BrowserConfig(_Strict):
+    """Browser rendering admission (REQ-SEC-005, ADR-0029). DRE implements no browser.
+
+    ``enabled`` is refused unless isolation is ``strict`` and a registered adapter passes the
+    admission gate in ``dre.security.browser``; no adapter exists in this build, so enabling
+    always fails at startup. There is no switch to skip the gate's checks.
+    """
+
+    rendering: Literal["disabled", "enabled"] = "disabled"
+    adapter: str | None = None
+
+
 class SecurityConfig(_Strict):
     allowed_schemes: list[str]
     allowed_ports: list[int]
@@ -255,6 +267,7 @@ class SecurityConfig(_Strict):
     block_private_networks: bool = True
     http: HttpSecurityConfig = Field(default_factory=HttpSecurityConfig)
     documents: DocumentsConfig = Field(default_factory=DocumentsConfig)
+    browser: BrowserConfig = Field(default_factory=BrowserConfig)
 
 
 class Settings(_Strict):
@@ -272,6 +285,24 @@ class Settings(_Strict):
             raise ValueError(
                 "security.documents.formats requires defaults.isolation.mode process or strict "
                 "(document parsers never run in the server process; ADR-0022)"
+            )
+        return self
+
+    @model_validator(mode="after")
+    def _browser_admission(self) -> Settings:
+        # configuration-level half of the browser gate (REQ-SEC-005); dre.security.browser.admit
+        # repeats these checks and adds adapter checks when the engine is built
+        browser = self.security.browser
+        budgets = sorted(n for n, p in self.budgets.profiles.items() if p.browser_calls > 0)
+        if browser.rendering != "enabled" and budgets:
+            raise ValueError(
+                f"budget profiles {budgets} allow browser_calls but security.browser.rendering is "
+                "disabled (REQ-SEC-005)"
+            )
+        if browser.rendering == "enabled" and self.defaults.isolation.mode != "strict":
+            raise ValueError(
+                "security.browser.rendering enabled requires defaults.isolation.mode strict "
+                "(REQ-SEC-005, ADR-0029)"
             )
         return self
 

@@ -1,0 +1,4 @@
+
+# Third-party documents stored verbatim (V05-RC §18): never convert line endings; hashes in
+# sources.json must match on every platform (Windows CI found autocrlf drift).
+benchmarks/datasets/realworld_v1/corpus/** -text

@@ -228,7 +228,8 @@ Current as of this branch. Each item links to a requirement ID.
   be interrupted, so a request can exceed `cpu_ms` by the extractions already in flight (at most
   `max_concurrent_extractions`, each bounded by `max_parse_chars`) plus finalization. A slow
   extraction is abandoned after `extraction_timeout_s`. Its thread keeps running in the background
-  and holds a limiter slot until it finishes. Ranking and dedup run on the event loop; a deadline or
+  and holds a limiter slot until it finishes. (Correction, 2026-12-08: before REG-035 the slot was
+  in fact released when the request stopped waiting, so abandoned threads ran outside the cap.) Ranking and dedup run on the event loop; a deadline or
   cancellation takes effect at the next await. There are no memory limits beyond the byte and
   parser-size bounds in the default mode (REQ-BUD-004 stays in progress).
   - Measured worst case for one HTML page (V05 §20,
@@ -236,6 +237,23 @@ Current as of this branch. Each item links to a requirement ID.
     400,000 `<p>` elements costs about 9.2 s of CPU in trafilatura, which checks its tree-size
     bound only on the output. In `off` mode that thread runs to completion after the request
     stops waiting. `process` and `strict` kill it at 2 s.
+  - V05-RC acceptance review ([ADR-0030](../decisions/ADR-0030-resource-control-acceptance-review.md)),
+    measured locally on 2026-12-08 with `benchmarks/eval_default_extraction.py`:
+    - `off`: the request returned at 5.0 s; the parse ended at 9.7 s; 4.7 s of CPU was used after
+      return; about 1.2 GB peak RSS.
+    - With 4 such pages in flight, a benign page timed out waiting for a slot, and the slots
+      drained after 31 s.
+    - `process` and `strict` killed the page at 2.07 s, with no CPU used after return, and served
+      the benign page.
+    - CI (benchmarks run 48067896266, ubuntu-24.04): `off` returned at 5.0 s, the parse ended at
+      8.4 s, 3.4 s of CPU was used after return, and service RSS peaked at 1,198 MB.
+      `process` and `strict` killed the page at 2.06 s (+56 ms overshoot), with service RSS of
+      66 MB.
+    - Because of this, **REQ-BUD-004 is IN_PROGRESS again**. No profile has a hard whole-request
+      CPU ceiling: in-process stages are bounded by measurement only (REG-030).
+    - Recommended: `process` for untrusted content; `strict` (Linux) for untrusted content at
+      volume or for several tenants. A default change is prepared for owner review and is not
+      applied.
 - **Process isolation is partial by platform; the system-call sandbox is Linux-only** ([ADR-0021](../decisions/ADR-0021-process-isolated-extraction.md), [ADR-0025](../decisions/ADR-0025-parser-sandbox.md)).
   - Hard CPU limits apply on Linux, with 1 s granularity: a 1 s allowance is killed between 1 and
     2 s. On macOS `RLIMIT_CPU` is set, but on shared CI runners the kill came late (14.8 s for a
@@ -284,3 +302,85 @@ Current as of this branch. Each item links to a requirement ID.
   JWT access tokens only, no opaque-token introspection, no revocation before `exp`, one
   research scope and no roles, and no bundled identity provider. It was tested with local keys
   only; no real identity provider was exercised.
+
+- **No browser rendering** (REQ-SEC-005 conditional, [ADR-0029](../decisions/ADR-0029-browser-admission-gate.md)).
+  - Pages that need JavaScript yield little or no text.
+  - Browser rendering cannot be enabled: the admission gate refuses it unless isolation is
+    `strict` and an installed adapter proves sandboxing and subrequest validation, and no adapter
+    exists.
+  - The gate checks declarations and probes a validator. It cannot prove a future adapter's
+    sandbox is real; that would need its own tests.
+
+- **REG-011 determinism mismatch: unexplained** (V05-RC §15). CI run 47943126450 (unit,
+  ubuntu-24.04, py3.13) once produced differing packets in the completion-order test. The push
+  run on the same commit passed. That test version did not report the differing fields.
+  Investigated on 2026-12-08 with `benchmarks/eval_determinism.py`, on the fixture corpus:
+  - **Ruled out:**
+    - Fetch completion order and hash randomization: 3 objectives × 10 explicit completion
+      orders × 8 `PYTHONHASHSEED` values gave one identical packet per objective, also across
+      processes.
+    - Dictionary and set iteration.
+  - **Found, but too rare to explain it:** wall time is an input. Freshness scores depend on
+    the clock, so a passage's rounded `relevance_score` (4 decimals) and `evidence_tokens`
+    change at specific instants. For the test's objective, 5 such changes in 240 simulated
+    hours; two runs 0.86 ms apart across one instant differ. At that rate a ~2 s test run would
+    straddle one about once in 10⁴–10⁵ runs, and the failing run's time was not near one.
+  - **Not excluded:** a runner stall that hits a wall-clock bound (deadline, extraction or
+    fetch timeout) in one of the 12 runs. That is a legitimate, deadline-driven difference.
+  - The test now pins the clock, and adds four explicit orderings. On a mismatch it reports the
+    differing fields with each run's elapsed time, status and limitations, so a recurrence can
+    be classified. **The defect is not claimed resolved.** Deterministic replay requires a fixed
+    clock.
+- **Coverage remains lexical: three known cases on the discovery corpus** (V05-RC §14,
+  REG-031/REG-036).
+  - **c04 (calibration), 3 incorrect COMPLETEs, kept unchanged.** Its required fact, "first
+    measurement of orbit decay", does not ask for a person, although the objective asks "Who
+    first measured …?". The primary page's sentence "We report the first measurement of the
+    orbit decay" satisfies that fact as worded. The label is ambiguous, not mislabelled, and it is
+    preserved.
+    - The separately labelled corrected case, `who made the first measurement of orbit decay`,
+      is covered by REG-036: a fact asking who now needs a name in the passage.
+    - Fact typing is per required fact; the objective's question word is not used.
+  - **h02 (held-out), 16 cases PARTIAL or BUDGET_EXHAUSTED with the answer present** (fact
+    recall 1.0). The primary page says "Each project has a default quota of 10,000 requests per
+    day" on a page titled "Quotas", and never says "API". 3 of the fact's 4 terms are below the
+    80 % threshold.
+    - Not changed: loosening the threshold for a held-out case would be tuning on held-out
+      labels. The outcome errs towards a deeper search, never a false COMPLETE.
+  - **h09 (held-out), 16 cases PARTIAL or BUDGET_EXHAUSTED since REG-036** (fact recall 1.0).
+    Before REG-036, "Kestrel creator" was resolved by "The Kestrel programming language creator
+    is sometimes said to be a group of students", a passage naming nobody. The real answer,
+    "Kestrel was created by Ines Varga", does not match: the light stemmer maps "created" and
+    "creator" to different stems. Stemming is unchanged, because it also drives ranking.
+  - Discovery benchmark effect of REG-036 (local, 384 cases):
+    - incorrect COMPLETE stays at 3 (c04's original label);
+    - mean fact recall stays at 0.6932, and citations at 384/384;
+    - COMPLETE goes from 212 to 196, all of the 16 in h09;
+    - the validity gate is VALID_PASS.
+
+- **Real-world documents expose limits that synthetic corpora hid** (V05-RC §19–§21,
+  [REAL_WORLD_EVAL.md](../benchmarks/REAL_WORLD_EVAL.md)).
+  - **Analysis cap against recall:** only the first 200,000 characters of a document are
+    analysed (REG-030). Facts deeper in long specifications are lost; RFC 9110 is 503k
+    characters. This is disclosed as partial extraction.
+  - **Incorrect COMPLETE from value association:** on pages with many dates or numbers, a slot
+    can be satisfied by the wrong value (q24, q25), or by a number from another document when the
+    right one was not extracted (q27). 4 of 32 per mode, in the calibration partition. Open; a
+    fix needs entity–value association beyond lexical coverage.
+  - **Real PDFs exceed the CPU allowance:** a 58-page EIA report needs 5.7 s of extraction CPU
+    against the default 2 s. Under `process` or `strict` it is killed and skipped (disclosed).
+    Operators should raise `cpu_s_per_document` for report-heavy workloads.
+  - **Table headers are lost:** spreadsheet and PDF table rows keep their values but not their
+    column headers.
+  - Real search-result snapshots and real DOCX/PPTX documents are not in the corpus (DEV-007,
+    DEV-008 partially open).
+
+- **Worker start-up overhead** (V05-RC §16). A cold worker costs about 0.32 s on a CI runner
+  (one job: median 319.5 ms, stdev 1.3 ms) and about 0.55 s locally. Most of it is imports
+  (trafilatura, pypdf); strict adds under 1 ms. Different CI runs measured 424–736 ms: that is
+  runner variance between jobs. No defect was found and no optimization is claimed.
+
+- **Read-only containers and isolated extraction** (REG-037). `process` and `strict` workers need
+  a writable temporary directory. With `docker run --read-only`, mount a tmpfs at `/tmp`, for
+  example `--tmpfs /tmp:rw,noexec,nosuid,size=64m`. Without one, every page is skipped as
+  "Isolated extraction unavailable (start_failed)". Before REG-037 the request failed outright.

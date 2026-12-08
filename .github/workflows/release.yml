@@ -2,6 +2,9 @@
 # every PR in ci.yml `release-mechanics`). Publishing (PyPI / registry) is
 # intentionally NOT implemented: it requires owner authorization and an approved LICENSE
 # (see docs/specifications/KNOWN_LIMITATIONS.md, REQ-GOV-007/REQ-GOV-008).
+# Validation-only is enforced: scripts/check_docs.py (documentation workflow) fails if this file
+# gains an upload, publish, tag, push, login, secret or write permission (V05-RC §24).
+# Owner-run: Actions > release > Run workflow (branch main). No inputs.
 name: release
 
 on:
@@ -32,5 +35,13 @@ jobs:
           python3 scripts/release_check.py verify /tmp/dist-a /tmp/dist-b
           uv export --no-dev --all-extras --no-emit-project --format requirements-txt > /tmp/export.txt
           python3 scripts/release_check.py sbom --out /tmp/sbom.cdx.json --check-against /tmp/export.txt
+          sha256sum /tmp/dist-a/* /tmp/sbom.cdx.json
+      - name: Clean install of the exact locked set with hashes, then smoke
+        run: |
+          uv venv /tmp/rel-env
+          VIRTUAL_ENV=/tmp/rel-env uv pip install --require-hashes -r /tmp/export.txt
+          VIRTUAL_ENV=/tmp/rel-env uv pip install --no-deps /tmp/dist-a/*.whl
+          VIRTUAL_ENV=/tmp/rel-env uv pip check
+          cd /tmp && /tmp/rel-env/bin/dre --version && /tmp/rel-env/bin/dre-mcp --version
       # No upload-artifact: Actions artifacts of a public repository are public. Distribution,
       # tags and publishing need an approved LICENSE and explicit owner authorization (V05 §31).

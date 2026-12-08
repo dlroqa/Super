@@ -124,6 +124,24 @@ QUANTITY_WORDS = frozenset(
     distance rate timeout memory temperature power population budget quota yield expectancy
     connections speed weight height width depth duration frequency voltage life latency""".split()
 )
+# Facts asking for a person or organization are answered by a name, never by the words alone
+# (V05-RC §14, discovery_v1 c04): "We report the first measurement of the orbit decay" matched the
+# fact "first measurement of orbit decay" for the question "Who first measured ...?", with the
+# authors in another passage, and the packet was COMPLETE without them.
+AGENT_WORDS = frozenset({"who", "whom", "whose", "author", "authors", "creator", "creators", "inventor",
+                         "founder", "founders", "discoverer"})  # fmt: skip
+_NAME_PAIR = re.compile(r"\b([A-Z][\w'’-]+)\s+([A-Z][\w'’-]+)")
+
+
+def _has_name(text: str, exclude: frozenset[str]) -> bool:
+    """Two consecutive capitalized words that are not a function word plus a fact word."""
+    for a, b in _NAME_PAIR.findall(text):
+        if a.casefold() in STOPWORDS or a.casefold() in exclude or b.casefold() in exclude:
+            continue
+        return True
+    return False
+
+
 _DIGIT_START = re.compile(r"^[+-]?\d")
 _YEAR_TOKEN = re.compile(r"^(1[5-9]\d\d|2[01]\d\d)$")
 _ISO_TOKEN = re.compile(r"^\d{4}-\d{2}-\d{2}")
@@ -157,6 +175,7 @@ class FactView:
     protected: tuple[str, ...]
     quantity: bool = False  # names a measurable quantity: a numeric value is required
     own_tokens: frozenset[str] = frozenset()  # numbers in the fact itself never answer it
+    agent: bool = False  # asks who: a personal or organization name is required
 
 
 @lru_cache(maxsize=256)  # facts are few (<= 20 per request) and short
@@ -171,6 +190,7 @@ def fact_view(fact: str) -> FactView:
         ),
         quantity=any(t in QUANTITY_WORDS for t in terms),
         own_tokens=frozenset(t.replace(",", "") for t in tokens(fact)),
+        agent=any(t in AGENT_WORDS for t in tokens(fact)),
     )
 
 
@@ -281,6 +301,8 @@ def resolves(fv: FactView, pv: PassageView) -> bool:
     if not all(pv.slot(check) for check in fv.slot_checks):
         return False
     if fv.quantity and not _has_quantity(fv, pv):
+        return False
+    if fv.agent and not _has_name(pv.rest, fv.own_tokens):
         return False
     if fv.lexical:
         # the page title and host may name the subject; the passage itself must still be about

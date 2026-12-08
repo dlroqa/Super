@@ -21,7 +21,16 @@ ROOT = Path(__file__).resolve().parents[1]
 TRACE = ROOT / "docs/specifications/traceability.yaml"
 REGISTER = ROOT / "docs/specifications/v1_readiness.yaml"
 OUT = ROOT / "docs/specifications/V1_READINESS.md"
-REMAINING = {"implementation", "verification", "environment", "owner_decision", "release_authorization"}
+# "activation": nothing remains unless the requirement's activation condition is introduced
+# (CONDITIONALLY_SATISFIED, ADR-0029); such entries are reported separately, never as technical work
+REMAINING = {
+    "implementation",
+    "verification",
+    "environment",
+    "owner_decision",
+    "release_authorization",
+    "activation",
+}
 FIELDS = (
     "status",
     "category",
@@ -78,6 +87,9 @@ def consistency(trace: dict[str, Any], reg: dict[str, Any]) -> list[str]:
             errs.append(f"{i}: outstanding entry must say what remains")
         if r["status"] == "BLOCKED" and not e.get("blockers"):
             errs.append(f"{i}: BLOCKED without blockers")
+        conditional = r["status"] == "CONDITIONALLY_SATISFIED"
+        if conditional != (set(e.get("remaining") or []) == {"activation"}):
+            errs.append(f"{i}: remaining [activation] if and only if CONDITIONALLY_SATISFIED")
     return errs
 
 
@@ -96,6 +108,7 @@ def verdict(trace: dict[str, Any], reg: dict[str, Any]) -> dict[str, Any]:
         and e.get("category") not in ("inference", "administrative")
     ]
     blocked_eval = [e["id"] for e in entries if e.get("category") == "inference"]
+    conditional = [e["id"] for e in entries if set(e["remaining"]) == {"activation"}]
     critical = [e["id"] for e in entries if e.get("critical")]
     owner = [e["id"] for e in entries if "owner_decision" in e["remaining"]]
     release = [e["id"] for e in entries if "release_authorization" in e["remaining"]]
@@ -110,6 +123,7 @@ def verdict(trace: dict[str, Any], reg: dict[str, Any]) -> dict[str, Any]:
         "release_authorization": release,
         "environment": env,
         "blocked_evaluation": blocked_eval,
+        "conditional": conditional,
         "administrative_open": [a["item"] for a in admin],
         "technically_ready": not critical and not technical,
         "administratively_ready": not admin,
@@ -173,6 +187,11 @@ def render(trace: dict[str, Any], reg: dict[str, Any]) -> str:
         row("Release authorization needed", len(v["release_authorization"]), v["release_authorization"]),
         row("Blocked evaluation (inference authorization, environment)", len(blocked), blocked),
         row("Administrative readiness", admin, v["administrative_open"]),
+        row(
+            "Conditionally satisfied (condition absent; fail-closed gate verified; not VERIFIED)",
+            len(v["conditional"]),
+            v["conditional"],
+        ),
         "",
         f"Mandatory requirements: {v['mandatory_total']} ({counts}).",
         "",

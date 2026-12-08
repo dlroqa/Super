@@ -196,3 +196,45 @@ def test_cli_strict_without_ceiling_fails_closed_without_traceback(
     assert err.startswith("error: ") and "Traceback" not in err
     # Linux reaches the ceiling check; other platforms are refused earlier for missing limits
     assert ("memory ceiling" if CAPS.strict_available else "strict isolation needs") in err
+
+
+@pytest.mark.skipif(not CAPS.strict_available, reason="strict isolation is Linux x86_64/aarch64 only")
+@pytest.mark.anyio
+@pytest.mark.parametrize("kind", ["cpu_limit", "memory_limit", "crash"])
+async def test_failed_workers_release_every_cpu_reservation(
+    make_engine: Callable[..., ResearchEngine], settings: Settings, monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    """V05-RC §12: a killed or crashed worker returns its document CPU reservation, so later
+    documents of the same request can still be granted CPU (no leaked reservations)."""
+    import dre.orchestration.engine as eng_mod
+    from dre.evidence.extraction import ExtractionFailed
+
+    monkeypatch.setattr(eng_mod, "service_memory_ceiling", lambda: 2 << 30)
+    reserved: list[float] = []
+    released: list[float] = []
+    real_reserve, real_release = BudgetController.reserve_cpu, BudgetController.release_cpu
+
+    def reserve(self: BudgetController, cap_ms: float, min_ms: float = 10.0) -> float:
+        g = real_reserve(self, cap_ms, min_ms)
+        if g:
+            reserved.append(g)
+        return g
+
+    def release(self: BudgetController, ms: float) -> None:
+        released.append(ms)
+        real_release(self, ms)
+
+    async def failing(*a: object, **k: object) -> None:
+        raise ExtractionFailed(kind)
+
+    monkeypatch.setattr(BudgetController, "reserve_cpu", reserve)
+    monkeypatch.setattr(BudgetController, "release_cpu", release)
+    monkeypatch.setattr(eng_mod, "extract_document", failing)
+    e = make_engine(settings=_strict(settings, "required"), persistent=False)
+    try:
+        p = await e.research({"objective": "When was Quillon 4.2 released?", "mode": "standard"})
+    finally:
+        await e.aclose()
+    assert reserved, "strict mode reserves document CPU"
+    assert sorted(released) == sorted(reserved)  # every reservation returned
+    assert any("could not be extracted in isolation" in lim for lim in p.limitations)

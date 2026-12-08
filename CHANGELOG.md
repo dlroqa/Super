@@ -2,7 +2,52 @@
 
 All notable changes. Versions follow semantic versioning once released.
 
-## [Unreleased] - v0.5 development
+## [Unreleased] - v0.5-RC acceptance
+
+### Process
+
+- v0.5 merged on 2026-12-08 through the integrated PR #31 (`18a6389`). PRs #21–#30 were
+  incorporated through it: GitHub marked them merged when their heads reached `main`. The `main`
+  tree equals the validated head `c181d97`. Post-merge ci 48064210182 and documentation
+  48064209817 passed.
+- Directives persisted: V05_RC_ACCEPTANCE_DIRECTIVE.md and FIREWORKS_BENCHMARK_DIRECTIVE.md.
+- REQ-BUD-004 reopened (VERIFIED → IN_PROGRESS) by the resource-control acceptance review
+  (ADR-0030).
+- New status `CONDITIONALLY_SATISFIED` (ADR-0029).
+
+### Acceptance
+
+- V05_RC_ACCEPTANCE_REPORT.md.
+- `realworld_v1`: 14 real documents with verified reuse terms, and its evaluation
+  (REAL_WORLD_EVAL.md).
+- REG-011 investigation (still open), with `eval_determinism.py`.
+- Worker start-up decomposition.
+- The release workflow is enforced validation-only and gains a clean install step.
+- A JWKS trust-boundary test.
+- A strict reservation-release test.
+- Draft proposal PR #34: default isolation `process`.
+
+### Security
+
+- Fail-closed browser admission gate (REQ-SEC-005 conditional, ADR-0029). DRE has no browser,
+  and `security.browser.rendering: enabled` is refused at startup.
+
+### Fixed
+
+- REG-037: with `process` or `strict` isolation, a worker that could not start (no writable
+  temp directory, as in `docker run --read-only` without a tmpfs, or a spawn failure) failed the
+  whole request with an unhandled error. It is now `start_failed`: the page is skipped with a
+  disclosure. Found by CI on the default-isolation proposal (PR #34).
+- REG-036: a required fact that asks who (or names an author, creator, inventor, founder or
+  discoverer) was resolved by a passage that names nobody. It now needs a name. Discovery
+  benchmark: incorrect COMPLETE unchanged at 3 (c04's original label does not ask who, and is
+  kept). 16 held-out h09 COMPLETEs became PARTIAL or BUDGET_EXHAUSTED: they had been resolved by a
+  nameless passage. Recall and citations are unchanged.
+- REG-035: a timed-out (abandoned) extraction thread gave its limiter slot back and kept
+  running, so `max_concurrent_extractions` did not cap background parsing in `off` mode. The
+  thread now holds its slot until it finishes.
+
+## v0.5 development (merged)
 
 ### Process
 

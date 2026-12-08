@@ -32,3 +32,9 @@ documents:
   office_max_ratio: 100          # per-entry uncompressed/compressed (entries over 1 MB)
   office_max_parts: 500          # sections, sheets or slides read
   office_max_cells: 200000       # spreadsheet cells read
+# Browser rendering (REQ-SEC-005, ADR-0029). DRE implements no browser: "enabled" is refused at
+# startup unless isolation is strict and an installed adapter passes the admission gate (none is
+# installed). Budgets' browser_calls must stay 0 while rendering is disabled.
+browser:
+  rendering: disabled
+  adapter: null

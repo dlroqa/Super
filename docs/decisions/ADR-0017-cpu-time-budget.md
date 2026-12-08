@@ -32,6 +32,13 @@ A **cooperative** per-request CPU budget, plus a wait bound and a cap on extract
 | Finalization | Always runs to completion (bounded by the evidence allowance). Its CPU is recorded but cannot stop it. |
 | Diagnostics | `cpu_ms_charged`, `cpu_ms_request`, `extraction_timeouts`, `extractions_skipped_cpu` (benchmark diagnostics only; the public packet is unchanged). |
 
+> **Correction (2026-12-08, REG-035, [ADR-0030](ADR-0030-resource-control-acceptance-review.md)).**
+> The "Thread cap" row and the second bullet below were not true as implemented. With
+> `anyio.to_thread.run_sync(..., abandon_on_cancel=True, limiter=...)`, the slot was released
+> when the request stopped waiting, while the thread kept parsing. Since REG-035 the thread holds
+> its slot until it really finishes, which is what this ADR described. The original text is
+> kept unchanged below.
+
 ## What this is not
 
 - **Not a hard limit.** A request can exceed `cpu_ms` by the CPU of the extractions already running
