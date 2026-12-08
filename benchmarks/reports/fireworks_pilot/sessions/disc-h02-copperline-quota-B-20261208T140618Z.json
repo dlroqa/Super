@@ -1,0 +1,128 @@
+{
+ "summary": {
+  "objective": "disc-h02-copperline-quota",
+  "condition": "B",
+  "outcome": "ANSWERED",
+  "inference_requests": 2,
+  "prompt_tokens": 3014,
+  "cached_tokens": 1536,
+  "completion_tokens": 817,
+  "reasoning_tokens": 433,
+  "provider_latency_ms": 6083.3,
+  "duration_ms": 6169.4,
+  "tool_calls": 1,
+  "search_calls": 0,
+  "fetch_calls": 0,
+  "dre_calls": 1,
+  "repeated_dre_calls": 0,
+  "invalid_tool_calls": 0,
+  "dre_backend_ms": [
+   38
+  ],
+  "dre_statuses": [
+   "PARTIAL"
+  ],
+  "representations": [
+   "full"
+  ],
+  "tool_result_chars": 3953,
+  "calculated_cost_nusd": 676280,
+  "ledger_charge_nusd": 860600,
+  "answer_correct": true,
+  "cited_urls": [
+   "https://apitips.example/copperline-quota",
+   "https://docs.copperline.example/reference/quotas"
+  ],
+  "cites_expected_source": true,
+  "citations_grounded": true,
+  "answer_numbers_grounded": true,
+  "contradiction_reported": null,
+  "answer": "## Answer\n\n**Copperline's default API request quota is 10,000 requests per day per project.**\n\n### Evidence\n\n- **Official documentation (primary source):** Copperline's own reference docs state: *\"Each project has a default quota of 10,000 requests per day.\"*\n  \u2014 Source: https://docs.copperline.example/reference/quotas\n\n- **Third-party article (corroborating, but non-specific):** A blog post on the topic confirms a default quota exists and describes it as \"generous,\" but does not state a numeric value.\n  \u2014 Source: https://apitips.example/copperline-quota\n\n### Confidence and caveats\n\n- The numeric figure comes from a single source \u2014 the official Copperline docs \u2014 which is the most authoritative source available, and no source contradicts it.\n- The third-party article is consistent with (but does not independently verify) the 10,000/day figure, since it provides no number.\n- The research did not establish what product/service Copperline actually is beyond its API documentation, and no information was found on paid-tier or higher quotas. If you need quota details for specific plan tiers, the evidence is insufficient and I'd recommend checking the official quotas page directly.",
+  "order": 0,
+  "session": "disc-h02-copperline-quota-B-20261208T140618Z",
+  "stage": "broad"
+ },
+ "requests": [
+  {
+   "round": 1,
+   "ledger_id": 59,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 831,
+   "cached_tokens": 768,
+   "completion_tokens": 215,
+   "reasoning_tokens": 90,
+   "input_bound": 3780,
+   "input_estimate": 662,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2615000,
+   "charged_nusd": 232150,
+   "calculated_nusd": 139990,
+   "latency_ms": 1950.7,
+   "finish_reason": "tool_calls",
+   "request_bytes": 2740
+  },
+  {
+   "round": 2,
+   "ledger_id": 60,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 2183,
+   "cached_tokens": 768,
+   "completion_tokens": 602,
+   "reasoning_tokens": 343,
+   "input_bound": 8840,
+   "input_estimate": 2067,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3374000,
+   "charged_nusd": 628450,
+   "calculated_nusd": 536290,
+   "latency_ms": 4132.6,
+   "finish_reason": "stop",
+   "request_bytes": 7768
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "dre_web_research",
+   "valid": true,
+   "arguments": {
+    "max_evidence_tokens": 3000,
+    "mode": "standard",
+    "objective": "Find the default API request quota (rate limit) for a product or service called \"Copperline\" \u2014 determine what Copperline is and what its default API request quota is, if documented.",
+    "queries": [
+     "Copperline API request quota default",
+     "Copperline API rate limit documentation",
+     "Copperline API default quota per day"
+    ],
+    "required_facts": [
+     "What product/service is Copperline",
+     "Default API request quota for Copperline"
+    ]
+   },
+   "status": "PARTIAL",
+   "representation": "full",
+   "ms": 38.4,
+   "result_chars": 3953
+  }
+ ],
+ "transcript": [
+  {
+   "round": 1,
+   "content": "",
+   "reasoning_chars": 374,
+   "tool_calls": [
+    {
+     "name": "dre_web_research",
+     "arguments": "{\"max_evidence_tokens\": 3000, \"mode\": \"standard\", \"objective\": \"Find the default API request quota (rate limit) for a product or service called \\\"Copperline\\\" \u2014 determine what Copperline is and what its default API request quota is, if documented.\", \"queries\": [\"Copperline API request quota default\", \"Copperline API rate limit documentation\", \"Copperline API default quota per day\"], \"required_facts\": [\"What product/service is Copperline\", \"Default API request quota for Copperline\"]}"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "content": "## Answer\n\n**Copperline's default API request quota is 10,000 requests per day per project.**\n\n### Evidence\n\n- **Official documentation (primary source):** Copperline's own reference docs state: *\"Each project has a default quota of 10,000 requests per day.\"*\n  \u2014 Source: https://docs.copperline.example/reference/quotas\n\n- **Third-party article (corroborating, but non-specific):** A blog post on the topic confirms a default quota exists and describes it as \"generous,\" but does not state a numeric value.\n  \u2014 Source: https://apitips.example/copperline-quota\n\n### Confidence and caveats\n\n- The numeric figure comes from a single source \u2014 the official Copperline docs \u2014 which is the most authoritative source available, and no source contradicts it.\n- The third-party article is consistent with (but does not independently verify) the 10,000/day figure, since it provides no number.\n- The research did not establish what product/service Copperline actually is beyond its API documentation, and no information was found on paid-tier or higher quotas. If you need quota details for specific plan tiers, the evidence is insufficient and I'd recommend checking the official quotas page directly.",
+   "reasoning_chars": 1467,
+   "tool_calls": []
+  }
+ ]
+}

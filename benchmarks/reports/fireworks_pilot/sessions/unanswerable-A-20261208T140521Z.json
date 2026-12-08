@@ -1,0 +1,250 @@
+{
+ "summary": {
+  "objective": "unanswerable",
+  "condition": "A",
+  "outcome": "BUDGET_EXHAUSTED:rounds",
+  "inference_requests": 4,
+  "prompt_tokens": 6521,
+  "cached_tokens": 3840,
+  "completion_tokens": 496,
+  "reasoning_tokens": 253,
+  "provider_latency_ms": 5750.1,
+  "duration_ms": 5818.8,
+  "tool_calls": 8,
+  "search_calls": 6,
+  "fetch_calls": 2,
+  "dre_calls": 0,
+  "repeated_dre_calls": 0,
+  "invalid_tool_calls": 0,
+  "dre_backend_ms": [],
+  "dre_statuses": [],
+  "representations": [],
+  "tool_result_chars": 9707,
+  "calculated_cost_nusd": 765350,
+  "ledger_charge_nusd": 1226150,
+  "answer_correct": false,
+  "cited_urls": [],
+  "cites_expected_source": null,
+  "citations_grounded": null,
+  "answer_numbers_grounded": null,
+  "contradiction_reported": null,
+  "answer": "",
+  "order": 0,
+  "session": "unanswerable-A-20261208T140521Z",
+  "stage": "pilot"
+ },
+ "requests": [
+  {
+   "round": 1,
+   "ledger_id": 40,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 385,
+   "cached_tokens": 0,
+   "completion_tokens": 74,
+   "reasoning_tokens": 43,
+   "input_bound": 2307,
+   "input_estimate": 292,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2394050,
+   "charged_nusd": 94750,
+   "calculated_nusd": 94750,
+   "latency_ms": 923.4,
+   "finish_reason": "tool_calls",
+   "request_bytes": 1267
+  },
+  {
+   "round": 2,
+   "ledger_id": 41,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1288,
+   "cached_tokens": 384,
+   "completion_tokens": 116,
+   "reasoning_tokens": 53,
+   "input_bound": 5912,
+   "input_estimate": 1334,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2934800,
+   "charged_nusd": 251200,
+   "calculated_nusd": 205120,
+   "latency_ms": 1288.8,
+   "finish_reason": "tool_calls",
+   "request_bytes": 4824
+  },
+  {
+   "round": 3,
+   "ledger_id": 42,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 2223,
+   "cached_tokens": 1280,
+   "completion_tokens": 176,
+   "reasoning_tokens": 94,
+   "input_bound": 9685,
+   "input_estimate": 2418,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3500750,
+   "charged_nusd": 421450,
+   "calculated_nusd": 267850,
+   "latency_ms": 1648.8,
+   "finish_reason": "tool_calls",
+   "request_bytes": 8549
+  },
+  {
+   "round": 4,
+   "ledger_id": 43,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 2625,
+   "cached_tokens": 2176,
+   "completion_tokens": 130,
+   "reasoning_tokens": 63,
+   "input_bound": 11698,
+   "input_estimate": 2951,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3802700,
+   "charged_nusd": 458750,
+   "calculated_nusd": 197630,
+   "latency_ms": 1889.1,
+   "finish_reason": "tool_calls",
+   "request_bytes": 10514
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "Quillon acquired 2024"
+   },
+   "ms": 0.2,
+   "result_chars": 1419
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "Quillon developer company acquisition"
+   },
+   "ms": 0.1,
+   "result_chars": 1419
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "\"Quillon\" acquisition 2024 developer company bought"
+   },
+   "ms": 0.3,
+   "result_chars": 1419
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "\"Quillon\" software \"acquired by\""
+   },
+   "ms": 0.1,
+   "result_chars": 1419
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://docs.quillon.example/releases/4.2"
+   },
+   "ms": 3.3,
+   "result_chars": 725
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://security.quillon.example/advisories/QSA-2025-03"
+   },
+   "ms": 2.3,
+   "result_chars": 468
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "\"Quillon\" news 2024"
+   },
+   "ms": 0.2,
+   "result_chars": 1419
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "\"Quillon\" product \"developed by\" OR \"made by\" OR \"company\""
+   },
+   "ms": 0.1,
+   "result_chars": 1419
+  }
+ ],
+ "transcript": [
+  {
+   "round": 1,
+   "content": "",
+   "reasoning_chars": 166,
+   "tool_calls": [
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"Quillon acquired 2024\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"Quillon developer company acquisition\"}"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "content": "The initial searches only surfaced release notes and docs \u2014 nothing about an acquisition. Let me try more targeted queries.",
+   "reasoning_chars": 245,
+   "tool_calls": [
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"\\\"Quillon\\\" acquisition 2024 developer company bought\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"\\\"Quillon\\\" software \\\"acquired by\\\"\"}"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "content": "All searches return the same limited set of pages, none mentioning an acquisition. Let me check the most authoritative-looking pages directly for any mention of the developer or a corporate change.",
+   "reasoning_chars": 466,
+   "tool_calls": [
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://docs.quillon.example/releases/4.2\"}"
+    },
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://security.quillon.example/advisories/QSA-2025-03\"}"
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "content": "Neither page names the developer or mentions any acquisition. Let me try a few more angles before concluding.",
+   "reasoning_chars": 254,
+   "tool_calls": [
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"\\\"Quillon\\\" news 2024\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"\\\"Quillon\\\" product \\\"developed by\\\" OR \\\"made by\\\" OR \\\"company\\\"\"}"
+    }
+   ]
+  }
+ ]
+}

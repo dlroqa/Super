@@ -1,0 +1,250 @@
+{
+ "summary": {
+  "objective": "disc-h04-aquifer-cited",
+  "condition": "A",
+  "outcome": "BUDGET_EXHAUSTED:rounds",
+  "inference_requests": 4,
+  "prompt_tokens": 4206,
+  "cached_tokens": 2496,
+  "completion_tokens": 453,
+  "reasoning_tokens": 276,
+  "provider_latency_ms": 3261.8,
+  "duration_ms": 3337.0,
+  "tool_calls": 8,
+  "search_calls": 6,
+  "fetch_calls": 2,
+  "dre_calls": 0,
+  "repeated_dre_calls": 0,
+  "invalid_tool_calls": 0,
+  "dre_backend_ms": [],
+  "dre_statuses": [],
+  "representations": [],
+  "tool_result_chars": 6491,
+  "calculated_cost_nusd": 557880,
+  "ledger_charge_nusd": 857400,
+  "answer_correct": false,
+  "cited_urls": [],
+  "cites_expected_source": false,
+  "citations_grounded": null,
+  "answer_numbers_grounded": null,
+  "contradiction_reported": null,
+  "answer": "",
+  "order": 0,
+  "session": "disc-h04-aquifer-cited-A-20261208T140707Z",
+  "stage": "broad"
+ },
+ "requests": [
+  {
+   "round": 1,
+   "ledger_id": 74,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 384,
+   "cached_tokens": 0,
+   "completion_tokens": 98,
+   "reasoning_tokens": 65,
+   "input_bound": 2306,
+   "input_estimate": 291,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2393900,
+   "charged_nusd": 106600,
+   "calculated_nusd": 106600,
+   "latency_ms": 739.2,
+   "finish_reason": "tool_calls",
+   "request_bytes": 1266
+  },
+  {
+   "round": 2,
+   "ledger_id": 75,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 843,
+   "cached_tokens": 320,
+   "completion_tokens": 130,
+   "reasoning_tokens": 69,
+   "input_bound": 4733,
+   "input_estimate": 881,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2757950,
+   "charged_nusd": 191450,
+   "calculated_nusd": 153050,
+   "latency_ms": 920.4,
+   "finish_reason": "tool_calls",
+   "request_bytes": 3645
+  },
+  {
+   "round": 3,
+   "ledger_id": 76,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1359,
+   "cached_tokens": 832,
+   "completion_tokens": 42,
+   "reasoning_tokens": 0,
+   "input_bound": 7445,
+   "input_estimate": 1513,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3164750,
+   "charged_nusd": 224850,
+   "calculated_nusd": 125010,
+   "latency_ms": 501.0,
+   "finish_reason": "tool_calls",
+   "request_bytes": 6309
+  },
+  {
+   "round": 4,
+   "ledger_id": 77,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1620,
+   "cached_tokens": 1344,
+   "completion_tokens": 183,
+   "reasoning_tokens": 142,
+   "input_bound": 9027,
+   "input_estimate": 1899,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3402050,
+   "charged_nusd": 334500,
+   "calculated_nusd": 173220,
+   "latency_ms": 1101.2,
+   "finish_reason": "tool_calls",
+   "request_bytes": 7843
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "Brightwater aquifer level falling"
+   },
+   "ms": 0.3,
+   "result_chars": 868
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "Brightwater aquifer groundwater level decline"
+   },
+   "ms": 0.2,
+   "result_chars": 868
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://localpaper.example/aquifer"
+   },
+   "ms": 2.9,
+   "result_chars": 372
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "Brightwater aquifer New Zealand groundwater levels declining rate"
+   },
+   "ms": 0.3,
+   "result_chars": 1523
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://ecowatch.example/brightwater"
+   },
+   "ms": 2.7,
+   "result_chars": 458
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "\"Brightwater\" aquifer monitoring well hydrograph Tasman Nelson"
+   },
+   "ms": 0.2,
+   "result_chars": 476
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "LAWA groundwater Brightwater aquifer level trend"
+   },
+   "ms": 0.3,
+   "result_chars": 868
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "Tasman District Council Brightwater groundwater level monitoring report"
+   },
+   "ms": 0.2,
+   "result_chars": 1058
+  }
+ ],
+ "transcript": [
+  {
+   "round": 1,
+   "content": "",
+   "reasoning_chars": 312,
+   "tool_calls": [
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"Brightwater aquifer level falling\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"Brightwater aquifer groundwater level decline\"}"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "content": "The initial results look like placeholder domains, so let me verify by fetching them and also search with more specific terms.",
+   "reasoning_chars": 316,
+   "tool_calls": [
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://localpaper.example/aquifer\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"Brightwater aquifer New Zealand groundwater levels declining rate\"}"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "content": "",
+   "reasoning_chars": 0,
+   "tool_calls": [
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://ecowatch.example/brightwater\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"\\\"Brightwater\\\" aquifer monitoring well hydrograph Tasman Nelson\"}"
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "content": "",
+   "reasoning_chars": 628,
+   "tool_calls": [
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"LAWA groundwater Brightwater aquifer level trend\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"Tasman District Council Brightwater groundwater level monitoring report\"}"
+    }
+   ]
+  }
+ ]
+}

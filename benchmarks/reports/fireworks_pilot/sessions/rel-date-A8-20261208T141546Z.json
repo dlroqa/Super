@@ -1,0 +1,178 @@
+{
+ "summary": {
+  "objective": "rel-date",
+  "condition": "A8",
+  "outcome": "ANSWERED",
+  "inference_requests": 3,
+  "prompt_tokens": 3263,
+  "cached_tokens": 1600,
+  "completion_tokens": 442,
+  "reasoning_tokens": 152,
+  "provider_latency_ms": 2750.6,
+  "duration_ms": 3238.1,
+  "tool_calls": 4,
+  "search_calls": 2,
+  "fetch_calls": 2,
+  "dre_calls": 0,
+  "repeated_dre_calls": 0,
+  "invalid_tool_calls": 1,
+  "dre_backend_ms": [],
+  "dre_statuses": [],
+  "representations": [],
+  "tool_result_chars": 3608,
+  "calculated_cost_nusd": 518450,
+  "ledger_charge_nusd": 710450,
+  "answer_correct": true,
+  "cited_urls": [
+   "https://docs.quillon.example/releases/4.2",
+   "https://mirror.example/quillon/4.2",
+   "https://news-aggregator.example/tech/quillon-4-2-is-out"
+  ],
+  "cites_expected_source": true,
+  "citations_grounded": true,
+  "answer_numbers_grounded": true,
+  "contradiction_reported": null,
+  "answer": "**Answer: Quillon 4.2 was released on 3 June 2025.**\n\nEvidence:\n- The official release notes state: \"Quillon 4.2 was released on 3 June 2025\" \u2014 https://docs.quillon.example/releases/4.2\n- A syndicated news article corroborates the release (citing the same 18% peak-memory reduction described in the official notes), though it doesn't restate the date \u2014 https://news-aggregator.example/tech/quillon-4-2-is-out\n\nNotes on source quality: I attempted to corroborate with a mirror of the release notes (https://mirror.example/quillon/4.2), but the fetch timed out. No source I found gives a conflicting date, and the primary official documentation is unambiguous, so the evidence is sufficient.",
+  "order": 0,
+  "session": "rel-date-A8-20261208T141546Z",
+  "stage": "smoke"
+ },
+ "requests": [
+  {
+   "round": 1,
+   "ledger_id": 168,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 383,
+   "cached_tokens": 0,
+   "completion_tokens": 86,
+   "reasoning_tokens": 38,
+   "input_bound": 2286,
+   "input_estimate": 290,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2390900,
+   "charged_nusd": 100450,
+   "calculated_nusd": 100450,
+   "latency_ms": 658.7,
+   "finish_reason": "tool_calls",
+   "request_bytes": 1246
+  },
+  {
+   "round": 2,
+   "ledger_id": 169,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1303,
+   "cached_tokens": 320,
+   "completion_tokens": 121,
+   "reasoning_tokens": 52,
+   "input_bound": 5910,
+   "input_estimate": 1353,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2934500,
+   "charged_nusd": 255950,
+   "calculated_nusd": 217550,
+   "latency_ms": 755.0,
+   "finish_reason": "tool_calls",
+   "request_bytes": 4822
+  },
+  {
+   "round": 3,
+   "ledger_id": 170,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1577,
+   "cached_tokens": 1280,
+   "completion_tokens": 235,
+   "reasoning_tokens": 62,
+   "input_bound": 7414,
+   "input_estimate": 1751,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3160100,
+   "charged_nusd": 354050,
+   "calculated_nusd": 200450,
+   "latency_ms": 1336.9,
+   "finish_reason": "stop",
+   "request_bytes": 6278
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "count": 10,
+    "query": "Quillon 4.2 release"
+   },
+   "ms": 0.3,
+   "result_chars": 1419
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "count": 10,
+    "query": "\"Quillon 4.2\" released"
+   },
+   "ms": 0.1,
+   "result_chars": 1419
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://docs.quillon.example/releases/4.2"
+   },
+   "ms": 123.8,
+   "result_chars": 725
+  },
+  {
+   "name": "web_fetch",
+   "valid": false,
+   "arguments": {
+    "url": "https://mirror.example/quillon/4.2"
+   },
+   "error": "fetch failed: timeout: fixture timeout",
+   "ms": 0.1,
+   "result_chars": 45
+  }
+ ],
+ "transcript": [
+  {
+   "round": 1,
+   "content": "",
+   "reasoning_chars": 142,
+   "tool_calls": [
+    {
+     "name": "web_search",
+     "arguments": "{\"count\": 10, \"query\": \"Quillon 4.2 release\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"count\": 10, \"query\": \"\\\"Quillon 4.2\\\" released\"}"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "content": "The search results point to an official release-notes page. Let me verify by fetching the primary source (and a mirror as corroboration).",
+   "reasoning_chars": 200,
+   "tool_calls": [
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://docs.quillon.example/releases/4.2\"}"
+    },
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://mirror.example/quillon/4.2\"}"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "content": "**Answer: Quillon 4.2 was released on 3 June 2025.**\n\nEvidence:\n- The official release notes state: \"Quillon 4.2 was released on 3 June 2025\" \u2014 https://docs.quillon.example/releases/4.2\n- A syndicated news article corroborates the release (citing the same 18% peak-memory reduction described in the official notes), though it doesn't restate the date \u2014 https://news-aggregator.example/tech/quillon-4-2-is-out\n\nNotes on source quality: I attempted to corroborate with a mirror of the release notes (https://mirror.example/quillon/4.2), but the fetch timed out. No source I found gives a conflicting date, and the primary official documentation is unambiguous, so the evidence is sufficient.",
+   "reasoning_chars": 291,
+   "tool_calls": []
+  }
+ ]
+}

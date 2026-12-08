@@ -1,0 +1,128 @@
+{
+ "summary": {
+  "objective": "disc-h06-meridian-unavailable",
+  "condition": "B",
+  "outcome": "ANSWERED",
+  "inference_requests": 2,
+  "prompt_tokens": 3027,
+  "cached_tokens": 1536,
+  "completion_tokens": 809,
+  "reasoning_tokens": 363,
+  "provider_latency_ms": 7253.5,
+  "duration_ms": 7345.7,
+  "tool_calls": 1,
+  "search_calls": 0,
+  "fetch_calls": 0,
+  "dre_calls": 1,
+  "repeated_dre_calls": 0,
+  "invalid_tool_calls": 0,
+  "dre_backend_ms": [
+   41
+  ],
+  "dre_statuses": [
+   "BUDGET_EXHAUSTED"
+  ],
+  "representations": [
+   "full"
+  ],
+  "tool_result_chars": 3979,
+  "calculated_cost_nusd": 674230,
+  "ledger_charge_nusd": 858550,
+  "answer_correct": true,
+  "cited_urls": [
+   "https://gisblog.example/meridian-zoom",
+   "https://www.meridian-maps.example/docs/tiles"
+  ],
+  "cites_expected_source": true,
+  "citations_grounded": true,
+  "answer_numbers_grounded": true,
+  "contradiction_reported": null,
+  "answer": "## Answer\n\n**Meridian Maps tiles reportedly go up to zoom level 22 in cities and zoom level 18 elsewhere** \u2014 but this comes from a single third-party blog, not the official documentation, so treat it as unverified.\n\n### Evidence found\n\n| Claim | Source |\n|---|---|\n| \"Meridian Maps tiles go up to zoom level 22 in cities and 18 elsewhere.\" | https://gisblog.example/meridian-zoom (third-party blog, published 2025-06-01) |\n| Official \"Tiles\" documentation page exists but the retrieved content was only a search snippet (\"Tile service reference.\") with **no zoom-level details** | https://www.meridian-maps.example/docs/tiles |\n\n### Confidence and caveats\n\n- **The evidence is insufficient to give a definitive answer.** The only concrete zoom figures (22 urban / 18 elsewhere) come from one unofficial blog post; the vendor's own documentation page could not be fully retrieved (it returned only a preliminary snippet, not verified page text).\n- The research run also hit its budget limit (\"BUDGET_EXHAUSTED\"), with one planned query not executed and one source timing out, so coverage was incomplete.\n- No conflicting figures were found \u2014 but absence of conflict is not corroboration.\n\n**Recommendation:** If you need an authoritative number, check the official Meridian Maps tile documentation directly (https://www.meridian-maps.example/docs/tiles) or contact the vendor, since the blog-sourced figure (max zoom 22 in cities, 18 elsewhere) is not independently confirmed.",
+  "order": 1,
+  "session": "disc-h06-meridian-unavailable-B-20261208T140746Z",
+  "stage": "broad"
+ },
+ "requests": [
+  {
+   "round": 1,
+   "ledger_id": 91,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 832,
+   "cached_tokens": 768,
+   "completion_tokens": 209,
+   "reasoning_tokens": 93,
+   "input_bound": 3783,
+   "input_estimate": 662,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2615450,
+   "charged_nusd": 229300,
+   "calculated_nusd": 137140,
+   "latency_ms": 2226.9,
+   "finish_reason": "tool_calls",
+   "request_bytes": 2743
+  },
+  {
+   "round": 2,
+   "ledger_id": 92,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 2195,
+   "cached_tokens": 768,
+   "completion_tokens": 600,
+   "reasoning_tokens": 270,
+   "input_bound": 8856,
+   "input_estimate": 2074,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3376400,
+   "charged_nusd": 629250,
+   "calculated_nusd": 537090,
+   "latency_ms": 5026.6,
+   "finish_reason": "stop",
+   "request_bytes": 7784
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "dre_web_research",
+   "valid": true,
+   "arguments": {
+    "max_evidence_tokens": 4000,
+    "objective": "Find the maximum zoom level supported by Meridian Maps map tiles (tile service). Need the exact max zoom number and the source documenting it.",
+    "queries": [
+     "Meridian Maps tiles maximum zoom level",
+     "Meridian Maps tile service max zoom",
+     "meridianmaps.com maximum zoom",
+     "Meridian map tiles zoom levels documentation"
+    ],
+    "required_facts": [
+     "maximum zoom level of Meridian Maps tiles",
+     "source URL documenting the max zoom"
+    ]
+   },
+   "status": "BUDGET_EXHAUSTED",
+   "representation": "full",
+   "ms": 42.2,
+   "result_chars": 3979
+  }
+ ],
+ "transcript": [
+  {
+   "round": 1,
+   "content": "",
+   "reasoning_chars": 399,
+   "tool_calls": [
+    {
+     "name": "dre_web_research",
+     "arguments": "{\"max_evidence_tokens\": 4000, \"objective\": \"Find the maximum zoom level supported by Meridian Maps map tiles (tile service). Need the exact max zoom number and the source documenting it.\", \"queries\": [\"Meridian Maps tiles maximum zoom level\", \"Meridian Maps tile service max zoom\", \"meridianmaps.com maximum zoom\", \"Meridian map tiles zoom levels documentation\"], \"required_facts\": [\"maximum zoom level of Meridian Maps tiles\", \"source URL documenting the max zoom\"]}"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "content": "## Answer\n\n**Meridian Maps tiles reportedly go up to zoom level 22 in cities and zoom level 18 elsewhere** \u2014 but this comes from a single third-party blog, not the official documentation, so treat it as unverified.\n\n### Evidence found\n\n| Claim | Source |\n|---|---|\n| \"Meridian Maps tiles go up to zoom level 22 in cities and 18 elsewhere.\" | https://gisblog.example/meridian-zoom (third-party blog, published 2025-06-01) |\n| Official \"Tiles\" documentation page exists but the retrieved content was only a search snippet (\"Tile service reference.\") with **no zoom-level details** | https://www.meridian-maps.example/docs/tiles |\n\n### Confidence and caveats\n\n- **The evidence is insufficient to give a definitive answer.** The only concrete zoom figures (22 urban / 18 elsewhere) come from one unofficial blog post; the vendor's own documentation page could not be fully retrieved (it returned only a preliminary snippet, not verified page text).\n- The research run also hit its budget limit (\"BUDGET_EXHAUSTED\"), with one planned query not executed and one source timing out, so coverage was incomplete.\n- No conflicting figures were found \u2014 but absence of conflict is not corroboration.\n\n**Recommendation:** If you need an authoritative number, check the official Meridian Maps tile documentation directly (https://www.meridian-maps.example/docs/tiles) or contact the vendor, since the blog-sourced figure (max zoom 22 in cities, 18 elsewhere) is not independently confirmed.",
+   "reasoning_chars": 1157,
+   "tool_calls": []
+  }
+ ]
+}

@@ -1,0 +1,263 @@
+{
+ "summary": {
+  "objective": "disc-h09-kestrel-creator",
+  "condition": "A",
+  "outcome": "BUDGET_EXHAUSTED:rounds",
+  "inference_requests": 4,
+  "prompt_tokens": 3200,
+  "cached_tokens": 2152,
+  "completion_tokens": 486,
+  "reasoning_tokens": 251,
+  "provider_latency_ms": 4418.0,
+  "duration_ms": 4496.2,
+  "tool_calls": 9,
+  "search_calls": 6,
+  "fetch_calls": 3,
+  "dre_calls": 0,
+  "repeated_dre_calls": 0,
+  "invalid_tool_calls": 0,
+  "dre_backend_ms": [],
+  "dre_statuses": [],
+  "representations": [],
+  "tool_result_chars": 3661,
+  "calculated_cost_nusd": 464760,
+  "ledger_charge_nusd": 723000,
+  "answer_correct": false,
+  "cited_urls": [],
+  "cites_expected_source": false,
+  "citations_grounded": null,
+  "answer_numbers_grounded": null,
+  "contradiction_reported": null,
+  "answer": "",
+  "order": 2,
+  "session": "disc-h09-kestrel-creator-A-20261208T140851Z",
+  "stage": "broad"
+ },
+ "requests": [
+  {
+   "round": 1,
+   "ledger_id": 121,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 382,
+   "cached_tokens": 320,
+   "completion_tokens": 55,
+   "reasoning_tokens": 22,
+   "input_bound": 2301,
+   "input_estimate": 289,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2393150,
+   "charged_nusd": 84800,
+   "calculated_nusd": 46400,
+   "latency_ms": 1462.9,
+   "finish_reason": "tool_calls",
+   "request_bytes": 1261
+  },
+  {
+   "round": 2,
+   "ledger_id": 122,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 681,
+   "cached_tokens": 320,
+   "completion_tokens": 111,
+   "reasoning_tokens": 47,
+   "input_bound": 4070,
+   "input_estimate": 709,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2658500,
+   "charged_nusd": 157650,
+   "calculated_nusd": 119250,
+   "latency_ms": 797.2,
+   "finish_reason": "tool_calls",
+   "request_bytes": 2982
+  },
+  {
+   "round": 3,
+   "ledger_id": 123,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 887,
+   "cached_tokens": 680,
+   "completion_tokens": 276,
+   "reasoning_tokens": 182,
+   "input_bound": 5387,
+   "input_estimate": 1040,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2856050,
+   "charged_nusd": 271050,
+   "calculated_nusd": 189450,
+   "latency_ms": 1703.3,
+   "finish_reason": "tool_calls",
+   "request_bytes": 4251
+  },
+  {
+   "round": 4,
+   "ledger_id": 124,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1250,
+   "cached_tokens": 832,
+   "completion_tokens": 44,
+   "reasoning_tokens": 0,
+   "input_bound": 7605,
+   "input_estimate": 1600,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3188750,
+   "charged_nusd": 209500,
+   "calculated_nusd": 109660,
+   "latency_ms": 454.6,
+   "finish_reason": "tool_calls",
+   "request_bytes": 6405
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "Kestrel programming language creator"
+   },
+   "ms": 0.3,
+   "result_chars": 554
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "\"Kestrel\" programming language"
+   },
+   "ms": 0.1,
+   "result_chars": 554
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://langhistory.example/kestrel"
+   },
+   "ms": 2.6,
+   "result_chars": 423
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://www.kestrel-lang.example/about/history"
+   },
+   "ms": 2.2,
+   "result_chars": 155
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "\"Kestrel\" language \"Ines Varga\""
+   },
+   "ms": 0.3,
+   "result_chars": 554
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "Kestrel programming language github compiler"
+   },
+   "ms": 0.1,
+   "result_chars": 554
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "\"Kestrel\" programming language site:github.com"
+   },
+   "ms": 0.1,
+   "result_chars": 2
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://codewiki.example/docs/kestrel-language"
+   },
+   "ms": 2.9,
+   "result_chars": 311
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "\"Kestrel\" language \"created by\" 2011"
+   },
+   "ms": 0.2,
+   "result_chars": 554
+  }
+ ],
+ "transcript": [
+  {
+   "round": 1,
+   "content": "",
+   "reasoning_chars": 100,
+   "tool_calls": [
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"Kestrel programming language creator\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"\\\"Kestrel\\\" programming language\"}"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "content": "The search results look suspicious (they're all on \"example\" placeholder domains). Let me try fetching them to verify their content.",
+   "reasoning_chars": 210,
+   "tool_calls": [
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://langhistory.example/kestrel\"}"
+    },
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://www.kestrel-lang.example/about/history\"}"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "content": "The two sources conflict (\"a small team\" vs. \"Ines Varga\"), and both are on placeholder \".example\" domains. Let me dig further for credible sources.",
+   "reasoning_chars": 760,
+   "tool_calls": [
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"\\\"Kestrel\\\" language \\\"Ines Varga\\\"\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"Kestrel programming language github compiler\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"\\\"Kestrel\\\" programming language site:github.com\"}"
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "content": "",
+   "reasoning_chars": 0,
+   "tool_calls": [
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://codewiki.example/docs/kestrel-language\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"\\\"Kestrel\\\" language \\\"created by\\\" 2011\"}"
+    }
+   ]
+  }
+ ]
+}

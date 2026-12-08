@@ -23,6 +23,32 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   It is now `IsolationError("start_failed")`, so the page is skipped with a disclosure.
   `tests/regression/test_worker_start_failure_reg037.py` fails without the fix.
 
+## 2026-12-08 - Fireworks pilot run (GLM 5.3 Flash), owner-authorized, Codespace only
+
+- **Billing.** The owner confirmed the billing environment (account, auto-reload off, balance at
+  least $1, a provider spend limit). The spending-control tests passed in CI: ci 48073862198,
+  then 48075897532 for the model change and 48078799032 for A8.
+- **GPT-OSS 120B.** The first request returned HTTP 404 (not deployed on serverless). It was
+  halted, written off at USD 0.0030249, and the availability claim was corrected. The owner
+  selected GLM 5.3 Flash.
+- **Sessions run:** smoke (3), pilot (15) and broad (42) for A/B/Bc, plus 20 A8 sessions.
+  - Total: 81 sessions and 248 requests, all on the frozen 20 objectives. No repeats.
+  - Ledger: USD 0.088 settled, 0 outstanding.
+- **Bounds held on every response:**
+  - `completion_tokens` ≤ `max_tokens` (largest 1,421);
+  - reasoning ≤ completion;
+  - `total_tokens` = prompt + completion;
+  - prompt ≤ 0.27 × the reserved bound.
+- **Results:**
+  - A8 (the fair conventional baseline) against B and Bc: correct 15/15/15, primary cited
+    12/12/12.
+  - Input: B −16.0 %, Bc −35.5 %. Output: +36.7 % and +26.7 %. Calculated cost: B +19.7 %,
+    Bc +1.3 %.
+  - Median tool calls 6 against 1; requests 4 against 2.
+  - **No cost saving is claimed.**
+- **REQ-TST-006** stays IN_PROGRESS. Measured host inference rounds and tokens now exist for A
+  and B on one provider. Baseline C and the 850-case suite are not started.
+
 ## 2026-12-08 - Acceptance report; CI on `e769f9f`; security addendum
 
 - **Benchmarks 48082471970:** success, 21/21 VALID_PASS.
@@ -125,6 +151,33 @@ and fact recall 0.
   - This is a truthful downgrade, not a recall loss.
 - **Preferred outcome not fully met:** c04's original case remains a reproducible incorrect
   COMPLETE, by label ambiguity (KNOWN_LIMITATIONS).
+
+## 2026-12-08 - Fireworks bounded inference pilot: harness and spending controls (no paid request yet)
+
+Branch `feature/rc-fireworks-benchmark`, stacked on `feature/rc-acceptance` (PR #32).
+
+- **Fireworks verification (§3).**
+  - Documentation and pricing were read on 2026-12-08: GPT-OSS 120B standard serverless is
+    $0.15 / $0.015 / $0.60 per 1M tokens (input / cached / output).
+  - A zero-cost `GET /inference/v1/models` call with the Codespace credential returned HTTP 200.
+    It lists `accounts/fireworks/models/gpt-oss-120b` with `supports_tools: true` and a 131072
+    context. This contradicts the model page's "Serverless: Not Supported" metadata.
+  - Not documented: reasoning-token billing, minimum charges, failed-request billing, and the
+    date on the pricing page. All of these are handled conservatively.
+- **Credential (§4).** `FIREWORKS_API_KEY` is set (non-empty) as a Codespaces secret; its value
+  was never displayed. `CODESPACES=true`, with no CI variables.
+- **Implementation** (`benchmarks/fireworks_pilot/`): pricing, ledger, provider, harness,
+  run_pilot and the frozen `objectives.json` (20 objectives).
+  - The conventional tools are now one shared module
+    (`benchmarks/host_pilot/conventional_tools.py`), also used by the Claude pilot's MCP server.
+    Its behaviour is unchanged, checked by a stdio smoke test.
+  - No new dependencies: httpx is core, and tiktoken is in the existing `bench` group.
+- **Tests.** 47 tests in `tests/unit/test_fireworks_pilot.py` cover every §22 item. They run
+  without network, through a mock transport.
+- **Paid execution: blocked pending:**
+  1. GitHub Actions passing on these tests (§22);
+  2. owner confirmation of the billing environment (§5): account, balance, auto-reload off,
+     and a provider monthly spend limit.
 
 ## 2026-12-08 - REG-011 determinism investigation (V05-RC §15)
 

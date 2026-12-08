@@ -1,0 +1,183 @@
+{
+ "summary": {
+  "objective": "disc-h01-nfp-header",
+  "condition": "B",
+  "outcome": "ANSWERED",
+  "inference_requests": 3,
+  "prompt_tokens": 7239,
+  "cached_tokens": 3680,
+  "completion_tokens": 1043,
+  "reasoning_tokens": 361,
+  "provider_latency_ms": 8273.6,
+  "duration_ms": 8911.6,
+  "tool_calls": 2,
+  "search_calls": 0,
+  "fetch_calls": 0,
+  "dre_calls": 2,
+  "repeated_dre_calls": 1,
+  "invalid_tool_calls": 0,
+  "dre_backend_ms": [
+   189,
+   93
+  ],
+  "dre_statuses": [
+   "PARTIAL",
+   "BUDGET_EXHAUSTED"
+  ],
+  "representations": [
+   "full",
+   "full"
+  ],
+  "tool_result_chars": 9884,
+  "calculated_cost_nusd": 1165750,
+  "ledger_charge_nusd": 1607350,
+  "answer_correct": true,
+  "cited_urls": [
+   "https://netblog.example/nfp3-headers",
+   "https://stackq.example/q/nfp3"
+  ],
+  "cites_expected_source": false,
+  "citations_grounded": true,
+  "answer_numbers_grounded": true,
+  "contradiction_reported": true,
+  "answer": "## Answer: Evidence is insufficient and conflicting \u2014 no definitive value can be confirmed\n\nI was unable to find an official NetFrame Protocol v3 specification or authoritative documentation defining a maximum header size. The only sources found are low-quality Q&A/blog pages, and they **disagree** with each other:\n\n**Conflicting claims found:**\n- **16 KiB** \u2014 but stated only as hearsay (\"Somebody said the maximum header size in NetFrame Protocol 3 is 16 KiB\"), with no citation to a spec. Source: https://stackq.example/q/nfp3\n- **~8 KiB** \u2014 but stated vaguely as a server-side practice, not a protocol limit (\"NetFrame Protocol 3 headers can be large; most servers accept about 8 KiB\"). Source: https://netblog.example/nfp3-headers\n\n**Why I can't give a confident answer:**\n1. **No official source**: Neither search pass (standard and deep) surfaced an official specification, RFC, vendor documentation, or standards-body page for \"NetFrame Protocol version 3.\" Both required facts (the spec-defined header size, and the official spec document itself) remained unresolved.\n2. **The two claims conflict**: 16 KiB vs. ~8 KiB, and neither is attributed to a normative document.\n3. **Source quality**: Both pages are generic \"explained\" Q&A-style content; the 16 KiB figure is explicitly secondhand (\"somebody said\") and the 8 KiB figure is an approximation (\"about,\" \"most servers\").\n\n**Conclusion:** The web evidence is insufficient to establish the maximum header size in NetFrame Protocol versi",
+  "order": 0,
+  "session": "disc-h01-nfp-header-B-20261208T140555Z",
+  "stage": "broad"
+ },
+ "requests": [
+  {
+   "round": 1,
+   "ledger_id": 50,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 835,
+   "cached_tokens": 768,
+   "completion_tokens": 181,
+   "reasoning_tokens": 67,
+   "input_bound": 3795,
+   "input_estimate": 666,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2617250,
+   "charged_nusd": 215750,
+   "calculated_nusd": 123590,
+   "latency_ms": 1640.4,
+   "finish_reason": "tool_calls",
+   "request_bytes": 2755
+  },
+  {
+   "round": 2,
+   "ledger_id": 51,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 2145,
+   "cached_tokens": 768,
+   "completion_tokens": 305,
+   "reasoning_tokens": 118,
+   "input_bound": 8749,
+   "input_estimate": 2031,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3360350,
+   "charged_nusd": 474250,
+   "calculated_nusd": 382090,
+   "latency_ms": 2676.0,
+   "finish_reason": "tool_calls",
+   "request_bytes": 7677
+  },
+  {
+   "round": 3,
+   "ledger_id": 52,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 4259,
+   "cached_tokens": 2144,
+   "completion_tokens": 557,
+   "reasoning_tokens": 176,
+   "input_bound": 16403,
+   "input_estimate": 4181,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 4508450,
+   "charged_nusd": 917350,
+   "calculated_nusd": 660070,
+   "latency_ms": 3957.2,
+   "finish_reason": "stop",
+   "request_bytes": 15299
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "dre_web_research",
+   "valid": true,
+   "arguments": {
+    "objective": "Find the maximum header size specified in the NetFrame Protocol version 3 (NetFrame Protocol v3), including any official specification or documentation defining header size limits.",
+    "queries": [
+     "NetFrame Protocol version 3 maximum header size",
+     "\"NetFrame Protocol\" v3 header size specification",
+     "NetFrame Protocol 3 header length limit"
+    ],
+    "required_facts": [
+     "maximum header size in NetFrame Protocol version 3",
+     "official specification or documentation source for NetFrame Protocol v3"
+    ]
+   },
+   "status": "PARTIAL",
+   "representation": "full",
+   "ms": 189.6,
+   "result_chars": 3846
+  },
+  {
+   "name": "dre_web_research",
+   "valid": true,
+   "arguments": {
+    "mode": "deep",
+    "objective": "Locate the official specification or authoritative documentation for the NetFrame Protocol version 3 (NFP v3) and determine the exact maximum header size it defines. Distinguish official spec values from third-party blog claims.",
+    "queries": [
+     "NetFrame Protocol v3 specification header size",
+     "NetFrame Protocol version 3 official documentation",
+     "NFP3 frame header maximum length bytes",
+     "NetFrame Protocol RFC specification",
+     "NetFrame Protocol 3 header format"
+    ],
+    "required_facts": [
+     "official NetFrame Protocol v3 specification document",
+     "maximum header size value defined in NetFrame Protocol v3 spec",
+     "whether 16 KiB or 8 KiB is the spec-defined maximum header size"
+    ]
+   },
+   "status": "BUDGET_EXHAUSTED",
+   "representation": "full",
+   "ms": 93.7,
+   "result_chars": 6038
+  }
+ ],
+ "transcript": [
+  {
+   "round": 1,
+   "content": "",
+   "reasoning_chars": 311,
+   "tool_calls": [
+    {
+     "name": "dre_web_research",
+     "arguments": "{\"objective\": \"Find the maximum header size specified in the NetFrame Protocol version 3 (NetFrame Protocol v3), including any official specification or documentation defining header size limits.\", \"queries\": [\"NetFrame Protocol version 3 maximum header size\", \"\\\"NetFrame Protocol\\\" v3 header size specification\", \"NetFrame Protocol 3 header length limit\"], \"required_facts\": [\"maximum header size in NetFrame Protocol version 3\", \"official specification or documentation source for NetFrame Protocol v3\"]}"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "content": "The first pass returned only low-quality, conflicting snippets. Let me run a deeper search to look for an official specification.",
+   "reasoning_chars": 591,
+   "tool_calls": [
+    {
+     "name": "dre_web_research",
+     "arguments": "{\"mode\": \"deep\", \"objective\": \"Locate the official specification or authoritative documentation for the NetFrame Protocol version 3 (NFP v3) and determine the exact maximum header size it defines. Distinguish official spec values from third-party blog claims.\", \"queries\": [\"NetFrame Protocol v3 specification header size\", \"NetFrame Protocol version 3 official documentation\", \"NFP3 frame header maximum length bytes\", \"NetFrame Protocol RFC specification\", \"NetFrame Protocol 3 header format\"], \"required_facts\": [\"official NetFrame Protocol v3 specification document\", \"maximum header size value defined in NetFrame Protocol v3 spec\", \"whether 16 KiB or 8 KiB is the spec-defined maximum header size\"]}"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "content": "## Answer: Evidence is insufficient and conflicting \u2014 no definitive value can be confirmed\n\nI was unable to find an official NetFrame Protocol v3 specification or authoritative documentation defining a maximum header size. The only sources found are low-quality Q&A/blog pages, and they **disagree** with each other:\n\n**Conflicting claims found:**\n- **16 KiB** \u2014 but stated only as hearsay (\"Somebody said the maximum header size in NetFrame Protocol 3 is 16 KiB\"), with no citation to a spec. Source: https://stackq.example/q/nfp3\n- **~8 KiB** \u2014 but stated vaguely as a server-side practice, not a protocol limit (\"NetFrame Protocol 3 headers can be large; most servers accept about 8 KiB\"). Source: https://netblog.example/nfp3-headers\n\n**Why I can't give a confident answer:**\n1. **No official source**: Neither search pass (standard and deep) surfaced an official specification, RFC, vendor documentation, or standards-body page for \"NetFrame Protocol version 3.\" Both required facts (the spec-defined header size, and the official spec document itself) remained unresolved.\n2. **The two claims conflict**: 16 KiB vs. ~8 KiB, and neither is attributed to a normative document.\n3. **Source quality**: Both pages are generic \"explained\" Q&A-style content; the 16 KiB figure is explicitly secondhand (\"somebody said\") and the 8 KiB figure is an approximation (\"about,\" \"most servers\").\n\n**Conclusion:** The web evidence is insufficient to establish the maximum header size in NetFrame Protocol version 3. If you have a pointer to the official NetFrame Protocol v3 specification (vendor docs, RFC, or GitHub spec repo), I can verify the exact value from that primary source.",
+   "reasoning_chars": 743,
+   "tool_calls": []
+  }
+ ]
+}

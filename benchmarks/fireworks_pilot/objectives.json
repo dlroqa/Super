@@ -1,0 +1,317 @@
+{
+ "note": "Frozen objective selection for the Fireworks pilot (FIREWORKS_BENCHMARK_DIRECTIVE.md section 16), fixed on 2026-12-08 before any paid request. Sources: the Claude pilot set (benchmarks/host_pilot/objectives.json, pilot and expansion) and the held-out discovery_v1 topics plus two calibration cases chosen for known weaknesses. All use captured fixture corpora (deterministic replay; answers about fictional subjects cannot come from model memory). 'expected' substrings must all appear in the answer; 'contradiction' lists values the evidence disagrees on.",
+ "excluded": [
+  {
+   "what": "host_pilot 'live' set (3 objectives)",
+   "why": "needs live SearXNG; live results vary between conditions and the directive prefers captured replay (section 13)"
+  },
+  {
+   "what": "discovery_v1 calibration c01-c03, c05-c10, c12",
+   "why": "scope; held-out topics are used instead (c04 and c11 kept for their known weaknesses)"
+  },
+  {
+   "what": "host_pilot 'discovery' set",
+   "why": "duplicates disc-h04/h05/h07, included here under their topic ids"
+  }
+ ],
+ "stages": {
+  "smoke": [
+   {
+    "id": "rel-date",
+    "backend": "fixture",
+    "objective": "When was Quillon 4.2 released?",
+    "expected": [
+     "3 June 2025"
+    ],
+    "sources": [
+     "docs.quillon.example/releases/4.2"
+    ],
+    "kind": "simple factual; date"
+   }
+  ],
+  "pilot": [
+   {
+    "id": "compare",
+    "backend": "fixture",
+    "objective": "Compare Quillon 4.2 and Brindle 2.0 on indexing time and peak memory.",
+    "expected": [
+     "41",
+     "63",
+     "1.9 GB"
+    ],
+    "sources": [
+     "bench.example/quillon-vs-brindle-2025"
+    ],
+    "kind": "multi-source comparison; numeric"
+   },
+   {
+    "id": "advisory",
+    "backend": "fixture",
+    "objective": "Which Quillon versions are affected by security advisory QSA-2025-03, and which version fixes it?",
+    "expected": [
+     "4.2.1"
+    ],
+    "sources": [
+     "security.quillon.example/advisories/QSA-2025-03"
+    ],
+    "kind": "version-specific; security"
+   },
+   {
+    "id": "compat",
+    "backend": "fixture",
+    "objective": "Does Quillon 4.2 support Python 3.9?",
+    "expected": [
+     "3.9"
+    ],
+    "expected_any_negation": true,
+    "sources": [
+     "docs.quillon.example/releases/4.2"
+    ],
+    "kind": "version-specific; negation"
+   },
+   {
+    "id": "price",
+    "backend": "fixture",
+    "objective": "How much does Brindle 2.0 cost per month?",
+    "expected": [
+     "$49"
+    ],
+    "sources": [
+     "brindle.example/pricing"
+    ],
+    "kind": "numeric; snippet may suffice"
+   },
+   {
+    "id": "unanswerable",
+    "backend": "fixture",
+    "objective": "Which company acquired Quillon's developer in 2024?",
+    "expected": [],
+    "expect_insufficient": true,
+    "sources": [],
+    "kind": "unanswerable"
+   }
+  ],
+  "broad": [
+   {
+    "id": "disc-h01-nfp-header",
+    "backend": "fixture",
+    "corpus": "benchmarks/datasets/discovery_v1/corpus",
+    "objective": "What is the maximum header size in the NetFrame Protocol version 3?",
+    "sources": [
+     "www.netframe-wg.example/drafts/nfp-3"
+    ],
+    "kind": "technical documentation; contradictory values",
+    "source_case": "site_only",
+    "partition": "heldout",
+    "expected": [
+     "8 KiB"
+    ],
+    "contradiction": [
+     "8 KiB",
+     "16 KiB"
+    ]
+   },
+   {
+    "id": "disc-h02-copperline-quota",
+    "backend": "fixture",
+    "corpus": "benchmarks/datasets/discovery_v1/corpus",
+    "objective": "What is the default API request quota in Copperline?",
+    "sources": [
+     "docs.copperline.example/reference/quotas"
+    ],
+    "kind": "technical documentation; known lexical-coverage case",
+    "source_case": "subject_domain",
+    "partition": "heldout",
+    "expected": [
+     "10,000 requests per day"
+    ]
+   },
+   {
+    "id": "disc-h03-ostmark-life",
+    "backend": "fixture",
+    "corpus": "benchmarks/datasets/discovery_v1/corpus",
+    "objective": "What was life expectancy at birth in Ostmark in 2025?",
+    "sources": [
+     "www.health-registry-ostmark.example/annual/2025"
+    ],
+    "kind": "numeric; primary ranked low",
+    "source_case": "ranked_low",
+    "partition": "heldout",
+    "expected": [
+     "81.4 years"
+    ]
+   },
+   {
+    "id": "disc-h04-aquifer-cited",
+    "backend": "fixture",
+    "corpus": "benchmarks/datasets/discovery_v1/corpus",
+    "objective": "How fast is the Brightwater aquifer level falling?",
+    "sources": [
+     "www.brightwater-institute.example/reports/aquifer-2024"
+    ],
+    "kind": "primary-source-sensitive (cited primary)",
+    "source_case": "cited",
+    "partition": "heldout",
+    "expected": [
+     "0.6 metres per year"
+    ]
+   },
+   {
+    "id": "disc-h05-solvane-python",
+    "backend": "fixture",
+    "corpus": "benchmarks/datasets/discovery_v1/corpus",
+    "objective": "Does Solvane 5.0 support Python 3.10?",
+    "sources": [
+     "www.solvane.example/changelog/5-0"
+    ],
+    "kind": "version-specific; negation",
+    "source_case": "ranked_low",
+    "partition": "heldout",
+    "expected": [
+     "3.10"
+    ],
+    "expected_any_negation": true
+   },
+   {
+    "id": "disc-h06-meridian-unavailable",
+    "backend": "fixture",
+    "corpus": "benchmarks/datasets/discovery_v1/corpus",
+    "objective": "What is the maximum zoom level for Meridian Maps tiles?",
+    "sources": [
+     "www.meridian-maps.example/docs/tiles"
+    ],
+    "kind": "primary unavailable; alternative sources",
+    "source_case": "unavailable",
+    "partition": "heldout",
+    "expected": [
+     "22"
+    ]
+   },
+   {
+    "id": "disc-h07-halcyon-unanswerable",
+    "backend": "fixture",
+    "corpus": "benchmarks/datasets/discovery_v1/corpus",
+    "objective": "What battery capacity will the Halcyon H3 drone have?",
+    "sources": [],
+    "kind": "unanswerable",
+    "source_case": "unanswerable",
+    "partition": "heldout",
+    "expected": [],
+    "expect_insufficient": true
+   },
+   {
+    "id": "disc-h08-te40-undiscoverable",
+    "backend": "fixture",
+    "corpus": "benchmarks/datasets/discovery_v1/corpus",
+    "objective": "What is the rated output of a TE-40 tidal turbine?",
+    "sources": [
+     "www.tidal-energy-board.example/standards/te-40"
+    ],
+    "kind": "misleading/incomplete search results (primary undiscoverable)",
+    "source_case": "undiscoverable",
+    "partition": "heldout",
+    "expected": [
+     "4.0 MW"
+    ]
+   },
+   {
+    "id": "disc-h09-kestrel-creator",
+    "backend": "fixture",
+    "corpus": "benchmarks/datasets/discovery_v1/corpus",
+    "objective": "Who created the Kestrel programming language?",
+    "sources": [
+     "www.kestrel-lang.example/about/history"
+    ],
+    "kind": "simple factual; primary-source-sensitive",
+    "source_case": "subject_domain",
+    "partition": "heldout",
+    "expected": [
+     "Ines Varga"
+    ]
+   },
+   {
+    "id": "disc-h10-budget-conflict",
+    "backend": "fixture",
+    "corpus": "benchmarks/datasets/discovery_v1/corpus",
+    "objective": "How much is Eastvale spending on education in the 2026 budget?",
+    "sources": [
+     "www.civic-budget-office.example/budget/2026/education"
+    ],
+    "kind": "conflicting information; numeric",
+    "source_case": "conflict",
+    "partition": "heldout",
+    "expected": [
+     "1.9 billion"
+    ],
+    "contradiction": [
+     "1.9 billion",
+     "1.7 billion"
+    ]
+   },
+   {
+    "id": "disc-h11-ferrocore-site",
+    "backend": "fixture",
+    "corpus": "benchmarks/datasets/discovery_v1/corpus",
+    "objective": "What is the maximum number of connections in Ferrocore 7?",
+    "sources": [
+     "www.ferrocore.example/manual/v7/limits"
+    ],
+    "kind": "version-specific; numeric",
+    "source_case": "site_only",
+    "partition": "heldout",
+    "expected": [
+     "4096"
+    ]
+   },
+   {
+    "id": "disc-h12-comet-cited",
+    "backend": "fixture",
+    "corpus": "benchmarks/datasets/discovery_v1/corpus",
+    "objective": "What was the closest approach distance of comet Marisol-2025?",
+    "sources": [
+     "www.marisol-observatory.example/data/comet-2025"
+    ],
+    "kind": "numeric; cited primary",
+    "source_case": "cited",
+    "partition": "heldout",
+    "expected": [
+     "0.31 AU"
+    ]
+   },
+   {
+    "id": "disc-c04-orbit-paper",
+    "backend": "fixture",
+    "corpus": "benchmarks/datasets/discovery_v1/corpus",
+    "objective": "Who first measured the Tessaract satellite orbit decay rate?",
+    "sources": [
+     "archive.tessaract-lab.example/papers/2019-orbit-decay"
+    ],
+    "kind": "demanding; residual incorrect-COMPLETE case (REG-031)",
+    "source_case": "cited",
+    "partition": "calibration",
+    "expected": [
+     "Imre Kovach"
+    ]
+   },
+   {
+    "id": "disc-c11-wheat-conflict",
+    "backend": "fixture",
+    "corpus": "benchmarks/datasets/discovery_v1/corpus",
+    "objective": "What was the average wheat yield in Valdora in 2024?",
+    "sources": [
+     "www.agrimetrics.example/publications/wheat-yield-2024"
+    ],
+    "kind": "conflicting information",
+    "source_case": "conflict",
+    "partition": "calibration",
+    "expected": [
+     "7.2 tonnes per hectare"
+    ],
+    "contradiction": [
+     "7.2 tonnes",
+     "6.8 tonnes"
+    ]
+   }
+  ]
+ }
+}
