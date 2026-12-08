@@ -1,0 +1,127 @@
+{
+ "summary": {
+  "objective": "disc-h01-nfp-header",
+  "condition": "Bc",
+  "outcome": "ANSWERED",
+  "inference_requests": 2,
+  "prompt_tokens": 2409,
+  "cached_tokens": 1600,
+  "completion_tokens": 783,
+  "reasoning_tokens": 320,
+  "provider_latency_ms": 6711.8,
+  "duration_ms": 6805.1,
+  "tool_calls": 1,
+  "search_calls": 0,
+  "fetch_calls": 0,
+  "dre_calls": 1,
+  "repeated_dre_calls": 0,
+  "invalid_tool_calls": 0,
+  "dre_backend_ms": [
+   45
+  ],
+  "dre_statuses": [
+   "PARTIAL"
+  ],
+  "representations": [
+   "compact"
+  ],
+  "tool_result_chars": 2256,
+  "calculated_cost_nusd": 560850,
+  "ledger_charge_nusd": 752850,
+  "answer_correct": true,
+  "cited_urls": [
+   "https://netblog.example/nfp3-headers",
+   "https://stackq.example/q/nfp3"
+  ],
+  "cites_expected_source": false,
+  "citations_grounded": true,
+  "answer_numbers_grounded": true,
+  "contradiction_reported": true,
+  "answer": "**Answer: The evidence is insufficient and conflicting \u2014 I cannot give a verified figure for the maximum header size in \"NetFrame Protocol version 3.\"**\n\nWhat the research found:\n\n- **No authoritative specification** for a \"NetFrame Protocol version 3\" was located. None of the retrieved sources is an official standards document or vendor specification; all are low-quality Q&A/blog-style pages, and none of the required facts (the header size value, its unit, or the defining specification document) could be confirmed.\n- **Conflicting claims:** One page asserts the maximum header size is **16 KiB** (https://stackq.example/q/nfp3), while another states only that \"most servers accept about **8 KiB**\" of headers (https://netblog.example/nfp3-headers) \u2014 and that second claim concerns typical server acceptance behavior, not a protocol-defined maximum, so the two are not even measuring the same thing.\n- The remaining results were off-topic (e.g., a lighting-control frame question and an unrelated \"Velmora row size\" page), adding nothing relevant.\n\n**Conclusion:** There is no reliable, source-grounded answer available. The 16 KiB figure comes from an unverified Q&A page and directly conflicts with the 8 KiB server-acceptance remark on another unverified page. To answer this definitively, you would need the official NetFrame Protocol v3 specification document (or its maintainer/vendor), which the web research did not surface. If you can point me to the protocol's official name, vendor, ",
+  "order": 2,
+  "session": "disc-h01-nfp-header-Bc-20261208T140611Z",
+  "stage": "broad"
+ },
+ "requests": [
+  {
+   "round": 1,
+   "ledger_id": 57,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 835,
+   "cached_tokens": 768,
+   "completion_tokens": 192,
+   "reasoning_tokens": 64,
+   "input_bound": 3795,
+   "input_estimate": 666,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2617250,
+   "charged_nusd": 221250,
+   "calculated_nusd": 129090,
+   "latency_ms": 1774.3,
+   "finish_reason": "tool_calls",
+   "request_bytes": 2755
+  },
+  {
+   "round": 2,
+   "ledger_id": 58,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1574,
+   "cached_tokens": 832,
+   "completion_tokens": 591,
+   "reasoning_tokens": 256,
+   "input_bound": 7093,
+   "input_estimate": 1496,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3111950,
+   "charged_nusd": 531600,
+   "calculated_nusd": 431760,
+   "latency_ms": 4937.5,
+   "finish_reason": "stop",
+   "request_bytes": 6021
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "dre_web_research",
+   "valid": true,
+   "arguments": {
+    "objective": "Find the maximum header size specified in the NetFrame Protocol version 3 (NetFrame Protocol v3), including the exact byte value and the authoritative source document that defines it.",
+    "queries": [
+     "NetFrame Protocol version 3 maximum header size",
+     "\"NetFrame Protocol\" v3 header size specification",
+     "NetFrame Protocol 3.0 specification header length"
+    ],
+    "required_facts": [
+     "maximum header size in NetFrame Protocol version 3",
+     "unit of the header size (bytes)",
+     "name of the specification document defining NetFrame Protocol v3"
+    ]
+   },
+   "status": "PARTIAL",
+   "representation": "compact",
+   "ms": 46.3,
+   "result_chars": 2256
+  }
+ ],
+ "transcript": [
+  {
+   "round": 1,
+   "content": "",
+   "reasoning_chars": 303,
+   "tool_calls": [
+    {
+     "name": "dre_web_research",
+     "arguments": "{\"objective\": \"Find the maximum header size specified in the NetFrame Protocol version 3 (NetFrame Protocol v3), including the exact byte value and the authoritative source document that defines it.\", \"queries\": [\"NetFrame Protocol version 3 maximum header size\", \"\\\"NetFrame Protocol\\\" v3 header size specification\", \"NetFrame Protocol 3.0 specification header length\"], \"required_facts\": [\"maximum header size in NetFrame Protocol version 3\", \"unit of the header size (bytes)\", \"name of the specification document defining NetFrame Protocol v3\"]}"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "content": "**Answer: The evidence is insufficient and conflicting \u2014 I cannot give a verified figure for the maximum header size in \"NetFrame Protocol version 3.\"**\n\nWhat the research found:\n\n- **No authoritative specification** for a \"NetFrame Protocol version 3\" was located. None of the retrieved sources is an official standards document or vendor specification; all are low-quality Q&A/blog-style pages, and none of the required facts (the header size value, its unit, or the defining specification document) could be confirmed.\n- **Conflicting claims:** One page asserts the maximum header size is **16 KiB** (https://stackq.example/q/nfp3), while another states only that \"most servers accept about **8 KiB**\" of headers (https://netblog.example/nfp3-headers) \u2014 and that second claim concerns typical server acceptance behavior, not a protocol-defined maximum, so the two are not even measuring the same thing.\n- The remaining results were off-topic (e.g., a lighting-control frame question and an unrelated \"Velmora row size\" page), adding nothing relevant.\n\n**Conclusion:** There is no reliable, source-grounded answer available. The 16 KiB figure comes from an unverified Q&A page and directly conflicts with the 8 KiB server-acceptance remark on another unverified page. To answer this definitively, you would need the official NetFrame Protocol v3 specification document (or its maintainer/vendor), which the web research did not surface. If you can point me to the protocol's official name, vendor, or spec URL, I can re-run the research against that source.",
+   "reasoning_chars": 1234,
+   "tool_calls": []
+  }
+ ]
+}

@@ -1,0 +1,129 @@
+{
+ "summary": {
+  "objective": "disc-h02-copperline-quota",
+  "condition": "Bc",
+  "outcome": "ANSWERED",
+  "inference_requests": 2,
+  "prompt_tokens": 2627,
+  "cached_tokens": 1536,
+  "completion_tokens": 1099,
+  "reasoning_tokens": 687,
+  "provider_latency_ms": 7989.6,
+  "duration_ms": 8121.2,
+  "tool_calls": 1,
+  "search_calls": 0,
+  "fetch_calls": 0,
+  "dre_calls": 1,
+  "repeated_dre_calls": 0,
+  "invalid_tool_calls": 0,
+  "dre_backend_ms": [
+   83
+  ],
+  "dre_statuses": [
+   "BUDGET_EXHAUSTED"
+  ],
+  "representations": [
+   "compact"
+  ],
+  "tool_result_chars": 3179,
+  "calculated_cost_nusd": 759230,
+  "ledger_charge_nusd": 943550,
+  "answer_correct": true,
+  "cited_urls": [
+   "https://apitips.example/copperline-quota",
+   "https://docs.copperline.example/reference/quotas"
+  ],
+  "cites_expected_source": true,
+  "citations_grounded": true,
+  "answer_numbers_grounded": true,
+  "contradiction_reported": null,
+  "answer": "## Answer\n\n**Copperline's default API request quota is 10,000 requests per day per project.**\n\n- \"Each project has a default quota of 10,000 requests per day.\" \u2014 Source: Copperline quotas documentation, https://docs.copperline.example/reference/quotas\n\n## Corroborating evidence\n\n- A third-party article on the topic states the default quota in Copperline is \"generous; we never hit it\" \u2014 consistent with a high default limit, though it gives no number. Source: https://apitips.example/copperline-quota\n\n## Confidence and caveats\n\n- **No conflicting figures were found** \u2014 the only numeric claim in the evidence is the 10,000/day figure, and the other source is consistent (if vague).\n- **Minor attribution caveat:** the retrieved quota passage itself doesn't name \"Copperline\" in its text; the attribution rests on the source URL (docs.copperline.example/reference/quotas), which appears to be official Copperline documentation.\n- **Partial coverage:** the research run hit its budget (one planned query was not executed and one source could not be retrieved), so this is based on the evidence that was successfully gathered rather than an exhaustive search. If you need this for production decisions, I'd recommend verifying directly against Copperline's official documentation page cited above.",
+  "order": 1,
+  "session": "disc-h02-copperline-quota-Bc-20261208T140624Z",
+  "stage": "broad"
+ },
+ "requests": [
+  {
+   "round": 1,
+   "ledger_id": 61,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 831,
+   "cached_tokens": 768,
+   "completion_tokens": 230,
+   "reasoning_tokens": 98,
+   "input_bound": 3780,
+   "input_estimate": 662,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2615000,
+   "charged_nusd": 239650,
+   "calculated_nusd": 147490,
+   "latency_ms": 2084.5,
+   "finish_reason": "tool_calls",
+   "request_bytes": 2740
+  },
+  {
+   "round": 2,
+   "ledger_id": 62,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1796,
+   "cached_tokens": 768,
+   "completion_tokens": 869,
+   "reasoning_tokens": 589,
+   "input_bound": 8110,
+   "input_estimate": 1721,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3264500,
+   "charged_nusd": 703900,
+   "calculated_nusd": 611740,
+   "latency_ms": 5905.1,
+   "finish_reason": "stop",
+   "request_bytes": 7038
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "dre_web_research",
+   "valid": true,
+   "arguments": {
+    "objective": "Find the default API request quota (rate limit / requests per period) for the product or platform called \"Copperline\", as stated in official documentation or reputable sources.",
+    "queries": [
+     "Copperline default API request quota",
+     "Copperline API rate limit documentation",
+     "Copperline API requests per day default",
+     "\"Copperline\" API quota",
+     "Copperline developer API limits"
+    ],
+    "required_facts": [
+     "default API request quota in Copperline",
+     "whether Copperline is a product/platform with an API",
+     "official documentation URL stating the quota"
+    ]
+   },
+   "status": "BUDGET_EXHAUSTED",
+   "representation": "compact",
+   "ms": 83.8,
+   "result_chars": 3179
+  }
+ ],
+ "transcript": [
+  {
+   "round": 1,
+   "content": "",
+   "reasoning_chars": 404,
+   "tool_calls": [
+    {
+     "name": "dre_web_research",
+     "arguments": "{\"objective\": \"Find the default API request quota (rate limit / requests per period) for the product or platform called \\\"Copperline\\\", as stated in official documentation or reputable sources.\", \"queries\": [\"Copperline default API request quota\", \"Copperline API rate limit documentation\", \"Copperline API requests per day default\", \"\\\"Copperline\\\" API quota\", \"Copperline developer API limits\"], \"required_facts\": [\"default API request quota in Copperline\", \"whether Copperline is a product/platform with an API\", \"official documentation URL stating the quota\"]}"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "content": "## Answer\n\n**Copperline's default API request quota is 10,000 requests per day per project.**\n\n- \"Each project has a default quota of 10,000 requests per day.\" \u2014 Source: Copperline quotas documentation, https://docs.copperline.example/reference/quotas\n\n## Corroborating evidence\n\n- A third-party article on the topic states the default quota in Copperline is \"generous; we never hit it\" \u2014 consistent with a high default limit, though it gives no number. Source: https://apitips.example/copperline-quota\n\n## Confidence and caveats\n\n- **No conflicting figures were found** \u2014 the only numeric claim in the evidence is the 10,000/day figure, and the other source is consistent (if vague).\n- **Minor attribution caveat:** the retrieved quota passage itself doesn't name \"Copperline\" in its text; the attribution rests on the source URL (docs.copperline.example/reference/quotas), which appears to be official Copperline documentation.\n- **Partial coverage:** the research run hit its budget (one planned query was not executed and one source could not be retrieved), so this is based on the evidence that was successfully gathered rather than an exhaustive search. If you need this for production decisions, I'd recommend verifying directly against Copperline's official documentation page cited above.",
+   "reasoning_chars": 2534,
+   "tool_calls": []
+  }
+ ]
+}

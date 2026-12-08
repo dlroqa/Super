@@ -1,0 +1,215 @@
+{
+ "summary": {
+  "objective": "advisory",
+  "condition": "A",
+  "outcome": "BUDGET_EXHAUSTED:rounds",
+  "inference_requests": 4,
+  "prompt_tokens": 5046,
+  "cached_tokens": 3136,
+  "completion_tokens": 375,
+  "reasoning_tokens": 176,
+  "provider_latency_ms": 3662.4,
+  "duration_ms": 3739.0,
+  "tool_calls": 5,
+  "search_calls": 3,
+  "fetch_calls": 2,
+  "dre_calls": 0,
+  "repeated_dre_calls": 0,
+  "invalid_tool_calls": 1,
+  "dre_backend_ms": [],
+  "dre_statuses": [],
+  "representations": [],
+  "tool_result_chars": 4266,
+  "calculated_cost_nusd": 568080,
+  "ledger_charge_nusd": 944400,
+  "answer_correct": false,
+  "cited_urls": [],
+  "cites_expected_source": false,
+  "citations_grounded": null,
+  "answer_numbers_grounded": null,
+  "contradiction_reported": null,
+  "answer": "",
+  "order": 1,
+  "session": "advisory-A-20261208T140430Z",
+  "stage": "pilot"
+ },
+ "requests": [
+  {
+   "round": 1,
+   "ledger_id": 19,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 396,
+   "cached_tokens": 0,
+   "completion_tokens": 94,
+   "reasoning_tokens": 42,
+   "input_bound": 2353,
+   "input_estimate": 303,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2400950,
+   "charged_nusd": 106400,
+   "calculated_nusd": 106400,
+   "latency_ms": 882.7,
+   "finish_reason": "tool_calls",
+   "request_bytes": 1313
+  },
+  {
+   "round": 2,
+   "ledger_id": 20,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1320,
+   "cached_tokens": 384,
+   "completion_tokens": 86,
+   "reasoning_tokens": 40,
+   "input_bound": 6022,
+   "input_estimate": 1370,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2951300,
+   "charged_nusd": 241000,
+   "calculated_nusd": 194920,
+   "latency_ms": 810.2,
+   "finish_reason": "tool_calls",
+   "request_bytes": 4934
+  },
+  {
+   "round": 3,
+   "ledger_id": 21,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1494,
+   "cached_tokens": 1280,
+   "completion_tokens": 97,
+   "reasoning_tokens": 47,
+   "input_bound": 6932,
+   "input_estimate": 1608,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3087800,
+   "charged_nusd": 272600,
+   "calculated_nusd": 119000,
+   "latency_ms": 1031.6,
+   "finish_reason": "tool_calls",
+   "request_bytes": 5812
+  },
+  {
+   "round": 4,
+   "ledger_id": 22,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1836,
+   "cached_tokens": 1472,
+   "completion_tokens": 98,
+   "reasoning_tokens": 47,
+   "input_bound": 8342,
+   "input_estimate": 2025,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3299300,
+   "charged_nusd": 324400,
+   "calculated_nusd": 147760,
+   "latency_ms": 937.9,
+   "finish_reason": "tool_calls",
+   "request_bytes": 7190
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "count": 10,
+    "query": "QSA-2025-03 Quillon security advisory"
+   },
+   "ms": 0.2,
+   "result_chars": 1419
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "count": 10,
+    "query": "\"Quillon\" security advisory affected versions fix"
+   },
+   "ms": 0.2,
+   "result_chars": 1419
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://security.quillon.example/advisories/QSA-2025-03"
+   },
+   "ms": 3.0,
+   "result_chars": 468
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "count": 5,
+    "query": "Quillon 4.2.1 release notes path traversal fix"
+   },
+   "ms": 0.2,
+   "result_chars": 923
+  },
+  {
+   "name": "web_fetch",
+   "valid": false,
+   "arguments": {
+    "url": "https://docs.quillon.example/releases/4.2.1"
+   },
+   "error": "fetch failed: http: status 404",
+   "ms": 0.1,
+   "result_chars": 37
+  }
+ ],
+ "transcript": [
+  {
+   "round": 1,
+   "content": "",
+   "reasoning_chars": 166,
+   "tool_calls": [
+    {
+     "name": "web_search",
+     "arguments": "{\"count\": 10, \"query\": \"QSA-2025-03 Quillon security advisory\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"count\": 10, \"query\": \"\\\"Quillon\\\" security advisory affected versions fix\"}"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "content": "The search results point to an official advisory page. Let me fetch it to confirm the details.",
+   "reasoning_chars": 176,
+   "tool_calls": [
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://security.quillon.example/advisories/QSA-2025-03\"}"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "content": "Let me cross-check with the official release notes for 4.2.1 to corroborate.",
+   "reasoning_chars": 169,
+   "tool_calls": [
+    {
+     "name": "web_search",
+     "arguments": "{\"count\": 5, \"query\": \"Quillon 4.2.1 release notes path traversal fix\"}"
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "content": "No dedicated 4.2.1 release-notes page appeared in search. Let me try fetching the likely URL directly to corroborate.",
+   "reasoning_chars": 184,
+   "tool_calls": [
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://docs.quillon.example/releases/4.2.1\"}"
+    }
+   ]
+  }
+ ]
+}

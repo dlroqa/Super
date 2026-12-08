@@ -31,7 +31,7 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from harness import CONDITIONS, Harness, Limits, summarize  # noqa: E402
+from harness import CONDITIONS, SENSITIVITY, Harness, Limits, summarize  # noqa: E402
 from ledger import BenchmarkLock, BudgetRefused, Halted, Ledger, LedgerError, Rates, usd  # noqa: E402
 from provider import FireworksClient, PaidExecutionRefused, check_environment  # noqa: E402
 
@@ -58,11 +58,14 @@ def objectives(stage: str) -> list[dict[str, Any]]:
     return list(spec[stage])
 
 
-def sessions_done(ledger: Ledger, model: str = "") -> tuple[set[str], int]:
-    """Objectives already run with ``model`` (no repeated trials), and sessions of any model
-    (all count toward the 90-session scope)."""
+def sessions_done(
+    ledger: Ledger, model: str = "", conditions: tuple[str, ...] = CONDITIONS
+) -> tuple[set[str], int]:
+    """Objectives already run with ``model`` under any of ``conditions`` (no repeated trials), and
+    sessions of any model (all count toward the 90-session scope)."""
     rows = ledger.rows()
-    return {r["objective"] for r in rows if r["model"] == (model or MODEL)}, len({r["session"] for r in rows})
+    done = {r["objective"] for r in rows if r["model"] == (model or MODEL) and r["condition"] in conditions}
+    return done, len({r["session"] for r in rows})
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -84,8 +87,10 @@ def cmd_run(args: argparse.Namespace) -> int:
         if ledger.active_halt():
             raise SystemExit(f"halted: {ledger.active_halt()}")
         client = FireworksClient(timeout_s=Limits().request_timeout_s)
+        conditions = tuple(args.conditions.split(",")) if args.conditions else CONDITIONS
+        rounds = {c: SENSITIVITY[c][1] for c in conditions if c in SENSITIVITY}
         harness = Harness(ledger=ledger, rates=rates, send=client.send)
-        done_objectives, n_sessions = sessions_done(ledger, MODEL)
+        done_objectives, n_sessions = sessions_done(ledger, MODEL, conditions)
         rng = random.Random(f"{SEED}-{args.stage}")
         rows: list[dict[str, Any]] = []
         try:
@@ -93,15 +98,16 @@ def cmd_run(args: argparse.Namespace) -> int:
                 if item["id"] in done_objectives:
                     print(f"skip {item['id']}: already run (no repeated trials)")
                     continue
-                if len(done_objectives) >= MAX_OBJECTIVES or n_sessions + len(CONDITIONS) > MAX_SESSIONS:
+                if n_sessions + len(conditions) > MAX_SESSIONS:
                     print("authorized session scope exhausted")
                     break
-                if not harness.can_start_objective(len(CONDITIONS)):
+                if not harness.can_start_objective(len(conditions)):
                     print(f"stop: remaining {usd(ledger.remaining())} below the worst case for 3 sessions")
                     break
-                conds = list(CONDITIONS)
+                conds = list(conditions)
                 rng.shuffle(conds)
                 for order, cond in enumerate(conds):
+                    harness.limits = Limits(max_rounds=rounds.get(cond, Limits().max_rounds))
                     sid = f"{item['id']}-{cond}-{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}"
                     try:
                         res = harness.run_session(item, cond, session_id=sid)
@@ -179,6 +185,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--ledger", default=str(DEFAULT_LEDGER))
     ap.add_argument("--out", default=str(DEFAULT_OUT))
     ap.add_argument("--stage", default="smoke")
+    ap.add_argument("--conditions", default="", help="default A,B,Bc; A8 = sensitivity condition")
     ap.add_argument("--owner-billing-confirmed", action="store_true")
     ap.add_argument("--id", type=int)
     ap.add_argument("--evidence", default="")

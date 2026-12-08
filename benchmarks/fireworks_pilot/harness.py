@@ -65,6 +65,10 @@ PROMPT = (
     "explicitly if the evidence is insufficient or conflicting."
 )
 CONDITIONS = ("A", "B", "Bc")
+# Sensitivity condition (not part of the matched A/B/Bc triple): conventional tools with an
+# 8-round cap, because 6 of 20 A sessions hit the 4-round cap before answering (V05-RC Fireworks
+# pilot); everything else is identical to A.
+SENSITIVITY = {"A8": ("A", 8)}
 URL = re.compile(r"https?://[^\s)\]>\"'`,]+")
 NUM = re.compile(r"\d+(?:[.,]\d+)?")
 _NEGATION = re.compile(r"\b(no|not|does not|doesn't|dropped|removed|unsupported)\b")
@@ -94,6 +98,8 @@ def tools_for(condition: str) -> list[dict[str, Any]]:
     def fn(name: str, desc: str, schema: dict[str, Any]) -> dict[str, Any]:
         return {"type": "function", "function": {"name": name, "description": desc, "parameters": schema}}
 
+    if condition in SENSITIVITY:
+        return tools_for(SENSITIVITY[condition][0])
     if condition == "A":
         return [
             fn("web_search", SEARCH_DESCRIPTION, SEARCH_SCHEMA),

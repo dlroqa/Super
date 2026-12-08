@@ -545,3 +545,20 @@ def test_selected_model_has_exact_rates_and_objectives_are_per_model(ledger: Any
     ledger.release_unsent(rid, "t")
     done, n = run_pilot.sessions_done(ledger, run_pilot.MODEL)
     assert done == set() and n == 1  # another model's attempt counts toward scope, not as done
+
+
+def test_a8_sensitivity_uses_conventional_tools_and_counts_separately(ledger: Any) -> None:
+    assert harness_mod.tools_for("A8") == harness_mod.tools_for("A")
+    assert harness_mod.SENSITIVITY["A8"] == ("A", 8)
+    rid = ledger.reserve(
+        amount=1,
+        model=run_pilot.MODEL,
+        input_bound=1,
+        max_completion=1,
+        objective="rel-date",
+        condition="A",
+        session="s1",
+    )
+    ledger.release_unsent(rid, "t")
+    assert run_pilot.sessions_done(ledger, run_pilot.MODEL)[0] == {"rel-date"}
+    assert run_pilot.sessions_done(ledger, run_pilot.MODEL, ("A8",))[0] == set()

@@ -1,0 +1,127 @@
+{
+ "summary": {
+  "objective": "rel-date",
+  "condition": "B",
+  "outcome": "ANSWERED",
+  "inference_requests": 2,
+  "prompt_tokens": 3179,
+  "cached_tokens": 1536,
+  "completion_tokens": 538,
+  "reasoning_tokens": 204,
+  "provider_latency_ms": 3010.4,
+  "duration_ms": 3092.1,
+  "tool_calls": 1,
+  "search_calls": 0,
+  "fetch_calls": 0,
+  "dre_calls": 1,
+  "repeated_dre_calls": 0,
+  "invalid_tool_calls": 0,
+  "dre_backend_ms": [
+   39
+  ],
+  "dre_statuses": [
+   "BUDGET_EXHAUSTED"
+  ],
+  "representations": [
+   "full"
+  ],
+  "tool_result_chars": 4388,
+  "calculated_cost_nusd": 561530,
+  "ledger_charge_nusd": 745850,
+  "answer_correct": true,
+  "cited_urls": [
+   "https://docs.quillon.example/releases/4.1",
+   "https://docs.quillon.example/releases/4.2",
+   "https://security.quillon.example/advisories/QSA-2025-03"
+  ],
+  "cites_expected_source": true,
+  "citations_grounded": true,
+  "answer_numbers_grounded": true,
+  "contradiction_reported": null,
+  "answer": "**Quillon 4.2 was released on 3 June 2025.**\n\nEvidence and sources:\n\n- The official Quillon 4.2 release notes state: \"Quillon 4.2 was released on 3 June 2025,\" noting it reduced peak memory use by 18% versus 4.1 \u2014 https://docs.quillon.example/releases/4.2\n- This is consistent with the surrounding timeline: Quillon 4.1 was released on 12 January 2025 (https://docs.quillon.example/releases/4.1), and the follow-up patch release 4.2.1 came on 20 June 2025 per security advisory QSA-2025-03 (https://security.quillon.example/advisories/QSA-2025-03).\n\nThe evidence is consistent across sources \u2014 no conflicting dates were found. One caveat: the research run hit its page-fetch budget, so some sources could not be retrieved, but the primary source (the official release notes) directly answers the question.",
+  "order": 2,
+  "session": "rel-date-B-20261208T140311Z",
+  "stage": "smoke"
+ },
+ "requests": [
+  {
+   "round": 1,
+   "ledger_id": 7,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 830,
+   "cached_tokens": 768,
+   "completion_tokens": 178,
+   "reasoning_tokens": 59,
+   "input_bound": 3758,
+   "input_estimate": 661,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2611700,
+   "charged_nusd": 213500,
+   "calculated_nusd": 121340,
+   "latency_ms": 1099.0,
+   "finish_reason": "tool_calls",
+   "request_bytes": 2718
+  },
+  {
+   "round": 2,
+   "ledger_id": 8,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 2349,
+   "cached_tokens": 768,
+   "completion_tokens": 360,
+   "reasoning_tokens": 145,
+   "input_bound": 9134,
+   "input_estimate": 2260,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3418100,
+   "charged_nusd": 532350,
+   "calculated_nusd": 440190,
+   "latency_ms": 1911.4,
+   "finish_reason": "stop",
+   "request_bytes": 8062
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "dre_web_research",
+   "valid": true,
+   "arguments": {
+    "objective": "Find the release date of Quillon 4.2 (software version 4.2 of Quillon). Identify what Quillon is, when version 4.2 was released, and the source of that information.",
+    "queries": [
+     "Quillon 4.2 release date",
+     "\"Quillon 4.2\" released",
+     "Quillon software version 4.2 changelog"
+    ],
+    "required_facts": [
+     "Quillon 4.2 release date",
+     "what product Quillon refers to"
+    ]
+   },
+   "status": "BUDGET_EXHAUSTED",
+   "representation": "full",
+   "ms": 40.2,
+   "result_chars": 4388
+  }
+ ],
+ "transcript": [
+  {
+   "round": 1,
+   "content": "",
+   "reasoning_chars": 226,
+   "tool_calls": [
+    {
+     "name": "dre_web_research",
+     "arguments": "{\"objective\": \"Find the release date of Quillon 4.2 (software version 4.2 of Quillon). Identify what Quillon is, when version 4.2 was released, and the source of that information.\", \"queries\": [\"Quillon 4.2 release date\", \"\\\"Quillon 4.2\\\" released\", \"Quillon software version 4.2 changelog\"], \"required_facts\": [\"Quillon 4.2 release date\", \"what product Quillon refers to\"]}"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "content": "**Quillon 4.2 was released on 3 June 2025.**\n\nEvidence and sources:\n\n- The official Quillon 4.2 release notes state: \"Quillon 4.2 was released on 3 June 2025,\" noting it reduced peak memory use by 18% versus 4.1 \u2014 https://docs.quillon.example/releases/4.2\n- This is consistent with the surrounding timeline: Quillon 4.1 was released on 12 January 2025 (https://docs.quillon.example/releases/4.1), and the follow-up patch release 4.2.1 came on 20 June 2025 per security advisory QSA-2025-03 (https://security.quillon.example/advisories/QSA-2025-03).\n\nThe evidence is consistent across sources \u2014 no conflicting dates were found. One caveat: the research run hit its page-fetch budget, so some sources could not be retrieved, but the primary source (the official release notes) directly answers the question.",
+   "reasoning_chars": 586,
+   "tool_calls": []
+  }
+ ]
+}

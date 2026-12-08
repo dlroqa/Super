@@ -1,0 +1,176 @@
+{
+ "summary": {
+  "objective": "disc-h02-copperline-quota",
+  "condition": "A",
+  "outcome": "ANSWERED",
+  "inference_requests": 3,
+  "prompt_tokens": 2236,
+  "cached_tokens": 1140,
+  "completion_tokens": 421,
+  "reasoning_tokens": 190,
+  "provider_latency_ms": 4123.4,
+  "duration_ms": 4190.9,
+  "tool_calls": 4,
+  "search_calls": 2,
+  "fetch_calls": 2,
+  "dre_calls": 0,
+  "repeated_dre_calls": 0,
+  "invalid_tool_calls": 0,
+  "dre_backend_ms": [],
+  "dre_statuses": [],
+  "representations": [],
+  "tool_result_chars": 2160,
+  "calculated_cost_nusd": 409100,
+  "ledger_charge_nusd": 545900,
+  "answer_correct": true,
+  "cited_urls": [
+   "https://apitips.example/copperline-quota",
+   "https://docs.copperline.example/reference/quotas"
+  ],
+  "cites_expected_source": true,
+  "citations_grounded": true,
+  "answer_numbers_grounded": true,
+  "contradiction_reported": null,
+  "answer": "**Answer: 10,000 requests per day per project.**\n\nThe official Copperline documentation states: \"Each project has a default quota of 10,000 requests per day\" \u2014 source: https://docs.copperline.example/reference/quotas\n\nA secondary source (https://apitips.example/copperline-quota) discusses the topic but only says the quota is \"generous\" without giving a number, so it neither confirms nor conflicts with the official figure. The evidence is consistent and sufficient: the default API request quota in Copperline is **10,000 requests per day**.",
+  "order": 2,
+  "session": "disc-h02-copperline-quota-A-20261208T140632Z",
+  "stage": "broad"
+ },
+ "requests": [
+  {
+   "round": 1,
+   "ledger_id": 63,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 384,
+   "cached_tokens": 0,
+   "completion_tokens": 126,
+   "reasoning_tokens": 79,
+   "input_bound": 2308,
+   "input_estimate": 291,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2394200,
+   "charged_nusd": 120600,
+   "calculated_nusd": 120600,
+   "latency_ms": 1516.3,
+   "finish_reason": "tool_calls",
+   "request_bytes": 1268
+  },
+  {
+   "round": 2,
+   "ledger_id": 64,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 821,
+   "cached_tokens": 320,
+   "completion_tokens": 90,
+   "reasoning_tokens": 30,
+   "input_bound": 4565,
+   "input_estimate": 842,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2732750,
+   "charged_nusd": 168150,
+   "calculated_nusd": 129750,
+   "latency_ms": 918.4,
+   "finish_reason": "tool_calls",
+   "request_bytes": 3477
+  },
+  {
+   "round": 3,
+   "ledger_id": 65,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1031,
+   "cached_tokens": 820,
+   "completion_tokens": 205,
+   "reasoning_tokens": 81,
+   "input_bound": 5876,
+   "input_estimate": 1176,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2929400,
+   "charged_nusd": 257150,
+   "calculated_nusd": 158750,
+   "latency_ms": 1688.7,
+   "finish_reason": "stop",
+   "request_bytes": 4740
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "count": 10,
+    "query": "Copperline default API request quota"
+   },
+   "ms": 0.3,
+   "result_chars": 383
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "count": 10,
+    "query": "\"Copperline\" API rate limit quota"
+   },
+   "ms": 0.2,
+   "result_chars": 1168
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://docs.copperline.example/reference/quotas"
+   },
+   "ms": 3.0,
+   "result_chars": 149
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://apitips.example/copperline-quota"
+   },
+   "ms": 1.9,
+   "result_chars": 460
+  }
+ ],
+ "transcript": [
+  {
+   "round": 1,
+   "content": "",
+   "reasoning_chars": 289,
+   "tool_calls": [
+    {
+     "name": "web_search",
+     "arguments": "{\"count\": 10, \"query\": \"Copperline default API request quota\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"count\": 10, \"query\": \"\\\"Copperline\\\" API rate limit quota\"}"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "content": "The search surfaced two promising pages. Let me fetch both to find the actual quota value.",
+   "reasoning_chars": 127,
+   "tool_calls": [
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://docs.copperline.example/reference/quotas\"}"
+    },
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://apitips.example/copperline-quota\"}"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "content": "**Answer: 10,000 requests per day per project.**\n\nThe official Copperline documentation states: \"Each project has a default quota of 10,000 requests per day\" \u2014 source: https://docs.copperline.example/reference/quotas\n\nA secondary source (https://apitips.example/copperline-quota) discusses the topic but only says the quota is \"generous\" without giving a number, so it neither confirms nor conflicts with the official figure. The evidence is consistent and sufficient: the default API request quota in Copperline is **10,000 requests per day**.",
+   "reasoning_chars": 336,
+   "tool_calls": []
+  }
+ ]
+}

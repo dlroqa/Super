@@ -1,0 +1,188 @@
+{
+ "summary": {
+  "objective": "disc-h03-ostmark-life",
+  "condition": "A",
+  "outcome": "ANSWERED",
+  "inference_requests": 3,
+  "prompt_tokens": 3030,
+  "cached_tokens": 1528,
+  "completion_tokens": 550,
+  "reasoning_tokens": 225,
+  "provider_latency_ms": 3756.6,
+  "duration_ms": 3834.8,
+  "tool_calls": 5,
+  "search_calls": 2,
+  "fetch_calls": 3,
+  "dre_calls": 0,
+  "repeated_dre_calls": 0,
+  "invalid_tool_calls": 0,
+  "dre_backend_ms": [],
+  "dre_statuses": [],
+  "representations": [],
+  "tool_result_chars": 3629,
+  "calculated_cost_nusd": 546140,
+  "ledger_charge_nusd": 729500,
+  "answer_correct": true,
+  "cited_urls": [
+   "https://healthfacts.example/ostmark-life",
+   "https://worldlists.example/ostmark",
+   "https://www.health-registry-ostmark.example/annual/2025"
+  ],
+  "cites_expected_source": true,
+  "citations_grounded": true,
+  "answer_numbers_grounded": true,
+  "contradiction_reported": null,
+  "answer": "**Answer: Life expectancy at birth in Ostmark in 2025 was 81.4 years.**\n\nEvidence:\n- The official Ostmark health registry's \"Annual health statistics 2025\" states: \"Life expectancy at birth in 2025 was 81.4 years for the whole population.\" (https://www.health-registry-ostmark.example/annual/2025)\n- Two secondary explainer pages are consistent with this figure, though less precise: one says life expectancy in Ostmark in 2025 \"was a little over 81 years\" (https://healthfacts.example/ostmark-life), and another says it \"ranks among the highest in the region\" (https://worldlists.example/ostmark).\n\nThe sources are consistent rather than conflicting, and the official registry provides the specific figure of **81.4 years**. Note that the registry figure is for the whole population; no male/female breakdown was found in the sources retrieved.",
+  "order": 2,
+  "session": "disc-h03-ostmark-life-A-20261208T140703Z",
+  "stage": "broad"
+ },
+ "requests": [
+  {
+   "round": 1,
+   "ledger_id": 71,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 387,
+   "cached_tokens": 0,
+   "completion_tokens": 107,
+   "reasoning_tokens": 69,
+   "input_bound": 2309,
+   "input_estimate": 294,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2394350,
+   "charged_nusd": 111550,
+   "calculated_nusd": 111550,
+   "latency_ms": 1056.7,
+   "finish_reason": "tool_calls",
+   "request_bytes": 1269
+  },
+  {
+   "round": 2,
+   "ledger_id": 72,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1145,
+   "cached_tokens": 384,
+   "completion_tokens": 174,
+   "reasoning_tokens": 86,
+   "input_bound": 5664,
+   "input_estimate": 1181,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 2897600,
+   "charged_nusd": 258750,
+   "calculated_nusd": 212670,
+   "latency_ms": 1168.5,
+   "finish_reason": "tool_calls",
+   "request_bytes": 4576
+  },
+  {
+   "round": 3,
+   "ledger_id": 73,
+   "model": "accounts/fireworks/models/glm-5p3-flash",
+   "prompt_tokens": 1498,
+   "cached_tokens": 1144,
+   "completion_tokens": 269,
+   "reasoning_tokens": 70,
+   "input_bound": 7717,
+   "input_estimate": 1717,
+   "estimate_method": "o200k_harmony",
+   "max_tokens": 4096,
+   "reserved_nusd": 3205550,
+   "charged_nusd": 359200,
+   "calculated_nusd": 221920,
+   "latency_ms": 1531.4,
+   "finish_reason": "stop",
+   "request_bytes": 6565
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "Ostmark life expectancy at birth 2025"
+   },
+   "ms": 0.4,
+   "result_chars": 1970
+  },
+  {
+   "name": "web_search",
+   "valid": true,
+   "arguments": {
+    "query": "\"Ostmark\" country life expectancy"
+   },
+   "ms": 0.1,
+   "result_chars": 636
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://www.health-registry-ostmark.example/annual/2025"
+   },
+   "ms": 3.0,
+   "result_chars": 202
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://healthfacts.example/ostmark-life"
+   },
+   "ms": 2.1,
+   "result_chars": 417
+  },
+  {
+   "name": "web_fetch",
+   "valid": true,
+   "arguments": {
+    "url": "https://worldlists.example/ostmark"
+   },
+   "ms": 1.9,
+   "result_chars": 404
+  }
+ ],
+ "transcript": [
+  {
+   "round": 1,
+   "content": "",
+   "reasoning_chars": 268,
+   "tool_calls": [
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"Ostmark life expectancy at birth 2025\"}"
+    },
+    {
+     "name": "web_search",
+     "arguments": "{\"query\": \"\\\"Ostmark\\\" country life expectancy\"}"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "content": "The search returned several candidate pages. Let me fetch the most promising ones \u2014 the official-looking health registry and the two explainer pages.",
+   "reasoning_chars": 420,
+   "tool_calls": [
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://www.health-registry-ostmark.example/annual/2025\"}"
+    },
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://healthfacts.example/ostmark-life\"}"
+    },
+    {
+     "name": "web_fetch",
+     "arguments": "{\"url\": \"https://worldlists.example/ostmark\"}"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "content": "**Answer: Life expectancy at birth in Ostmark in 2025 was 81.4 years.**\n\nEvidence:\n- The official Ostmark health registry's \"Annual health statistics 2025\" states: \"Life expectancy at birth in 2025 was 81.4 years for the whole population.\" (https://www.health-registry-ostmark.example/annual/2025)\n- Two secondary explainer pages are consistent with this figure, though less precise: one says life expectancy in Ostmark in 2025 \"was a little over 81 years\" (https://healthfacts.example/ostmark-life), and another says it \"ranks among the highest in the region\" (https://worldlists.example/ostmark).\n\nThe sources are consistent rather than conflicting, and the official registry provides the specific figure of **81.4 years**. Note that the registry figure is for the whole population; no male/female breakdown was found in the sources retrieved.",
+   "reasoning_chars": 289,
+   "tool_calls": []
+  }
+ ]
+}
