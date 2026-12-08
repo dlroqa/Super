@@ -28,6 +28,7 @@ from dre.contracts.models import (
 from dre.isolation.pool import IsolationUnavailable
 from dre.orchestration.factory import BACKENDS, create_engine
 from dre.providers.base import ProviderError
+from dre.security.browser import BrowserAdmissionError
 from dre.telemetry import configure_logging
 
 
@@ -212,8 +213,9 @@ def main(argv: list[str] | None = None) -> None:
         else:
             print(json.dumps({"input": tool_input_schema(), "output": tool_output_schema()}, indent=2))
             code = 0
-    except (ProviderError, FileNotFoundError, ValueError, IsolationUnavailable) as exc:
-        # IsolationUnavailable: strict refused on this host (fails closed, no traceback)
+    except (ProviderError, FileNotFoundError, ValueError, IsolationUnavailable, BrowserAdmissionError) as exc:
+        # IsolationUnavailable: strict refused on this host; BrowserAdmissionError: browser
+        # rendering refused (REQ-SEC-005). Both fail closed, without a traceback.
         print(f"error: {exc}", file=sys.stderr)
         code = 2
     except KeyboardInterrupt:

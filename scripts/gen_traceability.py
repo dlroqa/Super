@@ -7,6 +7,11 @@
 
 Rules enforced: unique IDs; valid statuses; VERIFIED only when all listed CI jobs have a
 recorded passing run; BLOCKED / NOT_STARTED / IN_PROGRESS entries must carry notes or a phase.
+
+CONDITIONALLY_SATISFIED (V05-RC §9, ADR-0029): the requirement applies only when an activation
+condition holds (row key ``condition``); the condition is currently absent, and a fail-closed
+gate that keeps it absent unless the requirement is met is implemented and has recorded passing
+CI. It is never counted as VERIFIED: the conditional capability itself is not implemented.
 """
 
 from __future__ import annotations
@@ -23,7 +28,15 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "docs" / "specifications" / "traceability.yaml"
 REQ_MD = ROOT / "docs" / "specifications" / "REQUIREMENTS.md"
 MATRIX_MD = ROOT / "docs" / "specifications" / "TRACEABILITY_MATRIX.md"
-STATUSES = ["VERIFIED", "IMPLEMENTED", "IN_PROGRESS", "NOT_STARTED", "BLOCKED", "DEFERRED_WITH_APPROVAL"]
+STATUSES = [
+    "VERIFIED",
+    "CONDITIONALLY_SATISFIED",
+    "IMPLEMENTED",
+    "IN_PROGRESS",
+    "NOT_STARTED",
+    "BLOCKED",
+    "DEFERRED_WITH_APPROVAL",
+]
 # Benchmark jobs need a recorded validity outcome (ADR-0014): a green workflow is not a measurement.
 BENCHMARK_JOBS = {"benchmarks"}
 VALID_OUTCOMES = ("VALID_PASS", "VALID_TARGET_MISS")
@@ -38,7 +51,7 @@ def esc(v: Any) -> str:
     return str(v).replace("|", "\\|").replace("\n", " ")
 
 
-ROW_KEYS = {"id", "src", "text", "optional", "status", "impl", "tests", "ci", "notes"}
+ROW_KEYS = {"id", "src", "text", "optional", "status", "impl", "tests", "ci", "notes", "condition"}
 
 
 def load() -> dict[str, Any]:
@@ -68,7 +81,7 @@ def validate(data: dict[str, Any]) -> list[str]:
         extra = sorted(set(r) - ROW_KEYS)
         if extra:
             errors.append(f"{r.get('id')}: unknown keys {extra[:3]} (quote values that contain commas)")
-        for k in ("text", "impl", "tests", "notes", "src"):
+        for k in ("text", "impl", "tests", "notes", "src", "condition"):
             if k in r and r[k] is not None and not isinstance(r[k], str):
                 errors.append(f"{r.get('id')}: {k} must be a string")
     ids = [r["id"] for r in data["requirements"]]
@@ -80,15 +93,17 @@ def validate(data: dict[str, Any]) -> list[str]:
         st = r.get("status")
         if st not in STATUSES:
             errors.append(f"{r['id']}: invalid status {st}")
-        if st == "VERIFIED":
+        if st in ("VERIFIED", "CONDITIONALLY_SATISFIED"):
             jobs = r.get("ci") or []
             missing = [j for j in jobs if j not in runs and j != "all"]
             if not jobs:
-                errors.append(f"{r['id']}: VERIFIED without any CI job")
+                errors.append(f"{r['id']}: {st} without any CI job")
             if missing:
-                errors.append(f"{r['id']}: VERIFIED but no recorded passing run for {missing}")
+                errors.append(f"{r['id']}: {st} but no recorded passing run for {missing}")
             if "all" in jobs and not runs:
-                errors.append(f"{r['id']}: VERIFIED but no CI runs recorded")
+                errors.append(f"{r['id']}: {st} but no CI runs recorded")
+        if st == "CONDITIONALLY_SATISFIED" and not (r.get("condition") and r.get("notes")):
+            errors.append(f"{r['id']}: CONDITIONALLY_SATISFIED requires condition and notes")
         if st in ("BLOCKED", "IN_PROGRESS", "DEFERRED_WITH_APPROVAL") and not r.get("notes"):
             errors.append(f"{r['id']}: {st} requires notes")
     return errors
@@ -106,7 +121,8 @@ def promote(data: dict[str, Any]) -> int:
         ):
             if "all" in (r.get("ci") or []) and not runs:
                 continue
-            r["status"] = "VERIFIED"
+            # a conditional requirement is satisfied by its verified gate, never VERIFIED by it
+            r["status"] = "CONDITIONALLY_SATISFIED" if r.get("condition") else "VERIFIED"
             n += 1
     return n
 
@@ -131,6 +147,12 @@ def render_requirements(data: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _notes(r: dict[str, Any]) -> str | None:
+    if r.get("condition"):
+        return f"Condition: {r['condition']}. {r.get('notes') or ''}".strip()
+    return r.get("notes")
+
+
 def render_matrix(data: dict[str, Any]) -> str:
     counts = Counter(r["status"] for r in data["requirements"])
     runs = data["ci_runs"]
@@ -141,7 +163,9 @@ def render_matrix(data: dict[str, Any]) -> str:
         "",
         "Status values: "
         + ", ".join(STATUSES)
-        + ". VERIFIED requires a recorded passing GitHub Actions run.",
+        + ". VERIFIED requires a recorded passing GitHub Actions run. CONDITIONALLY_SATISFIED:"
+        " the requirement applies only under its stated condition, which is currently absent and"
+        " kept absent by a fail-closed gate with recorded passing CI; it is not VERIFIED (ADR-0029).",
         "",
         "## Summary",
         "",
@@ -167,7 +191,7 @@ def render_matrix(data: dict[str, Any]) -> str:
     for r in data["requirements"]:
         lines.append(
             f"| {r['id']} | {r['status']} | {esc(r.get('impl'))} | {esc(r.get('tests'))} | "
-            f"{esc(r.get('ci'))} | {esc(r.get('notes'))} |"
+            f"{esc(r.get('ci'))} | {esc(_notes(r))} |"
         )
     return "\n".join(lines) + "\n"
 
@@ -186,11 +210,14 @@ def main() -> int:
         status_by_id = {r["id"]: r["status"] for r in data["requirements"]}
         for line in text.splitlines():
             for rid, st in status_by_id.items():
-                if line.lstrip().startswith(f"- {{id: {rid},") and st == "VERIFIED":
-                    line = line.replace("status: IMPLEMENTED", "status: VERIFIED")
+                if line.lstrip().startswith(f"- {{id: {rid},") and st in (
+                    "VERIFIED",
+                    "CONDITIONALLY_SATISFIED",
+                ):
+                    line = line.replace("status: IMPLEMENTED", f"status: {st}")
             out_lines.append(line)
         SRC.write_text("\n".join(out_lines) + "\n", encoding="utf-8")
-        print(f"promoted {n} requirement(s) to VERIFIED")
+        print(f"promoted {n} requirement(s) to VERIFIED or CONDITIONALLY_SATISFIED")
     errors = validate(data)
     if errors:
         print("traceability errors:\n  " + "\n  ".join(errors), file=sys.stderr)
