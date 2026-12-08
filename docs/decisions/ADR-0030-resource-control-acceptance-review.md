@@ -175,4 +175,3 @@ Both are stated in README and KNOWN_LIMITATIONS.
   an enforced limit too, for example in a supervised worker per request, or a cgroup per request
   on Linux; cross-platform memory limits need a job object (Windows) and a
   supervisor RSS poll (macOS).
-
