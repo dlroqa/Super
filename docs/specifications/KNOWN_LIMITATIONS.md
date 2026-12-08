@@ -310,3 +310,24 @@ Current as of this branch. Each item links to a requirement ID.
     exists.
   - The gate checks declarations and probes a validator. It cannot prove a future adapter's
     sandbox is real; that would need its own tests.
+
+- **REG-011 determinism mismatch: unexplained** (V05-RC §15). CI run 47943126450 (unit,
+  ubuntu-24.04, py3.13) once produced differing packets in the completion-order test. The push
+  run on the same commit passed. That test version did not report the differing fields.
+  Investigated on 2026-12-08 with `benchmarks/eval_determinism.py`, on the fixture corpus:
+  - **Ruled out:**
+    - Fetch completion order and hash randomization: 3 objectives × 10 explicit completion
+      orders × 8 `PYTHONHASHSEED` values gave one identical packet per objective, also across
+      processes.
+    - Dictionary and set iteration.
+  - **Found, but too rare to explain it:** wall time is an input. Freshness scores depend on
+    the clock, so a passage's rounded `relevance_score` (4 decimals) and `evidence_tokens`
+    change at specific instants. For the test's objective, 5 such changes in 240 simulated
+    hours; two runs 0.86 ms apart across one instant differ. At that rate a ~2 s test run would
+    straddle one about once in 10⁴–10⁵ runs, and the failing run's time was not near one.
+  - **Not excluded:** a runner stall that hits a wall-clock bound (deadline, extraction or
+    fetch timeout) in one of the 12 runs. That is a legitimate, deadline-driven difference.
+  - The test now pins the clock, and adds four explicit orderings. On a mismatch it reports the
+    differing fields with each run's elapsed time, status and limitations, so a recurrence can
+    be classified. **The defect is not claimed resolved.** Deterministic replay requires a fixed
+    clock.

@@ -2,6 +2,35 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-08 - REG-011 determinism investigation (V05-RC §15)
+
+- **Failing run 47943126450** (`unit (ubuntu-24.04, py3.13)`, `6baf932`): the 6-seed version of
+  the test failed with `assert False` and gave no field-level detail.
+- **Controlled replay** (`benchmarks/eval_determinism.py`, fixture corpus, cache off):
+  - **Completion order and hash randomization:** 3 objectives × 10 explicit completion orders
+    × 8 `PYTHONHASHSEED` values, each seed in a separate interpreter. Every objective gave one
+    identical packet: no order dependence and no set or dict iteration effect. A CI step now
+    repeats this (benchmarks, fixture job).
+  - **Clock:** wall time is an input through `freshness_score`.
+    - With the clock pinned 1 s apart over 60 s: no change. 1 h apart: changes appear.
+    - Over 240 simulated hours at 10-minute steps: 5 packet changes, in `relevance_score`
+      (rounded to 4 decimals) and `evidence_tokens`.
+    - Bisection located an instant where two runs 0.86 ms apart differ.
+    - Expected rate for the ~2 s test: about once in 10⁴–10⁵ runs. That does not explain one
+      failure in about 80 runs, and the failing run's time (23:19:39) was not near a measured
+      change.
+    - A side finding with no CI impact: a clock at exactly 0 µs serializes timestamps without a
+      fraction, which changes `evidence_tokens` by 14 (probability about 10⁻⁶).
+  - **Not excluded:** a runner stall that crosses a wall-clock bound (deadline, extraction or
+    fetch timeout).
+- **Changes:**
+  - The REG-011 test pins the clock: time is an input, not the property under test.
+  - A new test runs four explicit orderings.
+  - On a mismatch, both tests now report the differing fields plus each run's elapsed time,
+    status and limitations.
+- **Status:** REG-011 is **unexplained and open** (KNOWN_LIMITATIONS). It is not claimed fixed
+  because later runs pass.
+
 ## 2026-12-08 - Release workflow inspection (V05-RC §23-§25); process note
 
 - **`release.yml` inspected.**

@@ -68,6 +68,8 @@ jobs:
         run: uv run python benchmarks/eval_documents.py --reps 3 --out benchmarks/reports/ci/documents
       - name: Ranking-weight calibration on the labelled candidate set, calibration vs held-out (ADR-0024)
         run: uv run python benchmarks/eval_ranking.py --out benchmarks/reports/ci/ranking
+      - name: Determinism, explicit completion orders x PYTHONHASHSEED values, fixed clock (REG-011, V05-RC §15)
+        run: uv run python benchmarks/eval_determinism.py orders --hash-seeds 0,1,2,3,4,5,6,7 --orders 10 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Default-mode extraction resource control, off vs process vs strict (V05-RC §11, REG-035; diagnostic)
         run: uv run python benchmarks/eval_default_extraction.py --out benchmarks/reports/ci/default_extraction
       - run: |
