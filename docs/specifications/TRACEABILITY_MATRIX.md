@@ -8,8 +8,8 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | Status | Count |
 |---|---|
-| VERIFIED | 122 |
-| IMPLEMENTED | 2 |
+| VERIFIED | 123 |
+| IMPLEMENTED | 1 |
 | IN_PROGRESS | 6 |
 | NOT_STARTED | 8 |
 | BLOCKED | 1 |
@@ -19,19 +19,19 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | CI job | Passing run |
 |---|---|
-| benchmarks | [47672323607](https://github.com/dlroqa/Super/actions/runs/47672323607) (3b27714) VALID_PASS (all 21 reports, incl. isolation with no_new_descriptors, documents, ranking, 6 live, 5 live-discovery, load) |
-| build | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
-| consistency | [47911915637](https://github.com/dlroqa/Super/actions/runs/47911915637) (4b5ce52) |
-| container | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
-| host-interop | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
-| integration | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
-| lint | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
+| benchmarks | [47948712501](https://github.com/dlroqa/Super/actions/runs/47948712501) (486cc0d) VALID_PASS (all 21 reports; isolation parity 0/75, cold start 494.5 ms) |
+| build | [47948712543](https://github.com/dlroqa/Super/actions/runs/47948712543) (486cc0d) |
+| consistency | [47948712722](https://github.com/dlroqa/Super/actions/runs/47948712722) (486cc0d) |
+| container | [47948712543](https://github.com/dlroqa/Super/actions/runs/47948712543) (486cc0d) |
+| host-interop | [47948712543](https://github.com/dlroqa/Super/actions/runs/47948712543) (486cc0d) |
+| integration | [47948712543](https://github.com/dlroqa/Super/actions/runs/47948712543) (486cc0d) |
+| lint | [47948712543](https://github.com/dlroqa/Super/actions/runs/47948712543) (486cc0d) |
 | live-integration | [47663559712](https://github.com/dlroqa/Super/actions/runs/47663559712) (f442645) (on fcf10d6 run 47667560231 was skipped, label-gated) |
-| markdown | [47911915637](https://github.com/dlroqa/Super/actions/runs/47911915637) (4b5ce52) |
-| mcp-compliance | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
-| mermaid | [47911915637](https://github.com/dlroqa/Super/actions/runs/47911915637) (4b5ce52) |
-| security | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
-| unit | [47911915448](https://github.com/dlroqa/Super/actions/runs/47911915448) (4b5ce52) |
+| markdown | [47948712722](https://github.com/dlroqa/Super/actions/runs/47948712722) (486cc0d) |
+| mcp-compliance | [47948712543](https://github.com/dlroqa/Super/actions/runs/47948712543) (486cc0d) |
+| mermaid | [47948712722](https://github.com/dlroqa/Super/actions/runs/47948712722) (486cc0d) |
+| security | [47948712543](https://github.com/dlroqa/Super/actions/runs/47948712543) (486cc0d) |
+| unit | [47948712543](https://github.com/dlroqa/Super/actions/runs/47948712543) (486cc0d) |
 
 ## Matrix
 
@@ -138,7 +138,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-BUD-001 | VERIFIED | config/budgets.yaml | tests/integration/test_engine_fixture.py::test_quick_profile_limits | integration | - |
 | REQ-BUD-002 | VERIFIED | planner.select_profile | tests/unit/test_query.py | unit | - |
 | REQ-BUD-003 | VERIFIED | budget/controller.py | tests/unit/test_budget.py | unit | - |
-| REQ-BUD-004 | IMPLEMENTED | budget/controller.py (cpu_ms, charge_cpu); evidence/extraction.py (wait bound, thread cap); engine._charge_cpu; isolation/pool.py (Linux /proc CPU supervisor); budget/controller.py (reserve_cpu, try_spend); isolation/limits.py (service_memory_ceiling, prefer_oom_kill); providers (cost_per_request_usd) | tests/regression/test_inprocess_cpu_reg030.py; tests/integration/test_cpu_budget.py; tests/unit/test_budget.py; tests/security/test_strict_profile.py | unit, integration, security, container | CPU budget cooperative (ADR-0017); opt-in process isolation (ADR-0021, src/dre/isolation, tests/security/test_isolation.py) adds hard per-document CPU (Linux, macOS) and hard per-worker memory (Linux); not default, not on Windows; no paid providers, so no spend estimate yet; V05: REG-029 fixed (cpu_ms_charged rounding); V05/ADR-0026: strict profile reserves document CPU atomically; Linux supervisor kill (measured 10 ms locally, bound 150 ms); strict requires a cgroup v2 service memory ceiling; workers oom_score_adj 1000; spend estimated per provider request, unknown cost charged non-zero (default ceiling 0 refuses it). REG-030: in-process worst case was 355 s; fixed (identical results) and capped by max_analyzed_chars_per_document, now 4.8 s locally (benchmarks/eval_inprocess_cpu.py; slow test asserts < 12 s). Container e2e (scripts/container_strict_check.py, container job): ceiling detected, strict COMPLETE, RLIMIT_AS memory_limit, OOM killer picks the worker and the service survives, no ceiling = exit 2. VERIFIED after CI |
+| REQ-BUD-004 | VERIFIED | budget/controller.py (cpu_ms, charge_cpu); evidence/extraction.py (wait bound, thread cap); engine._charge_cpu; isolation/pool.py (Linux /proc CPU supervisor); budget/controller.py (reserve_cpu, try_spend); isolation/limits.py (service_memory_ceiling, prefer_oom_kill); providers (cost_per_request_usd) | tests/regression/test_inprocess_cpu_reg030.py; tests/integration/test_cpu_budget.py; tests/unit/test_budget.py; tests/security/test_strict_profile.py | unit, integration, security, container | CPU budget cooperative (ADR-0017); opt-in process isolation (ADR-0021, src/dre/isolation, tests/security/test_isolation.py) adds hard per-document CPU (Linux, macOS) and hard per-worker memory (Linux); not default, not on Windows; no paid providers, so no spend estimate yet; V05: REG-029 fixed (cpu_ms_charged rounding); V05/ADR-0026: strict profile reserves document CPU atomically; Linux supervisor kill (measured 10 ms locally, bound 150 ms); strict requires a cgroup v2 service memory ceiling; workers oom_score_adj 1000; spend estimated per provider request, unknown cost charged non-zero (default ceiling 0 refuses it). REG-030: in-process worst case was 355 s; fixed (identical results) and capped by max_analyzed_chars_per_document, now 4.8 s locally (benchmarks/eval_inprocess_cpu.py; slow test asserts < 12 s). Container e2e (scripts/container_strict_check.py, container job): ceiling detected, strict COMPLETE, RLIMIT_AS memory_limit, OOM killer picks the worker and the service survives, no ceiling = exit 2. CI on 486cc0d (PR #23): ci 47948712543 and 47948703995; in-process worst case 2755 ms on the runner (bound 12000); container strict check all ok (OOM kill = killed) |
 | REQ-BUD-005 | VERIFIED | engine._allocate | tests/integration/test_engine_fixture.py | integration | - |
 | REQ-BUD-006 | VERIFIED | engine._retrieve; evidence/sizing.py (marginal-gain evidence packing, ADR-0012) | tests/integration/test_engine_fixture.py; tests/unit/test_sizing.py; tests/integration/test_adaptive_sizing.py | integration, unit | Retrieval stopping verified earlier; evidence-side marginal-gain sizing (ADR-0012) added 2026-12-06, tests passed in CI run 47600433326; fixture result tokens -32%, live budget-bound (run 47600433361) |
 | REQ-BUD-007 | VERIFIED | evidence/coverage.py; engine._status (creator-question check); ranking/relevance.py | tests/unit/test_evidence.py; tests/regression/test_recall_reg015.py; tests/regression/test_coverage_absence_reg025.py | unit, integration | Independence/freshness not part of coverage score yet. REG-015: creator questions with no passage naming a creator now PARTIAL (heuristic, English only); CI run 47600433326; live recall 8/8 in runs 47597847535 and 47600433361. REG-025: absence statements and question echoes no longer resolve a fact (English only); CI 47670139378 and benchmarks 47670139395 on b393939: c07 and h07 never COMPLETE |

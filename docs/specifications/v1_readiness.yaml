@@ -6,7 +6,8 @@
 # authoritative wording is the cited specification section (`src`).
 #
 # remaining: any of implementation | verification | environment | owner_decision | release_authorization
-# Closed in v0.5 (removed from this register): REQ-GOV-003, REQ-GOV-011 (VERIFIED on PR #21 CI).
+# Closed in v0.5 (removed from this register): REQ-GOV-003, REQ-GOV-011 (VERIFIED on PR #21 CI),
+# REQ-BUD-004 (PR #23 CI).
 # critical: true when an open item alone prevents TECHNICAL readiness (V05 §41).
 baseline: "main 517e2db (merged v0.4 stack, PRs #13-#20, 2026-12-07)"
 outstanding:
@@ -72,22 +73,6 @@ outstanding:
     acceptance: "all negative token cases rejected; scopes enforced; static-token and stdio paths unchanged"
     platforms: [linux, macos, windows]
     ci_method: "ci.yml security job with local signing keys (no external IdP)"
-    owner_decisions: []
-    blockers: []
-  - id: REQ-BUD-004
-    status: IMPLEMENTED
-    category: resource_control
-    critical: true
-    remaining: [verification]
-    existing: "container e2e passes locally (scripts/container_strict_check.py); cooperative per-request CPU (ADR-0017); isolated workers with RLIMIT_CPU/RLIMIT_AS, seccomp (ADR-0025); v0.5 strict profile (ADR-0026): atomic document CPU reservations, Linux /proc supervisor kill (10 ms measured locally), required cgroup v2 service memory ceiling, OOM preference for workers, estimated spend with unknown cost never zero"
-    missing_implementation: "none known: in-process worst case measured and bounded (REG-030: 355 s -> 4.8 s; max_analyzed_chars_per_document); supervisor and strict gates pass Linux CI (47919194658)"
-    missing_verification: "CI run of the slow in-process worst-case test (integration) and the container strict check (container job)"
-    security: "CPU and memory exhaustion by hostile documents or many requests"
-    dependencies: []
-    closure: "feature/v05-strict-linux-isolation"
-    acceptance: "strict profile fails closed when protections are missing; measured overshoot below the documented bound; memory ceiling yields bounded explicit failure"
-    platforms: [linux]
-    ci_method: "ci.yml unit/security on ubuntu; isolation benchmark"
     owner_decisions: []
     blockers: []
   - id: REQ-SEC-005

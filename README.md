@@ -396,8 +396,10 @@ partially extracted).
 
 The worst case this allows was measured with `benchmarks/eval_inprocess_cpu.py`: deep mode,
 20 pages of 2,000,000 characters, 20 facts. It takes about **4.8 s** of service-thread CPU
-locally, below the deep CPU budget of 12 s. Before REG-030 it took 355 s. This is a measured
-bound, not a kernel guarantee. Memory: `RLIMIT_AS` per worker is an address-space limit,
+locally and 2.8 s on a CI runner ([ci run](https://github.com/dlroqa/Super/actions/runs/47948712543)),
+below the deep CPU budget of 12 s. Before REG-030 it took 355 s. This is a measured bound, not a
+kernel guarantee. The strict profile is also checked end to end in a memory-limited container
+(CI `container` job): the kernel OOM killer picks the parser worker, not the service. Memory: `RLIMIT_AS` per worker is an address-space limit,
 not a service limit. Strict additionally requires a kernel-enforced service ceiling (cgroup v2
 `memory.max`, e.g. container `--memory` or systemd `MemoryMax=`), and workers are the OOM
 killer's first choice. Provider spend is an estimate per request (`spend_usd`, default 0). A

@@ -115,6 +115,7 @@ operator provides the ceiling.
   - without `--memory`, strict exits 2 with one error line. Before, it printed a traceback,
     which is now fixed.
 
-  All of this passed locally with Docker; CI is pending.
-- REQ-BUD-004 becomes VERIFIED once CI records the in-process worst case
-  (`test_worst_case_inprocess_cpu_is_bounded`, slow, integration job) and the container check.
+  All of this passed locally with Docker and in the CI `container` job (run 47948712543 on
+  `486cc0d`).
+- CI on `486cc0d`: the in-process worst case measured **2,755 ms** on the runner (integration
+  job, JUnit property `inprocess_cpu_ms`; bound 12,000 ms). REQ-BUD-004 is VERIFIED.

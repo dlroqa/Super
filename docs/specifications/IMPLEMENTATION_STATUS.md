@@ -156,8 +156,15 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     - Without `--memory`, strict fails closed. It used to print a Python traceback (defect
       found here). The CLI now exits 2 with one `error:` line, covered by
       `test_cli_strict_without_ceiling_fails_closed_without_traceback`.
-    - REQ-BUD-004 is **IMPLEMENTED**. It becomes VERIFIED after CI runs the slow worst-case
-      test (integration) and the container check.
+  - **CI on `486cc0d` (PR #23):** ci 47948712543 (pull_request) and 47948703995 (push),
+    documentation 47948712722, benchmarks 47948712501; every job passed.
+    - Integration job: the full-size in-process worst case measured **2,755 ms** (JUnit
+      property; bound 12,000 ms).
+    - Container job: every strict check passed. The OOM-killed worker was classified `killed`,
+      and without a ceiling the CLI exited 2 with one error line.
+    - Benchmarks: isolation parity 0/75; worker cold start 494.5 ms. The earlier 663.5 ms
+      reading did not recur, which points to runner variance, but this is not proven.
+    - REQ-BUD-004 is **VERIFIED** and leaves the readiness register.
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 
