@@ -16,18 +16,18 @@ outstanding:
     status: IMPLEMENTED
     category: governance
     critical: false
-    remaining: [verification, release_authorization]
-    existing: ".github/workflows/{ci,documentation,benchmarks,live-integration,release}.yml; every job except release has passing recorded runs"
-    missing_implementation: "none for the eight non-release responsibilities"
-    missing_verification: "the release workflow has never run; the same checks run in the PR-triggered release-mechanics job, which the owner may accept as evidence"
-    security: "a release run on a public repository uploads artifacts to public storage (V05 §31)"
-    dependencies: [REQ-GOV-008]
-    closure: "verify release mechanics without publishing (REQ-GOV-008 closure); then a recorded release-workflow run"
-    acceptance: "release workflow run passes on main with no public artifact upload"
+    remaining: [verification]
+    existing: ".github/workflows/{ci,documentation,benchmarks,live-integration,release}.yml; every job except release has passing recorded runs. V05-RC: release.yml inspected (contents: read, persist-credentials false, SHA-pinned actions, no secret, upload, release, tag, publish or push); clean hash-locked install step added; check_docs.py enforces validation-only (tests/unit/test_release_workflow_guard.py)"
+    missing_implementation: "none"
+    missing_verification: "one actual release.yml run; the non-publishing run is owner-authorized (V05-RC §23) but the agent token gets HTTP 403 on workflow_dispatch (re-attempted 2026-12-08)"
+    security: "the run is validation-only by enforced design: read-only token, no upload of distributables, no credentials"
+    dependencies: []
+    closure: "owner starts the run: Actions > release > Run workflow, branch main, no inputs (or: gh workflow run release.yml --ref main); then record the run in ci_runs as 'release' and promote"
+    acceptance: "release workflow run passes on main; no artifact uploaded"
     platforms: [linux]
-    ci_method: "release.yml (workflow_dispatch needs owner: this token cannot dispatch)"
-    owner_decisions: ["authorize a non-publishing release-workflow run, or accept the release-mechanics CI job as its evidence"]
-    blockers: ["agent token cannot workflow_dispatch (403)"]
+    ci_method: "release.yml workflow_dispatch (owner)"
+    owner_decisions: ["start the authorized non-publishing release.yml run (workflow_dispatch is not available to the agent token)"]
+    blockers: ["agent token cannot workflow_dispatch (HTTP 403); not bypassed (V05-RC §25)"]
   - id: REQ-GOV-007
     status: BLOCKED
     category: administrative

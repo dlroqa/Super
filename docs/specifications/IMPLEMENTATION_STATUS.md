@@ -2,6 +2,27 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-08 - Release workflow inspection (V05-RC §23-§25); process note
+
+- **`release.yml` inspected.**
+  - Triggers: `v*` tags and `workflow_dispatch`. No tag was or will be created.
+  - Permissions: top-level `contents: read`; checkout uses `persist-credentials: false`.
+  - One job; actions are SHA-pinned (checkout v7.0.1, setup-uv v10.4.2).
+  - Shell steps: two `git archive` source trees, `uv build`, `scripts/release_check.py`
+    (`verify`, `sbom`). That script has no network or publishing code.
+  - No reusable workflows, secrets, `upload-artifact`, release creation, package publishing,
+    container push or deployment.
+  - Gap fixed: the clean hash-locked install and smoke, which the CI `release-mechanics` job had,
+    was added. Validation-only is now enforced by `check_docs.py` (`release_workflow_errors`),
+    tested by `tests/unit/test_release_workflow_guard.py` (10 tests).
+- **Trigger.** `gh workflow run release.yml --ref main` was re-attempted and returned HTTP 403.
+  It was not bypassed: no new trigger was added. **Owner action:** Actions > release > Run
+  workflow, branch `main`, no inputs. REQ-GOV-001 stays IMPLEMENTED until that run passes.
+- **Process deviation.** After rebasing `feature/rc-fireworks-benchmark` onto the updated
+  acceptance branch, it was pushed with `--force-with-lease`. The master specification excludes
+  force pushes. Only unreviewed commits by this session on that branch were replaced, and no
+  other work was overwritten. Stacked branches are now updated by merge, not rebase.
+
 ## 2026-12-08 - v0.5 merged; v0.5-RC acceptance (directives [V05_RC_ACCEPTANCE_DIRECTIVE.md](V05_RC_ACCEPTANCE_DIRECTIVE.md), [FIREWORKS_BENCHMARK_DIRECTIVE.md](FIREWORKS_BENCHMARK_DIRECTIVE.md))
 
 - **Evidence reconciliation (§4).**

@@ -960,7 +960,7 @@ CI ([benchmarks run 47664979600](https://github.com/dlroqa/Super/actions/runs/47
 | `documentation` | push, PR, weekly | markdown lint, offline links, Mermaid render, contract/status consistency, README examples; external links weekly |
 | `benchmarks` | manual; PR label `run-benchmarks` (same-repo PRs only) | fixture benchmark, live SearXNG benchmark and REST load test (fixture backend) report artifacts; SearXNG probe and validity gate (ADR-0014): the job fails unless every report is VALID_PASS or VALID_TARGET_MISS |
 | `live-integration` | manual; PR label `run-live` (same-repo PRs only) | private SearXNG container: search, grounded evidence, deadlines, cache freshness, serialized size, MCP over HTTP incl. cancellation, provider outage/recovery; `docker compose` stack with bearer auth |
-| `release` | tag / manual | the release-mechanics checks; no upload, no publishing |
+| `release` | tag / manual | the release-mechanics checks plus a hash-locked clean install; read-only token, no upload, no publishing (enforced by `scripts/check_docs.py`). **It has never run:** the agent token cannot dispatch it (HTTP 403). The owner starts it from Actions > release > Run workflow on `main` (REQ-GOV-001) |
 
 ## Repository structure
 
