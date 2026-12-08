@@ -354,17 +354,23 @@ class WorkerPool:
         ]
         if self._test_hooks:
             cmd.append("--test-hooks")
-        if self._tmp is None:
-            self._tmp = tempfile.mkdtemp(prefix="dre-worker-")
-        t0 = time.perf_counter()
-        proc = await anyio.open_process(
-            cmd,
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            cwd=self._tmp,
-            env=sanitized_env(),
-        )
+        # REG-037: no writable temp directory (read-only container without a tmpfs) or a spawn
+        # failure is a start failure, reported per page, never an unhandled request error
+        try:
+            if self._tmp is None:
+                self._tmp = tempfile.mkdtemp(prefix="dre-worker-")
+            t0 = time.perf_counter()
+            proc = await anyio.open_process(
+                cmd,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                cwd=self._tmp,
+                env=sanitized_env(),
+            )
+        except OSError:
+            self.stats["start_failed"] += 1
+            raise IsolationError("start_failed") from None
         if proc.stdout is None or proc.stdin is None:
             proc.kill()
             raise IsolationError("start_failed")

@@ -104,6 +104,14 @@ isolation:
   - Windows gets wall-clock kills only;
   - no API, contract or output change is expected for ordinary pages, because the same
     extraction code runs in the worker.
+- **Measured on draft PR #34** (ci 48082770556 on `cbb3a50`; the change applied, nothing else):
+  - 5 tests failed because they assume the `off` default: two CPU-budget tests, and the PDF and
+    Office "requires isolation" checks, which no longer raise.
+  - The read-only container smoke test failed: workers had no writable `/tmp`. That exposed
+    REG-037, now fixed.
+  - Windows also failed, from the corpus line-ending issue fixed later on #32.
+  - Adopting the change therefore also needs those tests updated, and a tmpfs in read-only
+    deployments.
 - **Migration:** setting `DRE_ISOLATION=off` or `isolation.mode: off` restores today's behaviour.
   No option is removed.
 - **Why not applied:** V05-RC §11 does not authorize a compatibility-breaking global default

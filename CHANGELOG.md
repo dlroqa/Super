@@ -46,6 +46,10 @@ All notable changes. Versions follow semantic versioning once released.
 
 ### Fixed
 
+- REG-037: with `process` or `strict` isolation, a worker that could not start (no writable
+  temp directory, as in `docker run --read-only` without a tmpfs, or a spawn failure) failed the
+  whole request with an unhandled error. It is now `start_failed`: the page is skipped with a
+  disclosure. Found by CI on the default-isolation proposal (PR #34).
 - REG-036: a required fact that asks who (or names an author, creator, inventor, founder or
   discoverer) was resolved by a passage that names nobody. It now needs a name. Discovery
   benchmark: incorrect COMPLETE unchanged at 3 (c04's original label does not ask who, and is

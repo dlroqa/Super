@@ -110,6 +110,8 @@ The full analysis is in [ADR-0030](../decisions/ADR-0030-resource-control-accept
     - Recommended: `process` for untrusted content, and `strict` for volume or multi-tenant
       use. The default change to `process` is **prepared as draft PR #34** for owner review and
       is not applied.
+    - Its CI shows the cost: 5 tests assume `off`, and read-only containers need a tmpfs. That
+      run also found REG-037, now fixed.
 15. **Strict Linux:**
     - Kill overshoot on the CI runner: +40 to +56 ms over 2 s. Supervisor granularity is a
       20 ms poll plus the `/proc` tick; `RLIMIT_CPU` is 1 s granular.
@@ -372,4 +374,9 @@ On `e769f9f` (PR #32):
 - **ci 48082472030: failure, in one job: `unit (windows-2025)`.** `test_realworld_dataset`
   caught Windows line-ending conversion of the stored text files: the hash check working as
   designed. Fixed with `.gitattributes` (`-text` for the corpus).
-- The run on the fixing commit is recorded in IMPLEMENTATION_STATUS once it completes.
+- **On `ac2b3e7`:** ci 48083748792 passed, which confirms the Windows fix; documentation
+  48083748711 passed. Benchmarks 48083748701 failed: 4 live-benchmark reports were
+  INVALID_ENVIRONMENT (provider empty), while the fixture job passed. It is recorded and not
+  rerun.
+- **REG-037**, found by CI on draft PR #34: worker start failures, such as a read-only container
+  with no tmpfs, failed whole requests. Fixed, with a regression test, after `ac2b3e7`.
