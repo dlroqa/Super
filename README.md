@@ -666,7 +666,7 @@ What this shows:
   noise. The live S1 and S2 hints were written by the benchmark author and overlap the labels:
   they show what a host that already knows the source could gain, not that hosts know it.
 
-**Incorrect COMPLETE (REG-031, V05 §12; local run, CI pending).** Coverage used to accept any
+**Incorrect COMPLETE (REG-031, V05 §12; [benchmarks run 47981995697](https://github.com/dlroqa/Super/actions/runs/47981995697) on `250d35a`, `source_discovery` VALID_PASS, identical to the local run).** Coverage used to accept any
 passage that repeated enough of a required fact's words. Question echoes, vague secondary pages
 and month-only dates therefore produced COMPLETE packets with no answer. Now:
 

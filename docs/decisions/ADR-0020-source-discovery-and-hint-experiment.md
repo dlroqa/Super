@@ -173,7 +173,7 @@ must also share at least half of the fact's terms. A local re-run of `eval_sourc
 - `date` and `day` facts need a calendar day;
 - page title and host may supply the subject, never the value.
 
-A local re-run (not CI evidence) over the same 384 cases:
+A local re-run over the same 384 cases, confirmed in CI ([benchmarks run 47981995697](https://github.com/dlroqa/Super/actions/runs/47981995697) on `250d35a`: discovery VALID_PASS, all 384 statuses identical to the local run):
 
 - incorrect COMPLETE fell from 69 to 3;
 - the 3 left are c04 in quick mode, where the required fact does not ask for a person;

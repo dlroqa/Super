@@ -197,7 +197,15 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     - The source-hints security test pinned the exact evidence list under malicious hints. A
       different, equally valid knapsack choice now fills the last slot, so the test asserts the
       documented property: identical except the last slot, same length ±1.
-    - 590 non-live tests pass locally. CI evidence pending.
+    - 590 non-live tests pass locally.
+    - **CI on `250d35a` (PR #28):**
+      - ci 47981993226 (pull_request) and 47981965434 (push) passed; documentation passed.
+      - Benchmarks 47981995697: every fixture report is VALID_PASS (discovery, baseline, ranking,
+        documents, isolation, representation, telemetry, load) and live-discovery is VALID_PASS.
+        The discovery report matches the local run exactly: 384 statuses, incorrect COMPLETE 3.
+      - That workflow run concluded **failure**: the six live-benchmark reports were
+        INVALID_ENVIRONMENT (the provider probe returned no results). They are not evidence for
+        or against this change.
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 
