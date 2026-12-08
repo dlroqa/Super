@@ -190,6 +190,11 @@ Current as of this branch. Each item links to a requirement ID.
   and holds a limiter slot until it finishes. Ranking and dedup run on the event loop; a deadline or
   cancellation takes effect at the next await. There are no memory limits beyond the byte and
   parser-size bounds in the default mode (REQ-BUD-004 stays in progress).
+  - Measured worst case for one HTML page (V05 §20,
+    [DOCUMENT_FORMATS](../architecture/DOCUMENT_FORMATS.md)): a 2,000,000-character page of
+    400,000 `<p>` elements costs about 9.2 s of CPU in trafilatura, which checks its tree-size
+    bound only on the output. In `off` mode that thread runs to completion after the request
+    stops waiting. `process` and `strict` kill it at 2 s.
 - **Process isolation is partial by platform; the system-call sandbox is Linux-only** ([ADR-0021](../decisions/ADR-0021-process-isolated-extraction.md), [ADR-0025](../decisions/ADR-0025-parser-sandbox.md)).
   - Hard CPU limits apply on Linux, with 1 s granularity: a 1 s allowance is killed between 1 and
     2 s. On macOS `RLIMIT_CPU` is set, but on shared CI runners the kill came late (14.8 s for a

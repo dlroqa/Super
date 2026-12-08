@@ -165,6 +165,26 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     - Benchmarks: isolation parity 0/75; worker cold start 494.5 ms. The earlier 663.5 ms
       reading did not recur, which points to runner variance, but this is not proven.
     - REQ-BUD-004 is **VERIFIED** and leaves the readiness register.
+  - **Parser fuzzing, REG-032 (V05 §20; branch `feature/v05-parser-fuzz`):**
+    - `tests/security/test_parser_fuzz.py` holds 30 tests, about 3,000 seeded cases in about 4 s:
+      - OOXML container bytes, XML tokens and well-formed XML trees;
+      - PDF bytes;
+      - HTML bytes and hostile shapes;
+      - relationship targets and shared-string indexes;
+      - a sample of every format through an isolated worker, with recovery checked.
+    - Found and fixed: three OOXML exceptions escaped `extract_office_sync` instead of
+      `DocumentRejected("malformed_container")`:
+      - `zlib.error` (corrupt deflate stream);
+      - `NotImplementedError` (unsupported ZIP "version needed" in the central directory);
+      - `LookupError` (unknown declared XML encoding).
+      Workers had contained them, but reported them as `parse_error`. 9 tests fail on the
+      previous code.
+    - Measured, not fixed: a 2,000,000-character page of `<p>` elements costs about 9.2 s of
+      trafilatura CPU. In `off` mode this is within the documented cooperative-budget limitation.
+    - Recorded in `docs/architecture/DOCUMENT_FORMATS.md`: the format matrix, limits, coverage
+      per threat and the fuzz method.
+    - Not done: real-world documents. None are committed, because choosing licensed sources is
+      an owner decision. All parser figures come from generated fixtures.
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 

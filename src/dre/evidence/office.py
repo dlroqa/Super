@@ -28,6 +28,7 @@ import io
 import posixpath
 import re
 import zipfile
+import zlib
 from typing import Any
 from urllib.parse import quote
 from xml.etree import ElementTree as ET  # nosec B405
@@ -70,7 +71,8 @@ class _Package:
         try:
             self.zf = zipfile.ZipFile(io.BytesIO(data))
             infos = self.zf.infolist()
-        except (zipfile.BadZipFile, ValueError, OSError) as exc:
+        except (zipfile.BadZipFile, ValueError, OSError, NotImplementedError) as exc:
+            # NotImplementedError: an unsupported "version needed" in the directory (REG-032)
             raise DocumentRejected("malformed_container") from exc
         self.lim = lim
         if len(infos) > lim["max_entries"]:
@@ -113,7 +115,14 @@ class _Package:
         try:
             with self.zf.open(info) as fh:
                 data = fh.read(cap + 1)
-        except (zipfile.BadZipFile, ValueError, OSError, EOFError, RuntimeError) as exc:
+        except (
+            zipfile.BadZipFile,
+            ValueError,
+            OSError,
+            EOFError,
+            RuntimeError,  # includes NotImplementedError: unsupported ZIP version or method
+            zlib.error,  # corrupt deflate stream (REG-032)
+        ) as exc:
             raise DocumentRejected("malformed_container") from exc
         self.read_total += len(data)
         if len(data) > cap or self.read_total > self.lim["max_total_bytes"]:
@@ -130,7 +139,11 @@ class _Package:
         try:
             # no DTD or entity declarations (checked above), so no expansion or external entities
             return ET.fromstring(data)  # noqa: S314  # nosec B314
-        except ET.ParseError as exc:
+        except (
+            ET.ParseError,
+            LookupError,
+            ValueError,
+        ) as exc:  # LookupError: unknown declared encoding (REG-032)
             raise DocumentRejected("malformed_container") from exc
 
     def rels(self, part: str) -> dict[str, tuple[str, str]]:
