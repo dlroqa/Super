@@ -357,3 +357,20 @@ Current as of this branch. Each item links to a requirement ID.
     - mean fact recall stays at 0.6932, and citations at 384/384;
     - COMPLETE goes from 212 to 196, all of the 16 in h09;
     - the validity gate is VALID_PASS.
+
+- **Real-world documents expose limits that synthetic corpora hid** (V05-RC §19–§21,
+  [REAL_WORLD_EVAL.md](../benchmarks/REAL_WORLD_EVAL.md)).
+  - **Analysis cap against recall:** only the first 200,000 characters of a document are
+    analysed (REG-030). Facts deeper in long specifications are lost; RFC 9110 is 503k
+    characters. This is disclosed as partial extraction.
+  - **Incorrect COMPLETE from value association:** on pages with many dates or numbers, a slot
+    can be satisfied by the wrong value (q24, q25), or by a number from another document when the
+    right one was not extracted (q27). 4 of 32 per mode, in the calibration partition. Open; a
+    fix needs entity–value association beyond lexical coverage.
+  - **Real PDFs exceed the CPU allowance:** a 58-page EIA report needs 5.7 s of extraction CPU
+    against the default 2 s. Under `process` or `strict` it is killed and skipped (disclosed).
+    Operators should raise `cpu_s_per_document` for report-heavy workloads.
+  - **Table headers are lost:** spreadsheet and PDF table rows keep their values but not their
+    column headers.
+  - Real search-result snapshots and real DOCX/PPTX documents are not in the corpus (DEV-007,
+    DEV-008 partially open).

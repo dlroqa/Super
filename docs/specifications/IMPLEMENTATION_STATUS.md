@@ -2,6 +2,35 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-08 - Real-world corpus `realworld_v1` and evaluation (V05-RC §17–§22)
+
+- **Acquisition.** Reuse terms were verified per source on 2026-12-08:
+  - IETF TLP 5.0 §3.c(i) (verbatim copies with legends);
+  - PSF License v2;
+  - PEPs: public domain / CC0;
+  - W3C Document License 2023;
+  - EIA: U.S. government, public domain.
+- **Stored:** 14 documents, complete and unmodified, with SHA-256 and full §18 provenance in
+  `sources.json`, plus `NOTICE.md`. Snippets were written by the benchmark author.
+- **Excluded, with reasons recorded:**
+  - BLS: HTTP 403, not circumvented;
+  - MDN: trade dress not licensed;
+  - NIST SP 800-63B: co-authorship unclear;
+  - RFC 7231: pre-TLP-5.0 terms;
+  - real DOCX/PPTX: none found with clear terms.
+- **Objectives:** 32, with expected values checked against the text. Partitions come from a
+  seeded hash: 12 calibration, 20 held-out. Nothing was tuned on held-out.
+- **Evaluation** (`benchmarks/eval_realworld.py`, local; CI step added):
+  - recall 0.379 (quick) and 0.431 (standard);
+  - primary among candidates 1.0, in the packet 0.90 and 1.0;
+  - **4 incorrect COMPLETEs per mode (calibration)**, from value association and a CPU-killed
+    PDF;
+  - unanswerable questions 3/3 abstained;
+  - the analysis cap truncates RFC 9110;
+  - the PDF needs 5.7 s of CPU (> 2 s allowance); the XLSX is capped at 19 of 28 sheets.
+- **DEV-007 and DEV-008:** partially reconciled. Real documents yes; real search snapshots and
+  real DOCX/PPTX no. They stay open.
+
 ## 2026-12-08 - Remaining incorrect COMPLETE (V05-RC §14): c04, h02, h09; REG-036
 
 The baseline is benchmarks 48071714809 (`492c7b0`), discovery 384/384 VALID_PASS: 3 incorrect

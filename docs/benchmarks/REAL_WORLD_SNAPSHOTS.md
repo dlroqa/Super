@@ -1,6 +1,8 @@
 # Real-world retrieval snapshots: methodology (V05 §11)
 
-**Status: methodology defined, corpus not acquired.** Every retrieval and ranking figure in this
+**Status (2026-12-08): real documents acquired; real search snapshots not acquired.** The owner authorized storage (V05-RC §17). `realworld_v1` holds 14 documents with verified reuse terms, replayed with hash checks ([REAL_WORLD_EVAL.md](REAL_WORLD_EVAL.md)). Search over them is the fixture backend's BM25, not a recorded search engine. The text below is the original methodology, unchanged.
+
+Earlier status: **methodology defined, corpus not acquired.** Every retrieval and ranking figure in this
 repository so far comes from synthetic, single-author corpora (`discovery_v1`, the ranking
 calibration set) or from small live runs. This page defines how a real-world evaluation corpus
 would be built, stored and replayed. It also states what blocks acquisition.

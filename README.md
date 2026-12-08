@@ -859,6 +859,17 @@ the account cannot be seen from this environment. The harness is prepared:
 
 The blocker and the design are in [HOST_PILOT_V04.md](docs/benchmarks/HOST_PILOT_V04.md).
 
+### Real-world documents (`realworld_v1`)
+
+Fourteen real documents with verified reuse terms are replayed deterministically: IETF RFCs,
+Python release notes and PEPs, a W3C Recommendation, and an EIA PDF report and XLSX tables
+([report](docs/benchmarks/REAL_WORLD_EVAL.md), [dataset](benchmarks/datasets/realworld_v1/README.md)).
+Search is the fixture backend over those documents, not live search.
+
+The evaluation shows weaknesses the synthetic corpora hid: long documents truncated by the
+analysis cap, incorrect COMPLETEs from value association, and a real PDF above the default CPU
+allowance. They are listed in KNOWN_LIMITATIONS.
+
 ### PDF and Office extraction (ADR-0022, ADR-0023)
 
 `benchmarks/eval_documents.py` extracts 24 generated reports (2–8 pages, one fact planted on a
