@@ -190,7 +190,7 @@ A local re-run over the same 384 cases, confirmed in CI ([benchmarks run 4798199
   slot on it.
 - Fix: a cue counts only when the candidate's URL, title or snippet names the objective's
   subject (squashed name, or the subject's acronym as a whole token).
-- Result, local re-run over 384 cases:
+- Result, local re-run over 384 cases, confirmed in CI ([benchmarks run 47984230727](https://github.com/dlroqa/Super/actions/runs/47984230727) on `0dc6707`: all 21 reports VALID_PASS, per-case identical):
   - quick S3 and S1+S3 held-out primary inclusion went from +0 to **+9.1 pp** (h04);
   - every other case is unchanged;
   - searches are unchanged (640), and fetches went from 1381 to 1383 within the same per-request

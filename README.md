@@ -729,7 +729,7 @@ answerability, primary inclusion, contradiction retention and citation correctne
 unchanged. 16 h02 cases are now BUDGET_EXHAUSTED: the quota page never says "API", and those
 cases had matched only a question echo. See [KNOWN_LIMITATIONS](docs/specifications/KNOWN_LIMITATIONS.md).
 
-**Quick-mode authority (REG-033, V05 §10; local run, CI pending).**
+**Quick-mode authority (REG-033, V05 §10; [benchmarks run 47984230727](https://github.com/dlroqa/Super/actions/runs/47984230727) on `0dc6707`, all 21 reports VALID_PASS, discovery identical to the local run).**
 
 - With authoritative discovery on, a document cue (such as a `/docs/` path) now counts only on a
   page that names the objective's subject. Before, an off-subject docs page could take quick
