@@ -216,8 +216,11 @@ the encoding gain.
   - One process per ledger (`flock`). `init` refuses an existing ledger, and refuses after a
     committed export exists, so deleting the ledger does not reset the budget.
 - **Per-request reservation:**
-  - Input: a guaranteed upper bound. GPT-OSS's tokenizer (`o200k_harmony`) is byte-level BPE,
-    so every token covers at least one byte. The bound is the serialized request body's UTF-8
+  - Input: a conservative bound, **checked on every response, not guaranteed** (corrected under
+    corrective directive §14). For a byte-level BPE such as GPT-OSS's (`o200k_harmony`) every
+    token covers at least one byte, but the pilot ran GLM 5.3 Flash, whose tokenizer is
+    undocumented, and the template allowance for provider-added context is assumed. It held on
+    all 248 responses (prompt ≤ 0.26 × bound). The bound is the serialized request body's UTF-8
     byte count, plus 1,024 tokens of template allowance, plus 16 per message. It is reserved at
     the **uncached** rate.
   - Output: `max_tokens` × the output rate.
@@ -327,7 +330,7 @@ REQ-TST-006 stays IN_PROGRESS whatever the result.
 | 1 | Model | `accounts/fireworks/models/glm-5p3-flash`. The owner chose it after `gpt-oss-120b` returned HTTP 404 (not on serverless) |
 | 2 | Pricing and sources | $0.15 / $0.03 / $0.50 per 1M (input / cached / output). Sources: fireworks.ai model page and docs.fireworks.ai/serverless/pricing, plus the metadata API (`supportsServerless: true`), all on 2026-12-08. See `benchmarks/fireworks_pilot/pricing.json` |
 | 3 | Authentication | `FIREWORKS_API_KEY` from the Codespaces secret, checked for presence only; never displayed. Authentication worked (HTTP 200) |
-| 4 | Spending controls | Persistent SQLite ledger in integer nano-USD; atomic reservations; guaranteed input bound; settlement from usage; halts; one process per ledger; CI refusal (see "Spending controls") |
+| 4 | Spending controls | Persistent SQLite ledger in integer nano-USD; atomic reservations; conservative input bound (checked, not guaranteed; corrective §14); settlement from usage; halts; one process per ledger; CI refusal (see "Spending controls") |
 | 5 | CI test results | ci 48073862198 (before any paid request), 48075897532 and 48078799032: all jobs passed, including 50 offline tests |
 | 6 | Operational ceiling | USD 0.80 (USD 1.00 absolute) |
 | 7 | Inference requests | 248: 247 GLM and 1 GPT-OSS (404) |
@@ -354,3 +357,66 @@ REQ-TST-006 stays IN_PROGRESS whatever the result.
 | 32 | **No credentials disclosed or committed** | Confirmed. Staged diffs and every record file were scanned for the key before each commit |
 | 33 | **No credit purchases** | Confirmed. No billing setting was touched |
 | 34 | **No publication, deployment or licensing change** | Confirmed |
+
+## Billing reconciliation (corrective directive §13–§14, 2026-12-08)
+
+Read-only queries of the provider's billing API (`GET /v1/accounts/{account}/billingUsage`,
+`GET .../billing/summary`, `POST .../usageCosts:query`) at 2026-12-08T19:05Z; no inference request
+was made. The account identifier is not recorded here.
+
+| GLM 5.3 Flash (standard), 2026-12-08 | Ledger (248 requests) | Provider |
+|---|---:|---:|
+| Prompt tokens | 321,208 | 321,208 |
+| Cached prompt tokens | 186,268 | 186,268 |
+| Completion tokens | 73,613 | 73,613 |
+| Cost at list prices | USD 0.06263554 (COMPUTED) | USD 0.06263554 |
+| Charged by the ledger (cached input at the uncached rate) | USD 0.0880126 | – |
+
+- **Reconciled exactly** for every request the harness sent. The provider's cost is below the
+  ledger's conservative settlement, so the ledger overstates spend by USD 0.02537706.
+- The one `gpt-oss-120b` request (HTTP 404, written off at its reservation) has no billing line.
+- **Not attributable to this project:** the same account shows other usage that is not in the
+  ledger:
+  - Inkling 2 Mini on 2026-12-08 (USD 0.00288611);
+  - GLM 5.3 Flash on 2026-11-24 (USD 0.00192245);
+  - GLM 5.3 Flash (Flex) and Inkling 2 Mini on 2026-12-04 to 12-07 (USD 0.05048922: Flex 0.04001671, Inkling 0.01047251).
+
+  All of it predates the ledger (created 13:54 UTC on 12-08), or uses models the harness does
+  not call. The billing API does not attribute it to an API key. Account month-to-date: USD
+  0.12 (quota usage).
+- **Provider-enforced control:** the account's `monthly-spend-usd` quota is 9,999,999 USD, so
+  in practice there is no provider cap. Spend alerts are at 100, 1,000 and 10,000 USD.
+- **Claims corrected (§14):** the input reservation is a checked conservative bound, not a
+  guarantee. Reasoning-token inclusion in `max_tokens`, failed-request billing and provider-added
+  context remain undocumented and are covered by halts, not proofs.
+- **Owner actions before any of the nine authorized sessions:**
+  1. Confirm that the account usage outside the ledger is not this project's, or decide how it
+     counts against the USD 1.00 authorization.
+  2. Set a provider-enforced cap, for example `firectl quota update monthly-spend-usd --value 1`.
+     This is an account-wide setting, so it is the owner's decision.
+
+  Until then no further paid request is made.
+
+## Corrective nine-session pilot: design only, NOT executed (corrective directive §15)
+
+Objectives were chosen before any execution, from `realworld_v1`, one per §15 criterion:
+
+| Objective | Criterion | Why |
+|---|---|---|
+| q03 (RFC 9110, 422 reason phrase) | demonstrated evidence-recovery failure | lost to the analysis cap before REG-042 |
+| q27 (EIA, Brent 2026 forecast) | long document / multi-source | 58-page PDF plus XLSX; killed PDF and a false COMPLETE before REG-041 and REG-043 |
+| q24 (Python 3.13.0 release date) | repeated research or unnecessary reasoning | a false COMPLETE invites a wrong answer or a follow-up search |
+
+- **Conditions:** A (fair conventional research: the A8 limits of the previous pilot, same
+  tools), Bc-old (`main` `1372e37`), Bc-new (PR #35).
+- **Model and settings:** GLM 5.3 Flash, with identical settings, source snapshot (the
+  `realworld_v1` replay), answer instructions and session limits across the three conditions.
+- **Size:** 3 objectives × 3 conditions = 9 sessions. Results would be diagnostic only.
+- **Blocked:**
+  - the two owner actions above (unattributed account usage; a provider-enforced cap);
+  - PR #35 (the corrections Bc-new would measure) is unreviewed;
+  - the harness replays fixture objectives, and running it on `realworld_v1` with a pinned old
+    engine needs a harness change that has not been made or verified in CI.
+
+  No paid request was made under the corrective directive.
+
