@@ -22,6 +22,11 @@ All notable changes. Versions follow semantic versioning once released.
 
 ### Fixed
 
+- REG-036: a required fact that asks who (or names an author, creator, inventor, founder or
+  discoverer) was resolved by a passage that names nobody. It now needs a name. Discovery
+  benchmark: incorrect COMPLETE unchanged at 3 (c04's original label does not ask who, and is
+  kept). 16 held-out h09 COMPLETEs became PARTIAL or BUDGET_EXHAUSTED: they had been resolved by a
+  nameless passage. Recall and citations are unchanged.
 - REG-035: a timed-out (abandoned) extraction thread gave its limiter slot back and kept
   running, so `max_concurrent_extractions` did not cap background parsing in `off` mode. The
   thread now holds its slot until it finishes.

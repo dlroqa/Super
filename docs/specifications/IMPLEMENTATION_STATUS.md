@@ -2,6 +2,37 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-08 - Remaining incorrect COMPLETE (V05-RC §14): c04, h02, h09; REG-036
+
+The baseline is benchmarks 48071714809 (`492c7b0`), discovery 384/384 VALID_PASS: 3 incorrect
+COMPLETEs, all c04 in quick mode (S2o, S3 and S1+S3), each with the primary page in the packet
+and fact recall 0.
+
+- **c04, analysed.** The objective is "Who first measured …?", and the required fact is "first
+  measurement of orbit decay".
+  - The primary page has "We report the first measurement of the orbit decay …" and, in a
+    separate sentence, "Authors: Imre Kovach and Lena Oduya".
+  - Causes: an **under-specified required fact** (it does not ask who), plus **missing entity
+    association** (the name is in another sentence). It is not a question echo, and not an
+    unsupported claim about the fact as worded.
+  - The original case is **preserved unchanged** and still counts.
+  - **REG-036** (coverage): a fact asking who (who/whom/whose, or author, creator, inventor,
+    founder, discoverer) needs a name in the passage.
+  - Corrected case `who made the first measurement of orbit decay`:
+    `tests/regression/test_agent_facts_reg036.py` (10 tests; 4 fail without the fix).
+- **h02 (16 cases, COMPLETE before REG-031): legitimate lexical-coverage limitation.** The
+  answer is in the packet (recall 1.0), but the primary page never says "API". Not changed, to
+  avoid tuning on held-out labels.
+- **Measured effect of REG-036 on the discovery benchmark** (local, 384 cases; VALID_PASS):
+  - incorrect COMPLETE 3 → 3;
+  - recall 0.6932 → 0.6932, citations 384/384, primary inclusion 203 → 203;
+  - COMPLETE 212 → 196, all of the drop in held-out h09. Its fact had been resolved by a
+    nameless community-page passage; the real answer misses on stemming ("created" vs
+    "creator").
+  - This is a truthful downgrade, not a recall loss.
+- **Preferred outcome not fully met:** c04's original case remains a reproducible incorrect
+  COMPLETE, by label ambiguity (KNOWN_LIMITATIONS).
+
 ## 2026-12-08 - REG-011 determinism investigation (V05-RC §15)
 
 - **Failing run 47943126450** (`unit (ubuntu-24.04, py3.13)`, `6baf932`): the 6-seed version of

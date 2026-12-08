@@ -331,3 +331,29 @@ Current as of this branch. Each item links to a requirement ID.
     differing fields with each run's elapsed time, status and limitations, so a recurrence can
     be classified. **The defect is not claimed resolved.** Deterministic replay requires a fixed
     clock.
+- **Coverage remains lexical: three known cases on the discovery corpus** (V05-RC §14,
+  REG-031/REG-036).
+  - **c04 (calibration), 3 incorrect COMPLETEs, kept unchanged.** Its required fact, "first
+    measurement of orbit decay", does not ask for a person, although the objective asks "Who
+    first measured …?". The primary page's sentence "We report the first measurement of the
+    orbit decay" satisfies that fact as worded. The label is ambiguous, not mislabelled, and it is
+    preserved.
+    - The separately labelled corrected case, `who made the first measurement of orbit decay`,
+      is covered by REG-036: a fact asking who now needs a name in the passage.
+    - Fact typing is per required fact; the objective's question word is not used.
+  - **h02 (held-out), 16 cases PARTIAL or BUDGET_EXHAUSTED with the answer present** (fact
+    recall 1.0). The primary page says "Each project has a default quota of 10,000 requests per
+    day" on a page titled "Quotas", and never says "API". 3 of the fact's 4 terms are below the
+    80 % threshold.
+    - Not changed: loosening the threshold for a held-out case would be tuning on held-out
+      labels. The outcome errs towards a deeper search, never a false COMPLETE.
+  - **h09 (held-out), 16 cases PARTIAL or BUDGET_EXHAUSTED since REG-036** (fact recall 1.0).
+    Before REG-036, "Kestrel creator" was resolved by "The Kestrel programming language creator
+    is sometimes said to be a group of students", a passage naming nobody. The real answer,
+    "Kestrel was created by Ines Varga", does not match: the light stemmer maps "created" and
+    "creator" to different stems. Stemming is unchanged, because it also drives ranking.
+  - Discovery benchmark effect of REG-036 (local, 384 cases):
+    - incorrect COMPLETE stays at 3 (c04's original label);
+    - mean fact recall stays at 0.6932, and citations at 384/384;
+    - COMPLETE goes from 212 to 196, all of the 16 in h09;
+    - the validity gate is VALID_PASS.
