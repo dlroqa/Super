@@ -111,6 +111,57 @@ _SNIPPET_WEIGHT = 0.5
 _ANSWER_TYPE_WEIGHT = 0.2  # creator questions only (REG-015)
 
 
+SELECTION_TERMS = 32
+
+
+def select_for_analysis(passages: list[Passage], terms: list[str], limit: int) -> list[Passage]:
+    """Passages for the analysis cap, in document order (REG-042; see ``ResearchEngine._bounded``).
+
+    Half of ``limit`` keeps the document's leading passages. The rest takes passages by the summed
+    inverse passage frequency of the request terms they contain (ties: earlier first), then the
+    remaining room continues the leading run. Substring tests on casefolded text only, for at most
+    ``SELECTION_TERMS`` terms.
+    """
+    # at most SELECTION_TERMS terms, the most distinctive first (with a digit, then longest): an
+    # objective at the 8,192-character contract limit has hundreds of terms, and the scan is
+    # passages x terms (REG-030 worst case: 7.4 s -> 20.7 s uncapped)
+    uniq = sorted(
+        {t.casefold() for t in terms if len(t) > 1},
+        key=lambda t: (not any(c.isdigit() for c in t), -len(t), t),
+    )[:SELECTION_TERMS]
+    lowered = [p.text.casefold() for p in passages]
+    hits = [[t for t in uniq if t in low] for low in lowered]
+    df: dict[str, int] = {}
+    for h in hits:
+        for t in h:
+            df[t] = df.get(t, 0) + 1
+    chosen: set[int] = set()
+    used = 0
+    head = limit // 2
+    for i, p in enumerate(passages):
+        if used + len(p.text) > head:
+            break
+        chosen.add(i)
+        used += len(p.text)
+    scored = sorted(
+        ((sum(1.0 / df[t] for t in h), i) for i, h in enumerate(hits) if h and i not in chosen),
+        key=lambda x: (-x[0], x[1]),
+    )
+    for _, i in scored:
+        n = len(passages[i].text)
+        if used + n <= limit:
+            chosen.add(i)
+            used += n
+    for i, p in enumerate(passages):  # leftover room: continue the leading run
+        if i in chosen:
+            continue
+        if used + len(p.text) > limit:
+            break
+        chosen.add(i)
+        used += len(p.text)
+    return [passages[i] for i in sorted(chosen)]
+
+
 @dataclass
 class _Doc:
     candidate: Candidate
@@ -926,20 +977,21 @@ class ResearchEngine:
 
         Deterministic (a character count, not a timer), so the same pages always give the same
         packet. The cache keeps the full extraction; only this request's analysis is bounded.
+
+        Which passages fill the cap (REG-042): half of it keeps the start of the document, as
+        before; the other half goes to the passages that contain the request's terms, rare terms
+        weighing most, so a definition deep in a long specification (RFC 9110's 422 at offset
+        367,801) can be analysed. Linear in the document, in document order, still ``truncated``.
         """
         lim = self.settings.defaults.max_analyzed_chars_per_document
         ex = d.extracted
         if len(ex.text) <= lim:
             return d
-        keep: list[Passage] = []
-        used = 0
-        for p in ex.passages:
-            used += len(p.text)
-            if used > lim:
-                break
-            keep.append(p)
+        keep = select_for_analysis(ex.passages, self._query_terms(run), lim)
         self._bump(run, "documents_analysis_capped")
-        d.extracted = replace(ex, text=ex.text[:lim], passages=keep, truncated=True)
+        if any(p.order != i for i, p in enumerate(keep)):
+            self._bump(run, "documents_analysis_query_directed")
+        d.extracted = replace(ex, text="\n".join(p.text for p in keep), passages=keep, truncated=True)
         return d
 
     async def _attempt_fetch(
@@ -1105,6 +1157,7 @@ class ResearchEngine:
                         "parts_total": extracted.parts_total,
                         "parts_read": extracted.parts_read,
                         "truncated": extracted.truncated,
+                        "stopped_cpu": extracted.stopped_cpu,
                     }
                     if extracted.spans is not None
                     else {}
@@ -1213,6 +1266,7 @@ class ResearchEngine:
             d.spans = [(str(loc), int(a), int(b)) for loc, a, b in spans]
             d.parts_total, d.parts_read = v.get("parts_total"), v.get("parts_read")
             d.truncated = bool(v.get("truncated"))
+            d.stopped_cpu = bool(v.get("stopped_cpu"))
             d.passages = segment_spans(d.text, d.spans, min_chars=mn, max_chars=mx)
         else:
             d.passages = segment(d.text, min_chars=mn, max_chars=mx)
@@ -1240,6 +1294,12 @@ class ResearchEngine:
                 run.note(
                     "A document was only partly extracted (page, part or text cap); its evidence "
                     "covers the extracted part only."
+                )
+            if doc.extracted.stopped_cpu:
+                run.note(
+                    f"A document was read to part {doc.extracted.parts_read} of "
+                    f"{doc.extracted.parts_total} within its per-document CPU allowance; later "
+                    "parts were not analysed (REG-043)."
                 )
             for p in doc.extracted.passages:
                 if looks_like_injection(p.text):

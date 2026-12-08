@@ -92,6 +92,9 @@ def _html(req: dict[str, Any]) -> dict[str, Any]:
     return {"text": text, "title": title, "date": date, "canonical": canonical}
 
 
+PDF_SOFT_CPU_SHARE = 0.75
+
+
 def _pdf(req: dict[str, Any]) -> dict[str, Any]:
     """Text layer of a PDF (ADR-0022). Pages are joined by a blank line; ``spans`` gives each
     page's ``["page=N", start, end]`` in the joined text, so passages keep their page."""
@@ -105,6 +108,9 @@ def _pdf(req: dict[str, Any]) -> dict[str, Any]:
         max_pages=int(req["max_pages"]),
         max_chars=int(req["max_chars"]),
         max_stream_bytes=int(req["max_stream_bytes"]),
+        # REG-043: stop reading pages at a share of the document's CPU allowance and return them;
+        # the hard limit (RLIMIT_CPU, supervisor) still kills at the full allowance
+        cpu_budget_s=PDF_SOFT_CPU_SHARE * float(req.get("cpu_s", 1.0)),
     )
     text, spans = _join([(f"page={int(n)}", t) for n, t in out["pages"]])
     return {
@@ -116,6 +122,7 @@ def _pdf(req: dict[str, Any]) -> dict[str, Any]:
         "parts_total": out["page_count"],
         "parts_read": out["pages_read"],
         "truncated": out["truncated"],
+        "stopped_cpu": out["stopped_cpu"],
     }
 
 

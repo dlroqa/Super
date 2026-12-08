@@ -31,6 +31,12 @@ if TYPE_CHECKING:
     from dre.isolation.pool import WorkerPool
 
 _SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[\"'(\[]?[A-Z0-9])")
+# a list item: "- x", "* x", "• x", "1. x", "2) x" (REG-040)
+_LIST_ITEM = re.compile(r"^(?:[-*•]|\d{1,3}[.)])\s+\S")
+_DIGIT = re.compile(r"\d")
+# shortest list item kept below ``min_chars``: it must also carry a digit (a date, version,
+# number), so navigation lists ("- Home") stay out
+MIN_VALUE_ITEM_CHARS = 12
 _WS = re.compile(r"[ \t ]+")
 
 
@@ -73,6 +79,7 @@ class ExtractedDocument:
     parts_total: int | None = None
     parts_read: int | None = None
     truncated: bool = False  # part or character cap reached: only part of the document was read
+    stopped_cpu: bool = False  # reading stopped at the soft per-document CPU deadline (REG-043)
 
 
 def passage_hash(text: str) -> str:
@@ -169,13 +176,15 @@ def segment(text: str, *, min_chars: int, max_chars: int) -> list[Passage]:
     """Split extracted text into verbatim passages.
 
     Table rows are grouped with their header; short heading lines are attached to the
-    following paragraph; over-long paragraphs are split at sentence boundaries. Every
-    passage is composed of verbatim lines/sentences of ``text``.
+    following paragraph; list items are passages of their own, kept when shorter than
+    ``min_chars`` if they carry a digit (REG-040); over-long paragraphs are split at sentence
+    boundaries. Every passage is composed of verbatim lines/sentences of ``text``.
     """
     lines = [ln.strip() for ln in text.splitlines()]
     blocks: list[str] = []
     table: list[str] = []
     pending_heading: str | None = None
+    items: set[int] = set()  # indexes of list-item blocks
 
     def flush_table() -> None:
         nonlocal table
@@ -194,6 +203,16 @@ def segment(text: str, *, min_chars: int, max_chars: int) -> list[Passage]:
             table.append(ln)
             continue
         flush_table()
+        if _LIST_ITEM.match(ln):
+            # REG-040: a list item is a record, never a heading. Short items carry the values of
+            # schedules, changelogs and definition lists ("- 3.13.0 final: Monday, 2024-10-07");
+            # before, each was taken for a heading and dropped under ``min_chars``.
+            if pending_heading is not None:
+                blocks.append(pending_heading)
+                pending_heading = None
+            blocks.append(ln)
+            items.add(len(blocks) - 1)
+            continue
         is_heading = (
             len(ln) < 80 and not ln.endswith((".", "!", "?", ":", ";", ",")) and len(ln.split()) <= 10
         )
@@ -212,9 +231,11 @@ def segment(text: str, *, min_chars: int, max_chars: int) -> list[Passage]:
         blocks.append(pending_heading)
 
     passages: list[Passage] = []
-    for block in blocks:
+    for bi, block in enumerate(blocks):
         if len(block) <= max_chars:
-            if len(block) >= min_chars:
+            if len(block) >= min_chars or (
+                bi in items and len(block) >= MIN_VALUE_ITEM_CHARS and _DIGIT.search(block)
+            ):
                 passages.append(Passage(block, len(passages)))
             continue
         # split long paragraph at sentence boundaries (verbatim sentences)
@@ -277,6 +298,7 @@ def _validate_parts(resp: dict[str, Any]) -> dict[str, Any]:
         "parts_total": count,
         "parts_read": read,
         "truncated": trunc,
+        "stopped_cpu": resp.get("stopped_cpu") is True,
     }
 
 
@@ -557,6 +579,7 @@ async def _extract_parts(
     )
     doc.spans = res["spans"]
     doc.parts_total, doc.parts_read, doc.truncated = res["parts_total"], res["parts_read"], res["truncated"]
+    doc.stopped_cpu = bool(res.get("stopped_cpu"))
     doc.passages = segment_spans(
         text, doc.spans or [], min_chars=min_passage_chars, max_chars=max_passage_chars
     )

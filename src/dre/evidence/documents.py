@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import io
 import re
+import time
 from datetime import UTC, datetime
 from typing import Any
 
@@ -82,12 +83,26 @@ def _pdf_date(value: Any) -> str | None:
     return None
 
 
-def extract_pdf_sync(data: bytes, *, max_pages: int, max_chars: int, max_stream_bytes: int) -> dict[str, Any]:
+def extract_pdf_sync(
+    data: bytes,
+    *,
+    max_pages: int,
+    max_chars: int,
+    max_stream_bytes: int,
+    cpu_budget_s: float | None = None,
+) -> dict[str, Any]:
     """Text layer of a PDF, page by page. Raises :class:`DocumentRejected` or a parser error.
 
     Returns ``pages`` as ``[[page_number, text], ...]`` (1-based, only pages with text),
     ``page_count``, ``pages_read`` and ``truncated`` (page or character cap reached).
+
+    ``cpu_budget_s`` (REG-043): stop before the next page once this much process CPU has been
+    used, and return the pages read so far with ``truncated`` and ``stopped_cpu`` set. It is a
+    soft deadline below the worker's hard limit, so a long report yields its first pages instead
+    of being killed with none. Which page it stops at depends on CPU speed (disclosed).
     """
+    t_cpu = time.process_time()
+    stopped_cpu = False
     if _PDF_MAGIC not in data[:1024]:
         raise DocumentRejected("signature_mismatch")
     import pypdf
@@ -122,6 +137,9 @@ def extract_pdf_sync(data: bytes, *, max_pages: int, max_chars: int, max_stream_
         truncated = page_count > max_pages
         read = 0
         for i in range(min(page_count, max_pages)):
+            if cpu_budget_s is not None and read and time.process_time() - t_cpu >= cpu_budget_s:
+                stopped_cpu = truncated = True
+                break
             read += 1
             # plain extraction of the text layer only: no forms, annotations, actions or attachments
             text = _norm(reader.pages[i].extract_text() or "")
@@ -153,4 +171,5 @@ def extract_pdf_sync(data: bytes, *, max_pages: int, max_chars: int, max_stream_
         "page_count": page_count,
         "pages_read": read,
         "truncated": truncated,
+        "stopped_cpu": stopped_cpu,
     }

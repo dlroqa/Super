@@ -86,8 +86,9 @@ async def run_case(engine: Any, o: dict[str, Any], mode: str) -> dict[str, Any]:
     text = " ".join(e.passage for e in p.evidence).casefold()
     exp = [v.casefold() for v in o["expected"]]
     recall = (sum(v in text for v in exp) / len(exp)) if exp else None
-    cand_urls = set(cands)  # candidates_out receives candidate URLs
-    pkt_urls = {s.url for s in p.sources}
+    cand_urls = {u.split("#", 1)[0] for u in cands}  # candidates_out receives candidate URLs
+    # a page, sheet or slide locator ("#page=3") cites part of the same document
+    pkt_urls = {s.url.split("#", 1)[0] for s in p.sources}
     status = p.status.value
     unanswerable = bool(o.get("expect_insufficient"))
     src_ids = {s.id for s in p.sources}
