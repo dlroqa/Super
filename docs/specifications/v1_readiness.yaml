@@ -7,7 +7,7 @@
 #
 # remaining: any of implementation | verification | environment | owner_decision | release_authorization
 # Closed in v0.5 (removed from this register): REQ-GOV-003, REQ-GOV-011 (VERIFIED on PR #21 CI),
-# REQ-IF-010 (PR #24 CI), REQ-SEC-009 (PR #25 CI).
+# REQ-IF-010 (PR #24 CI), REQ-SEC-009 (PR #25 CI), REQ-SEC-012 (PR #27 CI).
 # critical: true when an open item alone prevents TECHNICAL readiness (V05 §41).
 baseline: "main 517e2db (merged v0.4 stack, PRs #13-#20, 2026-12-07)"
 outstanding:
@@ -91,22 +91,6 @@ outstanding:
     ci_method: "security job"
     owner_decisions: ["confirm REQ-SEC-005 is conditional on enabling browser rendering, or require a browser sandbox for v1.0"]
     blockers: ["owner interpretation decision"]
-  - id: REQ-SEC-012
-    status: IMPLEMENTED
-    category: security
-    critical: true
-    remaining: [verification]
-    existing: "bounded audit retention with verifiable segments (DRE_AUDIT_MAX_BYTES/BACKUPS); static per-client and OAuth tenant identity (ADR-0027), cache scope, per-process or shared limits (ADR-0028), quotas, audit log with optional hash chain, graceful shutdown"
-    missing_implementation: "none for the acceptance below; a central audit store, multi-host capacity and RBAC are outside it (KNOWN_LIMITATIONS)"
-    missing_verification: "CI run of tests/security/test_audit_retention.py (security job) on feature/v05-audit-retention"
-    security: "cross-tenant cache/archive access; quota bypass"
-    dependencies: []
-    closure: "feature/v05-audit-retention: CI, then promote"
-    acceptance: "no cross-tenant access in tests; limits global; audit bounded and verifiable"
-    platforms: [linux]
-    ci_method: "security job + shared-limits job (Valkey service)"
-    owner_decisions: []
-    blockers: []
   - id: REQ-TST-006
     status: IN_PROGRESS
     category: inference

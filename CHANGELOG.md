@@ -26,6 +26,7 @@ All notable changes. Versions follow semantic versioning once released.
   CI no longer uploads built distributions as artifacts.
 - Optional bounded audit retention (`DRE_AUDIT_MAX_BYTES`, `DRE_AUDIT_BACKUPS`): DRE rotates and
   expires audit files itself, and chained logs still verify after expiry (`retained_from_seq`).
+  REQ-SEC-012 VERIFIED on ci 47949402335 (`aa505fb`).
 - Optional shared limits on a self-hosted Valkey/Redis (ADR-0028, `DRE_SHARED_LIMITS_URL`): atomic
   admission across instances and restarts, leases, fail-closed by default. REQ-SEC-009 VERIFIED on
   ci 47944302846 (`224a642`).

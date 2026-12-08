@@ -148,7 +148,9 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     segment start disabled, rotation disabled) makes 2 and 7 of them fail.
   - Not provided, and recorded in KNOWN_LIMITATIONS: a central or shared audit store,
     multi-host capacity tests, and RBAC beyond the research scope.
-  - REQ-SEC-012 is **IMPLEMENTED**; it becomes VERIFIED after CI on this branch.
+  - CI on `aa505fb` (PR #27): ci 47949402335 (pull_request) and 47949376368 (push),
+    documentation 47949402005; every job passed. REQ-SEC-012 is **VERIFIED** and leaves the
+    readiness register.
 
 ## 2026-12-06 - v0.3 merged; v0.4 started (directive [V04_DIRECTIVE.md](V04_DIRECTIVE.md))
 
