@@ -230,6 +230,43 @@ def dependency_automation_errors() -> list[str]:
     return errs
 
 
+# REQ-GOV-001/GOV-008, V05-RC §23-§24: the release workflow must stay validation-only. These
+# constructs would let it publish, upload, tag, deploy or use credentials.
+RELEASE_FORBIDDEN = (
+    "upload-artifact",
+    "upload-release-asset",
+    "action-gh-release",
+    "gh release",
+    "pypa/gh-action-pypi-publish",
+    "twine",
+    "uv publish",
+    "docker push",
+    "docker/login-action",
+    "docker/build-push-action",
+    "git push",
+    "git tag",
+    "secrets.",
+    "id-token: write",
+    "contents: write",
+    "packages: write",
+    "attestations: write",
+)
+
+
+def release_workflow_errors(text: str | None = None) -> list[str]:
+    """The release workflow builds and verifies only: read-only token, no publishing path."""
+    if text is None:
+        text = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+    body = "\n".join(ln.split("#", 1)[0] for ln in text.splitlines())  # ignore comments
+    found = [f for f in RELEASE_FORBIDDEN if f in body]
+    errs = [f"release.yml contains '{f}': it must stay validation-only" for f in found]
+    if "permissions:\n  contents: read" not in body:
+        errs.append("release.yml must declare top-level 'permissions: contents: read'")
+    if "persist-credentials: false" not in body:
+        errs.append("release.yml checkout must not persist credentials")
+    return errs
+
+
 def check(write: bool) -> list[str]:
     errs: list[str] = []
     text = README.read_text(encoding="utf-8")
@@ -315,6 +352,7 @@ def check(write: bool) -> list[str]:
                         )
 
     errs += dependency_record_errors() + dependency_automation_errors()
+    errs += release_workflow_errors()
 
     if (ROOT / "CLAUDE.md").read_text() != (ROOT / "AGENTS.md").read_text():
         errs.append("CLAUDE.md and AGENTS.md are not synchronized")

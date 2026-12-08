@@ -258,39 +258,82 @@ async def test_reg009_trailing_dot_blocked_at_connect_layer(host: str) -> None:
 
 
 # ---------------------------------------------------------------- REG-011 determinism
+_REG011_REQ = {"objective": "When was Quillon 4.2 released?", "required_facts": ["Quillon 4.2 release date"]}
+# Wall time is an input: freshness scores depend on it, so a packet's rounded relevance_score and
+# evidence_tokens legitimately change as time passes (V05-RC §15 measured 5 packet changes in 240
+# simulated hours for this objective). Pinning the clock isolates the property under test:
+# completion-order independence under equivalent inputs.
+_REG011_NOW = datetime(2026, 12, 7, 23, 19, 39, 123457, tzinfo=UTC)
+
+
+async def _reg011_packets(tmp_path: Path, settings: Settings, delay: Any, n: int) -> list[tuple[dict, dict]]:
+    import anyio
+
+    from tests.conftest import CORPUS, comparable
+
+    out = []
+    for seed in range(n):
+        eng = create_engine(
+            settings, backend="fixture", fixture_dir=CORPUS, cache=Cache(sqlite_path=tmp_path / f"{seed}.db")
+        )
+        eng._clock = lambda: _REG011_NOW
+        real = eng.fetcher.fetch
+
+        async def ordered(url, *, _real=real, _seed=seed, **kw):  # type: ignore[no-untyped-def]
+            await anyio.sleep(delay(url, _seed))
+            return await _real(url, **kw)
+
+        eng.fetcher.fetch = ordered
+        packet = await eng.research(_REG011_REQ)
+        await eng.aclose()
+        # diagnostics kept outside the comparison: deadline/stall hypotheses show up here
+        diag = {"elapsed_ms": packet.metrics.elapsed_ms, "status": packet.status.value,
+                "limitations": packet.limitations}  # fmt: skip
+        out.append((comparable(packet), diag))
+    return out
+
+
+def _reg011_assert_same(runs: list[tuple[dict, dict]]) -> None:
+    first = runs[0][0]
+    diffs = {
+        i: {"fields": _paths_differing(first, p), "run": d, "first_run": runs[0][1]}
+        for i, (p, d) in enumerate(runs)
+        if p != first
+    }
+    assert not diffs, diffs
+
+
 @pytest.mark.anyio
 async def test_reg011_same_packet_regardless_of_fetch_completion_order(
     tmp_path: Path, settings: Settings
 ) -> None:
     """Which candidates received the last page-fetch budget depended on network completion
     order (first attempts and retries reserved concurrently). Reservations now happen in
-    rank order before work, so packets are identical under randomized fetch latencies."""
+    rank order before work, so packets are identical under randomized fetch latencies.
+
+    One unexplained CI mismatch (run 47943126450, before field-level diagnostics existed) is
+    recorded in KNOWN_LIMITATIONS. V05-RC §15 ruled out completion order and hash randomization
+    (240 runs across 8 PYTHONHASHSEED values and 10 orderings, identical) and found the clock
+    dependence above, too rare to explain it; a runner stall hitting a wall-clock bound is not
+    excluded. On a mismatch this test reports the fields, elapsed time and limitations."""
     import random
 
-    import anyio
+    rngs = {seed: random.Random(seed) for seed in range(12)}
+    runs = await _reg011_packets(tmp_path, settings, lambda url, seed: rngs[seed].random() * 0.02, 12)
+    _reg011_assert_same(runs)
 
-    from tests.conftest import CORPUS, comparable
 
-    req = {"objective": "When was Quillon 4.2 released?", "required_facts": ["Quillon 4.2 release date"]}
-    packets = []
-    for seed in range(12):
-        eng = create_engine(
-            settings, backend="fixture", fixture_dir=CORPUS, cache=Cache(sqlite_path=tmp_path / f"{seed}.db")
-        )
-        rng = random.Random(seed)
-        real = eng.fetcher.fetch
+@pytest.mark.anyio
+async def test_reg011_explicit_completion_order_permutations(tmp_path: Path, settings: Settings) -> None:
+    """Controlled orderings (V05-RC §15): ascending, descending and rotated URL completion order."""
+    import hashlib
 
-        async def jittered(url, *, _real=real, _rng=rng, **kw):  # type: ignore[no-untyped-def]
-            await anyio.sleep(_rng.random() * 0.02)
-            return await _real(url, **kw)
+    def rank(url: str, seed: int) -> float:
+        h = int(hashlib.sha256(url.encode()).hexdigest()[:4], 16) % 8
+        order = [h, 7 - h, (h + 3) % 8, (h + 5) % 8][seed % 4]
+        return order * 0.005
 
-        eng.fetcher.fetch = jittered
-        packets.append(comparable(await eng.research(req)))
-        await eng.aclose()
-    # an intermittent mismatch was seen once in CI (run 47943126450, not reproduced locally in 80
-    # trials): report the differing fields so the next occurrence is diagnosable
-    diffs = {i: _paths_differing(packets[0], p) for i, p in enumerate(packets) if p != packets[0]}
-    assert not diffs, diffs
+    _reg011_assert_same(await _reg011_packets(tmp_path, settings, rank, 4))
 
 
 def _paths_differing(a: object, b: object, path: str = "") -> list[str]:

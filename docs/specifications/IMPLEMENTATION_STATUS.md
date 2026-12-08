@@ -28,6 +28,78 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 - **REQ-TST-006** stays IN_PROGRESS. Measured host inference rounds and tokens now exist for A
   and B on one provider. Baseline C and the 850-case suite are not started.
 
+## 2026-12-08 - Acceptance report; CI on `e769f9f`; security addendum
+
+- **Benchmarks 48082471970:** success, 21/21 VALID_PASS.
+  - The new steps ran: `realworld` (deterministic, identical to local), `worker_startup` and the
+    determinism matrix (one packet per objective across 8 hash seeds × 10 orders).
+  - Worker start-up within one job: median 319.5 ms (stdev 1.3 ms). The cross-run spread of
+    424–736 ms is therefore runner variance between jobs, not variance within a job; no defect.
+- **ci 48082472030:** failed in `unit (windows-2025)`. Windows `autocrlf` changed the stored text
+  documents and the hash check caught it. Fixed with `.gitattributes`.
+- **Added:**
+  - the JWKS trust-boundary test (`jku`, `x5u`, `jwk` ignored);
+  - the SECURITY_REVIEW_V05 addendum;
+  - V05_RC_ACCEPTANCE_REPORT.md;
+  - draft proposal PR #34 (default isolation `process`).
+
+## 2026-12-08 - Strict Linux enforcement and whole-request bounds (V05-RC §12–§13)
+
+- **§12 coverage**, by existing tests (CI `security`, `container`) plus new evidence:
+
+  | Requirement | Evidence |
+  |---|---|
+  | Fail-closed start | `test_strict_engine_fails_closed_without_a_service_memory_ceiling`, `test_strict_mode_only_where_hard_limits_exist`, CLI exit 2, strict discards a worker missing a protection (`test_parser_sandbox.py`) |
+  | CPU kill | `test_supervisor_kills_at_the_document_allowance_with_bounded_overshoot` (bound 150 ms); `default_extraction` on CI: strict kills at 2.040–2.056 s for a 2 s allowance (**+40 to +56 ms**) |
+  | Memory containment | `test_memory_exhaustion_is_contained`; container OOM check |
+  | Cancellation | `test_cancellation_kills_the_running_parse_and_frees_the_slot` |
+  | Reservations released after failures | **new:** `test_failed_workers_release_every_cpu_reservation` (cpu_limit, memory_limit, crash) |
+  | Concurrent ceilings | `test_cpu_reservations_never_exceed_the_budget` |
+  | Bounded restarts | `test_restart_budget_is_bounded` |
+  | Bounded output | `max_output_chars`, malformed-output test |
+  | Clean shutdown | `test_shutdown_leaves_no_worker_processes` |
+
+  - Granularity: supervisor poll 20 ms plus the `/proc` tick. `RLIMIT_CPU` is 1 s granular.
+  - Supported environments: Linux x86_64 and aarch64. `strict` is refused elsewhere.
+- **§13 whole-request.** `eval_inprocess_cpu.py`, deep mode, maximum inputs, local Python 3.14:
+  this branch 7.52 s median; **`main` in the same environment 7.62 s**, so there is no
+  regression. The earlier 4.6–4.9 s was another environment.
+  - This is a measured bound under the 12 s test limit and the 12 s deep CPU budget. It is not
+    a kernel guarantee.
+  - Gap (unchanged): no profile has a hard whole-request CPU ceiling. In-process stages are
+    synchronous between awaits, so cancellation takes effect at the next await. Closing the gap
+    would mean moving ranking, coverage and compression into supervised workers: an
+    architectural change, documented as the blocker (ADR-0030), not started.
+
+## 2026-12-08 - Real-world corpus `realworld_v1` and evaluation (V05-RC §17–§22)
+
+- **Acquisition.** Reuse terms were verified per source on 2026-12-08:
+  - IETF TLP 5.0 §3.c(i) (verbatim copies with legends);
+  - PSF License v2;
+  - PEPs: public domain / CC0;
+  - W3C Document License 2023;
+  - EIA: U.S. government, public domain.
+- **Stored:** 14 documents, complete and unmodified, with SHA-256 and full §18 provenance in
+  `sources.json`, plus `NOTICE.md`. Snippets were written by the benchmark author.
+- **Excluded, with reasons recorded:**
+  - BLS: HTTP 403, not circumvented;
+  - MDN: trade dress not licensed;
+  - NIST SP 800-63B: co-authorship unclear;
+  - RFC 7231: pre-TLP-5.0 terms;
+  - real DOCX/PPTX: none found with clear terms.
+- **Objectives:** 32, with expected values checked against the text. Partitions come from a
+  seeded hash: 12 calibration, 20 held-out. Nothing was tuned on held-out.
+- **Evaluation** (`benchmarks/eval_realworld.py`, local; CI step added):
+  - recall 0.379 (quick) and 0.431 (standard);
+  - primary among candidates 1.0, in the packet 0.90 and 1.0;
+  - **4 incorrect COMPLETEs per mode (calibration)**, from value association and a CPU-killed
+    PDF;
+  - unanswerable questions 3/3 abstained;
+  - the analysis cap truncates RFC 9110;
+  - the PDF needs 5.7 s of CPU (> 2 s allowance); the XLSX is capped at 19 of 28 sheets.
+- **DEV-007 and DEV-008:** partially reconciled. Real documents yes; real search snapshots and
+  real DOCX/PPTX no. They stay open.
+
 ## 2026-12-08 - Remaining incorrect COMPLETE (V05-RC §14): c04, h02, h09; REG-036
 
 The baseline is benchmarks 48071714809 (`492c7b0`), discovery 384/384 VALID_PASS: 3 incorrect
@@ -85,6 +157,56 @@ Branch `feature/rc-fireworks-benchmark`, stacked on `feature/rc-acceptance` (PR 
   1. GitHub Actions passing on these tests (§22);
   2. owner confirmation of the billing environment (§5): account, balance, auto-reload off,
      and a provider monthly spend limit.
+
+## 2026-12-08 - REG-011 determinism investigation (V05-RC §15)
+
+- **Failing run 47943126450** (`unit (ubuntu-24.04, py3.13)`, `6baf932`): the 6-seed version of
+  the test failed with `assert False` and gave no field-level detail.
+- **Controlled replay** (`benchmarks/eval_determinism.py`, fixture corpus, cache off):
+  - **Completion order and hash randomization:** 3 objectives × 10 explicit completion orders
+    × 8 `PYTHONHASHSEED` values, each seed in a separate interpreter. Every objective gave one
+    identical packet: no order dependence and no set or dict iteration effect. A CI step now
+    repeats this (benchmarks, fixture job).
+  - **Clock:** wall time is an input through `freshness_score`.
+    - With the clock pinned 1 s apart over 60 s: no change. 1 h apart: changes appear.
+    - Over 240 simulated hours at 10-minute steps: 5 packet changes, in `relevance_score`
+      (rounded to 4 decimals) and `evidence_tokens`.
+    - Bisection located an instant where two runs 0.86 ms apart differ.
+    - Expected rate for the ~2 s test: about once in 10⁴–10⁵ runs. That does not explain one
+      failure in about 80 runs, and the failing run's time (23:19:39) was not near a measured
+      change.
+    - A side finding with no CI impact: a clock at exactly 0 µs serializes timestamps without a
+      fraction, which changes `evidence_tokens` by 14 (probability about 10⁻⁶).
+  - **Not excluded:** a runner stall that crosses a wall-clock bound (deadline, extraction or
+    fetch timeout).
+- **Changes:**
+  - The REG-011 test pins the clock: time is an input, not the property under test.
+  - A new test runs four explicit orderings.
+  - On a mismatch, both tests now report the differing fields plus each run's elapsed time,
+    status and limitations.
+- **Status:** REG-011 is **unexplained and open** (KNOWN_LIMITATIONS). It is not claimed fixed
+  because later runs pass.
+
+## 2026-12-08 - Release workflow inspection (V05-RC §23-§25); process note
+
+- **`release.yml` inspected.**
+  - Triggers: `v*` tags and `workflow_dispatch`. No tag was or will be created.
+  - Permissions: top-level `contents: read`; checkout uses `persist-credentials: false`.
+  - One job; actions are SHA-pinned (checkout v7.0.1, setup-uv v10.4.2).
+  - Shell steps: two `git archive` source trees, `uv build`, `scripts/release_check.py`
+    (`verify`, `sbom`). That script has no network or publishing code.
+  - No reusable workflows, secrets, `upload-artifact`, release creation, package publishing,
+    container push or deployment.
+  - Gap fixed: the clean hash-locked install and smoke, which the CI `release-mechanics` job had,
+    was added. Validation-only is now enforced by `check_docs.py` (`release_workflow_errors`),
+    tested by `tests/unit/test_release_workflow_guard.py` (10 tests).
+- **Trigger.** `gh workflow run release.yml --ref main` was re-attempted and returned HTTP 403.
+  It was not bypassed: no new trigger was added. **Owner action:** Actions > release > Run
+  workflow, branch `main`, no inputs. REQ-GOV-001 stays IMPLEMENTED until that run passes.
+- **Process deviation.** After rebasing `feature/rc-fireworks-benchmark` onto the updated
+  acceptance branch, it was pushed with `--force-with-lease`. The master specification excludes
+  force pushes. Only unreviewed commits by this session on that branch were replaced, and no
+  other work was overwritten. Stacked branches are now updated by merge, not rebase.
 
 ## 2026-12-08 - v0.5 merged; v0.5-RC acceptance (directives [V05_RC_ACCEPTANCE_DIRECTIVE.md](V05_RC_ACCEPTANCE_DIRECTIVE.md), [FIREWORKS_BENCHMARK_DIRECTIVE.md](FIREWORKS_BENCHMARK_DIRECTIVE.md))
 

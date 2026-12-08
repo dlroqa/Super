@@ -311,6 +311,26 @@ Current as of this branch. Each item links to a requirement ID.
   - The gate checks declarations and probes a validator. It cannot prove a future adapter's
     sandbox is real; that would need its own tests.
 
+- **REG-011 determinism mismatch: unexplained** (V05-RC §15). CI run 47943126450 (unit,
+  ubuntu-24.04, py3.13) once produced differing packets in the completion-order test. The push
+  run on the same commit passed. That test version did not report the differing fields.
+  Investigated on 2026-12-08 with `benchmarks/eval_determinism.py`, on the fixture corpus:
+  - **Ruled out:**
+    - Fetch completion order and hash randomization: 3 objectives × 10 explicit completion
+      orders × 8 `PYTHONHASHSEED` values gave one identical packet per objective, also across
+      processes.
+    - Dictionary and set iteration.
+  - **Found, but too rare to explain it:** wall time is an input. Freshness scores depend on
+    the clock, so a passage's rounded `relevance_score` (4 decimals) and `evidence_tokens`
+    change at specific instants. For the test's objective, 5 such changes in 240 simulated
+    hours; two runs 0.86 ms apart across one instant differ. At that rate a ~2 s test run would
+    straddle one about once in 10⁴–10⁵ runs, and the failing run's time was not near one.
+  - **Not excluded:** a runner stall that hits a wall-clock bound (deadline, extraction or
+    fetch timeout) in one of the 12 runs. That is a legitimate, deadline-driven difference.
+  - The test now pins the clock, and adds four explicit orderings. On a mismatch it reports the
+    differing fields with each run's elapsed time, status and limitations, so a recurrence can
+    be classified. **The defect is not claimed resolved.** Deterministic replay requires a fixed
+    clock.
 - **Coverage remains lexical: three known cases on the discovery corpus** (V05-RC §14,
   REG-031/REG-036).
   - **c04 (calibration), 3 incorrect COMPLETEs, kept unchanged.** Its required fact, "first
@@ -337,3 +357,25 @@ Current as of this branch. Each item links to a requirement ID.
     - mean fact recall stays at 0.6932, and citations at 384/384;
     - COMPLETE goes from 212 to 196, all of the 16 in h09;
     - the validity gate is VALID_PASS.
+
+- **Real-world documents expose limits that synthetic corpora hid** (V05-RC §19–§21,
+  [REAL_WORLD_EVAL.md](../benchmarks/REAL_WORLD_EVAL.md)).
+  - **Analysis cap against recall:** only the first 200,000 characters of a document are
+    analysed (REG-030). Facts deeper in long specifications are lost; RFC 9110 is 503k
+    characters. This is disclosed as partial extraction.
+  - **Incorrect COMPLETE from value association:** on pages with many dates or numbers, a slot
+    can be satisfied by the wrong value (q24, q25), or by a number from another document when the
+    right one was not extracted (q27). 4 of 32 per mode, in the calibration partition. Open; a
+    fix needs entity–value association beyond lexical coverage.
+  - **Real PDFs exceed the CPU allowance:** a 58-page EIA report needs 5.7 s of extraction CPU
+    against the default 2 s. Under `process` or `strict` it is killed and skipped (disclosed).
+    Operators should raise `cpu_s_per_document` for report-heavy workloads.
+  - **Table headers are lost:** spreadsheet and PDF table rows keep their values but not their
+    column headers.
+  - Real search-result snapshots and real DOCX/PPTX documents are not in the corpus (DEV-007,
+    DEV-008 partially open).
+
+- **Worker start-up overhead** (V05-RC §16). A cold worker costs about 0.32 s on a CI runner
+  (one job: median 319.5 ms, stdev 1.3 ms) and about 0.55 s locally. Most of it is imports
+  (trafilatura, pypdf); strict adds under 1 ms. Different CI runs measured 424–736 ms: that is
+  runner variance between jobs. No defect was found and no optimization is claimed.

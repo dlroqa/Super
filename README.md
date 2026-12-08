@@ -40,6 +40,13 @@ and a CLI. No generative model runs inside the pipeline.
     running CPU nor memory ([ADR-0030](docs/decisions/ADR-0030-resource-control-acceptance-review.md)).
   - REQ-SEC-005 is handled as conditional on browser rendering, behind a fail-closed admission
     gate ([ADR-0029](docs/decisions/ADR-0029-browser-admission-gate.md)). DRE has **no browser**.
+  - **Acceptance report:** [V05_RC_ACCEPTANCE_REPORT.md](docs/specifications/V05_RC_ACCEPTANCE_REPORT.md).
+    It recommends accepting v0.5-RC as an internal engineering milestone, scoped to trusted
+    deployments using `strict` for untrusted content. It is not a v1.0 designation.
+    - Mandatory requirements: 125 VERIFIED, 1 CONDITIONALLY_SATISFIED, 1 IMPLEMENTED,
+      3 IN_PROGRESS, 1 BLOCKED (131 in total).
+    - Release workflow: never run, because the agent token cannot dispatch it. The owner must
+      start it.
 - **Model-driven inference:**
   - Claude Code benchmarking stays suspended (V05 §8). The latest Claude comparison is still the
     v0.3 pilot.
@@ -893,6 +900,17 @@ Output and reasoning tokens: +27–37 % ([records](benchmarks/reports/fireworks_
 Calculated cost: B +19.7 %, Bc +1.3 % ([records](benchmarks/reports/fireworks_pilot/summary.md)).
 **No cost saving is shown on this model.**
 
+### Real-world documents (`realworld_v1`)
+
+Fourteen real documents with verified reuse terms are replayed deterministically: IETF RFCs,
+Python release notes and PEPs, a W3C Recommendation, and an EIA PDF report and XLSX tables
+([report](docs/benchmarks/REAL_WORLD_EVAL.md), [dataset](benchmarks/datasets/realworld_v1/README.md)).
+Search is the fixture backend over those documents, not live search.
+
+The evaluation shows weaknesses the synthetic corpora hid: long documents truncated by the
+analysis cap, incorrect COMPLETEs from value association, and a real PDF above the default CPU
+allowance. They are listed in KNOWN_LIMITATIONS.
+
 ### PDF and Office extraction (ADR-0022, ADR-0023)
 
 `benchmarks/eval_documents.py` extracts 24 generated reports (2–8 pages, one fact planted on a
@@ -994,7 +1012,7 @@ CI ([benchmarks run 47664979600](https://github.com/dlroqa/Super/actions/runs/47
 | `documentation` | push, PR, weekly | markdown lint, offline links, Mermaid render, contract/status consistency, README examples; external links weekly |
 | `benchmarks` | manual; PR label `run-benchmarks` (same-repo PRs only) | fixture benchmark, live SearXNG benchmark and REST load test (fixture backend) report artifacts; SearXNG probe and validity gate (ADR-0014): the job fails unless every report is VALID_PASS or VALID_TARGET_MISS |
 | `live-integration` | manual; PR label `run-live` (same-repo PRs only) | private SearXNG container: search, grounded evidence, deadlines, cache freshness, serialized size, MCP over HTTP incl. cancellation, provider outage/recovery; `docker compose` stack with bearer auth |
-| `release` | tag / manual | the release-mechanics checks; no upload, no publishing |
+| `release` | tag / manual | the release-mechanics checks plus a hash-locked clean install; read-only token, no upload, no publishing (enforced by `scripts/check_docs.py`). **It has never run:** the agent token cannot dispatch it (HTTP 403). The owner starts it from Actions > release > Run workflow on `main` (REQ-GOV-001) |
 
 ## Repository structure
 
