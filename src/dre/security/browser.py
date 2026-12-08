@@ -97,6 +97,15 @@ def _browser_budgets(settings: Settings) -> list[str]:
     return sorted(n for n, p in settings.budgets.profiles.items() if p.browser_calls > 0)
 
 
+def _refuses(adapter: BrowserAdapter, url: str) -> bool:
+    """True when the adapter's validator refuses ``url``. Any exception is a refusal."""
+    try:
+        adapter.validate_subrequest(url)
+    except Exception:
+        return True
+    return False
+
+
 def admit(settings: Settings) -> AdmittedBrowser | None:
     """Return the admitted browser, ``None`` when rendering is disabled, or raise.
 
@@ -140,13 +149,7 @@ def admit(settings: Settings) -> AdmittedBrowser | None:
     ]
     if missing:
         raise BrowserAdmissionError(f"browser adapter {cfg.adapter!r} lacks required isolation: {missing}")
-    accepted: list[str] = []
-    for probe in SUBREQUEST_PROBES:
-        try:
-            adapter.validate_subrequest(probe)
-        except Exception:  # noqa: S112 - any refusal counts; acceptance is the failure
-            continue
-        accepted.append(probe)
+    accepted = [probe for probe in SUBREQUEST_PROBES if not _refuses(adapter, probe)]
     if accepted:
         raise BrowserAdmissionError(
             f"browser adapter {cfg.adapter!r} subrequest validation accepted refused destinations: {accepted}"

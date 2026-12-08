@@ -4,6 +4,8 @@ ignores:
   - docs/specifications/DAY_ONE_DIRECTIVE.md
   - docs/specifications/README_GOVERNANCE.md
   - docs/specifications/V03_DIRECTIVE.md
+  - docs/specifications/V05_RC_ACCEPTANCE_DIRECTIVE.md
+  - docs/specifications/FIREWORKS_BENCHMARK_DIRECTIVE.md
   - START_HERE.md
   - .venv/**
 config:

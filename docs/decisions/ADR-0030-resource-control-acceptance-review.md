@@ -127,6 +127,19 @@ Both are stated in README and KNOWN_LIMITATIONS.
   - `off`: returned at 5.02 s; parse ended at 9.72 s; 4.69 s CPU after return.
   - `process` and `strict`: killed at 2.07 s, with 0 CPU after return.
   - Link-heavy page (222k links): `off` completed in 3.0 s; the isolated modes killed at 2.05 s.
+- **CI, benchmarks run 48067896266** (PR #32 at `136f6da`, ubuntu-24.04, Python 3.13, single run;
+  all 20 isolated-mode checks ok):
+
+  | Mode | Page | Returned | Parse ended | CPU after return | Benign page with 4 hostile in flight | Peak service RSS | Peak worker RSS |
+  |---|---|---|---|---|---|---|---|
+  | off | 250k `<p>` | 5.017 s (timeout) | 8.43 s | 3.42 s | timed out (5.0 s) | 1,198 MB | – |
+  | process | 250k `<p>` | 2.055 s (`cpu_limit`) | 2.055 s | 0 | result in 4.56 s | 66 MB | 315 MB |
+  | strict | 250k `<p>` | 2.056 s (`cpu_limit`) | 2.056 s | 0 | result in 4.54 s | 66 MB | 315 MB |
+  | off | 222k links | 3.017 s (result) | 3.017 s | 0 | timed out (5.0 s) | 872 MB | – |
+  | process / strict | 222k links | 2.058 / 2.056 s (`cpu_limit`) | same | 0 | result in 4.54 s | 67 MB | 283 MB |
+
+  Strict CPU enforcement overshoot on the runner: +56 ms over a 2 s allowance. The off-mode
+  slots drained 26.9 s after the concurrent burst.
 - REG-030 in-process worst case: `benchmarks/eval_inprocess_cpu.py` (CI 2.8 s).
 - Strict enforcement: `test_strict_profile.py`, `test_parser_sandbox.py`,
   `scripts/container_strict_check.py` (container job).

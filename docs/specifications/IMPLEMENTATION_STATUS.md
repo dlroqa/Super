@@ -58,6 +58,16 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     applied.
 - Local checks: ruff, mypy, and 597 non-live unit/security/regression tests passed (7 Valkey
   tests skipped; they run in CI).
+- **PR #32 first CI (`136f6da`).** ci 48067883503 failed on bandit B112, raised by the gate's
+  probe loop; it was restructured, not suppressed. Documentation 48067883497 failed on markdownlint
+  MD034 in the verbatim Fireworks directive; both new directives were added to the verbatim-spec
+  lint exclusions, like the earlier handoff files.
+  - Benchmarks 48067896266: 16 reports VALID_PASS. The 5 live-discovery reports were
+    **INVALID_ENVIRONMENT**: the provider probe returned 0 results, with duckduckgo and google cse
+    unresponsive. That failure is recorded here.
+  - The `default_extraction` diagnostic ran on CI, and all 20 isolated-mode checks passed:
+    - `off` used 3.42 s of CPU after return and peaked at 1,198 MB service RSS;
+    - `process` and `strict` killed the page at 2.055 and 2.056 s respectively.
 
 ## 2026-12-07 - v0.4 merged; v0.5 convergence started (directive [V05_DIRECTIVE.md](V05_DIRECTIVE.md))
 

@@ -245,6 +245,10 @@ Current as of this branch. Each item links to a requirement ID.
       drained after 31 s.
     - `process` and `strict` killed the page at 2.07 s, with no CPU used after return, and served
       the benign page.
+    - CI (benchmarks run 48067896266, ubuntu-24.04): `off` returned at 5.0 s, the parse ended at
+      8.4 s, 3.4 s of CPU was used after return, and service RSS peaked at 1,198 MB.
+      `process` and `strict` killed the page at 2.06 s (+56 ms overshoot), with service RSS of
+      66 MB.
     - Because of this, **REQ-BUD-004 is IN_PROGRESS again**. No profile has a hard whole-request
       CPU ceiling: in-process stages are bounded by measurement only (REG-030).
     - Recommended: `process` for untrusted content; `strict` (Linux) for untrusted content at
