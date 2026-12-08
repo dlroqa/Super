@@ -4,19 +4,30 @@
   "sources": [
     "https://fireworks.ai/pricing (Highlighted Serverless rates: OpenAI GPT OSS 120B $0.15 / $0.015 / $0.60, Standard input / cached input / output)",
     "https://fireworks.ai/models/fireworks/gpt-oss-120b (FAQ: $0.15 input, $0.60 output; context 131k)",
-    "GET https://api.fireworks.ai/inference/v1/models on 2026-12-08: accounts/fireworks/models/gpt-oss-120b listed, supports_chat true, supports_tools true, context_length 131072"
+    "GET https://api.fireworks.ai/inference/v1/models on 2026-12-08: accounts/fireworks/models/gpt-oss-120b listed, supports_chat true, supports_tools true, context_length 131072",
+    "2026-12-08: GET https://api.fireworks.ai/v1/accounts/fireworks/models/gpt-oss-120b returned supportsServerless=false, deployedModelRefs=[]; the first smoke request returned HTTP 404 'Model not found, inaccessible, and/or not deployed'. The /inference/v1/models listing above was not evidence of serverless availability.",
+    "2026-12-08: GET https://api.fireworks.ai/v1/accounts/fireworks/models/glm-5p3-flash: supportsServerless=true, supportsTools=true, state READY, contextLength 1048576; https://fireworks.ai/models/fireworks/glm-5p3-flash and https://docs.fireworks.ai/serverless/pricing: GLM 5.3 Flash $0.15 / $0.03 / $0.50 per 1M (input / cached input / output). Owner selected this model on 2026-12-08 after GPT-OSS 120B proved unavailable."
   ],
   "unverified": [
     "no date is shown on the pricing page",
     "whether reasoning tokens are billed as output tokens is not documented (reservations assume they are, and that max_tokens bounds them; checked on every response)",
-    "no minimum or per-request charge is documented; failed-request billing is not documented (failed requests keep their reservation)"
+    "no minimum or per-request charge is documented; failed-request billing is not documented (failed requests keep their reservation)",
+    "GLM 5.3 Flash reasoning controls (reasoning_effort, thinking) are not documented for this model: no reasoning parameter is sent (provider default, identical across conditions)"
   ],
   "models": {
     "accounts/fireworks/models/gpt-oss-120b": {
       "input_usd_per_million": "0.15",
       "cached_input_usd_per_million": "0.015",
       "output_usd_per_million": "0.60",
-      "context_length": 131072
+      "context_length": 131072,
+      "serverless": false
+    },
+    "accounts/fireworks/models/glm-5p3-flash": {
+      "input_usd_per_million": "0.15",
+      "cached_input_usd_per_million": "0.03",
+      "output_usd_per_million": "0.50",
+      "context_length": 1048576
     }
-  }
+  },
+  "default_model": "accounts/fireworks/models/glm-5p3-flash"
 }

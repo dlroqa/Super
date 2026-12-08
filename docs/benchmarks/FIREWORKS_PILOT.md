@@ -1,12 +1,37 @@
-# Fireworks.ai bounded inference pilot (GPT-OSS 120B): A vs B vs Bc
+# Fireworks.ai bounded inference pilot (GLM 5.3 Flash; GPT-OSS 120B unavailable): A vs B vs Bc
 
 Directive: [FIREWORKS_BENCHMARK_DIRECTIVE.md](../specifications/FIREWORKS_BENCHMARK_DIRECTIVE.md).
 
-**Status: harness and spending controls implemented; no paid request sent yet.** Results are
-added here only after real runs. Paid execution needs two things:
+**Status:** the spending-control tests passed in GitHub Actions (ci 48073862198, 14/14 jobs).
+The owner confirmed the billing environment on 2026-12-08: the account is intended for this
+benchmark, auto-reload is off, the balance is at least $1 and a provider spend limit is set.
+Results are added here only after real runs.
 
-1. The spending-control tests pass in GitHub Actions (§22).
-2. The owner confirms the billing environment (§5).
+## Attempt 1: GPT-OSS 120B is not available on serverless (2026-12-08)
+
+- The first smoke request (A/B/Bc order seeded; condition B, round 1) was refused with **HTTP 404
+  "Model not found, inaccessible, and/or not deployed"**.
+- The controls held:
+  - the run halted at once, with no retry;
+  - the request kept its reservation (USD 0.0030249), was written off at that full amount
+    (no usage was reported, so it is not assumed free), and the halt stays recorded in the
+    ledger.
+- **Correction:** this page earlier cited the `GET /inference/v1/models` listing as evidence
+  that the model is callable. That was wrong. The authoritative metadata
+  (`GET /v1/accounts/fireworks/models/gpt-oss-120b`) says `supportsServerless: false`, with no
+  deployments. That agrees with the model page's "Serverless: Not Supported". The pricing
+  page's "Highlighted Serverless rates" table still lists it.
+- **Owner decision (2026-12-08):** replace it with **GLM 5.3 Flash**
+  (`accounts/fireworks/models/glm-5p3-flash`).
+  - Metadata: `supportsServerless: true`, `supportsTools: true`, state READY, context
+    1,048,576.
+  - Prices: $0.15 / $0.03 / $0.50 per 1M tokens (input / cached input / output), on the model
+    page and the serverless pricing docs.
+  - Its reasoning controls are not documented for this model, so **no reasoning parameter is
+    sent**: the provider default, identical across conditions.
+  - The tokenizer is not GPT-OSS's. The input bound only needs "at least one byte per token",
+    which holds for byte-level and byte-fallback BPE tokenizers, and every response is checked
+    against it. The session-limit estimate (`o200k_harmony`) is only an ESTIMATE for this model.
 
 Fireworks is an **optional benchmark provider, not a DRE runtime dependency.** Nothing in
 `src/dre` knows about it. Ordinary installation is unchanged. DRE still runs no generative model.
@@ -16,7 +41,7 @@ Fireworks is an **optional benchmark provider, not a DRE runtime dependency.** N
 | Item | Value |
 |---|---|
 | Provider and type | Fireworks.ai, standard serverless inference |
-| Model | `accounts/fireworks/models/gpt-oss-120b` |
+| Model | `accounts/fireworks/models/glm-5p3-flash` (owner decision after GPT-OSS 120B returned 404; see attempt 1) |
 | Where | the existing GitHub Codespace only. Refused in CI by code (`provider.check_environment`) |
 | Absolute ceiling | USD 1.00, cumulative over every request, probe, retry, failure and resumed run |
 | Operational ceiling | USD 0.80, enforced before every request; USD 0.20 safety reserve |
@@ -97,7 +122,7 @@ that a refused request never reaches the (mock) network.
 - **B:** `dre_web_research` with the canonical packet.
 - **Bc:** the same pipeline, `dre-compact/1`. Exactly one representation is returned.
 - **Identical across conditions:**
-  - the model and `reasoning_effort: low`;
+  - the model, with no reasoning parameter sent (provider default);
   - `temperature: 0` and `tool_choice: auto`;
   - the prompt, which is the Claude pilot's text;
   - the limits, the fixture corpus (captured replay, no live web) and the grading.

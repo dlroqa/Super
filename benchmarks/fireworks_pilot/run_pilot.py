@@ -36,7 +36,9 @@ from ledger import BenchmarkLock, BudgetRefused, Halted, Ledger, LedgerError, Ra
 from provider import FireworksClient, PaidExecutionRefused, check_environment  # noqa: E402
 
 REPO = HERE.parents[1]
-MODEL = "accounts/fireworks/models/gpt-oss-120b"
+# GPT-OSS 120B (the directive's suggestion) is not deployed on serverless (HTTP 404, 2026-12-08);
+# the owner selected GLM 5.3 Flash. The model comes from pricing.json "default_model".
+MODEL = json.loads((Path(__file__).resolve().parent / "pricing.json").read_text())["default_model"]
 DEFAULT_LEDGER = REPO / "benchmarks/reports/fireworks_pilot/ledger.sqlite3"
 DEFAULT_OUT = REPO / "benchmarks/reports/fireworks_pilot"
 SEED = 20261208
@@ -56,9 +58,11 @@ def objectives(stage: str) -> list[dict[str, Any]]:
     return list(spec[stage])
 
 
-def sessions_done(ledger: Ledger) -> tuple[set[str], int]:
+def sessions_done(ledger: Ledger, model: str = "") -> tuple[set[str], int]:
+    """Objectives already run with ``model`` (no repeated trials), and sessions of any model
+    (all count toward the 90-session scope)."""
     rows = ledger.rows()
-    return {r["objective"] for r in rows}, len({r["session"] for r in rows})
+    return {r["objective"] for r in rows if r["model"] == (model or MODEL)}, len({r["session"] for r in rows})
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -81,7 +85,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             raise SystemExit(f"halted: {ledger.active_halt()}")
         client = FireworksClient(timeout_s=Limits().request_timeout_s)
         harness = Harness(ledger=ledger, rates=rates, send=client.send)
-        done_objectives, n_sessions = sessions_done(ledger)
+        done_objectives, n_sessions = sessions_done(ledger, MODEL)
         rng = random.Random(f"{SEED}-{args.stage}")
         rows: list[dict[str, Any]] = []
         try:

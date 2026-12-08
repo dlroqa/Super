@@ -1,0 +1,75 @@
+{
+ "meta": {
+  "authorization_id": "FW-2026-12-08-USD1",
+  "provider": "fireworks.ai (standard serverless)",
+  "model": "accounts/fireworks/models/gpt-oss-120b",
+  "total_ceiling_nusd": "1000000000",
+  "operational_ceiling_nusd": "800000000",
+  "pricing_ref": {
+   "models": {
+    "accounts/fireworks/models/gpt-oss-120b": {
+     "cached_input_usd_per_million": "0.015",
+     "context_length": 131072,
+     "input_usd_per_million": "0.15",
+     "output_usd_per_million": "0.60"
+    }
+   },
+   "note": "Fireworks serverless (standard) prices in USD per 1,000,000 tokens. Reference values for spending reservations; verify before every paid stage (FIREWORKS_BENCHMARK_DIRECTIVE.md section 3).",
+   "sources": [
+    "https://fireworks.ai/pricing (Highlighted Serverless rates: OpenAI GPT OSS 120B $0.15 / $0.015 / $0.60, Standard input / cached input / output)",
+    "https://fireworks.ai/models/fireworks/gpt-oss-120b (FAQ: $0.15 input, $0.60 output; context 131k)",
+    "GET https://api.fireworks.ai/inference/v1/models on 2026-12-08: accounts/fireworks/models/gpt-oss-120b listed, supports_chat true, supports_tools true, context_length 131072"
+   ],
+   "unverified": [
+    "no date is shown on the pricing page",
+    "whether reasoning tokens are billed as output tokens is not documented (reservations assume they are, and that max_tokens bounds them; checked on every response)",
+    "no minimum or per-request charge is documented; failed-request billing is not documented (failed requests keep their reservation)"
+   ],
+   "verified_on": "2026-12-08"
+  },
+  "created": "2026-12-08T13:54:35+00:00"
+ },
+ "totals": {
+  "settled_nusd": 3024900,
+  "outstanding_nusd": 0,
+  "remaining_operational_nusd": 796975100,
+  "settled_usd": "0.003024900",
+  "outstanding_usd": "0.000000000",
+  "remaining_operational_usd": "0.796975100",
+  "halted": "request 1: provider error (sent): HTTP 404: {\"error\":{\"message\":\"Model not found, inaccessible, and/or not deployed\",\"param\":\"model\",\"code\":\"NOT_FOUND\",\"type\":\"error\"},\"request_id\":\"chatcmpl-4f35d5dae9d74ae8a61c98b2ea4842c2\"}"
+ },
+ "requests": [
+  {
+   "id": 1,
+   "created": "2026-12-08T13:54:43+00:00",
+   "updated": "2026-12-08T13:55:27+00:00",
+   "session": "rel-date-Bc-20261208T135443Z",
+   "objective": "rel-date",
+   "condition": "Bc",
+   "round": 1,
+   "model": "accounts/fireworks/models/gpt-oss-120b",
+   "status": "SETTLED",
+   "reserved_nusd": 3024900,
+   "charged_nusd": 3024900,
+   "calculated_nusd": null,
+   "input_bound": 3782,
+   "max_completion": 4096,
+   "prompt_tokens": null,
+   "cached_tokens": null,
+   "completion_tokens": null,
+   "reasoning_tokens": null,
+   "provider_request_id": null,
+   "response_model": null,
+   "note": "provider error (sent): HTTP 404: {\"error\":{\"message\":\"Model not found, inaccessible, and/or not deployed\",\"param\":\"model\",\"code\":\"NOT_FOUND\",\"type\":\"error\"},\"request_id\":\"chatcmpl-4f35d5dae9d74ae8a61c98b2ea4842c2\"} | reconciled: written off at reservation; HTTP 404 model not found/not deployed (gpt-oss-120b: supportsServerless=false per GET /v1/accounts/fireworks/models/gpt-oss-120b); no usage reported; not assumed free"
+  }
+ ],
+ "halts": [
+  {
+   "id": 1,
+   "created": "2026-12-08T13:54:43+00:00",
+   "reason": "request 1: provider error (sent): HTTP 404: {\"error\":{\"message\":\"Model not found, inaccessible, and/or not deployed\",\"param\":\"model\",\"code\":\"NOT_FOUND\",\"type\":\"error\"},\"request_id\":\"chatcmpl-4f35d5dae9d74ae8a61c98b2ea4842c2\"}",
+   "cleared": null,
+   "cleared_reason": null
+  }
+ ]
+}

@@ -525,3 +525,23 @@ def test_init_writes_an_anchor_and_refuses_a_second_ledger(tmp_path: Path) -> No
     led.unlink()  # deleting the ledger does not reset the budget
     with pytest.raises(SystemExit, match="never re-created"):
         run_pilot.main(["init", "--ledger", str(led), "--out", str(tmp_path)])
+
+
+def test_reasoning_parameter_is_sent_only_when_configured(env: None, ledger: Any) -> None:
+    s = Scripted([ok(ANSWER), ok(ANSWER)])
+    _harness(ledger, s).run_session(ITEM, "B", session_id="a")
+    assert "reasoning_effort" not in json.loads(s.calls[0].content)
+    _harness(ledger, s, reasoning_effort="low").run_session(ITEM, "Bc", session_id="b")
+    assert json.loads(s.calls[1].content)["reasoning_effort"] == "low"
+
+
+def test_selected_model_has_exact_rates_and_objectives_are_per_model(ledger: Any) -> None:
+    assert run_pilot.MODEL == "accounts/fireworks/models/glm-5p3-flash"
+    r = Rates.from_pricing(PRICING, run_pilot.MODEL)
+    assert (r.input_nusd, r.cached_nusd, r.output_nusd) == (150, 30, 500)
+    rid = ledger.reserve(
+        amount=1, model=MODEL, input_bound=1, max_completion=1, objective="rel-date", session="s"
+    )
+    ledger.release_unsent(rid, "t")
+    done, n = run_pilot.sessions_done(ledger, run_pilot.MODEL)
+    assert done == set() and n == 1  # another model's attempt counts toward scope, not as done

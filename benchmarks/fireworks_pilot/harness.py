@@ -86,7 +86,7 @@ class Limits:
     min_completion_tokens: int = 512
     request_timeout_s: float = 120.0
     session_timeout_s: float = 600.0
-    reasoning_effort: str = "low"
+    reasoning_effort: str | None = None  # None: not sent (provider default); GPT-OSS: "low"
     temperature: float = 0.0
 
 
@@ -195,9 +195,10 @@ class Harness:
                     "tools": tools,
                     "tool_choice": "auto",
                     "max_tokens": max_completion,
-                    "reasoning_effort": lim.reasoning_effort,
                     "temperature": lim.temperature,
                 }
+                if lim.reasoning_effort is not None:
+                    payload["reasoning_effort"] = lim.reasoning_effort
                 body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
                 bound = input_token_bound(body, len(messages))
                 est, est_method = estimate_tokens(body.decode("utf-8"))
