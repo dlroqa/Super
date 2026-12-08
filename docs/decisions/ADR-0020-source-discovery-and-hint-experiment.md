@@ -182,6 +182,23 @@ A local re-run over the same 384 cases, confirmed in CI ([benchmarks run 4798199
 - 16 correct COMPLETEs on h02 became BUDGET_EXHAUSTED: the primary page never says "API", and
   those cases had resolved only through a question echo.
 
+**REG-033 (V05 §10, quick-mode authority).**
+
+- Problem: quick S3 gained nothing on the held-out set. On h04, an off-subject page
+  (`meridian-maps.example/docs/tiles`) carried the `/docs/` cue. It counted as an authoritative
+  candidate in sight, so the discovery slot was not held, and the reserve rule then spent that
+  slot on it.
+- Fix: a cue counts only when the candidate's URL, title or snippet names the objective's
+  subject (squashed name, or the subject's acronym as a whole token).
+- Result, local re-run over 384 cases:
+  - quick S3 and S1+S3 held-out primary inclusion went from +0 to **+9.1 pp** (h04);
+  - every other case is unchanged;
+  - searches are unchanged (640), and fetches went from 1381 to 1383 within the same per-request
+    budgets (`fetches_not_increased` holds in quick);
+  - incorrect COMPLETE (3), contradictions and citations are unchanged.
+- Still below the 15 pp gate, so the public hint field stays unadmitted, and the directive does
+  not ask for it.
+
 The held-out gate figures above predate REG-025 and are not recomputed here; the fix applies to
 every condition equally, so the S1-versus-S0 comparison is unaffected.
 

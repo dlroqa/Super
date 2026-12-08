@@ -44,10 +44,18 @@ Current as of this branch. Each item links to a requirement ID.
     - The quantity vocabulary, bound phrases ("at most", "up to", "at least") and date patterns
       are English only.
 - **Source discovery is the main primary-source gap, and it is not solved** (ADR-0020, REQ-DISC-001).
-  - On the synthetic held-out set, only the oracle diagnostic (the labelled URL as a hint) lifts
-    primary inclusion in `quick` mode.
-  - User domain hints help only in `standard`, and only through a spare `site:` query. The same is
-    true of authoritative discovery (cues and citation lineage, off by default).
+  - On the synthetic held-out set the oracle diagnostic (the labelled URL as a hint) lifts quick
+    primary inclusion by 45.5 pp. Authoritative discovery (cues and citation lineage, off by
+    default) lifts it by 9.1 pp, one topic, since REG-033 (V05 §10).
+  - User domain hints help only in `standard`, and only through a spare `site:` query.
+  - V05 §10 investigation (fixture corpus): fetch-slot allocation is not the bottleneck. Every
+    primary that became a candidate was fetched, in every condition and mode. The remaining
+    quick-mode gaps are primaries that search never returns:
+    - site-indexed pages (they need a `site:` query, and quick has one query);
+    - cited pages without a document cue or a second citing domain;
+    - undiscoverable or unavailable pages.
+    Closing these within one query and three fetches would need a larger quick budget, which the
+    directive rules out.
   - Sources that search never returns and that no fetched page cites stay out of reach.
   - Source hints are an experimental engine argument. They are not part of the public tool
     contract (REQ-DISC-003: gate not met).

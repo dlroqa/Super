@@ -29,6 +29,10 @@ All notable changes. Versions follow semantic versioning once released.
   `date` and `day` facts need a calendar day. The page title and host may name the subject, but
   the value must be in the passage. Discovery benchmark (local, 384 cases): incorrect COMPLETE
   69 -> 3. Recall, answerability, primary inclusion, contradictions and citations unchanged.
+- REG-033 (V05 §10): with authoritative discovery on, an off-subject documentation page could
+  take or block quick mode's discovery fetch slot. A document-type cue now counts only on a
+  page that names the objective's subject. Quick S3 held-out primary inclusion: +0 -> +9.1 pp,
+  with the same budgets. Authoritative discovery stays off by default.
 - `dre` printed a Python traceback when strict isolation was refused (no memory ceiling); it now
   exits 2 with one error line.
 

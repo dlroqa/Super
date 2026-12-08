@@ -79,10 +79,13 @@ from dre.query.planner import (
 )
 from dre.ranking.bm25 import BM25, normalize_scores
 from dre.ranking.relevance import (
+    about_subject,
     alias_terms,
     is_creator_question,
+    phrase_acronyms,
     primary_document_cue,
     states_creator,
+    subject_names,
 )
 from dre.ranking.scoring import Candidate, fuse, score_candidates, select_sources
 from dre.retrieval.hints import SourceHints, ValidatedHints, validate_hints
@@ -588,11 +591,17 @@ class ResearchEngine:
             primary_source_signal=rk.primary_source_signal,
         )
         cited = self._citations(run) if rk.authoritative_discovery else {}
+        subjects = subject_names(req.objective) if rk.authoritative_discovery else set()
+        acronyms = phrase_acronyms(req.objective) if subjects else set()
         for c in run.ranked:
             if not run.hints.empty:
                 c.hinted = c.canonical_url in run.hints.urls or run.hints.on_hinted_domain(c.domain)
             if rk.authoritative_discovery:
-                c.cue = primary_document_cue(c.canonical_url, c.title)
+                # V05 §10: a document-type cue counts only on a page about the objective's
+                # subject; a docs page about something else must not take or block the slot
+                c.cue = primary_document_cue(c.canonical_url, c.title) and about_subject(
+                    f"{c.canonical_url} {c.title} {c.snippet}", subjects, acronyms
+                )
                 c.cited_by = cited.get(c.canonical_url, 0)
         run.diag["primary_candidates"] = sum(c.primary for c in run.ranked)
         seen = set(run.candidate_urls)

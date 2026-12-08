@@ -679,6 +679,17 @@ answerability, primary inclusion, contradiction retention and citation correctne
 unchanged. 16 h02 cases are now BUDGET_EXHAUSTED: the quota page never says "API", and those
 cases had matched only a question echo. See [KNOWN_LIMITATIONS](docs/specifications/KNOWN_LIMITATIONS.md).
 
+**Quick-mode authority (REG-033, V05 §10; local run, CI pending).**
+
+- With authoritative discovery on, a document cue (such as a `/docs/` path) now counts only on a
+  page that names the objective's subject. Before, an off-subject docs page could take quick
+  mode's single held-back fetch slot.
+- Held-out quick primary inclusion for S3 and S1+S3 rises from +0 to **+9.1 pp**, with the same
+  query and fetch budgets and no other case changed.
+- On this corpus every primary that becomes a candidate is fetched. The remaining quick-mode gap
+  is primaries that search never returns.
+- Authoritative discovery remains off by default.
+
 Details and limitations are in
 [ADR-0020](docs/decisions/ADR-0020-source-discovery-and-hint-experiment.md).
 

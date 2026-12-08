@@ -165,6 +165,26 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     - Benchmarks: isolation parity 0/75; worker cold start 494.5 ms. The earlier 663.5 ms
       reading did not recur, which points to runner variance, but this is not proven.
     - REQ-BUD-004 is **VERIFIED** and leaves the readiness register.
+  - **V05 §10 quick-mode authority, REG-033 (branch `feature/v05-quick-authority`, stacked on REG-031):**
+    - Investigation on the discovery corpus (384 cases):
+      - every primary that became a candidate was fetched in every cell, so fetch-slot allocation
+        is not the bottleneck;
+      - quick gaps are site-indexed, cited-without-cue, undiscoverable and unavailable primaries;
+      - quick S3 gained 3 calibration topics but 0 held-out topics.
+    - Cause on h04: the off-subject page `meridian-maps.example/docs/tiles` set the document cue,
+      so the discovery slot was not held. The reserve rule spent the slot on that page (a timeout)
+      instead of on the institute report that both fetched pages cite.
+    - Fix: `relevance.about_subject`. A cue needs the subject's squashed name, or its acronym as a
+      whole token, in the URL, title or snippet. The acronym was added after c01 regressed: its
+      spec is named "KMP 1.1".
+    - Result:
+      - quick S3 and S1+S3 held-out primary inclusion went from +0 to +9.1 pp;
+      - recall 242 -> 244, answerability 242 -> 244;
+      - incorrect COMPLETE 3, contradictions 57 and citations 384 are unchanged;
+      - searches are unchanged; fetches went from 1381 to 1383 within the same budgets;
+      - ranking eval identical.
+    - `tests/regression/test_quick_authority_reg033.py` (5 tests; 3 fail on the previous code).
+    - No budget change, no contract change, discovery still off by default.
   - **REG-031: incorrect COMPLETE (V05 §12; branch `feature/v05-complete-classification`):**
     - Baseline, local `eval_source_discovery.py` (384 cases): 69 incorrect COMPLETE, on c08 (16),
       h08 (14), h12 (14), h11 (12), c12 (10) and c04 (3).
