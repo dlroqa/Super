@@ -2,6 +2,34 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-08 - Strict Linux enforcement and whole-request bounds (V05-RC §12–§13)
+
+- **§12 coverage**, by existing tests (CI `security`, `container`) plus new evidence:
+
+  | Requirement | Evidence |
+  |---|---|
+  | Fail-closed start | `test_strict_engine_fails_closed_without_a_service_memory_ceiling`, `test_strict_mode_only_where_hard_limits_exist`, CLI exit 2, strict discards a worker missing a protection (`test_parser_sandbox.py`) |
+  | CPU kill | `test_supervisor_kills_at_the_document_allowance_with_bounded_overshoot` (bound 150 ms); `default_extraction` on CI: strict kills at 2.040–2.056 s for a 2 s allowance (**+40 to +56 ms**) |
+  | Memory containment | `test_memory_exhaustion_is_contained`; container OOM check |
+  | Cancellation | `test_cancellation_kills_the_running_parse_and_frees_the_slot` |
+  | Reservations released after failures | **new:** `test_failed_workers_release_every_cpu_reservation` (cpu_limit, memory_limit, crash) |
+  | Concurrent ceilings | `test_cpu_reservations_never_exceed_the_budget` |
+  | Bounded restarts | `test_restart_budget_is_bounded` |
+  | Bounded output | `max_output_chars`, malformed-output test |
+  | Clean shutdown | `test_shutdown_leaves_no_worker_processes` |
+
+  - Granularity: supervisor poll 20 ms plus the `/proc` tick. `RLIMIT_CPU` is 1 s granular.
+  - Supported environments: Linux x86_64 and aarch64. `strict` is refused elsewhere.
+- **§13 whole-request.** `eval_inprocess_cpu.py`, deep mode, maximum inputs, local Python 3.14:
+  this branch 7.52 s median; **`main` in the same environment 7.62 s**, so there is no
+  regression. The earlier 4.6–4.9 s was another environment.
+  - This is a measured bound under the 12 s test limit and the 12 s deep CPU budget. It is not
+    a kernel guarantee.
+  - Gap (unchanged): no profile has a hard whole-request CPU ceiling. In-process stages are
+    synchronous between awaits, so cancellation takes effect at the next await. Closing the gap
+    would mean moving ranking, coverage and compression into supervised workers: an
+    architectural change, documented as the blocker (ADR-0030), not started.
+
 ## 2026-12-08 - Real-world corpus `realworld_v1` and evaluation (V05-RC §17–§22)
 
 - **Acquisition.** Reuse terms were verified per source on 2026-12-08:
