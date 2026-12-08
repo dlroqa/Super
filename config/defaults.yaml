@@ -50,7 +50,9 @@ telemetry:
 # Linux: hard memory per worker; all: wall-clock kill). strict = refuse to start without hard CPU
 # and memory limits (Linux only). Env: DRE_ISOLATION.
 isolation:
-  mode: "off"
+  # PROPOSED default (ADR-0030, owner review): process isolation for untrusted web content.
+  # "off" restores the previous in-process behaviour (DRE_ISOLATION=off).
+  mode: "process"
   workers: 2
   memory_mb: 768
   cpu_s_per_document: 2.0        # per-document allowance: Linux supervisor kill (~20 ms poll), RLIMIT_CPU backstop
