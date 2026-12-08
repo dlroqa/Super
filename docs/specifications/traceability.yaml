@@ -5,21 +5,21 @@
 # Status: NOT_STARTED | IN_PROGRESS | IMPLEMENTED | VERIFIED | BLOCKED | DEFERRED_WITH_APPROVAL
 # VERIFIED requires a passing GitHub Actions run recorded in `ci_run`.
 ci_runs:
-  lint: https://github.com/dlroqa/Super/actions/runs/47949402335 (aa505fb)
-  unit: https://github.com/dlroqa/Super/actions/runs/47949402335 (aa505fb)
-  integration: https://github.com/dlroqa/Super/actions/runs/47949402335 (aa505fb)
-  mcp-compliance: https://github.com/dlroqa/Super/actions/runs/47949402335 (aa505fb)
-  security: https://github.com/dlroqa/Super/actions/runs/47949402335 (aa505fb)
-  build: https://github.com/dlroqa/Super/actions/runs/47949402335 (aa505fb)
-  container: https://github.com/dlroqa/Super/actions/runs/47949402335 (aa505fb)
-  markdown: https://github.com/dlroqa/Super/actions/runs/47949402005 (aa505fb)
-  consistency: https://github.com/dlroqa/Super/actions/runs/47949402005 (aa505fb)
-  mermaid: https://github.com/dlroqa/Super/actions/runs/47949402005 (aa505fb)
+  lint: https://github.com/dlroqa/Super/actions/runs/47985756518 (0064785, integrated)
+  unit: https://github.com/dlroqa/Super/actions/runs/47985756518 (0064785, integrated)
+  integration: https://github.com/dlroqa/Super/actions/runs/47985756518 (0064785, integrated)
+  mcp-compliance: https://github.com/dlroqa/Super/actions/runs/47985756518 (0064785, integrated)
+  security: https://github.com/dlroqa/Super/actions/runs/47985756518 (0064785, integrated)
+  build: https://github.com/dlroqa/Super/actions/runs/47985756518 (0064785, integrated)
+  container: https://github.com/dlroqa/Super/actions/runs/47985756518 (0064785, integrated)
+  markdown: https://github.com/dlroqa/Super/actions/runs/47985756516 (0064785, integrated)
+  consistency: https://github.com/dlroqa/Super/actions/runs/47985756516 (0064785, integrated)
+  mermaid: https://github.com/dlroqa/Super/actions/runs/47985756516 (0064785, integrated)
   live-integration: https://github.com/dlroqa/Super/actions/runs/47663559712 (f442645) (on fcf10d6 run 47667560231 was skipped, label-gated)
-  benchmarks: https://github.com/dlroqa/Super/actions/runs/47948712501 (486cc0d) VALID_PASS (all 21 reports; isolation parity 0/75, cold start 494.5 ms)
-  host-interop: https://github.com/dlroqa/Super/actions/runs/47949402335 (aa505fb)
-  release-mechanics: https://github.com/dlroqa/Super/actions/runs/47949402335 (aa505fb) (no upload)
-  shared-limits: https://github.com/dlroqa/Super/actions/runs/47949402335 (aa505fb) (valkey/valkey:8.1.12 service; also 47949376368 push)
+  benchmarks: https://github.com/dlroqa/Super/actions/runs/47984230727 (0dc6707, PR 30) VALID_PASS (all 21 reports incl. live; discovery identical per case to the integrated run 47985756526, whose 4 live-benchmark reports were INVALID_ENVIRONMENT)
+  host-interop: https://github.com/dlroqa/Super/actions/runs/47985756518 (0064785, integrated)
+  release-mechanics: https://github.com/dlroqa/Super/actions/runs/47985756518 (0064785, integrated) (no upload)
+  shared-limits: https://github.com/dlroqa/Super/actions/runs/47985756518 (0064785, integrated) (valkey/valkey:8.1.12 service; also 47985747613 push)
 requirements:
   # ------------------------------------------------------------------ invariants
   - {id: INV-001, src: MASTER/Invariants, text: Research execution independent of primary LLM, status: VERIFIED, impl: src/dre/orchestration/engine.py, tests: tests/integration/test_engine_fixture.py, ci: [integration]}

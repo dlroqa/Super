@@ -19,21 +19,21 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 
 | CI job | Passing run |
 |---|---|
-| benchmarks | [47948712501](https://github.com/dlroqa/Super/actions/runs/47948712501) (486cc0d) VALID_PASS (all 21 reports; isolation parity 0/75, cold start 494.5 ms) |
-| build | [47949402335](https://github.com/dlroqa/Super/actions/runs/47949402335) (aa505fb) |
-| consistency | [47949402005](https://github.com/dlroqa/Super/actions/runs/47949402005) (aa505fb) |
-| container | [47949402335](https://github.com/dlroqa/Super/actions/runs/47949402335) (aa505fb) |
-| host-interop | [47949402335](https://github.com/dlroqa/Super/actions/runs/47949402335) (aa505fb) |
-| integration | [47949402335](https://github.com/dlroqa/Super/actions/runs/47949402335) (aa505fb) |
-| lint | [47949402335](https://github.com/dlroqa/Super/actions/runs/47949402335) (aa505fb) |
+| benchmarks | [47984230727](https://github.com/dlroqa/Super/actions/runs/47984230727) (0dc6707, PR 30) VALID_PASS (all 21 reports incl. live; discovery identical per case to the integrated run 47985756526, whose 4 live-benchmark reports were INVALID_ENVIRONMENT) |
+| build | [47985756518](https://github.com/dlroqa/Super/actions/runs/47985756518) (0064785, integrated) |
+| consistency | [47985756516](https://github.com/dlroqa/Super/actions/runs/47985756516) (0064785, integrated) |
+| container | [47985756518](https://github.com/dlroqa/Super/actions/runs/47985756518) (0064785, integrated) |
+| host-interop | [47985756518](https://github.com/dlroqa/Super/actions/runs/47985756518) (0064785, integrated) |
+| integration | [47985756518](https://github.com/dlroqa/Super/actions/runs/47985756518) (0064785, integrated) |
+| lint | [47985756518](https://github.com/dlroqa/Super/actions/runs/47985756518) (0064785, integrated) |
 | live-integration | [47663559712](https://github.com/dlroqa/Super/actions/runs/47663559712) (f442645) (on fcf10d6 run 47667560231 was skipped, label-gated) |
-| markdown | [47949402005](https://github.com/dlroqa/Super/actions/runs/47949402005) (aa505fb) |
-| mcp-compliance | [47949402335](https://github.com/dlroqa/Super/actions/runs/47949402335) (aa505fb) |
-| mermaid | [47949402005](https://github.com/dlroqa/Super/actions/runs/47949402005) (aa505fb) |
-| release-mechanics | [47949402335](https://github.com/dlroqa/Super/actions/runs/47949402335) (aa505fb) (no upload) |
-| security | [47949402335](https://github.com/dlroqa/Super/actions/runs/47949402335) (aa505fb) |
-| shared-limits | [47949402335](https://github.com/dlroqa/Super/actions/runs/47949402335) (aa505fb) (valkey/valkey:8.1.12 service; also 47949376368 push) |
-| unit | [47949402335](https://github.com/dlroqa/Super/actions/runs/47949402335) (aa505fb) |
+| markdown | [47985756516](https://github.com/dlroqa/Super/actions/runs/47985756516) (0064785, integrated) |
+| mcp-compliance | [47985756518](https://github.com/dlroqa/Super/actions/runs/47985756518) (0064785, integrated) |
+| mermaid | [47985756516](https://github.com/dlroqa/Super/actions/runs/47985756516) (0064785, integrated) |
+| release-mechanics | [47985756518](https://github.com/dlroqa/Super/actions/runs/47985756518) (0064785, integrated) (no upload) |
+| security | [47985756518](https://github.com/dlroqa/Super/actions/runs/47985756518) (0064785, integrated) |
+| shared-limits | [47985756518](https://github.com/dlroqa/Super/actions/runs/47985756518) (0064785, integrated) (valkey/valkey:8.1.12 service; also 47985747613 push) |
+| unit | [47985756518](https://github.com/dlroqa/Super/actions/runs/47985756518) (0064785, integrated) |
 
 ## Matrix
 
@@ -154,7 +154,7 @@ Status values: VERIFIED, IMPLEMENTED, IN_PROGRESS, NOT_STARTED, BLOCKED, DEFERRE
 | REQ-SEC-006 | VERIFIED | no such code paths; unix sockets refused; src/dre/isolation/sandbox.py (workers) | tests/security/test_ssrf.py; tests/security/test_parser_sandbox.py | security | V05/ADR-0025: isolated parsers are additionally kernel-denied exec, file opens and path-based fs changes on Linux (seccomp) |
 | REQ-SEC-007 | VERIFIED | security/content.py | tests/security/test_untrusted_content.py; tests/regression/test_integrity_audit.py (REG-005) | security, unit | Filter narrowed to imperatives aimed at an AI (REG-005); re-verified in CI on 882a92d |
 | REQ-SEC-008 | VERIFIED | transports/http_security.py | tests/security/test_http_transport_security.py; tests/mcp_compliance/test_mcp_transports.py | security, mcp-compliance | - |
-| REQ-SEC-009 | VERIFIED | REST concurrency cap; transports/access.py (per-client token bucket, concurrency, daily quota); transports/shared_limits.py (optional shared limits on Valkey/Redis, ADR-0028); redacted logging; safe validation errors | tests/security; tests/security/test_access_control.py; tests/security/test_shared_limits.py; tests/security/test_resp_protocol.py | security, shared-limits | Per-client limits are process-local by default (ADR-0010); optional shared limits (ADR-0028): atomic Lua admission, server time, leases, fail_closed or bounded local_fallback; tested against a Valkey service container (shared-limits job; CI 47944302846 and 47944290356 on 224a642). 2026-12-06 review: keyed audit fingerprint, auth-failure audit sampling, cross-client cap for MCP HTTP (CI run 47600513509) |
+| REQ-SEC-009 | VERIFIED | REST concurrency cap; transports/access.py (per-client token bucket, concurrency, daily quota); transports/shared_limits.py (optional shared limits on Valkey/Redis, ADR-0028); redacted logging; safe validation errors | tests/security; tests/security/test_access_control.py; tests/security/test_shared_limits.py; tests/security/test_resp_protocol.py | security, shared-limits | Per-client limits are process-local by default (ADR-0010); optional shared limits (ADR-0028): atomic Lua admission, server time, leases, fail_closed or bounded local_fallback; tested against a Valkey service container (shared-limits job; CI 47944302846 and 47944290356 on 224a642). V05 review REG-034: RESP replies bounded and validated, malformed replies take the outage policy (tests/security/test_resp_protocol.py); integrated CI 47985756518 on 0064785. 2026-12-06 review: keyed audit fingerprint, auth-failure audit sampling, cross-client cap for MCP HTTP (CI run 47600513509) |
 | REQ-SEC-010 | VERIFIED | HostCheckMiddleware; SDK TransportSecuritySettings | tests/security/test_http_transport_security.py | security | - |
 | REQ-SEC-011 | VERIFIED | docs/architecture/THREAT_MODEL.md | - | markdown | - |
 | REQ-SEC-012 | VERIFIED | transports/access.py (per-client identity, cache scope, limits, quotas, audit log, bounded audit retention); transports/oauth.py (ADR-0027); transports/shared_limits.py (ADR-0028) | tests/security/test_access_control.py; tests/regression/test_graceful_shutdown_reg021.py; tests/regression/test_security_review_v03.py; tests/regression/test_security_review_v04.py; tests/security/test_audit_chain.py; tests/security/test_oauth.py; tests/security/test_shared_limits.py; tests/security/test_audit_retention.py | security, unit, shared-limits | Static per-client tokens, process-local limits; no OAuth/OIDC, RBAC, distributed limits or audit retention (ADR-0010). Reviewed 2026-12-06 with production plan in docs/architecture/SECURITY_REVIEW_2026-12.md. No public deployment until security gates pass. REG-021 (2026-12-06): SIGTERM killed the HTTP servers before the engine closed (uvicorn re-raised the signal); fixed with transports.http_security.serve_http. v0.3 review (docs/architecture/SECURITY_REVIEW_V03.md): REG-022 archive expiry across scopes and restarts, REG-023 audit log follows rotation, dre token generator. v0.4 review (docs/architecture/SECURITY_REVIEW_V04.md): REG-027 worker RLIMIT_NOFILE (no file reads or sockets), opt-in audit hash chain (DRE_AUDIT_CHAIN, dre audit-verify), production path evaluated; CI 47672323666 and benchmarks 47672323607 on 3b27714; V05/ADR-0027: OAuth tenants (validated iss+sub) key cache/archive/limits/audit; V05/ADR-0028: optional shared limits across instances and restarts (tests/security/test_shared_limits.py, shared-limits CI job); V05 §26: bounded audit retention (DRE_AUDIT_MAX_BYTES/DRE_AUDIT_BACKUPS) with audit_segment records, verifiable after expiry (tests/security/test_audit_retention.py; CI 47949402335 on aa505fb). Not provided: central/shared audit store, multi-host capacity test, RBAC beyond the research scope |
