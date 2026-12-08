@@ -53,7 +53,10 @@ and a CLI. No generative model runs inside the pipeline.
   - Real-world evidence corrections REG-040–REG-044
     ([ADR-0031](docs/decisions/ADR-0031-real-world-evidence-corrections.md)): realworld_v1 recall
     0.379 → 0.621 (quick) and 0.431 → 0.672 (standard), incorrect COMPLETE 4 → 0 per mode.
-    Local measurements; CI pending.
+    Reproduced in CI (benchmarks 48138230947).
+  - **Corrective report:** [V05_RC_CORRECTIVE_ACCEPTANCE_REPORT.md](docs/specifications/V05_RC_CORRECTIVE_ACCEPTANCE_REPORT.md).
+    Owner actions are pending for: the release run, Wikipedia page acquisition, unattributed
+    Fireworks usage and a provider spend cap. No paid request was made in this phase.
 - **Model-driven inference:**
   - Claude Code benchmarking stays suspended (V05 §8). The latest Claude comparison is still the
     v0.3 pilot.
