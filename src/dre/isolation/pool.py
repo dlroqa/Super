@@ -109,9 +109,10 @@ CPU_SUPERVISED = sys.platform.startswith("linux") and os.path.exists(f"/proc/{os
 class IsolationError(Exception):
     """An isolated extraction did not produce a validated result."""
 
-    def __init__(self, kind: str) -> None:
+    def __init__(self, kind: str, overshoot_ms: float | None = None) -> None:
         super().__init__(kind)
         self.kind = kind
+        self.overshoot_ms = overshoot_ms  # cpu_limit: measured CPU beyond the allowance
 
 
 class IsolationUnavailable(RuntimeError):
@@ -154,6 +155,7 @@ class WorkerPool:
         envelope: MemoryEnvelope | None = None,
         kernel_overhead_mb: int = 16,
         name: str = "parser",
+        worker_args: tuple[str, ...] = (),
     ) -> None:
         self.caps = capabilities()
         if strict:
@@ -185,6 +187,7 @@ class WorkerPool:
         # exit could not be confirmed keeps its reservation in ``_unreaped`` until it is reaped
         self.envelope = envelope
         self.name = name
+        self.worker_args = tuple(worker_args)
         self.reservation_bytes = (memory_mb + kernel_overhead_mb) * 1024 * 1024
         self._unreaped: list[_Worker] = []
         self._spawn_seq = 0
@@ -214,6 +217,7 @@ class WorkerPool:
         queue_s: float,
         validate: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
         should_start: Callable[[], bool] | None = None,
+        structured: bool = False,
     ) -> tuple[dict[str, Any], float]:
         """Run one document. Returns (validated result, CPU ms to charge). Raises IsolationError.
 
@@ -263,13 +267,13 @@ class WorkerPool:
                 self.stats["cpu_limit"] += 1
                 await self._discard(w, "cpu_limit")
                 w = None
-                raise IsolationError("cpu_limit")
+                raise IsolationError("cpu_limit", overshoot_ms=over[0])
             if scope.cancelled_caught:
                 await self._discard(w, "wall_timeout")
                 w = None
                 raise IsolationError("wall_timeout")
             elapsed_ms = (time.perf_counter() - t0) * 1000
-            result = self._check(resp, rid, validate)
+            result = self._check(resp, rid, validate, structured=structured)
             cpu_ms = min(max(0.0, float(resp.get("cpu_ms", 0.0))), elapsed_ms)
             if not resp.get("ok"):
                 err = str(resp.get("error"))
@@ -408,6 +412,7 @@ class WorkerPool:
         ]
         if self._test_hooks:
             cmd.append("--test-hooks")
+        cmd.extend(self.worker_args)
         # REG-037: no writable temp directory (read-only container without a tmpfs) or a spawn
         # failure is a start failure, reported per page, never an unhandled request error
         try:
@@ -442,6 +447,11 @@ class WorkerPool:
         except (TimeoutError, FrameError, anyio.EndOfStream, anyio.IncompleteRead, anyio.BrokenResourceError):
             await self._discard(w, "start_failed")
             raise IsolationError("start_failed") from None
+        except anyio.get_cancelled_exc_class():
+            # cancelled while the worker was starting: kill and reap it now, not at pool close
+            with anyio.CancelScope(shield=True):
+                await self._discard(w, "cancelled")
+            raise
         applied = hello.get("applied")
         if hello.get("ready") is not True or not isinstance(applied, dict):
             await self._discard(w, "start_failed")
@@ -461,7 +471,12 @@ class WorkerPool:
         return decode(await w.reader.receive_exactly(n))
 
     def _check(
-        self, resp: dict[str, Any], rid: int, validate: Callable[[dict[str, Any]], dict[str, Any]] | None
+        self,
+        resp: dict[str, Any],
+        rid: int,
+        validate: Callable[[dict[str, Any]], dict[str, Any]] | None,
+        *,
+        structured: bool = False,
     ) -> dict[str, Any]:
         if resp.get("id") != rid or not isinstance(resp.get("ok"), bool):
             raise IsolationError("malformed")
@@ -469,6 +484,13 @@ class WorkerPool:
             if resp.get("error") not in _WORKER_ERRORS:
                 raise IsolationError("malformed")
             return {}
+        if structured:  # stage results (ADR-0034): the caller's validator is the whole schema
+            if validate is None:
+                raise IsolationError("malformed")
+            try:
+                return validate(resp)
+            except (TypeError, ValueError, KeyError) as exc:
+                raise IsolationError("malformed") from exc
         text, title = resp.get("text"), resp.get("title")
         if not isinstance(text, str) or not isinstance(title, str):
             raise IsolationError("malformed")

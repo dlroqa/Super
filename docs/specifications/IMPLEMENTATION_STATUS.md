@@ -2,6 +2,22 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-09 - Final consolidation directive (PRs #37-#39, then three bounded workstreams)
+
+- **Directive** saved verbatim:
+  [V05_RC_FINAL_CONSOLIDATION_DIRECTIVE.md](V05_RC_FINAL_CONSOLIDATION_DIRECTIVE.md);
+  CLAUDE.md and AGENTS.md updated.
+- **#37** merged at its reviewed head `87f4349`, giving `main` = `7c9cb61`. Its base tree equals
+  `8362014`, so its CI (48212964456, benchmarks 48215644550: 744/40) is the integrated result.
+- **#38** was synchronized by merge `884d902`: one conflict in this file, both entries kept.
+  - ci 48220892546 and 48220885709, documentation 48220892471 and benchmarks 48220892469 all
+    passed: eval850 744 VALID_PASS / 40 VALID_TARGET_MISS, hybrid packets identical.
+  - Merged at `884d902`: **`main` = `5375ec5`**.
+- **#39** synchronized with `5375ec5`. Its report has a dated addendum for the integrated
+  baseline, and TST-006's notes carry the integrated figures.
+- **Integrated baseline** for the workstreams that follow: `main` `5375ec5`, eval850 744/40/5
+  incorrect COMPLETE, recall 0.928, 0 execution failures.
+
 ## 2026-12-09 - Defect resolution directive (PR #36 fixes first)
 
 - **Directive** saved verbatim:
@@ -37,6 +53,29 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     preserved.
   - **Release dispatch** returned HTTP 403 again; the owner action is recorded.
   - Zero paid inference.
+- **PR #36 merged** at its reviewed head `9a113b7` (`--match-head-commit`), giving
+  **`main` = `8362014`**. Prerequisites:
+  - ci 48210614461 (pull_request) and 48210606973 (push) passed, including Windows and three
+    strict container runs;
+  - documentation 48210614578 passed;
+  - benchmarks 48210614446 passed: validity gates, eval850 784 valid.
+- **ADR-0034 opt-in hybrid stage workers (§6–§10; branch `feature/hybrid-stages`):**
+  - passage scoring and document fingerprints run in supervised stage workers, on the request
+    CPU ledger;
+  - strict fails closed; portable falls back with disclosure.
+  - Found and fixed: cancellation during worker start left a live worker until pool close.
+  - Measured locally: packets identical (10/10 canonical and compact); stage overshoot about
+    10 ms; whole-request overshoot 0.54–1.21 s from residual in-service work. BUD-004 stays
+    IN_PROGRESS.
+- **REG-045 question-echo false COMPLETE (§11; branch `feature/question-echo-reg045`):**
+  - fact terms count only from asserted sentences;
+  - a question title supplies no subject terms.
+  - Judged on calibration and the 66 regression cases only. Calibration: VALID_PASS 182 → 185,
+    incorrect COMPLETE 4 → 1, recall 0.926 unchanged; no other calibration case changed.
+  - fixture_v1 packets are identical before and after (20/20 canonical and compact, timestamps
+    excluded). discovery_v1 and realworld_v1 quality figures are unchanged.
+  - Regression test `tests/regression/test_question_echo_reg045.py`: 5 of its tests fail without
+    the fix, including the end-to-end calibration case.
 
 ## 2026-12-09 - Mandatory closure directive (branch `feature/closure-eval850`, PR #36)
 

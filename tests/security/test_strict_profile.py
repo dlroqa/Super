@@ -128,7 +128,11 @@ def test_service_memory_ceiling_detection(tmp_path: Path) -> None:
 
 def _strict(settings: Settings, ceiling: str) -> Settings:
     d = settings.defaults
-    iso = d.isolation.model_copy(update={"mode": "strict", "service_memory_ceiling": ceiling})
+    # the test process is the "service": after many tests its RSS can pass the default 384 MiB
+    # reserve, which the ADR-0033 envelope rightly refuses; declare a reserve that covers it
+    iso = d.isolation.model_copy(
+        update={"mode": "strict", "service_memory_ceiling": ceiling, "service_reserve_mb": 1536}
+    )
     return settings.model_copy(update={"defaults": d.model_copy(update={"isolation": iso})})
 
 
@@ -147,7 +151,7 @@ async def test_strict_engine_fails_closed_without_a_service_memory_ceiling(
     assert e.service_memory_ceiling is None
     assert e.memory_envelope is None  # no ceiling, nothing to admit against (operator's choice)
     await e.aclose()
-    # REG-039: 2 x 768 MiB workers + reserve + IPC + headroom (2112 MiB) do not fit 2 GiB
+    # REG-039: 2 x 768 MiB workers + reserve + IPC + headroom (3264 MiB here) do not fit 2 GiB
     monkeypatch.setattr(eng_mod, "read_memory_scope", lambda: MemoryScope(2 << 30, None))
     with pytest.raises(IsolationUnavailable, match="REG-039"):
         make_engine(settings=_strict(settings, "required"), persistent=False)

@@ -30,6 +30,20 @@ Current as of this branch. Each item links to a requirement ID.
     under every condition. The absence and question patterns are English only and are not
     exhaustive; a paraphrased absence statement ("the figure is still being finalised") can still
     resolve a fact.
+  - REG-045 (fixed, defect resolution §11, branch `feature/question-echo-reg045`): a passage that
+    repeats the question no longer resolves a fact through the question's words.
+    - Fact terms count only from asserted sentences.
+    - A page title that is itself a question supplies no subject terms. Host labels and
+      non-question titles still do.
+    - Found on calibration `e850-unan-012` ("What is the default port of Yelomora? I have searched
+      everywhere." under the same question as title).
+    - Calibration: incorrect COMPLETE 4 → 1. The three `una_echo` cases are now PARTIAL; recall is
+      unchanged (0.926) and no other calibration case changed.
+    - Regression corpus (fixture_v1, discovery_v1, realworld_v1): every quality figure unchanged.
+    - Still lexical: a question phrased without a question mark or question word, and a
+      subject-only remark under a non-question title, can still match.
+    - The remaining calibration incorrect COMPLETE (`e850-cont-058`, a contradiction case) is a
+      different class and was not changed.
   - REG-031 (fixed, V05 §12): coverage now needs evidence of the value itself. A quantity fact
     needs a numeric value (not a date, a bare year or a number taken from the fact). `date`/`day`
     facts need a calendar day. The page title and host may supply the subject but never the
@@ -404,6 +418,33 @@ Current as of this branch. Each item links to a requirement ID.
   already running on the 2 workers finish within their per-document allowance. Measured: a 100 ms
   budget with 150 ms documents was charged 316 ms (before the fix: 1,239 ms). There is no hard
   whole-request CPU ceiling in any profile (REQ-BUD-004 stays IN_PROGRESS).
+
+- **Resource guarantees by platform** (defect resolution §9; owner-authorized Linux-first scope;
+  REQ-BUD-004's wording is unchanged and it stays IN_PROGRESS):
+  - **Linux:**
+    - hard per-document parser CPU and, with `stage_workers: on`, hard per-stage CPU (`/proc`
+      supervisor kill, measured overshoot about 10 ms; `RLIMIT_CPU` backstop);
+    - hard per-worker address space (`RLIMIT_AS`) and the seccomp filter in `strict`;
+    - aggregate memory only through the operator's cgroup `memory.max` plus the strict envelope
+      (ADR-0033), which is admission, not kernel isolation of the service.
+  - **macOS:** per-worker CPU through `RLIMIT_CPU` (1 s granularity, no supervisor). No memory
+    limit (the kernel ignores `RLIMIT_AS`), no system-call filter, and `strict` is refused.
+  - **Windows:** wall-clock kill only. No CPU or memory limit (Job Objects are not implemented),
+    and `strict` is refused. `stage_workers: on` gives isolation and wall bounds, not CPU
+    enforcement.
+  - **Operator configuration for strict:**
+    - cgroup v2 `memory.max` ≥ the envelope (2112 MiB with the defaults; more with stage workers,
+      for example 2 × (512 + 16) MiB plus 96 MiB of IPC buffers);
+    - Linux x86_64 or aarch64.
+  - **Unsupported:**
+    - `strict` without a ceiling unless `service_memory_ceiling: optional` is set (nothing is
+      then validated);
+    - `stage_workers: on` with `mode: off`;
+    - `strict` on macOS or Windows.
+  - **Residual cooperative execution in every mode:** orchestration, document bounding and
+    segmentation, injection and alias screening, coverage after deduplication, finalization and
+    serialization. On the worst case this was 1.1–2.5 s of service CPU with stage workers, and
+    7.9 s without them.
 
 - **Strict memory containment is an admission envelope, not kernel isolation of the service**
   (REG-039; mechanism identified 2026-12-09; containment implemented under the defect resolution

@@ -397,3 +397,31 @@ None is authorized for merge.
   the original nine incorrect COMPLETE results are kept.
 
 Development stops here, per §19.
+
+## Addendum (2026-12-09): integrated baseline under the final consolidation directive
+
+The owner's [final consolidation directive](V05_RC_FINAL_CONSOLIDATION_DIRECTIVE.md) §2
+authorized merging #37, #38 and this PR in that order. The sections above are unchanged, as
+written before the merges. This addendum records what changed afterwards.
+
+| Step | Head | Verification | Result |
+|---|---|---|---|
+| Merge #37 | `87f4349` (reviewed head; its base tree equals `main` `8362014`) | ci 48212964456 and 48212942755; benchmarks 48215644550: 744 VALID_PASS, 40 VALID_TARGET_MISS | merged, `main` = `7c9cb61` |
+| Synchronize #38 | `884d902` (merge of `7c9cb61`; one conflict in IMPLEMENTATION_STATUS, both entries kept) | ci 48220892546 and 48220885709; documentation 48220892471; benchmarks 48220892469: all four jobs passed, eval850 744/40, hybrid packets identical (`ok: true`) | merged, `main` = `5375ec5` |
+| Synchronize this PR | merge of `5375ec5` | this PR's checks | pending owner-authorized merge after its checks |
+
+**Integrated baseline** (`main` `5375ec5`, whose tree is the merged #38 head `884d902`):
+
+- REG-045 and ADR-0034 (opt-in, `stage_workers: off`) together, with ADR-0033 strict
+  admission and `process` as the default.
+- eval850, 784 generated cases (benchmarks 48220892469): **744 VALID_PASS, 40
+  VALID_TARGET_MISS, 0 execution failures, 5 incorrect COMPLETE, fact recall 0.928**.
+- These are the #37 figures of §15; the hybrid default `off` changes nothing.
+- The 66 existing scored cases ran in the same job.
+
+**Requirement records:**
+
+- REQ-TST-006 keeps VERIFIED on this evidence (§16): the evaluation obligations hold on the
+  integrated baseline, and its notes record the integrated figures.
+- REQ-BUD-004 stays IN_PROGRESS (§11).
+- `ci_runs` refer to `main` `5375ec5`.

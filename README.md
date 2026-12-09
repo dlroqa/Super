@@ -62,7 +62,8 @@ and a CLI. No generative model runs inside the pipeline.
     Fireworks usage and a provider spend cap. No paid request was made in this phase.
 - **v0.5-RC mandatory closure** ([directive](docs/specifications/V05_RC_MANDATORY_CLOSURE_DIRECTIVE.md)):
   PRs #34 (default `process` isolation) and #35 (real-world evidence corrections) are merged:
-  `main` = `ff1220b`. The closure PR #36 is open for owner review.
+  `main` = `ff1220b`. The closure PR #36 was merged later at its reviewed head `9a113b7`
+  (`main` = `8362014`).
   - **850-case deterministic suite** ([eval850_v1](benchmarks/datasets/eval850_v1/README.md)):
     784 generated fictional-corpus cases plus the 66 existing scored cases. They cover 13
     categories, with calibration, validation and regression partitions. No model inference is
@@ -78,6 +79,21 @@ and a CLI. No generative model runs inside the pipeline.
   - **Report:** [V05_RC_MANDATORY_CLOSURE_REPORT.md](docs/specifications/V05_RC_MANDATORY_CLOSURE_REPORT.md).
     No paid inference was run: Fireworks offers no project-scoped spending cap on the shared
     account.
+- **v0.5-RC defect resolution** ([directive](docs/specifications/V05_RC_DEFECT_RESOLUTION_DIRECTIVE.md),
+  [report](docs/specifications/V05_RC_DEFECT_RESOLUTION_REPORT.md)), consolidated under the
+  [final consolidation directive](docs/specifications/V05_RC_FINAL_CONSOLIDATION_DIRECTIVE.md):
+  PRs #37 and #38 are merged, giving `main` = `5375ec5`.
+  - REG-039 is contained in `strict` by start-up memory admission and atomic worker
+    reservations ([ADR-0033](docs/decisions/ADR-0033-strict-memory-envelope.md)). This is
+    admission, not kernel isolation of the service.
+  - REG-045 (#37): a passage that only repeats the question no longer resolves a fact.
+  - Hybrid stage workers (#38, [ADR-0034](docs/decisions/ADR-0034-hybrid-stage-workers.md)) are
+    **experimental and opt-in** (`stage_workers: off` by default).
+  - Integrated eval850 ([benchmarks 48220892469](https://github.com/dlroqa/Super/actions/runs/48220892469),
+    784 generated cases): 744 VALID_PASS, 40 VALID_TARGET_MISS, 5 incorrect COMPLETE, fact
+    recall 0.928, 0 execution failures.
+  - REQ-TST-006 is VERIFIED: the evaluation is complete, but not every target is met.
+    REQ-BUD-004 stays IN_PROGRESS.
 - **Model-driven inference:**
   - Claude Code benchmarking stays suspended (V05 §8). The latest Claude comparison is still the
     v0.3 pilot.
@@ -533,7 +549,21 @@ service_reserve_mb + other consumers + workers x 48 MiB IPC
   the kernel killed the service 0.6–1.6 ms after the worker.
 - It is **not** a kernel-level isolation of the service: a service that outgrows its declared
   reserve can still be OOM-killed.
-- `process` mode performs no such admission. Provider spend is an estimate per request (`spend_usd`, default 0). A
+- `process` mode performs no such admission.
+
+**Opt-in hybrid stage workers** ([ADR-0034](docs/decisions/ADR-0034-hybrid-stage-workers.md),
+experimental, default `off`). With `defaults.isolation.stage_workers: on` (which needs `process`
+or `strict`):
+
+- Passage scoring and document fingerprints run in supervised stage workers. These use the same
+  functions as the default path, so packets are identical: measured 10/10 canonical and compact
+  on fixture_v1.
+- Each stage atomically reserves the request's remaining CPU and is killed when it passes it.
+  Measured stage overshoot is about 10 ms.
+- Strict never falls back to in-process execution; portable mode falls back and says so.
+- **Not** a hard whole-request ceiling: document bounding, injection screening and alias
+  detection stay in the service. On the worst case that residual is 1.1–2.5 s of service CPU,
+  and the whole request overshot its allowance by 0.54–1.21 s. Provider spend is an estimate per request (`spend_usd`, default 0). A
 provider that does not declare its cost is charged a non-zero estimate, so it is refused by
 default.
 
