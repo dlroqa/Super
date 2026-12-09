@@ -33,6 +33,29 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   baseline, and TST-006's notes carry the integrated figures.
 - **Integrated baseline** for the workstreams that follow: `main` `5375ec5`, eval850 744/40/5
   incorrect COMPLETE, recall 0.928, 0 execution failures.
+- **#39 merged** at `f932b3c`, giving **`main` = `601f651`**. Post-merge ci 48223798788 and
+  documentation 48223798754 passed.
+- **§11, calibration `e850-cont-058` (branch `fix/definition-list-value-reg046`, REG-046):**
+  - Root cause: a definition-list value was separated from its term by line normalization and
+    segmentation (mechanism in `tests/regression/test_definition_list_value_reg046.py`).
+  - The expected label was not ambiguous, and neither ranking nor contradiction handling caused
+    it.
+  - Correction: whitespace only; the term and the value become one record.
+  - Calibration only: VALID_PASS 185 → 190, recall 0.926 → 0.967, contradiction retention
+    0.938 → 1.0. Incorrect COMPLETE stays at 1 because `e850-nonr-015` becomes COMPLETE
+    through the separate source-count rule (KNOWN_LIMITATIONS); it is not corrected here.
+  - Local suites: 469 unit/regression and 391 integration/security tests passed. 6 of the 16
+    REG-046 tests fail without the fix, including the end-to-end calibration case.
+  - The CI benchmarks of the first commit (48224845667) were affected in two ways:
+    - live-discovery was INVALID_ENVIRONMENT: the live upstream engines returned no results. It
+      got one bounded retry by label.
+    - realworld_v1, a regression corpus, showed q12 newly incorrect COMPLETE and q11 recall
+      0.5 → 0: an indented plain-text RFC table of contents had been joined into one record.
+  - Correction: records come from HTML extraction only. realworld_v1 is identical to `main`
+    again, and calibration still shows 190.
+  - The aggregate validation figures of that superseded commit were seen, but not used. The
+    correction came from the regression corpus. The single aggregate comparison is the one on
+    the final commit.
 
 ## 2026-12-09 - Defect resolution directive (PR #36 fixes first)
 

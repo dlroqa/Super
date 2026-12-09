@@ -94,6 +94,9 @@ and a CLI. No generative model runs inside the pipeline.
     recall 0.928, 0 execution failures.
   - REQ-TST-006 is VERIFIED: the evaluation is complete, but not every target is met.
     REQ-BUD-004 stays IN_PROGRESS.
+  - REG-046: a definition-list value (`<dt>` term, `<dd>` value) stays with its term in one
+    passage. This resolves calibration `e850-cont-058`; see KNOWN_LIMITATIONS for its effect on
+    objectives without required facts.
 - **Model-driven inference:**
   - Claude Code benchmarking stays suspended (V05 §8). The latest Claude comparison is still the
     v0.3 pilot.

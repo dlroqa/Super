@@ -1530,7 +1530,7 @@ class ResearchEngine:
             d.stopped_cpu = bool(v.get("stopped_cpu"))
             d.passages = segment_spans(d.text, d.spans, min_chars=mn, max_chars=mx)
         else:
-            d.passages = segment(d.text, min_chars=mn, max_chars=mx)
+            d.passages = segment(d.text, min_chars=mn, max_chars=mx, records=True)  # REG-046
         return d
 
     # ------------------------------------------------------------------ evidence
