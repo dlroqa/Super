@@ -101,9 +101,9 @@ and a CLI. No generative model runs inside the pipeline.
   production readiness.
   - Candidates that are separately verified and **not on `main`** until the owner merges them:
     - #40 (REG-046): calibration `e850-cont-058`;
-    - #41 ([ADR-0035](docs/decisions/ADR-0035-delegated-worker-cgroup.md)): delegated worker
+    - #41 ([ADR-0035](https://github.com/dlroqa/Super/pull/41)): delegated worker
       cgroup, opt-in;
-    - #42 ([ADR-0036](docs/decisions/ADR-0036-hybrid-document-preparation.md)): document
+    - #42 ([ADR-0036](https://github.com/dlroqa/Super/pull/42)): document
       preparation in the stage worker, opt-in.
   - REQ-BUD-004 stays IN_PROGRESS.
   - The release workflow still needs an owner-started run (HTTP 403 for the agent).

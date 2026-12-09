@@ -47,7 +47,7 @@ The integrated baseline is `main` `5375ec5`, whose `src/` equals `601f651`. Benc
 
 ## 4. Delegated worker cgroup: implementation and real-kernel verification
 
-PR #41, [ADR-0035](../decisions/ADR-0035-delegated-worker-cgroup.md): opt-in, strict only, default
+PR #41, [ADR-0035](https://github.com/dlroqa/Super/pull/41): opt-in, strict only, default
 `off`.
 
 **What it does:**
@@ -130,7 +130,7 @@ separation between instances.
 
 ## 6. Extended supervised-stage implementation
 
-PR #42, [ADR-0036](../decisions/ADR-0036-hybrid-document-preparation.md): opt-in, because the
+PR #42, [ADR-0036](https://github.com/dlroqa/Super/pull/42): opt-in, because the
 `stage_workers: off` default is unchanged.
 
 **Reprofile of the integrated baseline** (local; worst case, 24 pages of 2,000,000 characters;
@@ -416,6 +416,7 @@ No requirement was promoted. The open PRs add evidence to BUD-004 (#41, #42) and
 | ci 48269813852; documentation 48269813574; benchmarks 48269816410 | #42 `3fa66a0` | passed (all four benchmark jobs) |
 | ci 48272498648; benchmarks 48272498737 | #42 `67f1ae8` | ci passed; fixture passed (near-limit rows); live-benchmark INVALID_ENVIRONMENT, retried once by label |
 | benchmarks 48269935678 | #40 `cf593e8` (retry) | passed (all four jobs) |
+| ci 48275929688; documentation 48275927739; benchmarks 48275927646 | #42 `82afdce` (final head) | passed (all four benchmark jobs) |
 | release dispatch | `main` | HTTP 403 |
 
 ## 17. New PRs awaiting owner review
