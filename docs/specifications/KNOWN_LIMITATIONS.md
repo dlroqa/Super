@@ -468,6 +468,18 @@ Current as of this branch. Each item links to a requirement ID.
     segmentation, injection and alias screening, coverage after deduplication, finalization and
     serialization. On the worst case this was 1.1–2.5 s of service CPU with stage workers, and
     7.9 s without them.
+  - **With ADR-0036** (opt-in, final consolidation §7): bounding and injection screening also run
+    in the stage worker. Local worst case:
+    - service CPU 1.40 s unbounded;
+    - whole-request overshoot 11–24 ms when the allowance ends inside a supervised stage (CI: 7–27
+      ms);
+    - the remaining residual is pairwise dedup and finalization, about 1.1 s, and still
+      cooperative;
+    - when the allowance ends after scoring, the overshoot is up to about 0.55 s: locally
+      552 / 91 ms at 90 % / 97 % of the request's own CPU; in CI 552 / 221 ms, and 555 ms at 4 s
+      on a faster runner.
+
+    The supervisor polls, so a supervised stage still overshoots by about 10–25 ms.
 
 - **Delegated worker cgroup (ADR-0035, opt-in, strict only) contains worker memory, not service
   memory.**

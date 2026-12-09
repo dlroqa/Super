@@ -69,8 +69,9 @@ isolation:
   service_reserve_mb: 384            # service RSS, L1 cache, request state, queued pages
   worker_kernel_overhead_mb: 16      # per worker: page tables, kernel stack, pipe buffers
   memory_headroom_mb: 64
-  # ADR-0034 (opt-in, experimental): passage scoring and document fingerprinting in supervised
-  # stage workers charged to the request CPU ledger; needs process or strict. Default off.
+  # ADR-0034/ADR-0036 (opt-in, experimental): document bounding, injection screening, passage
+  # scoring and document fingerprinting in supervised stage workers charged to the request CPU
+  # ledger; needs process or strict. Default off.
   stage_workers: "off"
   stage_pool_size: 2
   stage_memory_mb: 512

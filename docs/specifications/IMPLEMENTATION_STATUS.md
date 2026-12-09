@@ -20,6 +20,19 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   - Not verified: systemd `Delegate=yes` and container deployments. Delegation was not enabled on
     the owner's infrastructure.
 
+- **§7–§9, document preparation in the stage worker** (branch `feature/hybrid-document-stages`,
+  [ADR-0036](../decisions/ADR-0036-hybrid-document-preparation.md)): opt-in.
+  - Reprofile of the integrated baseline: bounding ≈44 % and injection screening ≈48 % of
+    service CPU at 0.5–2 s allowances. Alias screening measured 0, and dedup and finalization
+    only run after scoring.
+  - Moved: bounding and screening.
+  - Local worst case: overshoot 11 / 11 / 24 / 23 ms at 0.5 / 1 / 2 / 4 s; 4 concurrent requests
+    at 1 s give a worst overshoot of 20 ms; service CPU 1.40 s unbounded; fixture_v1 packets
+    identical.
+  - Remaining: dedup and finalization, with 552 ms overshoot at 90 % of the request's CPU.
+    REQ-BUD-004 stays IN_PROGRESS.
+  - Tests: `tests/security/test_hybrid_document_stages.py`, 23 tests.
+
 - **Directive** saved verbatim:
   [V05_RC_FINAL_CONSOLIDATION_DIRECTIVE.md](V05_RC_FINAL_CONSOLIDATION_DIRECTIVE.md);
   CLAUDE.md and AGENTS.md updated.

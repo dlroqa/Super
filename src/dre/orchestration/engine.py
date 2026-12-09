@@ -7,6 +7,7 @@ caching, extraction, compression, budgets, coverage, termination and provenance.
 
 from __future__ import annotations
 
+import itertools
 import random
 import time
 import uuid
@@ -61,7 +62,13 @@ from dre.evidence.extraction import (
     segment,
     segment_spans,
 )
-from dre.evidence.stages import ANSWER_TYPE_WEIGHT, SNIPPET_WEIGHT, score_passages, simhash_texts
+from dre.evidence.stages import (
+    ANSWER_TYPE_WEIGHT,
+    SNIPPET_WEIGHT,
+    score_passages,
+    select_for_analysis,
+    simhash_texts,
+)
 from dre.isolation.cgroup import CgroupUnavailable, WorkerCgroup
 from dre.isolation.envelope import (
     EnvelopePlan,
@@ -146,6 +153,27 @@ def _validate_scores(n: int) -> Callable[[dict[str, Any]], dict[str, Any]]:
     return check
 
 
+def _increasing_in(xs: object, n: int) -> list[int]:
+    if not isinstance(xs, list) or not all(type(x) is int for x in xs):
+        raise ValueError("indices")
+    if xs and (xs[0] < 0 or xs[-1] >= n or any(a >= b for a, b in itertools.pairwise(xs))):
+        raise ValueError("index order or range")
+    return xs
+
+
+def _validate_prepare(n: int, bound: bool) -> Callable[[dict[str, Any]], dict[str, Any]]:
+    """Untrusted prepare_document output: kept indices strictly increasing within the document
+    (every passage when not bounded), flagged positions strictly increasing within kept."""
+
+    def check(resp: dict[str, Any]) -> dict[str, Any]:
+        kept = _increasing_in(resp["kept"], n)
+        if not bound and len(kept) != n:
+            raise ValueError("an unbounded document keeps every passage")
+        return {"kept": kept, "flagged": _increasing_in(resp["flagged"], len(kept))}
+
+    return check
+
+
 def _validate_hashes(n: int) -> Callable[[dict[str, Any]], dict[str, Any]]:
     def check(resp: dict[str, Any]) -> dict[str, Any]:
         hs = resp["hashes"]
@@ -170,57 +198,6 @@ _SNIPPET_WEIGHT = SNIPPET_WEIGHT
 _ANSWER_TYPE_WEIGHT = ANSWER_TYPE_WEIGHT  # creator questions only (REG-015)
 
 
-SELECTION_TERMS = 32
-
-
-def select_for_analysis(passages: list[Passage], terms: list[str], limit: int) -> list[Passage]:
-    """Passages for the analysis cap, in document order (REG-042; see ``ResearchEngine._bounded``).
-
-    Half of ``limit`` keeps the document's leading passages. The rest takes passages by the summed
-    inverse passage frequency of the request terms they contain (ties: earlier first), then the
-    remaining room continues the leading run. Substring tests on casefolded text only, for at most
-    ``SELECTION_TERMS`` terms.
-    """
-    # at most SELECTION_TERMS terms, the most distinctive first (with a digit, then longest): an
-    # objective at the 8,192-character contract limit has hundreds of terms, and the scan is
-    # passages x terms (REG-030 worst case: 7.4 s -> 20.7 s uncapped)
-    uniq = sorted(
-        {t.casefold() for t in terms if len(t) > 1},
-        key=lambda t: (not any(c.isdigit() for c in t), -len(t), t),
-    )[:SELECTION_TERMS]
-    lowered = [p.text.casefold() for p in passages]
-    hits = [[t for t in uniq if t in low] for low in lowered]
-    df: dict[str, int] = {}
-    for h in hits:
-        for t in h:
-            df[t] = df.get(t, 0) + 1
-    chosen: set[int] = set()
-    used = 0
-    head = limit // 2
-    for i, p in enumerate(passages):
-        if used + len(p.text) > head:
-            break
-        chosen.add(i)
-        used += len(p.text)
-    scored = sorted(
-        ((sum(1.0 / df[t] for t in h), i) for i, h in enumerate(hits) if h and i not in chosen),
-        key=lambda x: (-x[0], x[1]),
-    )
-    for _, i in scored:
-        n = len(passages[i].text)
-        if used + n <= limit:
-            chosen.add(i)
-            used += n
-    for i, p in enumerate(passages):  # leftover room: continue the leading run
-        if i in chosen:
-            continue
-        if used + len(p.text) > limit:
-            break
-        chosen.add(i)
-        used += len(p.text)
-    return [passages[i] for i in sorted(chosen)]
-
-
 @dataclass
 class _Doc:
     candidate: Candidate
@@ -229,6 +206,9 @@ class _Doc:
     simhash: int = 0
     duplicate_of: str | None = None  # canonical url of the doc this duplicates
     outlinks: list[tuple[str, str]] = field(default_factory=list)  # (canonical url, anchor)
+    # hybrid (final consolidation §7): positions in extracted.passages that the stage worker
+    # flagged as prompt-injection-like; None: screen in this process
+    flagged: frozenset[int] | None = None
 
 
 @dataclass
@@ -1231,7 +1211,50 @@ class ResearchEngine:
             pending = [it for it in reserved if it[0].canonical_url in retry]
         for c in batch:  # stable insertion order, independent of completion order
             if c.canonical_url in docs:
-                run.docs[c.canonical_url] = self._bounded(run, docs[c.canonical_url])
+                if self.stage_pool is not None:  # opt-in hybrid (final consolidation §7)
+                    prepared = await self._prepare_in_worker(run, docs[c.canonical_url])
+                    if prepared is not None:
+                        run.docs[c.canonical_url] = prepared
+                else:
+                    run.docs[c.canonical_url] = self._bounded(run, docs[c.canonical_url])
+
+    async def _prepare_in_worker(self, run: _RunState, d: _Doc) -> _Doc | None:
+        """Bounding and injection screening of one document in a stage worker, on the request CPU
+        ledger (final consolidation §7). The result is the same as ``_bounded`` followed by the
+        screening loop of ``_extract_evidence``.
+
+        If the stage does not run in a worker, strict isolation (or a spent CPU allowance)
+        leaves the page out of the analysis: a bounded partial outcome, disclosed, and the page
+        can still contribute its search snippet. Portable modes fall back to the in-process path,
+        also disclosed. None means the page is not analysed.
+        """
+        lim = self.settings.defaults.max_analyzed_chars_per_document
+        ex = d.extracted
+        bound = len(ex.text) > lim
+        res = await self._run_stage(
+            run,
+            "prepare_document",
+            {
+                "texts": [p.text for p in ex.passages],
+                "terms": self._query_terms(run),
+                "limit": lim,
+                "bound": bound,
+            },
+            _validate_prepare(len(ex.passages), bound),
+        )
+        if res is None:
+            if not self._stage_fallback(run, "document preparation"):
+                self._bump(run, "documents_not_prepared")
+                return None
+            return self._bounded(run, d)
+        if bound:
+            keep = [ex.passages[i] for i in res["kept"]]
+            self._bump(run, "documents_analysis_capped")
+            if any(p.order != i for i, p in enumerate(keep)):
+                self._bump(run, "documents_analysis_query_directed")
+            d.extracted = replace(ex, text="\n".join(p.text for p in keep), passages=keep, truncated=True)
+        d.flagged = frozenset(res["flagged"])
+        return d
 
     def _bounded(self, run: _RunState, d: _Doc) -> _Doc:
         """Cap the text the in-process stages analyse (REG-030); disclosed as partial extraction.
@@ -1562,8 +1585,8 @@ class ResearchEngine:
                     f"{doc.extracted.parts_total} within its per-document CPU allowance; later "
                     "parts were not analysed (REG-043)."
                 )
-            for p in doc.extracted.passages:
-                if looks_like_injection(p.text):
+            for i, p in enumerate(doc.extracted.passages):
+                if (i in doc.flagged) if doc.flagged is not None else looks_like_injection(p.text):
                     run.injection_dropped += 1
                     continue
                 entries.append((url, p, source_score.get(url, 0.0), False))

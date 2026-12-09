@@ -322,6 +322,15 @@ def main(argv: list[str] | None = None) -> int:
             }
         )
         stages.run_stage({"stage": "simhash", "texts": ["warm up text"]})
+        stages.run_stage(  # injection patterns and bounding (final consolidation §7)
+            {
+                "stage": "prepare_document",
+                "texts": ["Warm-up passage."],
+                "terms": ["warm"],
+                "limit": 10,
+                "bound": True,
+            }
+        )
     if args.test_hooks:
         HANDLERS.update(_test_hooks())
     _warm_up()
