@@ -331,6 +331,28 @@ def main(argv: list[str] | None = None) -> int:
                 "bound": True,
             }
         )
+        stages.run_stage(  # dedup and sizing (final integration §7)
+            {
+                "stage": "dedup_passages",
+                "texts": ["Warm-up 4.2 was not released.", "Warm-up 4.2 was not released."],
+                "hashes": ["a", "b"],
+                "keys": ["k1", "k2"],
+                "dup_doc": [False, False],
+            }
+        )
+        stages.run_stage(
+            {
+                "stage": "size_evidence",
+                "rows": [["Warm-up 4.2 was released in 2025.", "k1", 1.0, False]],
+                "conflicts": [],
+                "contexts": {"k1": "warm up"},
+                "query": "warm-up release",
+                "required_facts": ["warm-up release date"],
+                "min_sources": 1,
+                "relative_floor": 0.5,
+                "coverage_floor": 0.2,
+            }
+        )
     if args.test_hooks:
         HANDLERS.update(_test_hooks())
     _warm_up()

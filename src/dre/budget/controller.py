@@ -78,6 +78,9 @@ class BudgetController:
     # CPU promised to documents in flight (ADR-0026): allowances are reserved before dispatch so
     # concurrent documents can never jointly exceed the request's CPU left
     cpu_reserved_ms: float = 0.0
+    # ADR-0037 (opt-in hybrid only): CPU no reservation may claim, kept for the bounded cooperative
+    # work after a stopped stage (exact-only dedup, finalization) and the supervisor's kill latency
+    cpu_keep_ms: float = 0.0
     spend_used_usd: float = 0.0
     spend_unknown_requests: int = 0
 
@@ -135,13 +138,13 @@ class BudgetController:
         return True
 
     def reserve_cpu(self, cap_ms: float, min_ms: float = 10.0) -> float:
-        """Atomically reserve a document CPU allowance: ``min(cap, limit - used - reserved)``.
+        """Atomically reserve a CPU allowance: ``min(cap, limit - used - reserved - keep)``.
 
         Returns 0 (and records ``cpu_ms`` exhaustion) when less than ``min_ms`` is left, so the
-        sum of in-flight allowances never exceeds the request's CPU budget."""
+        sum of in-flight allowances never exceeds the request's CPU budget minus ``cpu_keep_ms``."""
         if self._stopped():
             return 0.0
-        left = self.limits.cpu_ms - self.cpu_used_ms - self.cpu_reserved_ms
+        left = self.limits.cpu_ms - self.cpu_used_ms - self.cpu_reserved_ms - self.cpu_keep_ms
         granted = min(max(0.0, cap_ms), left)
         if granted < min_ms:
             self.exhausted.add("cpu_ms")

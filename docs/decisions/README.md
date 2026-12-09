@@ -42,6 +42,7 @@ also listed in [DEVIATIONS.md](../specifications/DEVIATIONS.md).
 | [0034](ADR-0034-hybrid-stage-workers.md) | Opt-in hybrid stage workers (ADR-0032 option 4): passage scoring and fingerprints in supervised workers, request CPU ledger | resource control, opt-in | accepted as opt-in, experimental (PR #38 merged 2026-12-09) |
 | [0035](ADR-0035-delegated-worker-cgroup.md) | Optional delegated worker cgroup (strict, cgroup v2, operator delegation): workers in a child group with its own `memory.max` | resource control (security-relevant), opt-in | implemented as opt-in, experimental (PR #41 merged 2026-12-09) |
 | [0036](ADR-0036-hybrid-document-preparation.md) | Document bounding and injection screening in the hybrid stage worker (extends ADR-0034) | resource control, opt-in | implemented as opt-in, experimental (PR #42 merged 2026-12-09) |
+| [0037](ADR-0037-whole-request-cpu-correction.md) | Whole-request CPU correction: passage dedup and evidence sizing in the hybrid stage worker, cooperative CPU window, post-scoring checkpoint, ledger headroom; REG-047 accounting fix | resource control, opt-in | implemented as opt-in, experimental (CPU-correction PR pending owner review) |
 
 Assessments (no decision taken): [Apache-2.0 dependency-license compatibility](LICENSE_ASSESSMENT_APACHE-2.0.md)
 (license choice is the owner's, REQ-GOV-007).

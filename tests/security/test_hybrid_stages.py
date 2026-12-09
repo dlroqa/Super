@@ -139,11 +139,13 @@ async def test_stage_is_killed_at_the_request_allowance_and_charged_exactly(
         run = _run(e, {"objective": "When was Quillon 4.2 released?", "mode": "quick"}, 300)
         res = await e._run_stage(run, "score_passages", {}, _validate_scores(0))
         assert res is None and run.stage_failure == "cpu_limit"
-        over = run.stage_cpu_ms - 300
+        keep = run.budget.cpu_keep_ms  # ADR-0037: the stage is granted the allowance minus the headroom
+        assert keep == e.settings.defaults.isolation.stage_cpu_headroom_ms
+        over = run.stage_cpu_ms - (300 - keep)
         print(f"stage CPU overshoot {over:.1f} ms")
         assert 0 <= over <= 150  # the supervisor's documented bound (ADR-0026)
         assert run.budget.cpu_reserved_ms == 0  # released, after the worker was reaped
-        assert run.budget.cpu_used_ms >= 300 and "cpu_ms" in run.budget.exhausted
+        assert run.budget.cpu_used_ms >= 300 - keep and "cpu_ms" in run.budget.exhausted
         assert e.stage_pool.live_pids == []  # type: ignore[union-attr]
         # nothing is left: a further stage is refused without starting a worker
         before = e.stage_pool.stats["started"]  # type: ignore[union-attr]
@@ -194,7 +196,9 @@ async def test_concurrent_stage_and_parser_reservations_never_share_cpu(
 
         e.stage_pool.run = run_stage  # type: ignore[union-attr, method-assign]
         await e._run_stage(run, "score_passages", {}, _validate_scores(0))
-        assert seen == [1000.0, 0.0]  # the stage held all 1000 ms; nothing was left to grant
+        # the stage held everything but the ADR-0037 headroom; a concurrent document gets nothing,
+        # the headroom included
+        assert seen == [1000.0 - run.budget.cpu_keep_ms, 0.0] and run.budget.cpu_keep_ms > 0
         assert run.budget.cpu_reserved_ms == 0 and run.budget.cpu_used_ms == 12.5  # measured, once
         e.stage_pool.run = real  # type: ignore[union-attr, method-assign]
     finally:
