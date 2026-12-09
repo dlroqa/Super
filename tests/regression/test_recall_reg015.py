@@ -41,8 +41,12 @@ async def test_reg015_creator_sentence_selected(budget: int) -> None:
 @pytest.mark.anyio
 async def test_reg015_defect_reproduces_without_the_signals(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(engine_mod, "alias_terms", lambda o, t: [])
-    monkeypatch.setattr(engine_mod, "states_creator", lambda p, o: False)
-    monkeypatch.setattr(engine_mod, "is_creator_question", lambda o: False)
+    # passage scoring moved to dre.evidence.stages (ADR-0034); the signals are disabled where used
+    from dre.evidence import stages as stages_mod
+
+    for mod in (engine_mod, stages_mod):
+        monkeypatch.setattr(mod, "states_creator", lambda p, o: False, raising=False)
+        monkeypatch.setattr(mod, "is_creator_question", lambda o: False, raising=False)
     p = await research(CORPUS_015, OBJ, 1000)
     assert not any("Northwind" in e.passage for e in p.evidence)
     assert p.status is ResearchStatus.COMPLETE  # the old, wrong verdict

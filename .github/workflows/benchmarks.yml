@@ -86,6 +86,8 @@ jobs:
         run: uv run python benchmarks/eval_worker_startup.py --reps 10 --out benchmarks/reports/ci/worker_startup
       - name: Default-mode extraction resource control, off vs process vs strict (V05-RC §11, REG-035; diagnostic)
         run: uv run python benchmarks/eval_default_extraction.py --out benchmarks/reports/ci/default_extraction
+      - name: Opt-in hybrid stage workers vs default (ADR-0034; equivalence and cleanup gated, measurements diagnostic)
+        run: uv run python benchmarks/eval_hybrid_stages.py --out benchmarks/reports/ci/hybrid_stages
       - run: |
           cat benchmarks/reports/ci/report.md >> "$GITHUB_STEP_SUMMARY"
           cat benchmarks/reports/ci/baseline/report.md >> "$GITHUB_STEP_SUMMARY"

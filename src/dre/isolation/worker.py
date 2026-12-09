@@ -271,6 +271,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--memory-mb", type=int, required=True)
     ap.add_argument("--cpu-hard-s", type=int, required=True)
     ap.add_argument("--test-hooks", action="store_true")
+    # ADR-0034: a stage worker also serves the pure post-retrieval stages (closed set)
+    ap.add_argument("--stages", action="store_true")
     args = ap.parse_args(argv)
     die_with_parent()
     oom_first = prefer_oom_kill()  # before RLIMIT_FSIZE 0 and the descriptor cap
@@ -288,6 +290,22 @@ def main(argv: list[str] | None = None) -> int:
     except ImportError:
         pass
 
+    if args.stages:
+        from dre.evidence import stages
+
+        HANDLERS["stage"] = stages.run_stage
+        stages.run_stage(  # load lazy parts (regexes, caches) before the descriptor cap
+            {
+                "stage": "score_passages",
+                "passages": [["Warm-up passage about 4.2 released in 2025.", "warm up", 0.0, False]],
+                "query_terms": ["warm"],
+                "aliases": [],
+                "facts": ["warm-up release date"],
+                "objective": "Who released warm-up 4.2?",
+                "wanted_ids": ["4.2"],
+            }
+        )
+        stages.run_stage({"stage": "simhash", "texts": ["warm up text"]})
     if args.test_hooks:
         HANDLERS.update(_test_hooks())
     _warm_up()

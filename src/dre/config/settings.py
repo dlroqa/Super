@@ -105,6 +105,18 @@ class IsolationConfig(_Strict):
     service_reserve_mb: int = Field(384, ge=64, le=65536)
     worker_kernel_overhead_mb: int = Field(16, ge=4, le=1024)
     memory_headroom_mb: int = Field(64, ge=16, le=65536)
+    # ADR-0032 option 4 / ADR-0034 (opt-in, experimental): run passage scoring and document
+    # fingerprinting in supervised stage workers charged to the request CPU ledger. Needs
+    # process or strict isolation. Off by default: the production path is unchanged.
+    stage_workers: Literal["off", "on"] = "off"
+    stage_pool_size: int = Field(2, ge=1, le=16)
+    stage_memory_mb: int = Field(512, ge=128, le=16384)
+
+    @model_validator(mode="after")
+    def _stage_workers_need_isolation(self) -> IsolationConfig:
+        if self.stage_workers == "on" and self.mode == "off":
+            raise ValueError("defaults.isolation.stage_workers: on needs mode process or strict")
+        return self
 
 
 class DefaultsConfig(_Strict):
