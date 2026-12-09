@@ -23,3 +23,4 @@ benchmarks/reports/fireworks_pilot/*.lock
 rendered/
 *.zip
 tests/host_interop/node_modules/
+benchmarks/datasets/eval850_v1/corpus/
