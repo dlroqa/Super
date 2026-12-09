@@ -469,6 +469,21 @@ Current as of this branch. Each item links to a requirement ID.
     serialization. On the worst case this was 1.1–2.5 s of service CPU with stage workers, and
     7.9 s without them.
 
+- **Delegated worker cgroup (ADR-0035, opt-in, strict only) contains worker memory, not service
+  memory.**
+  - Verified on one GitHub-hosted kernel (7.0) with an operator setup done by `sudo`, in one CI
+    run (22/22 checks).
+  - systemd `Delegate=yes`, container deployments with a writable cgroup mount, and other
+    kernels are documented but not verified.
+  - It needs operator delegation. A default `docker run` mounts `/sys/fs/cgroup` read-only.
+  - The service process keeps no kernel memory limit of its own. It is still bounded by the
+    ADR-0033 admission and per-spawn check.
+  - Same-user service instances can technically write each other's groups. DRE never does, and
+    separate users give OS-enforced separation.
+  - Only interpreter start-up runs outside the group before a worker joins it. That memory stays
+    charged to the service's cgroup (cgroup v2 does not migrate charges).
+  - Not available on macOS or Windows (refused explicitly).
+
 - **Strict memory containment is an admission envelope, not kernel isolation of the service**
   (REG-039; mechanism identified 2026-12-09; containment implemented under the defect resolution
   directive, [ADR-0033](../decisions/ADR-0033-strict-memory-envelope.md)).

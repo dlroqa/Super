@@ -74,3 +74,11 @@ isolation:
   stage_workers: "off"
   stage_pool_size: 2
   stage_memory_mb: 512
+  # ADR-0035 (opt-in, experimental, strict only): workers run in a child cgroup with its own
+  # memory.max, created inside an operator-delegated cgroup v2 directory. The operator delegates
+  # worker_cgroup_path to the service user, runs the service in a leaf below it and enables
+  # memory in its cgroup.subtree_control; DRE validates this, fails closed, and never changes host
+  # settings. worker_cgroup_memory_mb must fit the strict envelope's worker share. Default off.
+  worker_cgroup: "off"
+  worker_cgroup_path: null
+  worker_cgroup_memory_mb: null

@@ -62,6 +62,7 @@ from dre.evidence.extraction import (
     segment_spans,
 )
 from dre.evidence.stages import ANSWER_TYPE_WEIGHT, SNIPPET_WEIGHT, score_passages, simhash_texts
+from dre.isolation.cgroup import CgroupUnavailable, WorkerCgroup
 from dre.isolation.envelope import (
     EnvelopePlan,
     MemoryEnvelope,
@@ -352,6 +353,14 @@ class ResearchEngine:
         self.memory_envelope: MemoryEnvelope | None = None
         self.memory_plan: dict[str, object] | None = None
         self.stage_pool: WorkerPool | None = None  # ADR-0034 hybrid (opt-in)
+        self.worker_cgroup: WorkerCgroup | None = None  # ADR-0035 delegated containment (opt-in)
+        if iso.worker_cgroup == "delegated" and iso.mode != "strict":
+            # re-checked here: settings built without validation (model_copy, model_construct)
+            # must not silently run without the containment that was explicitly requested
+            raise IsolationUnavailable(
+                "defaults.isolation.worker_cgroup: delegated needs mode strict; refusing to start "
+                "without the requested containment"
+            )
         if iso.mode != "off":
             strict = iso.mode == "strict"
             envelope: MemoryEnvelope | None = None
@@ -368,34 +377,57 @@ class ResearchEngine:
                     )
                 if scope.ceiling is not None:
                     envelope = self._admit_memory(settings, scope)  # REG-039: fail closed
-            self.pool = WorkerPool(
-                size=iso.workers,
-                memory_mb=iso.memory_mb,
-                cpu_hard_s=iso.cpu_hard_s_per_worker,
-                max_docs_per_worker=iso.max_documents_per_worker,
-                max_restarts=iso.max_restarts,
-                restart_window_s=iso.restart_window_s,
-                max_output_chars=iso.max_output_chars,
-                strict=strict,
-                envelope=envelope,
-                kernel_overhead_mb=iso.worker_kernel_overhead_mb,
-            )
-            self.memory_envelope = envelope
-            if iso.stage_workers == "on":
-                self.stage_pool = WorkerPool(
-                    size=iso.stage_pool_size,
-                    memory_mb=iso.stage_memory_mb,
+                if iso.worker_cgroup == "delegated":
+                    # ADR-0035: explicitly requested, so never a silent fallback to weaker
+                    # containment; the strict envelope above stays in force
+                    if envelope is None:
+                        raise IsolationUnavailable(
+                            "a delegated worker cgroup needs the strict memory envelope (a service "
+                            "memory ceiling)"
+                        )
+                    try:
+                        self.worker_cgroup = WorkerCgroup.prepare(
+                            str(iso.worker_cgroup_path),
+                            memory_max_bytes=int(iso.worker_cgroup_memory_mb or 0) * 1024 * 1024,
+                            worker_budget_bytes=envelope.capacity,
+                        )
+                    except CgroupUnavailable as exc:
+                        raise IsolationUnavailable(f"delegated worker cgroup refused: {exc}") from None
+            try:
+                self.pool = WorkerPool(
+                    size=iso.workers,
+                    memory_mb=iso.memory_mb,
                     cpu_hard_s=iso.cpu_hard_s_per_worker,
                     max_docs_per_worker=iso.max_documents_per_worker,
                     max_restarts=iso.max_restarts,
                     restart_window_s=iso.restart_window_s,
                     max_output_chars=iso.max_output_chars,
                     strict=strict,
-                    envelope=envelope,  # stage workers reserve from the same memory envelope
+                    envelope=envelope,
                     kernel_overhead_mb=iso.worker_kernel_overhead_mb,
-                    name="stage",
-                    worker_args=("--stages",),
+                    cgroup=self.worker_cgroup,
                 )
+                self.memory_envelope = envelope
+                if iso.stage_workers == "on":
+                    self.stage_pool = WorkerPool(
+                        size=iso.stage_pool_size,
+                        memory_mb=iso.stage_memory_mb,
+                        cpu_hard_s=iso.cpu_hard_s_per_worker,
+                        max_docs_per_worker=iso.max_documents_per_worker,
+                        max_restarts=iso.max_restarts,
+                        restart_window_s=iso.restart_window_s,
+                        max_output_chars=iso.max_output_chars,
+                        strict=strict,
+                        envelope=envelope,  # stage workers reserve from the same memory envelope
+                        kernel_overhead_mb=iso.worker_kernel_overhead_mb,
+                        name="stage",
+                        worker_args=("--stages",),
+                        cgroup=self.worker_cgroup,  # one group for parser and stage workers
+                    )
+            except BaseException:  # failed start-up leaves no worker group behind (ADR-0035)
+                if self.worker_cgroup is not None:
+                    self.worker_cgroup.close()
+                raise
         # documents extracted under different isolation modes never share cache entries (V04 §28)
         # enabled document formats change which pages are extractable, so they key the cache too
         docs_cfg = settings.security.documents
@@ -556,6 +588,8 @@ class ResearchEngine:
             await self.pool.aclose()
         if self.stage_pool is not None:
             await self.stage_pool.aclose()
+        if self.worker_cgroup is not None:  # after the pools: kills any straggler, removes the group
+            self.worker_cgroup.close()
         await self.provider.aclose()
         await self.fetcher.aclose()
         self.cache.close()

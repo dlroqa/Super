@@ -554,6 +554,30 @@ service_reserve_mb + other consumers + workers x 48 MiB IPC
   reserve can still be OOM-killed.
 - `process` mode performs no such admission.
 
+**Optional delegated worker cgroup** ([ADR-0035](docs/decisions/ADR-0035-delegated-worker-cgroup.md),
+experimental, strict only, default `off`). Set `defaults.isolation.worker_cgroup: delegated`,
+together with `worker_cgroup_path` and `worker_cgroup_memory_mb`.
+
+- **What it does:** parser and stage workers run in a child cgroup with its own `memory.max`. A
+  memory OOM caused by workers is then resolved by the kernel inside that group, while the
+  service stays outside it.
+- **Operator prerequisites:**
+  - a cgroup v2 directory delegated to the service user;
+  - the service running in a leaf below that directory;
+  - `memory` enabled in the directory's `cgroup.subtree_control`.
+
+  DRE validates these, refuses start-up with the reason when one is missing, and never changes
+  host settings.
+- **Verified on a real kernel** ([ci 48226266381](https://github.com/dlroqa/Super/actions/runs/48226266381),
+  one GitHub-hosted kernel, 22/22 checks):
+  - worker memory exhaustion, concurrent exhaustion and the REG-039 workload were contained as
+    `memory_limit`, with no OOM kill in the service's cgroup;
+  - escape attempts were denied by the seccomp filter;
+  - no process was left after cleanup;
+  - start-up and request overhead were negligible.
+- **Not verified:** systemd `Delegate=yes` and container deployments. The service's own memory
+  remains under the ADR-0033 admission.
+
 **Opt-in hybrid stage workers** ([ADR-0034](docs/decisions/ADR-0034-hybrid-stage-workers.md),
 experimental, default `off`). With `defaults.isolation.stage_workers: on` (which needs `process`
 or `strict`):

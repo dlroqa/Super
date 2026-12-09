@@ -239,6 +239,9 @@ def _test_hooks() -> dict[str, Handler]:
                 os.mkdir(str(req["path"]))
             elif what == "signal_parent":
                 os.kill(os.getppid(), 0)
+            elif what == "cgroup_write":  # ADR-0035: leave the group, or raise its memory.max
+                with open(str(req["path"]), "w", encoding="ascii") as fh:
+                    fh.write(str(req.get("value", "0")))
             elif what == "env":
                 return {"text": ",".join(sorted(os.environ)), "title": "", "date": None, "canonical": None}
             outcome = "allowed"
@@ -273,11 +276,24 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--test-hooks", action="store_true")
     # ADR-0034: a stage worker also serves the pure post-retrieval stages (closed set)
     ap.add_argument("--stages", action="store_true")
+    # ADR-0035: join the engine's delegated worker cgroup before anything else (no parser is
+    # imported and no frame is read before this); the descriptor is closed right away, and the
+    # strict system-call filter installed below denies opening it again
+    ap.add_argument("--cgroup-procs")
     args = ap.parse_args(argv)
+    cgroup: str | None = None
+    if args.cgroup_procs:
+        from dre.isolation.cgroup import join
+
+        cgroup = join(args.cgroup_procs)
+        if cgroup is None:
+            return 4  # could not join: the supervisor reports a start failure
     die_with_parent()
     oom_first = prefer_oom_kill()  # before RLIMIT_FSIZE 0 and the descriptor cap
     applied = apply_worker_limits(memory_bytes=args.memory_mb * 1024 * 1024, cpu_hard_s=args.cpu_hard_s)
     applied["oom_first"] = oom_first
+    if args.cgroup_procs:
+        applied["cgroup"] = cgroup is not None
     # warm imports before fork/exec is denied (imports never fork, but some probe for helpers)
     import trafilatura  # noqa: F401
 
@@ -313,7 +329,10 @@ def main(argv: list[str] | None = None) -> int:
     _disable_sockets()
     applied["nofile"] = deny_new_descriptors()  # imports above need descriptors
     applied.update(sandbox.install())  # last: seccomp + no_new_privs on Linux (ADR-0025)
-    _write({"ready": True, "pid": os.getpid(), "applied": applied, "kinds": sorted(HANDLERS)})
+    hello: dict[str, Any] = {"ready": True, "pid": os.getpid(), "applied": applied, "kinds": sorted(HANDLERS)}
+    if cgroup is not None:
+        hello["cgroup"] = cgroup
+    _write(hello)
     stdin = sys.stdin.buffer
     while True:
         try:

@@ -111,11 +111,37 @@ class IsolationConfig(_Strict):
     stage_workers: Literal["off", "on"] = "off"
     stage_pool_size: int = Field(2, ge=1, le=16)
     stage_memory_mb: int = Field(512, ge=128, le=16384)
+    # ADR-0035 (opt-in, experimental): parser and stage workers run in a child cgroup with its
+    # own memory.max, created inside an operator-delegated cgroup v2 directory. Strict only, so
+    # the system-call filter keeps workers from changing or leaving it. Default off.
+    worker_cgroup: Literal["off", "delegated"] = "off"
+    worker_cgroup_path: str | None = Field(None, max_length=4096)
+    worker_cgroup_memory_mb: int | None = Field(None, ge=64, le=1_048_576)
 
     @model_validator(mode="after")
     def _stage_workers_need_isolation(self) -> IsolationConfig:
         if self.stage_workers == "on" and self.mode == "off":
             raise ValueError("defaults.isolation.stage_workers: on needs mode process or strict")
+        return self
+
+    @model_validator(mode="after")
+    def _delegated_cgroup_needs_strict(self) -> IsolationConfig:
+        if self.worker_cgroup == "delegated":
+            if self.mode != "strict":
+                raise ValueError(
+                    "defaults.isolation.worker_cgroup: delegated needs mode strict (its system-call "
+                    "filter keeps workers from changing or leaving their cgroup)"
+                )
+            if self.service_memory_ceiling != "required":
+                raise ValueError(
+                    "defaults.isolation.worker_cgroup: delegated needs service_memory_ceiling: "
+                    "required (the worker group must fit the admitted strict envelope)"
+                )
+            if not self.worker_cgroup_path or not self.worker_cgroup_memory_mb:
+                raise ValueError(
+                    "defaults.isolation.worker_cgroup: delegated needs worker_cgroup_path and "
+                    "worker_cgroup_memory_mb"
+                )
         return self
 
 
