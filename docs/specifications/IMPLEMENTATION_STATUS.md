@@ -4,6 +4,22 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 
 ## 2026-12-09 - Final consolidation directive (PRs #37-#39, then three bounded workstreams)
 
+- **§4–§6, delegated worker cgroup** (branch `feature/delegated-worker-cgroup`, PR #41,
+  [ADR-0035](../decisions/ADR-0035-delegated-worker-cgroup.md)): opt-in, strict only, default
+  `off`.
+  - Real-kernel CI job `delegated-cgroup` (ci 48226266381): 22/22 checks pass. Worker
+    exhaustion, concurrent exhaustion and the REG-039 workload all end as `memory_limit` inside
+    the group, the service cgroup records `oom_kill` 0, escape attempts are denied, and no
+    process is left.
+  - Defects found and fixed along the way:
+    - the kill fallback could signal a process group;
+    - unvalidated settings silently ignored `delegated`;
+    - OOM attribution with two kills in one episode;
+    - Windows path semantics in the simulated-tree tests, which are now POSIX-only; Windows
+      tests the explicit refusal instead.
+  - Not verified: systemd `Delegate=yes` and container deployments. Delegation was not enabled on
+    the owner's infrastructure.
+
 - **Directive** saved verbatim:
   [V05_RC_FINAL_CONSOLIDATION_DIRECTIVE.md](V05_RC_FINAL_CONSOLIDATION_DIRECTIVE.md);
   CLAUDE.md and AGENTS.md updated.

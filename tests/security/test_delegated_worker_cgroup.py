@@ -10,6 +10,7 @@ the job, acting as the operator, delegates a cgroup v2 subtree.
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 
 import pytest
@@ -40,6 +41,11 @@ def _tree(
 ) -> tuple[str, str]:
     """root/ (hierarchy), root/ops.slice (operator, memory.max), root/ops.slice/dre (delegated D),
     root/ops.slice/dre/service (the service's leaf). Returns (root, D)."""
+    if sys.platform.startswith("win"):
+        pytest.skip(
+            "cgroup v2 paths are POSIX; Windows is refused at the platform check "
+            "(test_this_platform_refuses_unless_linux)"
+        )
     root = tmp / "cg"
     d = root / "ops.slice" / "dre"
     (d / "service").mkdir(parents=True)
@@ -224,10 +230,16 @@ def test_path_shape_is_validated(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("plat", ["darwin", "win32"])
-def test_unsupported_platforms_refuse(tmp_path: Path, plat: str) -> None:
-    root, d = _tree(tmp_path)
+def test_unsupported_platforms_refuse(plat: str) -> None:
     with pytest.raises(CgroupUnavailable, match="need Linux cgroup v2"):
-        _prepare(root, d, platform=plat)
+        _prepare("/sys/fs/cgroup", "/sys/fs/cgroup/dre", platform=plat)
+
+
+@pytest.mark.skipif(sys.platform.startswith("linux"), reason="the refusal path is for macOS and Windows")
+def test_this_platform_refuses_unless_linux() -> None:
+    """On the real macOS and Windows runners: the mechanism is Linux-only and refused explicitly."""
+    with pytest.raises(CgroupUnavailable, match="need Linux cgroup v2"):
+        WorkerCgroup.prepare("/sys/fs/cgroup/dre", memory_max_bytes=256 * MIB, worker_budget_bytes=None)
 
 
 def test_not_a_cgroup2_hierarchy(tmp_path: Path) -> None:
