@@ -99,6 +99,12 @@ class IsolationConfig(_Strict):
     # ceiling exists (cgroup v2 memory.max, e.g. container --memory or systemd MemoryMax=);
     # "optional" is an explicit operator choice to run strict without one, reported at start
     service_memory_ceiling: Literal["required", "optional"] = "required"
+    # strict memory envelope (REG-039, ADR-0033): start-up refuses unless
+    # service_reserve + other consumers + IPC buffers + workers x (memory_mb + overhead) + headroom
+    # fits under the effective cgroup memory.max; each spawn reserves its worker's share atomically
+    service_reserve_mb: int = Field(384, ge=64, le=65536)
+    worker_kernel_overhead_mb: int = Field(16, ge=4, le=1024)
+    memory_headroom_mb: int = Field(64, ge=16, le=65536)
 
 
 class DefaultsConfig(_Strict):

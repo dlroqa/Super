@@ -25,7 +25,11 @@ from __future__ import annotations
 import argparse
 import json
 import platform
-import resource
+
+try:  # POSIX only; the decision helpers and their unit tests must also load on Windows
+    import resource
+except ImportError:  # pragma: no cover - Windows
+    resource = None  # type: ignore[assignment]
 import subprocess
 import sys
 import time
@@ -62,8 +66,10 @@ def hostile(kind: str) -> str:
     return ("<html><body>" + body + "</body></html>")[:MAX_PARSE_CHARS]
 
 
-def _rss_mb(who: int) -> float:
-    r = resource.getrusage(who).ru_maxrss
+def _rss_mb(who: str) -> float:
+    if resource is None:
+        raise SystemExit("the measured run needs a POSIX platform (peak RSS via getrusage)")
+    r = resource.getrusage(resource.RUSAGE_SELF if who == "self" else resource.RUSAGE_CHILDREN).ru_maxrss
     return round((r / 1024 / 1024) if sys.platform == "darwin" else (r / 1024), 1)
 
 
@@ -152,8 +158,8 @@ async def run_mode(mode: str, kind: str, concurrency: int) -> dict[str, Any]:
         if pool is not None:
             await pool.aclose()
             res["live_workers_after_close"] = len(pool._live)
-    res["peak_rss_service_mb"] = _rss_mb(resource.RUSAGE_SELF)
-    res["peak_rss_workers_mb"] = _rss_mb(resource.RUSAGE_CHILDREN)
+    res["peak_rss_service_mb"] = _rss_mb("self")
+    res["peak_rss_workers_mb"] = _rss_mb("children")
     return res
 
 
@@ -251,7 +257,13 @@ def checks(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def _within_allowance(r: dict[str, Any]) -> bool:
-    return r["outcome"] == "result" and r["returned_s"] <= CPU_ALLOWANCE_S
+    """An isolated parse that returned a result finished inside its *CPU* allowance.
+
+    The worker's CPU-time limit is enforced (supervisor plus ``RLIMIT_CPU``), so a result proves
+    CPU <= allowance. The wall clock includes worker IPC and can be slightly above the CPU
+    allowance. Benchmarks 48201575930: 2.032 s wall, result; it was misread as a failed kill.
+    The wall bound stays (allowance + 1 s), and a real kill is still required in each mode."""
+    return r["outcome"] == "result" and r["returned_s"] <= CPU_ALLOWANCE_S + 1.0
 
 
 def markdown(report: dict[str, Any]) -> str:

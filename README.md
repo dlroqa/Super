@@ -60,6 +60,24 @@ and a CLI. No generative model runs inside the pipeline.
   - **Corrective report:** [V05_RC_CORRECTIVE_ACCEPTANCE_REPORT.md](docs/specifications/V05_RC_CORRECTIVE_ACCEPTANCE_REPORT.md).
     Owner actions are pending for: the release run, Wikipedia page acquisition, unattributed
     Fireworks usage and a provider spend cap. No paid request was made in this phase.
+- **v0.5-RC mandatory closure** ([directive](docs/specifications/V05_RC_MANDATORY_CLOSURE_DIRECTIVE.md)):
+  PRs #34 (default `process` isolation) and #35 (real-world evidence corrections) are merged:
+  `main` = `ff1220b`. The closure PR #36 is open for owner review.
+  - **850-case deterministic suite** ([eval850_v1](benchmarks/datasets/eval850_v1/README.md)):
+    784 generated fictional-corpus cases plus the 66 existing scored cases. They cover 13
+    categories, with calibration, validation and regression partitions. No model inference is
+    involved. REQ-TST-006 stays IN_PROGRESS.
+  - **Untouched real-world validation** (`realworld_v2`): 16 objectives, replayed from recorded
+    Wikipedia search results and pages. Fact recall 0.714 in both modes; 2 incorrect COMPLETE
+    per mode.
+  - **REQ-BUD-004** stays IN_PROGRESS. The architecture proposal
+    ([ADR-0032](docs/decisions/ADR-0032-bud004-enforcement-architecture.md)) has an experimental
+    prototype, which is not part of the product.
+  - **REG-039 mechanism found:** a cgroup OOM in `strict` can kill the service right after the
+    worker (KNOWN_LIMITATIONS). Fix options await the owner.
+  - **Report:** [V05_RC_MANDATORY_CLOSURE_REPORT.md](docs/specifications/V05_RC_MANDATORY_CLOSURE_REPORT.md).
+    No paid inference was run: Fireworks offers no project-scoped spending cap on the shared
+    account.
 - **Model-driven inference:**
   - Claude Code benchmarking stays suspended (V05 §8). The latest Claude comparison is still the
     v0.3 pilot.
@@ -494,10 +512,28 @@ The worst case this allows was measured with `benchmarks/eval_inprocess_cpu.py`:
 locally and 2.8 s on a CI runner ([ci run](https://github.com/dlroqa/Super/actions/runs/47948712543)),
 below the deep CPU budget of 12 s. Before REG-030 it took 355 s. This is a measured bound, not a
 kernel guarantee. The strict profile is also checked end to end in a memory-limited container
-(CI `container` job): the kernel OOM killer picks the parser worker, not the service. Memory: `RLIMIT_AS` per worker is an address-space limit,
-not a service limit. Strict additionally requires a kernel-enforced service ceiling (cgroup v2
-`memory.max`, e.g. container `--memory` or systemd `MemoryMax=`), and workers are the OOM
-killer's first choice. Provider spend is an estimate per request (`spend_usd`, default 0). A
+(CI `container` job). Memory: `RLIMIT_AS` per worker is an address-space limit, not a service
+limit. Strict additionally requires a kernel-enforced service ceiling (cgroup v2 `memory.max`,
+for example container `--memory` or systemd `MemoryMax=`, the tightest over every ancestor).
+
+**Strict memory envelope** ([ADR-0033](docs/decisions/ADR-0033-strict-memory-envelope.md),
+REG-039). Strict refuses to start (CLI exit 2) unless the following fits under that ceiling:
+
+```text
+service_reserve_mb + other consumers + workers x 48 MiB IPC
+  + workers x (memory_mb + worker_kernel_overhead_mb) + memory_headroom_mb
+```
+
+- The defaults (2 × 768 MiB workers, 384 MiB reserve, 16 MiB overhead, 64 MiB headroom) need
+  **2112 MiB**. For a smaller container, lower `workers` or `memory_mb`.
+- Each worker's memory is reserved atomically before it is spawned and released only after it
+  has been reaped. A spawn that does not fit fails explicitly (`memory_unavailable`); it never
+  falls back to in-process parsing.
+- This keeps the workers from driving the cgroup to OOM. Worker OOM priority alone did not:
+  the kernel killed the service 0.6–1.6 ms after the worker.
+- It is **not** a kernel-level isolation of the service: a service that outgrows its declared
+  reserve can still be OOM-killed.
+- `process` mode performs no such admission. Provider spend is an estimate per request (`spend_usd`, default 0). A
 provider that does not declare its cost is charged a non-zero estimate, so it is refused by
 default.
 
@@ -932,6 +968,28 @@ Output and reasoning tokens: +27–37 % ([records](benchmarks/reports/fireworks_
 Calculated cost: B +19.7 %, Bc +1.3 % ([records](benchmarks/reports/fireworks_pilot/summary.md)).
 **No cost saving is shown on this model.**
 
+### Structured 850-case suite (`eval850_v1`) and untouched real-world validation (`realworld_v2`)
+
+The figures below are deterministic replay measurements, not model inference. Source: CI
+benchmarks [48201575930](https://github.com/dlroqa/Super/actions/runs/48201575930), with the
+engine as on `main` `ff1220b`. Details are in the
+[closure report](docs/specifications/V05_RC_MANDATORY_CLOSURE_REPORT.md).
+
+- **eval850_v1:**
+  - 784 generated fictional-corpus cases plus the 66 existing scored cases: **850 scored, 0
+    invalid**. Of the new cases, 740 are VALID_PASS and 44 VALID_TARGET_MISS.
+  - Fact recall 0.928. 9 incorrect COMPLETE, including a question-echo case that is still open.
+  - Abstention 112/116. Contradictions kept 0.941. Packet p50 3,252 bytes canonical and 1,817
+    compact.
+  - The scripted conventional Baseline A recalls 0.901: 1.0 on factual cases, where DRE gets
+    0.788, but only 0.123 on long documents.
+  - Single-author and synthetic: this is not independent validation.
+- **realworld_v2:**
+  - 16 objectives, replayed exactly from recorded Wikipedia search results and 110 acquired
+    pages.
+  - Fact recall 0.714 in both quick and standard mode. 2 incorrect COMPLETE per mode, with
+    abstention 2/2.
+
 ### Real-world documents (`realworld_v1`)
 
 Fourteen real documents with verified reuse terms are replayed deterministically: IETF RFCs,
@@ -1105,7 +1163,10 @@ subject rule (REG-026) are English-only heuristics; ranking weights are uncalibr
 (a synthetic calibration did not justify a change, ADR-0024); the request CPU budget is cooperative (a running parse finishes within its own allowance; in
 `off` it is not interrupted at all). Default
 process isolation adds hard CPU limits on Linux (on macOS they fired late or not at all on CI runners, so the wall-clock kill is the bound there) and hard memory limits on Linux only; the
-system-call filter exists on Linux x86_64/aarch64 only, and strict mode is refused elsewhere.
+system-call filter exists on Linux x86_64/aarch64 only, and strict mode is refused elsewhere. In
+`strict`, a container OOM can kill the service just after the worker (REG-039, open). The
+850-case suite is generated and single-author, and the only untouched real-world set has 16
+objectives from one source.
 
 ## Contributing
 

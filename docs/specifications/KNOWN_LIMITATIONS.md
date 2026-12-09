@@ -405,9 +405,26 @@ Current as of this branch. Each item links to a requirement ID.
   budget with 150 ms documents was charged 316 ms (before the fix: 1,239 ms). There is no hard
   whole-request CPU ceiling in any profile (REQ-BUD-004 stays IN_PROGRESS).
 
-- **Strict container check failed intermittently** (REG-039, open). In 2 of about 58 CI runs
-  (`41190f2`, `3ae2fe8`) the strict check process in the 768 MiB container was killed with no
-  output; the same code passed on its other runs and 6/6 times locally. The likely cause is the
-  cgroup OOM killer choosing the service instead of the worker with `oom_score_adj` 1000, which
-  would mean strict memory containment is not deterministic under a tight ceiling. Unconfirmed: the
-  check now logs each stage and the container exit code so the next occurrence can be attributed.
+- **Strict memory containment is an admission envelope, not kernel isolation of the service**
+  (REG-039; mechanism identified 2026-12-09; containment implemented under the defect resolution
+  directive, [ADR-0033](../decisions/ADR-0033-strict-memory-envelope.md)).
+  - **History (kept):** the strict container check was killed with no output in three recorded
+    runs (two in about 58 to 2026-12-08, then `main` `ff1220b`, ci 48200983983, and push ci
+    48201567782). In one memcg OOM event the kernel killed the worker (`oom_score_adj` 1000,
+    748 MB) and, 0.6–1.6 ms later, the service (34 MB). Worker OOM priority does not protect the
+    service.
+  - **Now:** strict start-up refuses any configuration whose workers' `RLIMIT_AS` allowances,
+    IPC buffers, other consumers, declared service reserve and headroom do not fit the effective
+    cgroup `memory.max`. With the defaults that is 2112 MiB. Each worker's memory is reserved
+    atomically before it is spawned and released only after it has been reaped. A spawn that does
+    not fit, or that would start while the service has outgrown its reserve, fails with an
+    explicit `memory_unavailable`.
+  - **Remaining:** the service process has no kernel memory limit separate from the workers. The
+    L1 cache is bounded by entries, not bytes, and pages queued for a worker are bounded by
+    request concurrency. If the service outgrows its declared reserve, the cgroup can still reach
+    OOM and the kernel may kill the service. A delegated child cgroup for the workers would close
+    this, but it needs operator cgroup delegation. It is evaluated in ADR-0033 and not
+    implemented.
+  - **`process` mode (the default) performs no admission.** In a container whose ceiling is below
+    `workers × memory_mb`, the REG-039 hazard remains: size the container to the envelope, or use
+    `strict`.

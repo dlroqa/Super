@@ -2,3 +2,6 @@
 # Third-party documents stored verbatim (V05-RC §18): never convert line endings; hashes in
 # sources.json must match on every platform (Windows CI found autocrlf drift).
 benchmarks/datasets/realworld_v1/corpus/** -text
+# eval850_v1 labels are hashed in manifest.json: keep LF on every platform
+benchmarks/datasets/eval850_v1/cases.jsonl -text
+benchmarks/datasets/eval850_v1/manifest.json -text

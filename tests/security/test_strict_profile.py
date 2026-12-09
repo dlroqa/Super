@@ -138,16 +138,23 @@ async def test_strict_engine_fails_closed_without_a_service_memory_ceiling(
     make_engine: Callable[..., ResearchEngine], settings: Settings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     import dre.orchestration.engine as eng_mod
+    from dre.isolation.envelope import MemoryScope
 
-    monkeypatch.setattr(eng_mod, "service_memory_ceiling", lambda: None)
+    monkeypatch.setattr(eng_mod, "read_memory_scope", lambda: MemoryScope(None, None, reason="test"))
     with pytest.raises(IsolationUnavailable, match="service memory ceiling"):
         make_engine(settings=_strict(settings, "required"), persistent=False)
     e = make_engine(settings=_strict(settings, "optional"), persistent=False)  # explicit choice
     assert e.service_memory_ceiling is None
+    assert e.memory_envelope is None  # no ceiling, nothing to admit against (operator's choice)
     await e.aclose()
-    monkeypatch.setattr(eng_mod, "service_memory_ceiling", lambda: 2 << 30)
+    # REG-039: 2 x 768 MiB workers + reserve + IPC + headroom (2112 MiB) do not fit 2 GiB
+    monkeypatch.setattr(eng_mod, "read_memory_scope", lambda: MemoryScope(2 << 30, None))
+    with pytest.raises(IsolationUnavailable, match="REG-039"):
+        make_engine(settings=_strict(settings, "required"), persistent=False)
+    monkeypatch.setattr(eng_mod, "read_memory_scope", lambda: MemoryScope(4 << 30, None))
     e = make_engine(settings=_strict(settings, "required"), persistent=False)
-    assert e.service_memory_ceiling == 2 << 30
+    assert e.service_memory_ceiling == 4 << 30
+    assert e.memory_envelope is not None and e.pool is not None and e.pool.envelope is e.memory_envelope
     p = await e.research({"objective": "When was Quillon 4.2 released?", "mode": "quick"})
     await e.aclose()
     assert p.evidence  # strict requests still research
@@ -177,7 +184,10 @@ def test_cli_strict_without_ceiling_fails_closed_without_traceback(
     from dre.orchestration import engine as engine_mod
 
     monkeypatch.setenv("DRE_ISOLATION", "strict")
-    monkeypatch.setattr(engine_mod, "service_memory_ceiling", lambda *a, **k: None)
+    from dre.isolation.envelope import MemoryScope
+
+    unknown = MemoryScope(None, None, reason="test")
+    monkeypatch.setattr(engine_mod, "read_memory_scope", lambda *a, **k: unknown)
     with pytest.raises(SystemExit) as ei:
         corpus = str(Path(__file__).resolve().parents[1] / "fixtures" / "corpus")
         cli.main(
@@ -208,8 +218,9 @@ async def test_failed_workers_release_every_cpu_reservation(
     documents of the same request can still be granted CPU (no leaked reservations)."""
     import dre.orchestration.engine as eng_mod
     from dre.evidence.extraction import ExtractionFailed
+    from dre.isolation.envelope import MemoryScope
 
-    monkeypatch.setattr(eng_mod, "service_memory_ceiling", lambda: 2 << 30)
+    monkeypatch.setattr(eng_mod, "read_memory_scope", lambda: MemoryScope(4 << 30, None))
     reserved: list[float] = []
     released: list[float] = []
     real_reserve, real_release = BudgetController.reserve_cpu, BudgetController.release_cpu

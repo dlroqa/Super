@@ -186,6 +186,9 @@ def _test_hooks() -> dict[str, Handler]:
 
     def alloc(req: dict[str, Any]) -> dict[str, Any]:
         blocks = [bytearray(1024 * 1024) for _ in range(int(req.get("mb", 4096)))]
+        for b in blocks:  # touch every page: resident, not just reserved address space
+            b[::4096] = b"\x01" * len(b[::4096])
+        time.sleep(float(req.get("hold_s", 0)))  # hold it (cancellation under memory pressure)
         return {"text": str(len(blocks)), "title": "", "date": None, "canonical": None}
 
     def sleep(req: dict[str, Any]) -> dict[str, Any]:
