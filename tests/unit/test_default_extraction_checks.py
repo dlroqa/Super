@@ -48,3 +48,28 @@ def test_late_result_beyond_wall_bound_fails() -> None:
     out = _checks()([_row("process", "p", "result", 3.5)])
     c = {x["check"]: x for x in out}
     assert not c["process/p: hostile page stopped by the CPU limit"]["ok"]
+
+
+def test_module_loads_without_posix_resource(monkeypatch) -> None:
+    """Regression (ci 48204108219 / 48204097123, windows-2025): the module imported the POSIX-only
+    ``resource`` at top level, so these decision-helper tests failed to load on Windows. The
+    helpers must load without it; only the measured run refuses, explicitly."""
+    import builtins
+
+    import pytest
+
+    real_import = builtins.__import__
+
+    def no_resource(name, *a, **k):
+        if name == "resource":
+            raise ImportError("simulated non-POSIX platform")
+        return real_import(name, *a, **k)
+
+    monkeypatch.setattr(builtins, "__import__", no_resource)
+    spec = importlib.util.spec_from_file_location("edx_nores", REPO / "benchmarks/eval_default_extraction.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    assert m.resource is None
+    assert callable(m.checks)
+    with pytest.raises(SystemExit, match="POSIX"):
+        m._rss_mb("self")
