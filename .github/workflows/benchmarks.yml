@@ -37,7 +37,7 @@ jobs:
     concurrency:
       group: benchmarks-fixture-benchmark-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: true
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -76,6 +76,12 @@ jobs:
         run: uv run python benchmarks/attribute_realworld.py --out benchmarks/reports/ci/realworld_attribution
       - name: Benchmark case inventory against the 850-case suite (corrective §11; inventory)
         run: uv run python benchmarks/inventory_cases.py --out benchmarks/reports/ci/inventory
+      - name: Structured deterministic suite eval850_v1, 784 generated cases (closure §4-§7; measurement)
+        run: uv run python benchmarks/eval_850.py --out benchmarks/reports/ci/eval850
+      - name: Untouched real-world validation realworld_v2, replay of recorded search results and pages (closure §10)
+        run: uv run python benchmarks/snapshot_realworld.py replay --dataset benchmarks/datasets/realworld_v2 --out benchmarks/reports/ci/realworld_v2
+      - name: EXPERIMENTAL BUD-004 supervised stage worker prototype (closure §12; ADR-0032; not the product)
+        run: uv run python benchmarks/proto_bud004/supervised_stage.py --out benchmarks/reports/ci/bud004_proto
       - name: Worker start-up decomposition within one job (V05-RC §16; diagnostic)
         run: uv run python benchmarks/eval_worker_startup.py --reps 10 --out benchmarks/reports/ci/worker_startup
       - name: Default-mode extraction resource control, off vs process vs strict (V05-RC §11, REG-035; diagnostic)
