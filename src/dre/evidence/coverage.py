@@ -70,10 +70,18 @@ _STANDALONE_NUMBER = re.compile(r"(?<![A-Za-z])\d")
 _SENT = re.compile(r"(?<=[.!?;])\s+|\n+")
 
 
-def _non_answer(sentence: str) -> bool:
-    if _ABSENCE.search(sentence):
-        return True
+def _question(sentence: str) -> bool:
     return bool(_QUESTION.search(sentence)) and not _STANDALONE_NUMBER.search(sentence)
+
+
+def _non_answer(sentence: str) -> bool:
+    return bool(_ABSENCE.search(sentence)) or _question(sentence)
+
+
+def without_questions(passage: str) -> str:
+    """The passage minus question echoes; absence statements stay (they still assert their
+    subject, e.g. "Halcyon has not announced pricing" is about Halcyon) (REG-045)."""
+    return " ".join(s for s in _SENT.split(passage) if s.strip() and not _question(s))
 
 
 def without_absence_statements(passage: str) -> str:
@@ -239,6 +247,8 @@ class PassageView:
     numbers: tuple[tuple[str, str], ...] = ()  # candidate quantity values in ``rest`` (REG-031)
     # stems of the source page's title and host: what the passage is about, not its value
     context_stems: frozenset[str] = frozenset()
+    # stems of the passage minus question echoes: the terms the passage asserts (REG-045)
+    asserted_stems: frozenset[str] = frozenset()
     _slots: dict[Callable[[str], bool], bool] = field(default_factory=dict)
 
     def slot(self, check: Callable[[str], bool]) -> bool:
@@ -256,7 +266,13 @@ def source_context(title: str, url: str) -> str:
 
     An answer passage on a primary page often omits the subject ("Each project has a default
     quota of 10,000 requests per day" on docs.copperline.example, "Quotas"). Hyphenated labels
-    also appear squashed ("harbor-db" -> "harbordb")."""
+    also appear squashed ("harbor-db" -> "harbordb").
+
+    A title that is a question asserts nothing, so it contributes no subject terms (REG-045,
+    eval850_v1 calibration e850-unan-012: the forum title "What is the default port of Yelomora?"
+    supplied every term of the fact "Yelomora default port")."""
+    if title and _question(title):
+        title = ""
     host = urlsplit(url).hostname or ""
     labels = [lb for lb in host.split(".")[:-1] if lb and lb != "www"]
     return " ".join([title, *labels, *(lb.replace("-", "") for lb in labels if "-" in lb)])
@@ -284,6 +300,11 @@ def passage_view(text: str, context: str = "") -> PassageView:
     has_non_answer = rest != " ".join(s for s in _SENT.split(text) if s.strip())
     rest_toks = tokens(rest) if has_non_answer else None
     vtoks = rest_toks if rest_toks is not None else tokens(rest)
+    if has_non_answer:
+        no_q = without_questions(text)
+        asserted = frozenset(stem(t) for t in _content(tokens(no_q))) | _bound_stems(no_q)
+    else:
+        asserted = frozenset(idx) | _bound_stems(text)
     return PassageView(
         text=text,
         tokens=toks,
@@ -298,6 +319,7 @@ def passage_view(text: str, context: str = "") -> PassageView:
         value_tokens=frozenset(t.replace(",", "") for t in vtoks),
         numbers=_numbers(vtoks),
         context_stems=frozenset(stem(t) for t in content_terms(context)) if context else frozenset(),
+        asserted_stems=asserted,
     )
 
 
@@ -380,10 +402,13 @@ def resolves(fv: FactView, pv: PassageView) -> bool:
         return False
     if fv.lexical:
         # the page title and host may name the subject; the passage itself must still be about
-        # the fact (at least one of its terms), and the value must come from the passage
-        if not fv.lexical & pv.stems:
+        # the fact (at least one of its terms), and the value must come from the passage.
+        # Terms count only from asserted sentences: a term that appears only in a question
+        # echo or absence statement is overlap with the question, not support (REG-045).
+        asserted = pv.asserted_stems
+        if not fv.lexical & asserted:
             return False
-        hit = len(fv.lexical & (pv.stems | pv.context_stems)) / len(fv.lexical)
+        hit = len(fv.lexical & (asserted | pv.context_stems)) / len(fv.lexical)
         if hit < (1.0 if len(fv.lexical) <= 3 else 0.8):
             return False
     elif not fv.slot_checks:
