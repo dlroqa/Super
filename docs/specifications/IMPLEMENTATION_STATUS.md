@@ -17,6 +17,18 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   VALID_PASS 190 → 191, incorrect COMPLETE 1 → 0; recall 0.9675, contradiction retention 16/16
   and evidence unchanged.
 - Not merged: awaits explicit owner authorization (final closure §10).
+## 2026-12-09 - Final closure directive (PRs #44-#45, one completion-policy correction)
+
+- **Directive** saved verbatim with its GitHub Actions First amendment to §9:
+  [V05_RC_FINAL_CLOSURE_DIRECTIVE.md](V05_RC_FINAL_CLOSURE_DIRECTIVE.md); CLAUDE.md and AGENTS.md
+  updated. It supersedes a "previous FINAL MERGE AND ENGINEERING CLOSURE DIRECTIVE" that was never
+  saved to the repository.
+- **Merges** (exact heads, `--match-head-commit`, no force-push):
+  - #44 at its reviewed head `10fda1b` (all applicable ci, documentation and benchmarks jobs
+    passed on that head): `main` = `08c6d36`;
+  - #45: synchronized with `main` `08c6d36` by merge commit, with this entry.
+- The completion-policy correction and closure are recorded in
+  the final closure report (to be added).
 
 ## 2026-12-09 - Final integration directive (PRs #40-#43, one bounded CPU correction)
 
@@ -46,6 +58,23 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     service CPU; about +290 ms if supervision and IPC CPU are counted. fixture_v1 packets
     identical; no process left.
   - Tests: `tests/security/test_hybrid_final_stages.py` (32). REQ-BUD-004 stays IN_PROGRESS.
+- **Outcome** ([V05_RC_FINAL_INTEGRATION_REPORT.md](V05_RC_FINAL_INTEGRATION_REPORT.md)):
+  - `main` = `0392672` is the accepted internal milestone. Post-merge ci 48291379005 and
+    documentation 48291379282 passed.
+  - Attribution diagnostic repaired and verified (benchmarks 48288592482): 0 warnings, and the
+    aggregate equals the pre-ADR-0034 record. The affected CI outputs are qualified in
+    KNOWN_LIMITATIONS.
+  - CPU baseline re-established. REG-047: the historical overshoot left finalization out. The
+    local whole-request worst is 996 ms.
+  - CPU correction PR #44 (ADR-0037, head `10fda1b`; merged as `08c6d36` under the final
+    closure directive):
+    - ledger overshoot ≤ 0 at every tested allowance (local worst −39 ms, CI −91 ms);
+    - counting supervision and IPC CPU: about +290 ms locally, +99 ms in CI.
+  - REG-048 (open): ADR-0035 start-up OOM attribution, seen once in 4 real-kernel runs
+    (ci 48288196119).
+  - Requirement counts unchanged: 126 VERIFIED of 131. BUD-004 IN_PROGRESS.
+  - Release dispatch: HTTP 403; owner action recorded.
+  - Zero paid inference. Development stopped.
 
 ## 2026-12-09 - Final consolidation directive (PRs #37-#39, then three bounded workstreams)
 

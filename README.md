@@ -97,7 +97,14 @@ and a CLI. No generative model runs inside the pipeline.
 - **v0.5-RC final consolidation** ([directive](docs/specifications/V05_RC_FINAL_CONSOLIDATION_DIRECTIVE.md),
   [report](docs/specifications/V05_RC_FINAL_CONSOLIDATION_REPORT.md)): PRs #37–#39 were merged,
   giving `main` = `601f651`, the accepted internal v0.5-RC engineering milestone at the time.
-- **v0.5-RC final integration** ([directive](docs/specifications/V05_RC_FINAL_INTEGRATION_DIRECTIVE.md)):
+- **v0.5-RC final integration** ([directive](docs/specifications/V05_RC_FINAL_INTEGRATION_DIRECTIVE.md),
+  [report](docs/specifications/V05_RC_FINAL_INTEGRATION_REPORT.md)): `main` = `0392672` is the
+  accepted internal v0.5-RC engineering milestone. Engineering development has stopped.
+  - The CPU-enforcement correction ([PR #44](https://github.com/dlroqa/Super/pull/44),
+    [ADR-0037](docs/decisions/ADR-0037-whole-request-cpu-correction.md), opt-in) was merged as
+    `08c6d36` under the final closure directive. REQ-BUD-004 stays IN_PROGRESS.
+  - Open finding REG-048: an intermittent start-up OOM attribution in ADR-0035; containment
+    held.
   the candidates of the consolidation phase are now **on `main`** (merged in order, 2026-12-09):
   - #40 (REG-046): calibration `e850-cont-058`;
   - #41 ([ADR-0035](docs/decisions/ADR-0035-delegated-worker-cgroup.md)): delegated worker
