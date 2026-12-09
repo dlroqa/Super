@@ -91,8 +91,10 @@ def _bounded(self: Any, run: Any, d: Any) -> Any:
     return out
 
 
-def _extract(self: Any, run: Any) -> None:
-    _orig_extract(self, run)
+async def _extract(self: Any, run: Any) -> None:
+    # _extract_evidence is a coroutine since ADR-0034 (PR #38). The probe used to call it without
+    # awaiting, so evidence extraction never ran in this diagnostic (final consolidation §13).
+    await _orig_extract(self, run)
     PROBE.pool = [(e.key, e.passage.text, e.score) for e in run.pool]
 
 

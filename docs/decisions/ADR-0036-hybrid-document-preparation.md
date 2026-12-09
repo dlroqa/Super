@@ -2,7 +2,8 @@
 
 - Status: **implemented as opt-in and experimental**, an extension of ADR-0034
   ([final consolidation directive §7–§9](../specifications/V05_RC_FINAL_CONSOLIDATION_DIRECTIVE.md));
-  PR pending owner review. Default unchanged: `stage_workers: off`.
+  PR #42, merged 2026-12-09 under the final integration directive. Default unchanged:
+  `stage_workers: off`.
 - Date: 2026-12-09
 - Kind: resource control, opt-in
 - Requirements: REQ-BUD-004 (stays **IN_PROGRESS**), INV-006, INV-015. Related: ADR-0032,

@@ -94,6 +94,25 @@ and a CLI. No generative model runs inside the pipeline.
     recall 0.928, 0 execution failures.
   - REQ-TST-006 is VERIFIED: the evaluation is complete, but not every target is met.
     REQ-BUD-004 stays IN_PROGRESS.
+- **v0.5-RC final consolidation** ([directive](docs/specifications/V05_RC_FINAL_CONSOLIDATION_DIRECTIVE.md),
+  [report](docs/specifications/V05_RC_FINAL_CONSOLIDATION_REPORT.md)): PRs #37–#39 were merged,
+  giving `main` = `601f651`, the accepted internal v0.5-RC engineering milestone at the time.
+- **v0.5-RC final integration** ([directive](docs/specifications/V05_RC_FINAL_INTEGRATION_DIRECTIVE.md)):
+  the candidates of the consolidation phase are now **on `main`** (merged in order, 2026-12-09):
+  - #40 (REG-046): calibration `e850-cont-058`;
+  - #41 ([ADR-0035](docs/decisions/ADR-0035-delegated-worker-cgroup.md)): delegated worker
+    cgroup, opt-in, default `off`;
+  - #42 ([ADR-0036](docs/decisions/ADR-0036-hybrid-document-preparation.md)): document
+    preparation in the stage worker, opt-in (`stage_workers: off` by default);
+  - #43: the consolidation report and the attribution-diagnostic fix.
+  - Integrated eval850 on the combined code
+    ([benchmarks 48285342727](https://github.com/dlroqa/Super/actions/runs/48285342727), 784
+    generated cases): 771 VALID_PASS, 13 VALID_TARGET_MISS, 2 incorrect COMPLETE, fact recall
+    0.973, 0 execution failures. The real-kernel delegated-cgroup job passed on the combined code
+    ([ci 48285327021](https://github.com/dlroqa/Super/actions/runs/48285327021)).
+  - The consolidated `main` is an internal engineering milestone, scoped to trusted deployments
+    under the documented limitations; not v1.0 or production readiness. REQ-BUD-004 stays
+    IN_PROGRESS. The release workflow still needs an owner-started run (HTTP 403 for the agent).
   - REG-046: a definition-list value (`<dt>` term, `<dd>` value) stays with its term in one
     passage. This resolves calibration `e850-cont-058`; see KNOWN_LIMITATIONS for its effect on
     objectives without required facts.
