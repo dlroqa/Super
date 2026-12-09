@@ -40,15 +40,7 @@ from dre.contracts.models import (
 )
 from dre.evidence import sizing
 from dre.evidence.coverage import PassageView, assess, passage_view, source_context
-from dre.evidence.dedup import (
-    PASSAGE_NEAR_DUP_JACCARD,
-    DocSignals,
-    critical_signature,
-    near_duplicate,
-    origin_order,
-    set_jaccard,
-    token_set,
-)
+from dre.evidence.dedup import DocSignals, near_duplicate, origin_order
 from dre.evidence.documents import DocumentRejected, route
 from dre.evidence.extraction import (
     ExtractedDocument,
@@ -64,7 +56,9 @@ from dre.evidence.extraction import (
 )
 from dre.evidence.stages import (
     ANSWER_TYPE_WEIGHT,
+    SIZING_REASONS,
     SNIPPET_WEIGHT,
+    dedup_passages,
     score_passages,
     select_for_analysis,
     simhash_texts,
@@ -174,6 +168,60 @@ def _validate_prepare(n: int, bound: bool) -> Callable[[dict[str, Any]], dict[st
     return check
 
 
+def _validate_dedup(n: int) -> Callable[[dict[str, Any]], dict[str, Any]]:
+    """Untrusted dedup_passages output (final integration §7): kept indices strictly increasing;
+    each lineage pair names a kept passage and a later passage; each conflict pair names two kept
+    passages, the first before the second."""
+
+    def check(resp: dict[str, Any]) -> dict[str, Any]:
+        kept = _increasing_in(resp["kept"], n)
+        ks = set(kept)
+
+        def pairs(v: object, later_kept: bool) -> list[list[int]]:
+            if not isinstance(v, list) or len(v) > n * n:
+                raise ValueError("pairs")
+            out = []
+            for x in v:
+                if not (isinstance(x, list) and len(x) == 2 and all(type(y) is int for y in x)):
+                    raise ValueError("pair")
+                a, b = x
+                if a not in ks or not a < b < n or (later_kept and b not in ks):
+                    raise ValueError("pair range")
+                out.append([a, b])
+            return out
+
+        return {
+            "kept": kept,
+            "lineage": pairs(resp["lineage"], False),
+            "conflicts": pairs(resp["conflicts"], True),
+        }
+
+    return check
+
+
+def _validate_sizing(n: int) -> Callable[[dict[str, Any]], dict[str, Any]]:
+    """Untrusted size_evidence output: kept indices strictly increasing, the omitted count
+    consistent with them, reasons from the closed set and summing to the kept count."""
+
+    def check(resp: dict[str, Any]) -> dict[str, Any]:
+        kept = _increasing_in(resp["kept"], n)
+        if n and not kept:
+            raise ValueError("sizing keeps at least the top passage")
+        if resp["omitted"] != n - len(kept) or type(resp["omitted"]) is not int:
+            raise ValueError("omitted")
+        reasons = resp["reasons"]
+        if (
+            not isinstance(reasons, dict)
+            or not set(reasons) <= SIZING_REASONS
+            or not all(type(v) is int and v > 0 for v in reasons.values())
+            or sum(reasons.values()) != len(kept)
+        ):
+            raise ValueError("reasons")
+        return {"kept": kept, "omitted": resp["omitted"], "reasons": dict(reasons)}
+
+    return check
+
+
 def _validate_hashes(n: int) -> Callable[[dict[str, Any]], dict[str, Any]]:
     def check(resp: dict[str, Any]) -> dict[str, Any]:
         hs = resp["hashes"]
@@ -241,6 +289,11 @@ class _RunState:
     # coroutines, not to this request's in-service work; it is excluded from the in-service charge
     stage_wait_cpu_ms: float = 0.0
     stage_cpu_ms: float = 0.0  # charged for stage workers (measured, or conservative on failure)
+    # cooperative service-thread CPU window (final integration §8): thread_time and
+    # stage_wait_cpu_ms when it was opened; flushed to the ledger before every stage reservation,
+    # so a stage is never granted CPU the service already used
+    coop_t: float | None = None
+    coop_wait: float = 0.0
     stage_failure: str | None = None
     # passage analyses reused across rounds (REG-030); bounded by the passages scored
     passage_views: dict[str, PassageView] = field(default_factory=dict)
@@ -499,6 +552,7 @@ class ResearchEngine:
         """
         if self.stage_pool is None:
             raise RuntimeError("stage workers are not enabled")
+        self._coop_flush(run)
         b = run.budget
         left = b.limits.cpu_ms - b.cpu_used_ms - b.cpu_reserved_ms
         granted = b.reserve_cpu(left)
@@ -562,6 +616,31 @@ class ResearchEngine:
             "process with cooperative CPU accounting only."
         )
         return True
+
+    def _coop_open(self, run: _RunState) -> None:
+        run.coop_t, run.coop_wait = time.thread_time(), run.stage_wait_cpu_ms
+
+    def _coop_flush(self, run: _RunState) -> None:
+        """Charge the cooperative service-thread CPU since the window opened, then reopen it.
+
+        Service-thread CPU spent while awaiting a stage worker belongs to other coroutines and is
+        excluded (ADR-0034)."""
+        if run.coop_t is None:
+            return
+        now, wait = time.thread_time(), run.stage_wait_cpu_ms
+        self._charge_cpu(run, (now - run.coop_t) * 1000 - (wait - run.coop_wait))
+        run.coop_t, run.coop_wait = now, wait
+
+    def _coop_close(self, run: _RunState) -> None:
+        self._coop_flush(run)
+        run.coop_t = None
+
+    def _cpu_spent(self, run: _RunState) -> bool:
+        """Hybrid checkpoint (final integration §7): no CPU allowance left for more work."""
+        b = run.budget
+        return self.stage_pool is not None and (
+            "cpu_ms" in b.exhausted or b.limits.cpu_ms - b.cpu_used_ms - b.cpu_reserved_ms < 10.0
+        )
 
     async def aclose(self) -> None:
         if self.pool is not None:
@@ -702,12 +781,15 @@ class ResearchEngine:
                 run.stop_reason = "error"
         if sm.state is not State.SELECT_FINAL_EVIDENCE:
             sm.to(State.SELECT_FINAL_EVIDENCE)
-        t_cpu = time.thread_time()
-        packet = self._finalize(run, sm, request_id, retrieved_at, started)
-        # finalization always completes (bounded by the evidence allowance); its CPU is recorded
-        run.budget.cpu_used_ms += (time.thread_time() - t_cpu) * 1000
+        self._coop_open(run)
+        packet = await self._finalize(run, sm, request_id, retrieved_at, started)
+        # finalization always completes (bounded by the evidence allowance); its CPU is charged
+        # like every other cooperative stage, so cpu_ms_charged is the whole request (REG-047)
+        self._coop_close(run)
         if diagnostics is not None:
             run.diag["cpu_ms_request"] = round(run.budget.cpu_used_ms)
+            run.diag["cpu_ms_stage_workers"] = round(run.stage_cpu_ms)
+            run.diag["cpu_ms_stage_wait"] = round(run.stage_wait_cpu_ms)
             run.diag.update(
                 search_attempts=run.search_attempts,
                 search_failures=run.search_failures,
@@ -826,18 +908,24 @@ class ResearchEngine:
             await self._progressive_extraction(run)
             sm.to(State.EXTRACT_EVIDENCE)
             # synchronous stages: no other coroutine runs in between, except while awaiting a stage
-            # worker (opt-in hybrid), whose service-thread CPU is excluded (ADR-0034)
-            t_cpu, waited = time.thread_time(), run.stage_wait_cpu_ms
-            await self._extract_evidence(run)
-            sm.to(State.DEDUPLICATE_EVIDENCE)
-            await self._deduplicate_evidence(run)
-            self._charge_cpu(run, (time.thread_time() - t_cpu) * 1000 - (run.stage_wait_cpu_ms - waited))
-            sm.to(State.ASSESS_COVERAGE)
-            _, unresolved = assess(
-                list(req.required_facts or []),
-                [p.passage.text for p in run.pool],
-                [self._context(run, p.key) for p in run.pool],
-            )
+            # worker (opt-in hybrid), whose service-thread CPU is excluded (ADR-0034). The window
+            # is flushed before each stage reservation and includes coverage assessment (REG-047)
+            self._coop_open(run)
+            try:
+                await self._extract_evidence(run)
+                sm.to(State.DEDUPLICATE_EVIDENCE)
+                await self._deduplicate_evidence(run)
+                if self._cpu_spent(run):  # hybrid checkpoint: no further round can run
+                    run.stop_reason = run.stop_reason or "budget"
+                    break
+                sm.to(State.ASSESS_COVERAGE)
+                _, unresolved = assess(
+                    list(req.required_facts or []),
+                    [p.passage.text for p in run.pool],
+                    [self._context(run, p.key) for p in run.pool],
+                )
+            finally:
+                self._coop_close(run)
             gained = len(run.pool) - pool_before
             if round_no + 1 >= rounds:
                 break
@@ -1746,38 +1834,39 @@ class ResearchEngine:
                     m.duplicate_of = origin
         dup_docs = {u: d.duplicate_of for u, d in run.docs.items() if d.duplicate_of}
         run.syndicated = dict(dup_docs)
-        out: list[_Pooled] = []
         pool = sorted(run.pool, key=lambda e: (-e.score, e.key, e.passage.order))
         if len(pool) > MAX_POOL_FOR_DEDUP:
             run.diag["passages_below_dedup_cut"] = len(pool) - MAX_POOL_FOR_DEDUP
             pool = pool[:MAX_POOL_FOR_DEDUP]
-        toks = {id(e): token_set(e.passage.text) for e in pool}  # tokenize once, not per pair
-        sigs = {id(e): critical_signature(e.passage.text) for e in pool}
-        by_hash: dict[str, _Pooled] = {}
-        for e in sorted(pool, key=lambda e: (e.key in dup_docs, -e.score, e.key, e.passage.order)):
-            exact = by_hash.get(e.passage.hash)
-            near = (
-                [
-                    o
-                    for o in out
-                    if set_jaccard(toks[id(o)], toks[id(e)], at_least=PASSAGE_NEAR_DUP_JACCARD)
-                    >= PASSAGE_NEAR_DUP_JACCARD
-                ]
-                if exact is None
-                else []
+        seq = sorted(pool, key=lambda e: (e.key in dup_docs, -e.score, e.key, e.passage.order))
+        args = (
+            [e.passage.text for e in seq],
+            [e.passage.hash for e in seq],
+            [e.key for e in seq],
+            [e.key in dup_docs for e in seq],
+        )
+        dd: dict[str, Any] | None = None
+        if self.stage_pool is not None and seq:  # opt-in hybrid (final integration §7)
+            dd = await self._run_stage(
+                run,
+                "dedup_passages",
+                {"texts": args[0], "hashes": args[1], "keys": args[2], "dup_doc": args[3]},
+                _validate_dedup(len(seq)),
             )
-            same = exact or next((o for o in near if sigs[id(o)] == sigs[id(e)]), None)
-            if same is not None:
-                if same.key != e.key and e.key not in same.lineage:
-                    same.lineage.append(e.key)
-                continue
-            if near:  # every near-twin disagrees on a number/negation: keep both, flag
-                for o in near:
-                    o.conflicts.append(e)
-            elif e.key in dup_docs:
-                continue  # rest of a syndicated copy; lineage recorded at document level
-            out.append(e)
-            by_hash.setdefault(e.passage.hash, e)
+            if dd is None and not self._stage_fallback(run, "passage deduplication"):
+                # bounded O(n) fallback: exact duplicates only, disclosed
+                dd = dedup_passages(*args, near=False)
+                run.note(
+                    "Near-duplicate passage detection was skipped (CPU allowance spent or stage "
+                    "worker unavailable); only exact duplicate passages were merged."
+                )
+        if dd is None:
+            dd = dedup_passages(*args, near=True)
+        for t, i in dd["lineage"]:
+            seq[t].lineage.append(seq[i].key)
+        for t, i in dd["conflicts"]:
+            seq[t].conflicts.append(seq[i])
+        out = [seq[i] for i in dd["kept"]]
         out.sort(key=lambda e: (-e.score, e.key, e.passage.order))
         run.diag["passages_before_dedup"] = len(pool)
         run.diag["passages_after_dedup"] = len(out)
@@ -1785,7 +1874,7 @@ class ResearchEngine:
         run.pool = out
 
     # ------------------------------------------------------------------ finalization
-    def _finalize(
+    async def _finalize(
         self, run: _RunState, sm: StateMachine, request_id: str, retrieved_at: datetime, started: float
     ) -> EvidencePacket:
         req = run.request
@@ -1824,16 +1913,8 @@ class ResearchEngine:
                 ordered.insert(1, ordered.pop(first))
                 run.diag["primary_passage_promoted"] = 1
         sizing_cfg = self.settings.defaults.adaptive_sizing
-        if sizing_cfg.enabled and ordered:
-            sized = sizing.select(
-                ordered,
-                query=req.objective + " " + " ".join(req.required_facts or []),
-                required_facts=list(req.required_facts or []),
-                min_sources=run.budget.limits.target_sources_min,
-                relative_floor=sizing_cfg.relative_floor,
-                coverage_floor=sizing_cfg.coverage_floor,
-                context=lambda key: self._context(run, key),
-            )
+        sized = await self._size(run, ordered) if sizing_cfg.enabled and ordered else None
+        if sized is not None:
             ordered = [ordered[i] for i in sized.kept]
             run.diag["omitted_low_gain"] = sized.omitted
             for why, n in sized.reasons.items():
@@ -2074,6 +2155,50 @@ class ResearchEngine:
         sm.to(State.RETURN)
         sm.to(State(packet.status.value))
         return packet
+
+    async def _size(self, run: _RunState, ordered: list[_Pooled]) -> sizing.SizingResult | None:
+        """Adaptive evidence sizing (ADR-0012); in the opt-in hybrid, in a stage worker (final
+        integration §7). None when it could not run: token packing then bounds the evidence."""
+        req, cfg = run.request, self.settings.defaults.adaptive_sizing
+        query = req.objective + " " + " ".join(req.required_facts or [])
+        facts = list(req.required_facts or [])
+        min_sources = run.budget.limits.target_sources_min
+        if self.stage_pool is not None:
+            pos = {id(e): i for i, e in enumerate(ordered)}
+            res = await self._run_stage(
+                run,
+                "size_evidence",
+                {
+                    "rows": [[e.passage.text, e.key, e.score, e.snippet_only] for e in ordered],
+                    "conflicts": [
+                        [i, pos[id(c)]] for i, e in enumerate(ordered) for c in e.conflicts if id(c) in pos
+                    ],
+                    "contexts": {e.key: self._context(run, e.key) for e in ordered},
+                    "query": query,
+                    "required_facts": facts,
+                    "min_sources": min_sources,
+                    "relative_floor": cfg.relative_floor,
+                    "coverage_floor": cfg.coverage_floor,
+                },
+                _validate_sizing(len(ordered)),
+            )
+            if res is not None:
+                return sizing.SizingResult(res["kept"], res["omitted"], res["reasons"])
+            if not self._stage_fallback(run, "evidence sizing"):
+                run.note(
+                    "Adaptive evidence sizing was not run (CPU allowance spent or stage worker "
+                    "unavailable); the evidence is bounded by the token allowance only."
+                )
+                return None
+        return sizing.select(
+            ordered,
+            query=query,
+            required_facts=facts,
+            min_sources=min_sources,
+            relative_floor=cfg.relative_floor,
+            coverage_floor=cfg.coverage_floor,
+            context=lambda key: self._context(run, key),
+        )
 
     @staticmethod
     def _count_tokens(packet: EvidencePacket) -> int:

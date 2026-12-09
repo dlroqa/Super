@@ -13,6 +13,11 @@ in a supervised stage worker, so the results are identical by construction:
   (:func:`select_for_analysis`, REG-042) and injection screening of the kept passages. In the
   integrated hybrid baseline, these were about 44 % and 48 % of the service CPU left at CPU
   allowances of 0.5-2 s on the worst case; they produce most of the whole-request overshoot.
+- :func:`dedup_passages` and :func:`size_evidence` (final integration directive §7,
+  2026-12-09): pairwise passage deduplication for ``DEDUPLICATE_EVIDENCE`` and adaptive evidence
+  sizing in finalization. In the integrated hybrid baseline they were the cooperative work left
+  after scoring (about 0.66 s and 0.23 s of service CPU on the worst case) and the cause of the
+  up to 0.55 s whole-request overshoot when the allowance ended after scoring.
 
 Both are deterministic pure functions of their inputs. They take no clock, randomness, I/O,
 cache or credentials. The stage worker receives only the inputs below: no URLs beyond the page
@@ -22,10 +27,18 @@ context string, no tenant, no request id.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass, field
 from typing import Any
 
+from dre.evidence import sizing
 from dre.evidence.coverage import PassageView, fact_view, passage_view, resolves
-from dre.evidence.dedup import simhash
+from dre.evidence.dedup import (
+    PASSAGE_NEAR_DUP_JACCARD,
+    critical_signature,
+    set_jaccard,
+    simhash,
+    token_set,
+)
 from dre.evidence.extraction import Passage
 from dre.query.planner import index_terms
 from dre.ranking.bm25 import BM25, normalize_scores
@@ -148,6 +161,106 @@ def prepare_document(
     return kept, flagged
 
 
+def dedup_passages(
+    texts: Sequence[str], hashes: Sequence[str], keys: Sequence[str], dup_doc: Sequence[bool], *, near: bool
+) -> dict[str, list[Any]]:
+    """Passage-level deduplication over a pool already in processing order.
+
+    The order is the engine's: passages of syndicated copies last, then by descending score.
+    An exact (hash) or near-identical (token Jaccard >= 0.85) passage that agrees on numbers and
+    negation is merged into the first one kept: its source key joins that passage's lineage.
+    Near-identical passages that disagree are both kept and the pair is recorded as a possible
+    conflict. The rest of a syndicated copy is dropped (its lineage is recorded per document).
+
+    With ``near`` false only exact duplicates are merged: a bounded O(n) fallback for when the
+    near-duplicate test cannot run (CPU allowance spent).
+
+    Returns ``kept`` (indices, increasing), ``lineage`` (``[kept index, index whose key joins its
+    lineage]``, in order) and ``conflicts`` (``[kept index, later kept index]``, in order).
+    """
+    n = len(texts)
+    toks = [token_set(t) for t in texts] if near else []
+    sigs = [critical_signature(t) for t in texts] if near else []
+    out: list[int] = []
+    by_hash: dict[str, int] = {}
+    lineage_keys: dict[int, list[str]] = {}
+    lineage: list[list[int]] = []
+    conflicts: list[list[int]] = []
+    for i in range(n):
+        exact = by_hash.get(hashes[i])
+        twins = (
+            [
+                o
+                for o in out
+                if set_jaccard(toks[o], toks[i], at_least=PASSAGE_NEAR_DUP_JACCARD)
+                >= PASSAGE_NEAR_DUP_JACCARD
+            ]
+            if exact is None and near
+            else []
+        )
+        same = exact if exact is not None else next((o for o in twins if sigs[o] == sigs[i]), None)
+        if same is not None:
+            seen = lineage_keys.setdefault(same, [])
+            if keys[same] != keys[i] and keys[i] not in seen:
+                seen.append(keys[i])
+                lineage.append([same, i])
+            continue
+        if twins:  # every near-twin disagrees on a number/negation: keep both, flag
+            conflicts.extend([o, i] for o in twins)
+        elif dup_doc[i]:
+            continue
+        out.append(i)
+        by_hash.setdefault(hashes[i], i)
+    return {"kept": out, "lineage": lineage, "conflicts": conflicts}
+
+
+@dataclass
+class _SizingPassage:
+    text: str
+
+
+@dataclass(eq=False)
+class _SizingCandidate:
+    key: str
+    passage: _SizingPassage
+    score: float
+    snippet_only: bool
+    conflicts: list[_SizingCandidate] = field(default_factory=list)
+
+
+SIZING_REASONS = frozenset({"top", "relevance", "conflict", "source", "fact", "term"})
+
+
+def size_evidence(
+    rows: Sequence[tuple[str, str, float, bool]],
+    conflicts: Sequence[tuple[int, int]],
+    contexts: dict[str, str],
+    *,
+    query: str,
+    required_facts: Sequence[str],
+    min_sources: int,
+    relative_floor: float,
+    coverage_floor: float,
+) -> sizing.SizingResult:
+    """:func:`dre.evidence.sizing.select` over plain rows ``(text, key, score, snippet_only)``.
+
+    ``conflicts`` lists ``(i, j)``: row ``j`` is among row ``i``'s possible conflicts. Only
+    conflicts between the rows matter to sizing, so the engine passes exactly those.
+    """
+    cands = [_SizingCandidate(k, _SizingPassage(t), sc, snip) for t, k, sc, snip in rows]
+    for i, j in conflicts:
+        cands[i].conflicts.append(cands[j])
+    return sizing.select(
+        cands,
+        query=query,
+        required_facts=required_facts,
+        min_sources=min_sources,
+        relative_floor=relative_floor,
+        coverage_floor=coverage_floor,
+        context=lambda key: contexts.get(key, ""),
+    )
+
+
 # ------------------------------------------------------------------ worker side
 MAX_STAGE_PASSAGES = 20_000  # far above any profile's pool; a bound on worker input
 
@@ -189,6 +302,67 @@ def run_stage(req: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("prepare_document input")
         kept, flagged = prepare_document(texts, terms=_strs(req.get("terms")), limit=limit, bound=bound)
         return {"kept": kept, "flagged": flagged}
+    if stage == "dedup_passages":
+        texts, hashes, keys = _strs(req.get("texts")), _strs(req.get("hashes")), _strs(req.get("keys"))
+        dup = req.get("dup_doc")
+        n = len(texts)
+        if (
+            n > MAX_STAGE_PASSAGES
+            or len(hashes) != n
+            or len(keys) != n
+            or not isinstance(dup, list)
+            or len(dup) != n
+            or not all(type(x) is bool for x in dup)
+        ):
+            raise ValueError("dedup_passages input")
+        return dedup_passages(texts, hashes, keys, dup, near=True)
+    if stage == "size_evidence":
+        rows_in, edges, ctx = req.get("rows"), req.get("conflicts"), req.get("contexts")
+        nums = [req.get(k) for k in ("relative_floor", "coverage_floor")]
+        min_sources = req.get("min_sources")
+        if (
+            not isinstance(rows_in, list)
+            or len(rows_in) > MAX_STAGE_PASSAGES
+            or not isinstance(edges, list)
+            or len(edges) > MAX_STAGE_PASSAGES
+            or not isinstance(ctx, dict)
+            or not all(isinstance(k, str) and isinstance(v, str) for k, v in ctx.items())
+            or type(min_sources) is not int
+            or not all(type(x) in (int, float) for x in nums)
+        ):
+            raise ValueError("size_evidence input")
+        sized_rows: list[tuple[str, str, float, bool]] = []
+        for r in rows_in:
+            if not (
+                isinstance(r, list)
+                and len(r) == 4
+                and isinstance(r[0], str)
+                and isinstance(r[1], str)
+                and type(r[2]) in (int, float)
+                and type(r[3]) is bool
+            ):
+                raise ValueError("size_evidence row")
+            sized_rows.append((r[0], r[1], float(r[2]), r[3]))
+        pairs: list[tuple[int, int]] = []
+        for e in edges:
+            if not (
+                isinstance(e, list)
+                and len(e) == 2
+                and all(type(x) is int and 0 <= x < len(sized_rows) for x in e)
+            ):
+                raise ValueError("size_evidence conflict")
+            pairs.append((e[0], e[1]))
+        res = size_evidence(
+            sized_rows,
+            pairs,
+            ctx,
+            query=str(req.get("query", "")),
+            required_facts=_strs(req.get("required_facts")),
+            min_sources=min_sources,
+            relative_floor=float(nums[0]),  # type: ignore[arg-type]
+            coverage_floor=float(nums[1]),  # type: ignore[arg-type]
+        )
+        return {"kept": res.kept, "omitted": res.omitted, "reasons": res.reasons}
     raise ValueError("unknown stage")
 
 

@@ -11,10 +11,18 @@ Real DRE stage inputs:
   minus allowance (overshoot) and the status.
   The same request is also run at 90 % and 97 % of the unbounded hybrid request's CPU. There,
   scoring finishes within the allowance and the cooperative stages after it remain (§9).
+  Final integration directive §6/§9 (2026-12-09): overshoot is the **whole request**: the CPU
+  ledger total ``cpu_ms_request`` (stage workers, parser workers, cooperative service CPU and
+  finalization) minus the allowance. The historical figure, ``cpu_ms_charged`` minus the
+  allowance, left finalization out (REG-047) and is kept as ``overshoot_charged_ms``.
+  Further allowances: just below and just above the ledger value at which passage scoring
+  completed in the unbounded request, and 25 / 50 / 75 % of the way from there to the request's
+  total, so the allowance runs out during deduplication and finalization. Each allowance runs
+  ``--repeat`` times; the worst overshoot is reported, not the best.
 - **concurrency:** 4 worst-case requests at once, 1 s allowance each.
 - **stage worker mechanics:** cold start, warm round trip (a 1-passage scoring stage), a 1 MB
   scoring stage (1,000 passages: scoring compute plus IPC, not IPC alone), cancellation to
-  reaped, and process cleanup after close.
+  reaped during execution and during worker start-up, and process cleanup after close.
 
 Single run per configuration; a diagnostic, not a pass/fail gate except for equivalence and
 cleanup, which must hold.
@@ -89,6 +97,21 @@ def _alive(pids: list[int]) -> list[int]:
     return out
 
 
+def _children() -> list[str]:
+    """Child processes of this benchmark still present, zombies included (Linux; else [])."""
+    out = []
+    me = str(os.getpid())
+    for d in Path("/proc").glob("[0-9]*") if sys.platform == "linux" else []:
+        try:
+            st = (d / "stat").read_text()
+        except OSError:
+            continue
+        fields = st.rsplit(")", 1)[1].split()
+        if fields[1] == me:
+            out.append(f"{d.name}:{fields[0]}")
+    return out
+
+
 async def equivalence(settings: Settings) -> dict[str, Any]:
     cases = [
         json.loads(x)
@@ -130,7 +153,7 @@ async def equivalence(settings: Settings) -> dict[str, Any]:
     }
 
 
-async def worst_case(settings: Settings) -> dict[str, Any]:
+async def worst_case(settings: Settings, repeat: int = 1) -> dict[str, Any]:
     deep = settings.budgets.profiles["deep"]
     settings.budgets.profiles["deep"] = deep.model_copy(update={"target_sources_max": deep.page_fetches})
     out: dict[str, Any] = {}
@@ -149,27 +172,50 @@ async def worst_case(settings: Settings) -> dict[str, Any]:
             "max_evidence_tokens": settings.budgets.admin_ceilings.max_evidence_tokens,
         }
 
+        scored_at: list[float] = []  # ledger CPU when each round's passage scoring returned
+        orig_extract = engine_mod.ResearchEngine._extract_evidence
+
+        async def extract_probe(self: Any, run: Any) -> None:
+            await orig_extract(self, run)
+            scored_at.append(run.budget.cpu_used_ms)
+
         async def one(eng: Any, cpu_ms: int | None) -> dict[str, Any]:
             if cpu_ms is not None:
                 prof = eng.settings.budgets.profiles["deep"]
                 eng.settings.budgets.profiles["deep"] = prof.model_copy(update={"cpu_ms": cpu_ms})
             diag: dict[str, Any] = {}
+            scored_at.clear()
             t_cpu, t_wall = time.thread_time(), time.perf_counter()
             p = await eng.research(req, diagnostics=diag)
+            service = (time.thread_time() - t_cpu) * 1000
             p.model_dump_json()
+            allowance = eng.settings.budgets.profiles["deep"].cpu_ms
+            total = diag.get("cpu_ms_request")
+            worker = diag.get("cpu_ms_stage_workers")  # candidate builds only
             return {
-                "allowance_ms": eng.settings.budgets.profiles["deep"].cpu_ms,
-                "service_thread_cpu_ms": round((time.thread_time() - t_cpu) * 1000, 1),
-                "wall_ms": round((time.perf_counter() - t_wall) * 1000, 1),
+                "allowance_ms": allowance,
+                "cpu_ms_request": total,
+                "overshoot_ms": round((total or 0) - allowance, 1),
                 "cpu_ms_charged": diag.get("cpu_ms_charged"),
+                "overshoot_charged_ms": round((diag.get("cpu_ms_charged") or 0) - allowance, 1),
+                "service_thread_cpu_ms": round(service, 1),
+                "stage_worker_cpu_ms": worker,
+                "stage_wait_cpu_ms": diag.get("cpu_ms_stage_wait"),
+                "ledger_at_last_scoring_ms": round(scored_at[-1], 1) if scored_at else None,
+                "wall_ms": round((time.perf_counter() - t_wall) * 1000, 1),
                 "status": str(p.status.value),
                 "evidence": len(p.evidence),
-                "stage_failures": {
-                    k: v for k, v in diag.items() if str(k).startswith(("stage_failed", "stage_refused"))
+                "stop": {
+                    k: v
+                    for k, v in diag.items()
+                    if str(k).startswith(("stage_failed", "stage_refused", "stage_fallback"))
                 },
             }
 
-        with mock.patch.object(engine_mod, "extract_document", fake_extract):
+        with (
+            mock.patch.object(engine_mod, "extract_document", fake_extract),
+            mock.patch.object(engine_mod.ResearchEngine, "_extract_evidence", extract_probe),
+        ):
             for name, upd in (
                 ("default", {"mode": "process"}),
                 ("hybrid", {"mode": "process", "stage_workers": "on"}),
@@ -185,19 +231,37 @@ async def worst_case(settings: Settings) -> dict[str, Any]:
             # final consolidation §9: the four historical allowances, plus two just below the
             # unbounded hybrid request's own CPU. There, scoring completes within the allowance and
             # the cooperative stages after it (dedup, finalization) can still overshoot
-            full = int(out["hybrid_unbounded"]["cpu_ms_charged"] or 0)
-            fixed = (500, 1000, 2000, 4000)
-            near = [a for a in (int(full * 0.9), int(full * 0.97)) if a > 0 and a not in fixed]
-            for allowance in sorted({*fixed, *near}):
-                s = _iso(settings.model_copy(deep=True), mode="process", stage_workers="on")
-                eng = _engine(s, root)
-                try:
-                    r = await one(eng, allowance)
-                    r["overshoot_ms"] = round((r["cpu_ms_charged"] or 0) - allowance, 1)
-                    rows.append(r)
-                finally:
-                    await eng.aclose()
+            hu = out["hybrid_unbounded"]
+            full = int(hu["cpu_ms_request"] or 0)
+            scored = int(hu["ledger_at_last_scoring_ms"] or 0)
+            labelled: dict[int, str] = {a: "fixed" for a in (500, 1000, 2000, 4000)}
+            for a, why in (
+                (int(full * 0.9), "90% of request"),
+                (int(full * 0.97), "97% of request"),
+                (int(scored * 0.97), "just before scoring completes"),
+                (int(scored * 1.03), "just after scoring completes"),
+                *(
+                    (int(scored + f * (full - scored)), f"{int(f * 100)}% into dedup/finalization")
+                    for f in (0.25, 0.5, 0.75)
+                ),
+            ):
+                if a > 0:
+                    labelled.setdefault(a, why)
+            for allowance in sorted(labelled):
+                runs = []
+                for _ in range(max(1, repeat)):
+                    s = _iso(settings.model_copy(deep=True), mode="process", stage_workers="on")
+                    eng = _engine(s, root)
+                    try:
+                        runs.append(await one(eng, allowance))
+                    finally:
+                        await eng.aclose()
+                worst_run = max(runs, key=lambda r: r["overshoot_ms"])
+                worst_run["why"] = labelled[allowance]
+                worst_run["overshoot_ms_all_runs"] = [r["overshoot_ms"] for r in runs]
+                rows.append(worst_run)
             out["hybrid_allowances"] = rows
+            out["max_overshoot_ms"] = max(r["overshoot_ms"] for r in rows)
             # concurrency: 4 requests at once, 1 s each
             s = _iso(settings.model_copy(deep=True), mode="process", stage_workers="on")
             s.budgets.profiles["deep"] = s.budgets.profiles["deep"].model_copy(update={"cpu_ms": 1000})
@@ -215,7 +279,8 @@ async def worst_case(settings: Settings) -> dict[str, Any]:
             finally:
                 await eng.aclose()
             out["hybrid_concurrent_4x1s"] = {
-                "max_overshoot_ms": round(max((r["cpu_ms_charged"] or 0) - 1000 for r in conc), 1),
+                "max_overshoot_ms": round(max(r["overshoot_ms"] for r in conc), 1),
+                "max_overshoot_charged_ms": round(max(r["overshoot_charged_ms"] for r in conc), 1),
                 "statuses": sorted(r["status"] for r in conc),
                 "stage_workers_alive_after_close": _alive(pids),
             }
@@ -298,6 +363,27 @@ async def mechanics(settings: Settings) -> dict[str, Any]:
     finally:
         await eng.aclose()
     out["alive_after_close"] = _alive(pids)
+    # cancellation during worker start-up: a cold pool, cancelled 50 ms into the first call
+    eng = _engine(_iso(settings, mode="process", stage_workers="on"), CORPUS)
+    pool = eng.stage_pool
+    try:
+        t = time.perf_counter()
+        with anyio.move_on_after(0.05):
+            await pool.run(
+                "stage",
+                {**base, "passages": row},
+                cpu_s=5,
+                wall_s=30,
+                queue_s=30,
+                validate=_validate_scores(1),
+                structured=True,
+            )
+        out["startup_cancel_to_return_ms"] = round((time.perf_counter() - t) * 1000 - 50, 1)
+        out["live_after_startup_cancel"] = len(pool.live_pids)
+    finally:
+        await eng.aclose()
+    out["alive_after_startup_cancel_close"] = _children()
+    out["children_after_all_closed"] = _children()
     return out
 
 
@@ -305,6 +391,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path)
     ap.add_argument("--skip-worst", action="store_true")
+    ap.add_argument("--repeat", type=int, default=1, help="runs per worst-case allowance (worst reported)")
     a = ap.parse_args()
     settings = load_settings(REPO / "config", cache__enabled=False)
     rep: dict[str, Any] = {
@@ -315,13 +402,17 @@ def main() -> int:
     rep["equivalence"] = anyio.run(equivalence, settings)
     rep["mechanics"] = anyio.run(mechanics, settings)
     if not a.skip_worst:
-        rep["worst_case"] = anyio.run(worst_case, load_settings(REPO / "config", cache__enabled=False))
+        rep["worst_case"] = anyio.run(
+            worst_case, load_settings(REPO / "config", cache__enabled=False), a.repeat
+        )
     eq = rep["equivalence"]
     rep["ok"] = (
         not eq["differences"]
         and not eq["stage_workers_alive_after_close"]
         and not rep["mechanics"]["alive_after_close"]
         and rep["mechanics"]["live_after_cancel"] == 0
+        and rep["mechanics"]["live_after_startup_cancel"] == 0
+        and not rep["mechanics"]["alive_after_startup_cancel_close"]
         and not rep.get("worst_case", {})
         .get("hybrid_concurrent_4x1s", {})
         .get("stage_workers_alive_after_close")
