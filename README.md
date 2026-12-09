@@ -95,18 +95,27 @@ and a CLI. No generative model runs inside the pipeline.
   - REQ-TST-006 is VERIFIED: the evaluation is complete, but not every target is met.
     REQ-BUD-004 stays IN_PROGRESS.
 - **v0.5-RC final consolidation** ([directive](docs/specifications/V05_RC_FINAL_CONSOLIDATION_DIRECTIVE.md),
-  [report](docs/specifications/V05_RC_FINAL_CONSOLIDATION_REPORT.md)): PRs #37–#39 are merged,
-  giving `main` = `601f651`. This is the **accepted internal v0.5-RC engineering milestone**. It
-  is scoped to trusted deployments under the documented limitations, and is not v1.0 or
-  production readiness.
-  - Candidates that are separately verified and **not on `main`** until the owner merges them:
-    - #40 (REG-046): calibration `e850-cont-058`;
-    - #41 ([ADR-0035](https://github.com/dlroqa/Super/pull/41)): delegated worker
-      cgroup, opt-in;
-    - #42 ([ADR-0036](https://github.com/dlroqa/Super/pull/42)): document
-      preparation in the stage worker, opt-in.
-  - REQ-BUD-004 stays IN_PROGRESS.
-  - The release workflow still needs an owner-started run (HTTP 403 for the agent).
+  [report](docs/specifications/V05_RC_FINAL_CONSOLIDATION_REPORT.md)): PRs #37–#39 were merged,
+  giving `main` = `601f651`, the accepted internal v0.5-RC engineering milestone at the time.
+- **v0.5-RC final integration** ([directive](docs/specifications/V05_RC_FINAL_INTEGRATION_DIRECTIVE.md)):
+  the candidates of the consolidation phase are now **on `main`** (merged in order, 2026-12-09):
+  - #40 (REG-046): calibration `e850-cont-058`;
+  - #41 ([ADR-0035](docs/decisions/ADR-0035-delegated-worker-cgroup.md)): delegated worker
+    cgroup, opt-in, default `off`;
+  - #42 ([ADR-0036](docs/decisions/ADR-0036-hybrid-document-preparation.md)): document
+    preparation in the stage worker, opt-in (`stage_workers: off` by default);
+  - #43: the consolidation report and the attribution-diagnostic fix.
+  - Integrated eval850 on the combined code
+    ([benchmarks 48285342727](https://github.com/dlroqa/Super/actions/runs/48285342727), 784
+    generated cases): 771 VALID_PASS, 13 VALID_TARGET_MISS, 2 incorrect COMPLETE, fact recall
+    0.973, 0 execution failures. The real-kernel delegated-cgroup job passed on the combined code
+    ([ci 48285327021](https://github.com/dlroqa/Super/actions/runs/48285327021)).
+  - The consolidated `main` is an internal engineering milestone, scoped to trusted deployments
+    under the documented limitations; not v1.0 or production readiness. REQ-BUD-004 stays
+    IN_PROGRESS. The release workflow still needs an owner-started run (HTTP 403 for the agent).
+  - REG-046: a definition-list value (`<dt>` term, `<dd>` value) stays with its term in one
+    passage. This resolves calibration `e850-cont-058`; see KNOWN_LIMITATIONS for its effect on
+    objectives without required facts.
 - **Model-driven inference:**
   - Claude Code benchmarking stays suspended (V05 §8). The latest Claude comparison is still the
     v0.3 pilot.
@@ -564,19 +573,47 @@ service_reserve_mb + other consumers + workers x 48 MiB IPC
   reserve can still be OOM-killed.
 - `process` mode performs no such admission.
 
+**Optional delegated worker cgroup** ([ADR-0035](docs/decisions/ADR-0035-delegated-worker-cgroup.md),
+experimental, strict only, default `off`). Set `defaults.isolation.worker_cgroup: delegated`,
+together with `worker_cgroup_path` and `worker_cgroup_memory_mb`.
+
+- **What it does:** parser and stage workers run in a child cgroup with its own `memory.max`. A
+  memory OOM caused by workers is then resolved by the kernel inside that group, while the
+  service stays outside it.
+- **Operator prerequisites:**
+  - a cgroup v2 directory delegated to the service user;
+  - the service running in a leaf below that directory;
+  - `memory` enabled in the directory's `cgroup.subtree_control`.
+
+  DRE validates these, refuses start-up with the reason when one is missing, and never changes
+  host settings.
+- **Verified on a real kernel** ([ci 48226266381](https://github.com/dlroqa/Super/actions/runs/48226266381),
+  one GitHub-hosted kernel, 22/22 checks):
+  - worker memory exhaustion, concurrent exhaustion and the REG-039 workload were contained as
+    `memory_limit`, with no OOM kill in the service's cgroup;
+  - escape attempts were denied by the seccomp filter;
+  - no process was left after cleanup;
+  - start-up and request overhead were negligible.
+- **Not verified:** systemd `Delegate=yes` and container deployments. The service's own memory
+  remains under the ADR-0033 admission.
+
 **Opt-in hybrid stage workers** ([ADR-0034](docs/decisions/ADR-0034-hybrid-stage-workers.md),
 experimental, default `off`). With `defaults.isolation.stage_workers: on` (which needs `process`
 or `strict`):
 
-- Passage scoring and document fingerprints run in supervised stage workers. These use the same
-  functions as the default path, so packets are identical: measured 10/10 canonical and compact
-  on fixture_v1.
+- Document bounding and injection screening
+  ([ADR-0036](docs/decisions/ADR-0036-hybrid-document-preparation.md)), passage scoring and
+  document fingerprints run in supervised stage workers. These use the same functions as the
+  default path, so packets are identical: measured 10/10 canonical and compact on fixture_v1.
 - Each stage atomically reserves the request's remaining CPU and is killed when it passes it.
   Measured stage overshoot is about 10 ms.
 - Strict never falls back to in-process execution; portable mode falls back and says so.
-- **Not** a hard whole-request ceiling: document bounding, injection screening and alias
-  detection stay in the service. On the worst case that residual is 1.1–2.5 s of service CPU,
-  and the whole request overshot its allowance by 0.54–1.21 s. Provider spend is an estimate per request (`spend_usd`, default 0). A
+- **Not** a hard whole-request ceiling. With ADR-0036 (local, worst case):
+  - when the allowance ends inside a supervised stage, the overshoot is 7–27 ms in CI (before:
+    0.36–0.83 s);
+  - when it ends after scoring, pairwise dedup and finalization still run in the service (about
+    1.1 s of service CPU on the worst case) and overshoot it by up to 0.55 s (CI 48272498737:
+    555 ms at 4 s on a runner where the request needed 5.1 s). Provider spend is an estimate per request (`spend_usd`, default 0). A
 provider that does not declare its cost is charged a non-zero estimate, so it is refused by
 default.
 

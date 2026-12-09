@@ -2,6 +2,17 @@
 
 Response to the [final consolidation directive](V05_RC_FINAL_CONSOLIDATION_DIRECTIVE.md), 2026-12-09.
 
+> **Addendum (2026-12-09, [final integration directive](V05_RC_FINAL_INTEGRATION_DIRECTIVE.md)).**
+> This report is kept as written. Its statements that #40, #41 and #42 are "not on `main`"
+> describe the state at the time. Under the final integration directive the owner authorized
+> their merging: #40 was merged at its reviewed head `cf593e8` (`main` `c1183e9`); #41 after
+> synchronization at `7671abd` (`main` `f627fc0`); #42 after synchronization at `7863296`
+> (`main` `d4da9ac`); this report PR (#43) after synchronization. Two corrections to figures in
+> this report are recorded in the final integration report: the overshoot figures of §7
+> (including 555 ms) were computed from `cpu_ms_charged`, which left finalization CPU out
+> (REG-047), so they understate the whole-request overshoot; and the per-stage attribution
+> diagnostic is re-run there with the §13 fix.
+
 Terms used in this report:
 
 - **Measured:** observed in a run cited here.

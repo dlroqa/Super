@@ -2,18 +2,65 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-09 - Final integration directive (PRs #40-#43, one bounded CPU correction)
+
+- **Directive** saved verbatim:
+  [V05_RC_FINAL_INTEGRATION_DIRECTIVE.md](V05_RC_FINAL_INTEGRATION_DIRECTIVE.md); CLAUDE.md and
+  AGENTS.md updated. It mentions a "previous FINAL INTEGRATION-ONLY DIRECTIVE" that was never
+  saved to the repository.
+- **Merges** (exact heads, `--match-head-commit`, no force-push):
+  - #40 at `cf593e8`: its base was `main` `601f651`, and its checks had passed;
+  - #41 synchronized at `7671abd`: ci 48284581481 and 48284596964 passed, including the real-kernel
+    delegated job;
+  - #42 synchronized at `7863296`: ci 48285327021 and 48285342464 passed, including the delegated
+    job against the combined #41 and #42 code; benchmarks 48285342727 passed all four jobs
+    (eval850 771 / 13, 2 incorrect COMPLETE, recall 0.973; hybrid packets 10/10 identical);
+  - #43: synchronized with this entry.
+- The rest of this phase (attribution diagnostic, CPU baseline and correction) is recorded in
+  the final integration report.
+
 ## 2026-12-09 - Final consolidation directive (PRs #37-#39, then three bounded workstreams)
 
 - **Outcome** ([V05_RC_FINAL_CONSOLIDATION_REPORT.md](V05_RC_FINAL_CONSOLIDATION_REPORT.md)):
   - `main` = `601f651` is the accepted internal milestone baseline.
-  - Candidate PRs open for owner review: #40 REG-046, #41 ADR-0035, #42 ADR-0036, and the
-    report PR.
+  - Candidate PRs open for owner review at the time: #40 REG-046, #41 ADR-0035, #42 ADR-0036,
+    and the report PR (#43). All four were merged afterwards under the final integration
+    directive (see the 2026-12-09 final integration entry).
   - Requirement counts unchanged: 126 VERIFIED of 131 mandatory.
   - Release dispatch returned HTTP 403 again; owner action recorded.
   - Zero paid inference.
 - **Verification tooling:** `benchmarks/attribute_realworld.py` had not run evidence extraction
   since ADR-0034 made it async. Fixed with a regression test
   (`tests/regression/test_attribution_probe_async.py`).
+
+- **§4–§6, delegated worker cgroup** (branch `feature/delegated-worker-cgroup`, PR #41,
+  [ADR-0035](../decisions/ADR-0035-delegated-worker-cgroup.md)): opt-in, strict only, default
+  `off`.
+  - Real-kernel CI job `delegated-cgroup` (ci 48226266381): 22/22 checks pass. Worker
+    exhaustion, concurrent exhaustion and the REG-039 workload all end as `memory_limit` inside
+    the group, the service cgroup records `oom_kill` 0, escape attempts are denied, and no
+    process is left.
+  - Defects found and fixed along the way:
+    - the kill fallback could signal a process group;
+    - unvalidated settings silently ignored `delegated`;
+    - OOM attribution with two kills in one episode;
+    - Windows path semantics in the simulated-tree tests, which are now POSIX-only; Windows
+      tests the explicit refusal instead.
+  - Not verified: systemd `Delegate=yes` and container deployments. Delegation was not enabled on
+    the owner's infrastructure.
+
+- **§7–§9, document preparation in the stage worker** (branch `feature/hybrid-document-stages`,
+  [ADR-0036](../decisions/ADR-0036-hybrid-document-preparation.md)): opt-in.
+  - Reprofile of the integrated baseline: bounding ≈44 % and injection screening ≈48 % of
+    service CPU at 0.5–2 s allowances. Alias screening measured 0, and dedup and finalization
+    only run after scoring.
+  - Moved: bounding and screening.
+  - Local worst case: overshoot 11 / 11 / 24 / 23 ms at 0.5 / 1 / 2 / 4 s; 4 concurrent requests
+    at 1 s give a worst overshoot of 20 ms; service CPU 1.40 s unbounded; fixture_v1 packets
+    identical.
+  - Remaining: dedup and finalization, with 552 ms overshoot at 90 % of the request's CPU.
+    REQ-BUD-004 stays IN_PROGRESS.
+  - Tests: `tests/security/test_hybrid_document_stages.py`, 23 tests.
 
 - **Directive** saved verbatim:
   [V05_RC_FINAL_CONSOLIDATION_DIRECTIVE.md](V05_RC_FINAL_CONSOLIDATION_DIRECTIVE.md);
@@ -28,6 +75,29 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   baseline, and TST-006's notes carry the integrated figures.
 - **Integrated baseline** for the workstreams that follow: `main` `5375ec5`, eval850 744/40/5
   incorrect COMPLETE, recall 0.928, 0 execution failures.
+- **#39 merged** at `f932b3c`, giving **`main` = `601f651`**. Post-merge ci 48223798788 and
+  documentation 48223798754 passed.
+- **§11, calibration `e850-cont-058` (branch `fix/definition-list-value-reg046`, REG-046):**
+  - Root cause: a definition-list value was separated from its term by line normalization and
+    segmentation (mechanism in `tests/regression/test_definition_list_value_reg046.py`).
+  - The expected label was not ambiguous, and neither ranking nor contradiction handling caused
+    it.
+  - Correction: whitespace only; the term and the value become one record.
+  - Calibration only: VALID_PASS 185 → 190, recall 0.926 → 0.967, contradiction retention
+    0.938 → 1.0. Incorrect COMPLETE stays at 1 because `e850-nonr-015` becomes COMPLETE
+    through the separate source-count rule (KNOWN_LIMITATIONS); it is not corrected here.
+  - Local suites: 469 unit/regression and 391 integration/security tests passed. 6 of the 16
+    REG-046 tests fail without the fix, including the end-to-end calibration case.
+  - The CI benchmarks of the first commit (48224845667) were affected in two ways:
+    - live-discovery was INVALID_ENVIRONMENT: the live upstream engines returned no results. It
+      got one bounded retry by label.
+    - realworld_v1, a regression corpus, showed q12 newly incorrect COMPLETE and q11 recall
+      0.5 → 0: an indented plain-text RFC table of contents had been joined into one record.
+  - Correction: records come from HTML extraction only. realworld_v1 is identical to `main`
+    again, and calibration still shows 190.
+  - The aggregate validation figures of that superseded commit were seen, but not used. The
+    correction came from the regression corpus. The single aggregate comparison is the one on
+    the final commit.
 
 ## 2026-12-09 - Defect resolution directive (PR #36 fixes first)
 
