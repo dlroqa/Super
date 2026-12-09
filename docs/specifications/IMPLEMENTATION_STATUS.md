@@ -26,6 +26,17 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   - Container check rewritten. Locally, three `--memory 768m` runs with 5 rounds of 2 workers
     each allocating 4× the ceiling: all `memory_limit`, `oom_kill` 0, `OOMKilled=false`, peak
     259–267 MiB. CI runs it three times per container job.
+- **Outcome** ([V05_RC_DEFECT_RESOLUTION_REPORT.md](V05_RC_DEFECT_RESOLUTION_REPORT.md)):
+  - PR #36 merged at its reviewed head `9a113b7`, giving `main` = `8362014`;
+  - #37 (REG-045) and #38 (ADR-0034 hybrid) are open for owner review.
+  - **CI container runs (REG-039):** ci 48209903457 and 48210614461, 3 runs × 5 rounds each,
+    `oom_kill` 0.
+  - **eval850:** #37 has 744 VALID_PASS, 40 target misses and 5 incorrect COMPLETE (benchmarks
+    48215644550); `main` and #38 have 740/44/9.
+  - **TST-006** promoted to VERIFIED on the owner-accepted framework; its target misses are
+    preserved.
+  - **Release dispatch** returned HTTP 403 again; the owner action is recorded.
+  - Zero paid inference.
 
 ## 2026-12-09 - Mandatory closure directive (branch `feature/closure-eval850`, PR #36)
 
