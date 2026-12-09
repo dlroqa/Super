@@ -203,8 +203,8 @@ Current as of this branch. Each item links to a requirement ID.
 - **Shared extraction slots**: extraction threads are shared by every client of a server. Pages
   whose parse never finishes can delay other clients' extractions, up to
   `extraction_timeout_s` each (SECURITY_REVIEW_V03 finding 10). With
-  `defaults.isolation.mode: process` (ADR-0021) the stuck worker is killed at that bound instead,
-  but the mode is opt-in and off by default.
+  `defaults.isolation.mode: process` (ADR-0021; the default since ADR-0030, PR #34) the stuck
+  worker is killed at that bound instead. In the explicit `off` mode the thread keeps running.
 - **PDF is opt-in and limited; no Office formats** ([ADR-0022](../decisions/ADR-0022-pdf-extraction.md)).
   - Only the text layer is read (pypdf), and only in isolated workers.
   - There is no OCR, so scanned PDFs are skipped as `no_text_layer`. Encrypted PDFs with a user
@@ -395,5 +395,19 @@ Current as of this branch. Each item links to a requirement ID.
 
 - **Read-only containers and isolated extraction** (REG-037). `process` and `strict` workers need
   a writable temporary directory. With `docker run --read-only`, mount a tmpfs at `/tmp`, for
-  example `--tmpfs /tmp:rw,noexec,nosuid,size=64m`. Without one, every page is skipped as
+  example `--tmpfs /tmp:rw,noexec,nosuid,size=16m,mode=1777` (workers write no files, so the size only
+  bounds the per-pool working directory; `compose.yaml` mounts it). Without one, every page is skipped as
   "Isolated extraction unavailable (start_failed)". Before REG-037 the request failed outright.
+
+- **Process-mode CPU overshoot is bounded by concurrency, not zero** (REG-038). Since REG-038 a
+  queued isolated extraction is refused once the request CPU budget is spent, but the documents
+  already running on the 2 workers finish within their per-document allowance. Measured: a 100 ms
+  budget with 150 ms documents was charged 316 ms (before the fix: 1,239 ms). There is no hard
+  whole-request CPU ceiling in any profile (REQ-BUD-004 stays IN_PROGRESS).
+
+- **Strict container check failed intermittently** (REG-039, open). In 2 of about 58 CI runs
+  (`41190f2`, `3ae2fe8`) the strict check process in the 768 MiB container was killed with no
+  output; the same code passed on its other runs and 6/6 times locally. The likely cause is the
+  cgroup OOM killer choosing the service instead of the worker with `oom_score_adj` 1000, which
+  would mean strict memory containment is not deterministic under a tight ceiling. Unconfirmed: the
+  check now logs each stage and the container exit code so the next occurrence can be attributed.

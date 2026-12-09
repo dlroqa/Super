@@ -32,6 +32,29 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 - **Release (§16):** workflow re-verified validation-only; dispatch HTTP 403 again; owner action.
 - **DEV-010** records the two earlier force-pushes; none in this phase.
 
+## 2026-12-08 - Corrective directive §2–§3: PRs #32–#33 merged; PR #34 completed (process default)
+
+- **#32** merged at reviewed head `3ae2fe8` (`--match-head-commit`), merge commit `412c8b4`.
+  - Its last PR CI had two failures on a docs-only commit whose code equals `0651148` (all green):
+    the strict container check (REG-039, intermittent, 2 of ~58 runs) and the fixture benchmark's
+    link-page CPU check (a fast runner parsed the page inside the allowance). Both are recorded,
+    neither is reclassified as a pass.
+- **#33** retargeted to `main`, title corrected (it states the 81-session pilot and its ledger),
+  synchronized by merge `b67474d` (no conflicts, no force-push). ci 48090587440 and 48090569919,
+  documentation 48090587145 and benchmarks 48091167989 (fixture, live, discovery, load) passed.
+  Merged at that head: `main` = `1372e37`.
+- Credential scan of #32–#33 history: the Fireworks key occurs nowhere; the base64 header in the
+  corpus is RFC 9110's `hello:world` example; e-mail addresses are RFC author lines inside IETF
+  documents reproduced under the recorded Trust Legal Provisions.
+- **PR #34** (default `process`), synchronized with `main`:
+  - REG-038 fixed (process mode refused nothing after the CPU budget was spent);
+  - `off`-specific tests select `off` explicitly; process counterparts added;
+  - read-only containers: bounded `/tmp` tmpfs in compose and the CI smoke, plus the no-tmpfs
+    (REG-037 disclosure) and explicit-`off` cases;
+  - strict container check logs stages and the container exit code (REG-039);
+  - default-extraction benchmark reports a parse inside the allowance as NOT EXERCISED.
+  REQ-BUD-004 stays IN_PROGRESS (directive §4).
+
 ## 2026-12-08 - REG-037; proposal PR #34 compatibility; PR #32 CI on `ac2b3e7`
 
 - **PR #32 on `ac2b3e7`:** ci 48083748792 passed (the Windows hash fix works); documentation

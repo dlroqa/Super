@@ -483,8 +483,11 @@ async def extract_document(
                 cpu_s=cpu_allowance_s,
                 wall_s=wall,
                 queue_s=wall,
+                should_start=should_start,
             )
         except IsolationError as exc:
+            if exc.kind == "not_started":
+                raise ExtractionSkipped(url) from None
             _raise_isolation(exc, cpu_ms, t_w, wall)
         text, title, date, canonical = res["text"], res["title"], res["date"], res["canonical"]
         if cpu_ms is not None:
@@ -561,8 +564,11 @@ async def _extract_parts(
             wall_s=wall,
             queue_s=wall,
             validate=_validate_parts,
+            should_start=should_start,
         )
     except IsolationError as exc:
+        if exc.kind == "not_started":
+            raise ExtractionSkipped(url) from None
         _raise_isolation(exc, cpu_ms, t_w, wall)
     if cpu_ms is not None:
         cpu_ms.append(worker_ms)

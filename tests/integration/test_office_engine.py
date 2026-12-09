@@ -129,5 +129,13 @@ async def test_each_office_format_is_a_separate_opt_in(tmp_path: Path) -> None:
 
 
 def test_office_requires_isolation() -> None:
+    # explicit trusted-input compatibility mode: binary document parsing stays refused
     with pytest.raises(ValueError, match="isolation"):
-        load_settings(security__documents={"formats": ["docx"]})
+        load_settings(security__documents={"formats": ["docx"]}, defaults__isolation={"mode": "off"})
+
+
+def test_office_accepted_under_default_process_isolation() -> None:
+    # ADR-0030: process is the default, so enabling the format needs no isolation change
+    s = load_settings(security__documents={"formats": ["docx"]})
+    assert s.defaults.isolation.mode == "process"
+    assert "docx" in s.security.documents.formats

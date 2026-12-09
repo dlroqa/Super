@@ -265,9 +265,20 @@ jobs:
         run: |
           docker run --rm dre-mcp:ci --version
           test "$(docker run --rm --entrypoint id dre-mcp:ci -u)" = "10001"
+          # default process isolation (ADR-0030): read-only root with a bounded tmpfs for worker dirs
+          docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m,mode=1777 -v "$PWD/tests/fixtures/corpus:/corpus:ro" \
+            --entrypoint dre dre-mcp:ci \
+            research "When was Quillon 4.2 released?" --fact "Quillon 4.2 release date" --backend fixture --fixture-dir /corpus --no-cache > packet.json
+          python3 -c "import json;p=json.load(open('packet.json'));assert p['status']=='COMPLETE',p['status'];assert any(not e['snippet_only'] for e in p['evidence']);print(p['status'])"
+          # read-only without a tmpfs: workers cannot start; the request still answers and discloses it (REG-037)
           docker run --rm --read-only -v "$PWD/tests/fixtures/corpus:/corpus:ro" --entrypoint dre dre-mcp:ci \
-            research "When was Quillon 4.2 released?" --backend fixture --fixture-dir /corpus --no-cache > packet.json
-          python3 -c "import json;p=json.load(open('packet.json'));assert p['evidence'];print(p['status'])"
+            research "When was Quillon 4.2 released?" --backend fixture --fixture-dir /corpus --no-cache > nostart.json 2> nostart.err
+          if grep -q Traceback nostart.err; then cat nostart.err; exit 1; fi
+          python3 -c "import json;p=json.load(open('nostart.json'));assert any('start_failed' in x for x in p['limitations']),p['limitations'];assert p['status']!='COMPLETE' or all(e['snippet_only'] for e in p['evidence']);print(p['status'])"
+          # explicit trusted-input compatibility mode still needs no writable directory
+          docker run --rm --read-only -e DRE_ISOLATION=off -v "$PWD/tests/fixtures/corpus:/corpus:ro" --entrypoint dre dre-mcp:ci \
+            research "When was Quillon 4.2 released?" --fact "Quillon 4.2 release date" --backend fixture --fixture-dir /corpus --no-cache > off.json
+          python3 -c "import json;p=json.load(open('off.json'));assert p['status']=='COMPLETE',p['status'];print(p['status'])"
       - name: Smoke - remote bind without token is refused
         run: |
           if docker run --rm dre-mcp:ci --transport streamable-http --host 0.0.0.0 2> err.txt; then exit 1; fi
@@ -275,9 +286,17 @@ jobs:
       - name: Strict profile end to end in a memory-limited container (ADR-0026, REQ-BUD-004)
         run: |
           # with a cgroup v2 ceiling: strict starts, researches, and the OOM killer picks the worker
+          # REG-039 (intermittent, 2 of ~58 runs): the check process itself was killed with no output;
+          # record the container exit code and kernel OOM events so the next occurrence is diagnosable
+          set +e
           docker run --rm --memory 768m --memory-swap 768m -e DRE_ISOLATION=strict -e DRE_CACHE_ENABLED=0 \
             -v "$PWD/scripts:/check:ro" -v "$PWD/tests/fixtures/corpus:/corpus:ro" \
-            --entrypoint python dre-mcp:ci /check/container_strict_check.py /corpus | tee strict.json
+            --entrypoint python dre-mcp:ci /check/container_strict_check.py /corpus > strict.json
+          rc=$?
+          set -e
+          cat strict.json
+          echo "strict check container exit code: $rc"
+          sudo dmesg 2>/dev/null | grep -i -E "oom|killed process" | tail -20 || true
           python3 -c "import json;r=json.load(open('strict.json'));assert r['ok'],r;print(r['checks'])"
           # without a ceiling: strict fails closed with exit 2 and one error line
           set +e

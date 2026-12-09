@@ -151,3 +151,27 @@ Both are stated in README and KNOWN_LIMITATIONS.
 - REG-030 in-process worst case: `benchmarks/eval_inprocess_cpu.py` (CI 2.8 s).
 - Strict enforcement: `test_strict_profile.py`, `test_parser_sandbox.py`,
   `scripts/container_strict_check.py` (container job).
+
+## Addendum, 2026-12-08: owner decision on the default (corrective directive §3–§4)
+
+- **Decision:** the owner authorized `process` as the default extraction mode (PR #34, kept open
+  for final owner review). Profiles: `off` = explicit trusted-input compatibility mode;
+  `process` = default general research mode; `strict` = fail-closed Linux profile for untrusted
+  content within the trusted-deployment scope. Guarantees per profile are tabulated in README.
+- **REQ-BUD-004 stays IN_PROGRESS** (directive §4). The default change gives hard per-document CPU
+  (Linux, macOS) and per-worker memory (Linux) by default, and no CPU after cancellation or
+  return. It does not give a whole-request CPU ceiling, service-level memory enforcement outside
+  `strict`, or memory limits on macOS and Windows.
+- **Found while completing the change:**
+  - REG-038 (fixed): queued isolated documents were not refused after the request CPU budget was
+    spent (`should_start` was asked before queueing). 100 ms budget: 1,239 ms charged → 316 ms.
+  - REG-039 (open, intermittent): the strict container check was killed with no output in 2 of
+    about 58 CI runs. Diagnostics added; not attributed yet.
+  - The fixture benchmark's "stopped by the CPU limit" check failed when a fast runner parsed the
+    link page inside the allowance. Such rows are now reported as NOT EXERCISED (never ok), and
+    each isolated mode must still show at least one real CPU-limit kill.
+- **Remaining redesign for full closure** (not undertaken under the feature freeze): a hard
+  request-level CPU ceiling needs the in-process stages (ranking, coverage, packing) to run under
+  an enforced limit too, for example in a supervised worker per request, or a cgroup per request
+  on Linux; cross-platform memory limits need a job object (Windows) and a
+  supervisor RSS poll (macOS).

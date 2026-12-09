@@ -36,8 +36,11 @@ and a CLI. No generative model runs inside the pipeline.
 - **v0.5-RC acceptance** ([directive](docs/specifications/V05_RC_ACCEPTANCE_DIRECTIVE.md)):
   feature freeze. Only requirement closure, defect fixes and verification are in scope. Open
   acceptance PRs are listed in [IMPLEMENTATION_STATUS](docs/specifications/IMPLEMENTATION_STATUS.md).
-  - REQ-BUD-004 was **reopened** (IN_PROGRESS): the default `off` isolation mode limits neither
-    running CPU nor memory ([ADR-0030](docs/decisions/ADR-0030-resource-control-acceptance-review.md)).
+  - REQ-BUD-004 was **reopened** (IN_PROGRESS): the old default `off` limits neither running CPU
+    nor memory ([ADR-0030](docs/decisions/ADR-0030-resource-control-acceptance-review.md)). Draft
+    PR #34 (owner-authorized, awaiting final review) makes `process` the default. That does
+    **not** close REQ-BUD-004 (no whole-request CPU ceiling; no hard memory limit on macOS or
+    Windows).
   - REQ-SEC-005 is handled as conditional on browser rendering, behind a fail-closed admission
     gate ([ADR-0029](docs/decisions/ADR-0029-browser-admission-gate.md)). DRE has **no browser**.
   - **Acceptance report:** [V05_RC_ACCEPTANCE_REPORT.md](docs/specifications/V05_RC_ACCEPTANCE_REPORT.md).
@@ -107,7 +110,7 @@ job passes and the run is recorded in the
 | Source-discovery benchmark S0–S3 (labelled calibration/held-out corpus; oracle, wrong and malicious hints) | VERIFIED | ADR-0020; [benchmarks run 47663559754](https://github.com/dlroqa/Super/actions/runs/47663559754) on `f442645`: fixture `source_discovery` and live S0, S1, S2, S3, S1+S3 all VALID_PASS (measurement, not a gate pass for public hints) |
 | Ranking-weight calibration (labelled `ranking_v1` set, calibration vs held-out, engine-level confirmation; defaults retained) | VERIFIED | [ADR-0024](docs/decisions/ADR-0024-ranking-calibration.md); [benchmarks run 47671878499](https://github.com/dlroqa/Super/actions/runs/47671878499) on `c23c48b`: `ranking` VALID_PASS, defaults retained. Synthetic set; REG-026 fixed |
 | Experimental source hints (engine argument only, not in the tool contract) and authoritative discovery (off by default) | EXPERIMENTAL | ADR-0020: V04 §9 gate **not met**; public contract unchanged |
-| Process-isolated HTML extraction (opt-in `defaults.isolation.mode`), hard CPU limit (Linux; macOS unreliable on CI, wall-clock kill holds) and hard memory limit (Linux) | VERIFIED | [ADR-0021](docs/decisions/ADR-0021-process-isolated-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47664979570) (enforcement tests on Linux, macOS, Windows) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47664979600) on `73763a8`: `isolation` VALID_PASS, 0/75 parity mismatches, CPU limit kill on Linux. Opt-in; Windows has wall-clock kills only |
+| Process-isolated HTML extraction (`defaults.isolation.mode`; the default since ADR-0030, PR #34; `off` is explicit), hard CPU limit (Linux; macOS unreliable on CI, wall-clock kill holds) and hard memory limit (Linux) | VERIFIED | [ADR-0021](docs/decisions/ADR-0021-process-isolated-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47664979570) (enforcement tests on Linux, macOS, Windows) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47664979600) on `73763a8`: `isolation` VALID_PASS, 0/75 parity mismatches, CPU limit kill on Linux. Windows has wall-clock kills only. Default-change evidence: PR #34 CI |
 | PDF extraction (opt-in, isolated workers only; page attribution `#page=N`; type/signature routing) | VERIFIED | [ADR-0022](docs/decisions/ADR-0022-pdf-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47666363725) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47666364267) on `3cc432f`: `documents` VALID_PASS, fact recall and page attribution 1.0 on 24 generated reports, 9/9 hostile PDFs contained. Generated fixtures only; no OCR; real-world layouts not measured |
 | DOCX, XLSX and PPTX extraction (opt-in per format, isolated workers; ZIP/XML containment; `#section=N`, `#sheet=Name`, `#slide=N`; formulas never evaluated) | VERIFIED | [ADR-0023](docs/decisions/ADR-0023-office-extraction.md); [ci run](https://github.com/dlroqa/Super/actions/runs/47667560140) and [benchmarks run](https://github.com/dlroqa/Super/actions/runs/47667560204) on `fcf10d6` (`documents` VALID_PASS). Generated fixtures only. Legacy binary and macro-enabled formats refused |
 | Optional OAuth 2.1/OIDC resource server: trusted issuers, JWKS, audience, scope, tenant mapping ([ADR-0027](docs/decisions/ADR-0027-oauth-resource-server.md)) | VERIFIED | [ci run](https://github.com/dlroqa/Super/actions/runs/47920701806) on `3558c8e` (`security`, `unit` on Linux, macOS, Windows). Local signing keys; no external IdP tested |
@@ -415,17 +418,35 @@ for at most `defaults.scheduling.extraction_timeout_s` (5 s), and at most
 `max_concurrent_extractions` (4) extraction threads run at once. Before REG-035, a timed-out parse
 gave its slot back while its thread kept running; it now keeps the slot until the thread ends.
 
-**Default-mode limitation, and which mode to use** ([ADR-0030](docs/decisions/ADR-0030-resource-control-acceptance-review.md)).
-In `off` (the default) a hostile HTML page cannot be stopped, and there is no memory limit.
+**Default mode and which mode to use** ([ADR-0030](docs/decisions/ADR-0030-resource-control-acceptance-review.md)).
+`process` is the default (owner-authorized, corrective directive §3). In `off`, now an explicit
+trusted-input compatibility mode, a hostile HTML page cannot be stopped and there is no memory limit.
 
 - Measured locally on a 2,000,000-character page of small elements: the request stopped waiting
   at 5 s, but the parse ended at 9.7 s, and about 1.2 GB peak RSS was used.
 - `process` and `strict` killed the same page at 2.07 s, with no CPU used after the request.
 - Use **`process`** for untrusted web content, and **`strict`** (Linux) for untrusted content
   at volume or for several tenants.
-- Making `process` the default is prepared for owner review. It is not applied.
+- **Migration:** `DRE_ISOLATION=off` or `defaults.isolation.mode: off` restores the previous
+  behaviour. No option was removed. What changes with the `process` default:
+  - 2 workers start on first extraction (about 0.4 s each), and each document pays an IPC copy.
+  - Document cache keys include the mode, so an existing cache starts cold once.
+  - Read-only containers need a small writable `/tmp` (`--tmpfs /tmp:rw,noexec,nosuid,size=16m,mode=1777`;
+    `compose.yaml` has it). Without one, workers cannot start and each page is skipped with the
+    limitation `Isolated extraction unavailable (start_failed)` (REG-037); the request still answers.
+  - PDF and Office formats can be enabled without changing the isolation mode.
 
-**Process-isolated extraction** ([ADR-0021](docs/decisions/ADR-0021-process-isolated-extraction.md), opt-in). With
+| Profile | Use | Per-document CPU | Per-worker memory | Request CPU budget | Service memory | After cancel or return |
+|---|---|---|---|---|---|---|
+| `off` | trusted input only (explicit) | none: cooperative wait bound (5 s), the thread keeps running | none | cooperative: no new work after it is spent | none | the parse continues until it ends; its slot stays held (REG-035) |
+| `process` (default) | general research | hard kill on Linux (supervisor + `RLIMIT_CPU`) and macOS (`RLIMIT_CPU`, unreliable on CI); Windows wall-clock kill only | hard on Linux (`RLIMIT_AS`); none on macOS or Windows | cooperative; queued documents are refused once it is spent (REG-038); running ones finish within their allowance | none (service RSS only bounded by design) | the worker is killed; no CPU continues |
+| `strict` (Linux) | untrusted content in the trusted-deployment scope | hard, reserved atomically | hard (`RLIMIT_AS`) | as `process`, plus atomic reservation | requires a cgroup v2 ceiling; workers are the OOM killer's first choice | the worker is killed; no CPU continues |
+
+`process` is **not** equivalent to `strict`: it has no system-call filter off Linux, no memory limit
+off Linux, and starts without a service memory ceiling. No profile has a hard whole-request CPU
+ceiling: in-process stages are bounded by measurement (REG-030), not killed.
+
+**Process-isolated extraction** ([ADR-0021](docs/decisions/ADR-0021-process-isolated-extraction.md), the default since ADR-0030). With
 `defaults.isolation.mode: process` (or `DRE_ISOLATION=process`), HTML is parsed in separate worker
 processes instead of threads:
 
@@ -447,7 +468,7 @@ processes instead of threads:
 | CPU supervisor: kill at the document allowance, checked every 20 ms from `/proc` ([ADR-0026](docs/decisions/ADR-0026-strict-linux-profile.md)) | yes | no | no |
 | `mode: strict` (refuses to start without hard CPU, hard memory, the system-call filter **and** a cgroup v2 service memory ceiling; reserves document CPU atomically; a worker that does not confirm every protection is discarded) | available | refused | refused |
 
-In `off` (the default) and in `process` the request CPU budget above stays cooperative. In
+In `off` and in `process` (the default) the request CPU budget above stays cooperative. In
 `process`, a parse that exceeds its allowance is **killed** where the platform enforces the limit.
 Worst-case worker memory is `workers × memory_mb` (2 × 768 MiB). Each worker costs about 0.4 s to
 start, paid on first use and after each failure.
@@ -1081,7 +1102,8 @@ measured only in a 9-objective local pilot, where the evidence packet was too la
 questions and live answers cited secondary sources; the creator-question signal (REG-015), the
 rule that absence statements and question echoes do not resolve a fact (REG-025) and the brand
 subject rule (REG-026) are English-only heuristics; ranking weights are uncalibrated defaults
-(a synthetic calibration did not justify a change, ADR-0024); the CPU budget is cooperative by default (a running parse is not interrupted). Opt-in
+(a synthetic calibration did not justify a change, ADR-0024); the request CPU budget is cooperative (a running parse finishes within its own allowance; in
+`off` it is not interrupted at all). Default
 process isolation adds hard CPU limits on Linux (on macOS they fired late or not at all on CI runners, so the wall-clock kill is the bound there) and hard memory limits on Linux only; the
 system-call filter exists on Linux x86_64/aarch64 only, and strict mode is refused elsewhere.
 
