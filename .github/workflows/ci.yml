@@ -329,3 +329,51 @@ jobs:
           test "$rc" = 2
           grep -q "service memory ceiling" err.txt
           if grep -q Traceback err.txt; then exit 1; fi
+
+  delegated-cgroup:
+    # ADR-0035 (opt-in): real-kernel verification of the delegated worker cgroup. The first step
+    # acts as the OPERATOR on this ephemeral runner (DRE itself never changes host cgroups): it
+    # creates a ceiling cgroup, delegates a subtree to the runner user and places the check's
+    # shell in a leaf below it. Mock tests alone do not show kernel containment (directive §6).
+    name: delegated worker cgroup (real kernel, cgroup v2)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+          save-cache: ${{ github.event_name != 'pull_request' }}
+      - run: uv sync --group dev
+      - name: Operator delegation, then the check (service in a leaf of the delegated subtree)
+        run: |
+          set -eu
+          R=/sys/fs/cgroup
+          echo "kernel $(uname -r); root controllers: $(cat $R/cgroup.subtree_control)"
+          grep -qw memory $R/cgroup.subtree_control
+          sudo mkdir $R/dre-ci
+          echo 4G | sudo tee $R/dre-ci/memory.max
+          echo 0 | sudo tee $R/dre-ci/memory.swap.max
+          echo +memory | sudo tee $R/dre-ci/cgroup.subtree_control
+          for d in dre nomem rootowned; do sudo mkdir $R/dre-ci/$d; done
+          for d in dre nomem; do  # cgroup v2 delegation: the directory and these three files
+            sudo chown "$(id -u):$(id -g)" $R/dre-ci/$d $R/dre-ci/$d/cgroup.procs $R/dre-ci/$d/cgroup.subtree_control $R/dre-ci/$d/cgroup.threads
+          done
+          sudo mkdir $R/dre-ci/dre/service
+          echo $$ | sudo tee $R/dre-ci/dre/service/cgroup.procs
+          echo +memory | sudo tee $R/dre-ci/dre/cgroup.subtree_control
+          echo "check runs in $(cat /proc/self/cgroup) as uid $(id -u)"
+          export DRE_CG_DELEGATED=$R/dre-ci/dre DRE_CG_NOMEM=$R/dre-ci/nomem DRE_CG_ROOTOWNED=$R/dre-ci/rootowned
+          rc=0
+          .venv/bin/python scripts/delegated_cgroup_check.py tests/fixtures/corpus > delegated.json 2> delegated.err || rc=$?
+          python3 -c "import json;r=json.load(open('delegated.json'));print(json.dumps(r['checks'],indent=1));print('setup',r['setup']);print('overhead',r['overhead']);print('service events',r['service_events_after'],'group',r.get('group_events_after'))" || true
+          if [ "$rc" != 0 ]; then cat delegated.err; cat delegated.json; exit 1; fi
+          ls $R/dre-ci/dre
+      - name: Unit tests of the delegated cgroup on the same runner (real worker spawns)
+        run: .venv/bin/python -m pytest -q tests/security/test_delegated_worker_cgroup.py
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: delegated-cgroup-report, path: "delegated.*", retention-days: 14, if-no-files-found: ignore }
