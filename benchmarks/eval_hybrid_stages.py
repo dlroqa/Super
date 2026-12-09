@@ -186,8 +186,9 @@ async def worst_case(settings: Settings) -> dict[str, Any]:
             # unbounded hybrid request's own CPU. There, scoring completes within the allowance and
             # the cooperative stages after it (dedup, finalization) can still overshoot
             full = int(out["hybrid_unbounded"]["cpu_ms_charged"] or 0)
-            near = [a for a in (int(full * 0.9), int(full * 0.97)) if a > 4000]
-            for allowance in (500, 1000, 2000, 4000, *near):
+            fixed = (500, 1000, 2000, 4000)
+            near = [a for a in (int(full * 0.9), int(full * 0.97)) if a > 0 and a not in fixed]
+            for allowance in sorted({*fixed, *near}):
                 s = _iso(settings.model_copy(deep=True), mode="process", stage_workers="on")
                 eng = _engine(s, root)
                 try:
