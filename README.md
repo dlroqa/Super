@@ -97,6 +97,14 @@ and a CLI. No generative model runs inside the pipeline.
 - **v0.5-RC final consolidation** ([directive](docs/specifications/V05_RC_FINAL_CONSOLIDATION_DIRECTIVE.md),
   [report](docs/specifications/V05_RC_FINAL_CONSOLIDATION_REPORT.md)): PRs #37–#39 were merged,
   giving `main` = `601f651`, the accepted internal v0.5-RC engineering milestone at the time.
+- **v0.5-RC final closure** ([directive](docs/specifications/V05_RC_FINAL_CLOSURE_DIRECTIVE.md),
+  [report](docs/specifications/V05_RC_FINAL_CLOSURE_REPORT.md)): PRs #44 and #45 were merged, so
+  `main` = `72621d8` is the accepted internal v0.5-RC engineering milestone, for controlled,
+  trusted deployments with the documented limitations. It is not production readiness or v1.0.
+  Engineering development is closed.
+  - **Not on `main`:** the REG-049 completion-policy correction
+    ([PR #46](https://github.com/dlroqa/Super/pull/46), ADR-0038): source quantity alone no
+    longer makes a request COMPLETE. It awaits an owner decision.
 - **v0.5-RC final integration** ([directive](docs/specifications/V05_RC_FINAL_INTEGRATION_DIRECTIVE.md),
   [report](docs/specifications/V05_RC_FINAL_INTEGRATION_REPORT.md)): `main` = `0392672` is the
   accepted internal v0.5-RC engineering milestone. Engineering development has stopped.

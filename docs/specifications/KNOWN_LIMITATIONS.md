@@ -67,6 +67,8 @@ Current as of this branch. Each item links to a requirement ID.
       non-research request can satisfy, is a separate pre-existing limitation. Correcting it is
       outside the authorized scope (final consolidation §11–§12), so it is recorded for the
       owner.
+      A correction (REG-049, ADR-0038) is in [PR #46](https://github.com/dlroqa/Super/pull/46),
+      not on `main` until the owner authorizes its merge (final closure directive).
   - REG-031 (fixed, V05 §12): coverage now needs evidence of the value itself. A quantity fact
     needs a numeric value (not a date, a bare year or a number taken from the fact). `date`/`day`
     facts need a calendar day. The page title and host may supply the subject but never the

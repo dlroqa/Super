@@ -12,8 +12,16 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   - #44 at its reviewed head `10fda1b` (all applicable ci, documentation and benchmarks jobs
     passed on that head): `main` = `08c6d36`;
   - #45: synchronized with `main` `08c6d36` by merge commit, with this entry.
-- The completion-policy correction and closure are recorded in
-  the final closure report (to be added).
+- **Outcome** ([V05_RC_FINAL_CLOSURE_REPORT.md](V05_RC_FINAL_CLOSURE_REPORT.md)):
+  - #45 merged at `c325a96` (ci 48303153127, documentation 48303153038) as `main` `72621d8`.
+    Post-merge ci 48304927905 and documentation 48304927925 passed.
+  - REG-049 correction: [PR #46](https://github.com/dlroqa/Super/pull/46) (ADR-0038), frozen head
+    `2892502`. eval850 772 / 12, incorrect COMPLETE 2 → 1; the aggregate validation is
+    unchanged. Open, awaiting owner authorization.
+  - Requirement counts unchanged: 126 VERIFIED of 131. BUD-004 and GOV-008 IN_PROGRESS.
+  - Release dispatch: HTTP 403; owner action recorded.
+  - Zero paid inference. Implementation stopped; v0.5-RC engineering closed pending owner
+    decisions.
 
 ## 2026-12-09 - Final integration directive (PRs #40-#43, one bounded CPU correction)
 
