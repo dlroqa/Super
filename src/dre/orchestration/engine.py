@@ -25,6 +25,7 @@ from dre.compression.extractive import (
     ESTIMATE_DISCLOSURE,
     compress_passage,
     estimate_tokens,
+    integrity_reference,
     verify_integrity,
 )
 from dre.config.settings import Settings
@@ -554,6 +555,8 @@ class ResearchEngine:
             raise RuntimeError("stage workers are not enabled")
         self._coop_flush(run)
         b = run.budget
+        # reserve_cpu leaves the hybrid headroom (cpu_keep_ms) unclaimed for the cooperative work
+        # that follows a stopped stage (ADR-0037); with less than keep + 10 ms left, it refuses
         left = b.limits.cpu_ms - b.cpu_used_ms - b.cpu_reserved_ms
         granted = b.reserve_cpu(left)
         if not granted:
@@ -636,11 +639,11 @@ class ResearchEngine:
         run.coop_t = None
 
     def _cpu_spent(self, run: _RunState) -> bool:
-        """Hybrid checkpoint (final integration §7): no CPU allowance left for more work."""
+        """Hybrid checkpoint (final integration §7): no stage could be granted any more CPU, so
+        no further round may start; only bounded cooperative work follows (ADR-0037)."""
         b = run.budget
-        return self.stage_pool is not None and (
-            "cpu_ms" in b.exhausted or b.limits.cpu_ms - b.cpu_used_ms - b.cpu_reserved_ms < 10.0
-        )
+        left = b.limits.cpu_ms - b.cpu_used_ms - b.cpu_reserved_ms - b.cpu_keep_ms
+        return self.stage_pool is not None and ("cpu_ms" in b.exhausted or left < 10.0)
 
     async def aclose(self) -> None:
         if self.pool is not None:
@@ -840,7 +843,8 @@ class ResearchEngine:
             pb, evidence_tokens=evidence_tokens, deadline_cap_s=ceil.max_deadline_s
         )
         limits.queries = min(limits.queries, ceil.max_queries)
-        return _RunState(req, profile, BudgetController(limits), evidence_tokens, scope)
+        keep = s.defaults.isolation.stage_cpu_headroom_ms if self.stage_pool is not None else 0
+        return _RunState(req, profile, BudgetController(limits, cpu_keep_ms=keep), evidence_tokens, scope)
 
     # ------------------------------------------------------------------ retrieval loop
     async def _retrieve(self, run: _RunState, sm: StateMachine) -> None:
@@ -1552,7 +1556,7 @@ class ResearchEngine:
         allowances never exceeds the request's CPU left."""
         d = self.settings.defaults
         cap_ms = d.isolation.cpu_s_per_document * 1000
-        left_ms = run.budget.limits.cpu_ms - run.budget.cpu_used_ms
+        left_ms = run.budget.limits.cpu_ms - run.budget.cpu_used_ms - run.budget.cpu_keep_ms
         if self.pool is None or d.isolation.mode != "strict":
             return max(0.001, min(cap_ms, left_ms) / 1000)
         share = left_ms / max(1, d.scheduling.max_concurrent_extractions)
@@ -2052,15 +2056,22 @@ class ResearchEngine:
         sm.to(State.VALIDATE_INTEGRITY)
         valid: list[tuple[_Pooled, str, bool]] = []
         failed_integrity = 0
+        # each source document is normalized once, not once per passage (final integration §8:
+        # bounded service work after the CPU allowance); the result is identical
+        refs: dict[str, tuple[str, frozenset[str]]] = {}
         for e, text, comp in items:
             ref = (
                 e.passage.text
                 if e.snippet_only
                 else (run.docs[e.key].extracted.text if e.key in run.docs else "")
             )
-            if verify_integrity(text, ref):
+            rk = ("snippet:" + ref) if e.snippet_only else e.key
+            norm = refs.get(rk)
+            if norm is None:
+                norm = refs[rk] = integrity_reference(ref)
+            if verify_integrity(text, ref, reference=norm):
                 valid.append((e, text, comp))
-            elif comp and verify_integrity(e.passage.text, ref):
+            elif comp and verify_integrity(e.passage.text, ref, reference=norm):
                 failed_integrity += 1  # revert would exceed budget; omit and disclose
             else:
                 failed_integrity += 1

@@ -86,10 +86,19 @@ def compress_passage(passage: str, query_terms: list[str], *, max_chars: int) ->
     return out if len(out) <= max_chars else None
 
 
-def verify_integrity(passage: str, source_text: str) -> bool:
-    """Every verbatim segment must occur in the source and introduce no new numerals."""
-    src = _norm(source_text)
-    src_numbers = set(_NUMERIC.findall(source_text))
+def integrity_reference(source_text: str) -> tuple[str, frozenset[str]]:
+    """The normalized source and its numerals, for :func:`verify_integrity` (computed once per
+    source when several passages of one document are checked)."""
+    return _norm(source_text), frozenset(_NUMERIC.findall(source_text))
+
+
+def verify_integrity(
+    passage: str, source_text: str, *, reference: tuple[str, frozenset[str]] | None = None
+) -> bool:
+    """Every verbatim segment must occur in the source and introduce no new numerals.
+
+    ``reference``, if given, is ``integrity_reference(source_text)``; the result is the same."""
+    src, src_numbers = reference if reference is not None else integrity_reference(source_text)
     for line in passage.split("\n"):
         for seg in line.split(OMISSION.strip()):
             seg = seg.strip()

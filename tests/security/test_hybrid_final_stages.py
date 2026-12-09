@@ -424,3 +424,58 @@ async def test_stage_grant_excludes_service_cpu_already_used(
     finally:
         await e.aclose()
     assert grants["dedup_passages"] <= 5000 - 300
+
+
+# ------------------------------------------------------------------ headroom (ADR-0037)
+@pytest.mark.anyio
+async def test_headroom_only_in_the_opt_in_hybrid(
+    make_engine: Callable[..., ResearchEngine], settings: Settings
+) -> None:
+    from dre.contracts.models import ResearchRequest
+
+    assert settings.defaults.isolation.stage_workers == "off"  # default unchanged
+    base = make_engine(persistent=False)
+    hyb = make_engine(settings=_iso(settings, mode="process", stage_workers="on"), persistent=False)
+    try:
+        r = ResearchRequest.model_validate(Q)
+        assert base._allocate(r, "t").budget.cpu_keep_ms == 0
+        keep = hyb._allocate(r, "t").budget.cpu_keep_ms
+        assert keep == settings.defaults.isolation.stage_cpu_headroom_ms > 0
+    finally:
+        await base.aclose()
+        await hyb.aclose()
+
+
+def test_no_reservation_can_claim_the_headroom() -> None:
+    from dre.budget.controller import BudgetController, BudgetLimits
+
+    limits = BudgetLimits(
+        queries=1,
+        candidates=1,
+        page_fetches=1,
+        provider_requests=1,
+        bytes=1,
+        browser_calls=0,
+        evidence_tokens=1000,
+        rounds=1,
+        deadline_s=60.0,
+        target_sources_min=1,
+        target_sources_max=1,
+        cpu_ms=1000,
+    )
+    b = BudgetController(limits, cpu_keep_ms=150)
+    assert b.reserve_cpu(10_000) == 850  # a stage asks for everything
+    assert b.reserve_cpu(500) == 0 and "cpu_ms" in b.exhausted  # a concurrent document: nothing
+    b.release_cpu(850)
+    b.charge_cpu(845)
+    assert b.reserve_cpu(100) == 0  # 155 ms left, 150 of it kept: below the 10 ms minimum
+
+
+def test_headroom_setting_is_bounded(settings: Settings) -> None:
+    from pydantic import ValidationError
+
+    iso = settings.defaults.isolation
+    with pytest.raises(ValidationError):
+        type(iso).model_validate({**iso.model_dump(), "stage_cpu_headroom_ms": -1})
+    with pytest.raises(ValidationError):
+        type(iso).model_validate({**iso.model_dump(), "stage_cpu_headroom_ms": 5001})
