@@ -30,6 +30,20 @@ Current as of this branch. Each item links to a requirement ID.
     under every condition. The absence and question patterns are English only and are not
     exhaustive; a paraphrased absence statement ("the figure is still being finalised") can still
     resolve a fact.
+  - REG-045 (fixed, defect resolution §11, branch `feature/question-echo-reg045`): a passage that
+    repeats the question no longer resolves a fact through the question's words.
+    - Fact terms count only from asserted sentences.
+    - A page title that is itself a question supplies no subject terms. Host labels and
+      non-question titles still do.
+    - Found on calibration `e850-unan-012` ("What is the default port of Yelomora? I have searched
+      everywhere." under the same question as title).
+    - Calibration: incorrect COMPLETE 4 → 1. The three `una_echo` cases are now PARTIAL; recall is
+      unchanged (0.926) and no other calibration case changed.
+    - Regression corpus (fixture_v1, discovery_v1, realworld_v1): every quality figure unchanged.
+    - Still lexical: a question phrased without a question mark or question word, and a
+      subject-only remark under a non-question title, can still match.
+    - The remaining calibration incorrect COMPLETE (`e850-cont-058`, a contradiction case) is a
+      different class and was not changed.
   - REG-031 (fixed, V05 §12): coverage now needs evidence of the value itself. A quantity fact
     needs a numeric value (not a date, a bare year or a number taken from the fact). `date`/`day`
     facts need a calendar day. The page title and host may supply the subject but never the

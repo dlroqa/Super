@@ -26,6 +26,15 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   - Container check rewritten. Locally, three `--memory 768m` runs with 5 rounds of 2 workers
     each allocating 4× the ceiling: all `memory_limit`, `oom_kill` 0, `OOMKilled=false`, peak
     259–267 MiB. CI runs it three times per container job.
+- **REG-045 question-echo false COMPLETE (§11; branch `feature/question-echo-reg045`):**
+  - fact terms count only from asserted sentences;
+  - a question title supplies no subject terms.
+  - Judged on calibration and the 66 regression cases only. Calibration: VALID_PASS 182 → 185,
+    incorrect COMPLETE 4 → 1, recall 0.926 unchanged; no other calibration case changed.
+  - fixture_v1 packets are identical before and after (20/20 canonical and compact, timestamps
+    excluded). discovery_v1 and realworld_v1 quality figures are unchanged.
+  - Regression test `tests/regression/test_question_echo_reg045.py`: 5 of its tests fail without
+    the fix, including the end-to-end calibration case.
 
 ## 2026-12-09 - Mandatory closure directive (branch `feature/closure-eval850`, PR #36)
 
