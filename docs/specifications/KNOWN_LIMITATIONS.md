@@ -405,9 +405,24 @@ Current as of this branch. Each item links to a requirement ID.
   budget with 150 ms documents was charged 316 ms (before the fix: 1,239 ms). There is no hard
   whole-request CPU ceiling in any profile (REQ-BUD-004 stays IN_PROGRESS).
 
-- **Strict container check failed intermittently** (REG-039, open). In 2 of about 58 CI runs
-  (`41190f2`, `3ae2fe8`) the strict check process in the 768 MiB container was killed with no
-  output; the same code passed on its other runs and 6/6 times locally. The likely cause is the
-  cgroup OOM killer choosing the service instead of the worker with `oom_score_adj` 1000, which
-  would mean strict memory containment is not deterministic under a tight ceiling. Unconfirmed: the
-  check now logs each stage and the container exit code so the next occurrence can be attributed.
+- **A strict-mode cgroup OOM can kill the service after the worker** (REG-039, open; mechanism
+  identified 2026-12-09, not fixed).
+  - **Frequency:** three recorded occurrences (two in about 58 runs to 2026-12-08). The third was `main` `ff1220b` after the PR #35 merge
+    (ci 48200983983): the check exited 137 with no report.
+  - **Kernel log (one memcg OOM event):**
+    - the kernel first killed the worker (`oom_score_adj` 1000, 748 MB anonymous RSS), as
+      designed;
+    - 0.6 ms later a second OOM invocation, from a task with `oom_score_adj` 0, killed the
+      service process (34 MB), before the first victim's memory was released.
+  - **Consequence:** `oom_score_adj` 1000 makes the worker the *first* victim, but it does not
+    guarantee that the service survives a container OOM. Strict memory containment is
+    nondeterministic whenever the workers' combined address-space limits exceed the cgroup ceiling.
+    In the CI check they are deliberately 4x the ceiling; by default the two 768 MB `RLIMIT_AS`
+    workers are also above a 768 MB ceiling.
+  - **Options for owner review (not implemented; each changes strict behaviour):**
+    - (a) strict start-up refuses unless `workers x memory_mb` plus a service reserve fits under
+      `memory.max`, so workers cannot drive the cgroup to OOM;
+    - (b) workers in a delegated child cgroup with their own `memory.max`;
+    - (c) treat the observed behaviour as a documented strict limitation.
+  - No limit was raised and no safeguard weakened. The check now also logs `memory.events`,
+    `memory.peak` and `memory.oom.group` per stage, and keeps the container for `docker inspect`.

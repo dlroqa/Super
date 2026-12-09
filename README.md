@@ -60,6 +60,24 @@ and a CLI. No generative model runs inside the pipeline.
   - **Corrective report:** [V05_RC_CORRECTIVE_ACCEPTANCE_REPORT.md](docs/specifications/V05_RC_CORRECTIVE_ACCEPTANCE_REPORT.md).
     Owner actions are pending for: the release run, Wikipedia page acquisition, unattributed
     Fireworks usage and a provider spend cap. No paid request was made in this phase.
+- **v0.5-RC mandatory closure** ([directive](docs/specifications/V05_RC_MANDATORY_CLOSURE_DIRECTIVE.md)):
+  PRs #34 (default `process` isolation) and #35 (real-world evidence corrections) are merged:
+  `main` = `ff1220b`. The closure PR #36 is open for owner review.
+  - **850-case deterministic suite** ([eval850_v1](benchmarks/datasets/eval850_v1/README.md)):
+    784 generated fictional-corpus cases plus the 66 existing scored cases. They cover 13
+    categories, with calibration, validation and regression partitions. No model inference is
+    involved. REQ-TST-006 stays IN_PROGRESS.
+  - **Untouched real-world validation** (`realworld_v2`): 16 objectives, replayed from recorded
+    Wikipedia search results and pages. Fact recall 0.714 in both modes; 2 incorrect COMPLETE
+    per mode.
+  - **REQ-BUD-004** stays IN_PROGRESS. The architecture proposal
+    ([ADR-0032](docs/decisions/ADR-0032-bud004-enforcement-architecture.md)) has an experimental
+    prototype, which is not part of the product.
+  - **REG-039 mechanism found:** a cgroup OOM in `strict` can kill the service right after the
+    worker (KNOWN_LIMITATIONS). Fix options await the owner.
+  - **Report:** [V05_RC_MANDATORY_CLOSURE_REPORT.md](docs/specifications/V05_RC_MANDATORY_CLOSURE_REPORT.md).
+    No paid inference was run: Fireworks offers no project-scoped spending cap on the shared
+    account.
 - **Model-driven inference:**
   - Claude Code benchmarking stays suspended (V05 §8). The latest Claude comparison is still the
     v0.3 pilot.
@@ -932,6 +950,28 @@ Output and reasoning tokens: +27–37 % ([records](benchmarks/reports/fireworks_
 Calculated cost: B +19.7 %, Bc +1.3 % ([records](benchmarks/reports/fireworks_pilot/summary.md)).
 **No cost saving is shown on this model.**
 
+### Structured 850-case suite (`eval850_v1`) and untouched real-world validation (`realworld_v2`)
+
+The figures below are deterministic replay measurements, not model inference. Source: CI
+benchmarks [48201575930](https://github.com/dlroqa/Super/actions/runs/48201575930), with the
+engine as on `main` `ff1220b`. Details are in the
+[closure report](docs/specifications/V05_RC_MANDATORY_CLOSURE_REPORT.md).
+
+- **eval850_v1:**
+  - 784 generated fictional-corpus cases plus the 66 existing scored cases: **850 scored, 0
+    invalid**. Of the new cases, 740 are VALID_PASS and 44 VALID_TARGET_MISS.
+  - Fact recall 0.928. 9 incorrect COMPLETE, including a question-echo case that is still open.
+  - Abstention 112/116. Contradictions kept 0.941. Packet p50 3,252 bytes canonical and 1,817
+    compact.
+  - The scripted conventional Baseline A recalls 0.901: 1.0 on factual cases, where DRE gets
+    0.788, but only 0.123 on long documents.
+  - Single-author and synthetic: this is not independent validation.
+- **realworld_v2:**
+  - 16 objectives, replayed exactly from recorded Wikipedia search results and 110 acquired
+    pages.
+  - Fact recall 0.714 in both quick and standard mode. 2 incorrect COMPLETE per mode, with
+    abstention 2/2.
+
 ### Real-world documents (`realworld_v1`)
 
 Fourteen real documents with verified reuse terms are replayed deterministically: IETF RFCs,
@@ -1105,7 +1145,10 @@ subject rule (REG-026) are English-only heuristics; ranking weights are uncalibr
 (a synthetic calibration did not justify a change, ADR-0024); the request CPU budget is cooperative (a running parse finishes within its own allowance; in
 `off` it is not interrupted at all). Default
 process isolation adds hard CPU limits on Linux (on macOS they fired late or not at all on CI runners, so the wall-clock kill is the bound there) and hard memory limits on Linux only; the
-system-call filter exists on Linux x86_64/aarch64 only, and strict mode is refused elsewhere.
+system-call filter exists on Linux x86_64/aarch64 only, and strict mode is refused elsewhere. In
+`strict`, a container OOM can kill the service just after the worker (REG-039, open). The
+850-case suite is generated and single-author, and the only untouched real-world set has 16
+objectives from one source.
 
 ## Contributing
 

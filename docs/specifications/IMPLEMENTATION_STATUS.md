@@ -2,6 +2,47 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-09 - Mandatory closure directive (branch `feature/closure-eval850`, PR #36)
+
+- **Merges (§2):**
+  - #34 was marked ready and merged at its reviewed head `61b789a` (`--match-head-commit`),
+    giving `5534cb0`. Its benchmarks were 21/21 VALID_PASS.
+  - #35 was synchronized by merge `b33f144`, which resolved one conflict in this file by keeping
+    both entries. Local run: 821 tests passed.
+  - Its first benchmark run (48197379677) failed: 4 live variant reports were
+    INVALID_ENVIRONMENT (`provider_empty`). One bounded retry by label (48199162364) passed all
+    four jobs, 21/21 VALID_PASS, with the fixture job reproducing realworld_v1 0.621/0.672 and 0
+    incorrect COMPLETE.
+  - Merged at `b33f144`: **`main` = `ff1220b`**.
+  - Post-merge on `ff1220b`: documentation 48200983898 passed; **ci 48200983983 failed**, only in
+    the strict container check (REG-039, below).
+- **eval850_v1 (§4–§7):**
+  - 784 generated cases plus the 66 existing scored cases, 850 defined.
+  - Labels frozen in `1097b84` before any engine run; v1.1 corrections (13 `una_echo` labels and
+    the `allowance` criterion) came from calibration cases and are recorded in the dataset README.
+  - Local diagnostic run: 784 valid scored, 740 VALID_PASS, 44 VALID_TARGET_MISS, 0 execution
+    failures, 9 incorrect COMPLETE. The CI figures are in the closure report.
+- **realworld_v2 (§9–§10):**
+  - 110/110 pages acquired with the authorized User-Agent; primaries filled before replay.
+  - Replay: recall 0.714/0.714 (quick/standard), 2 incorrect COMPLETE per mode (v04, v14),
+    abstention 2/2, 0 replay misses.
+- **BUD-004 (§11–§12):** ADR-0032 (PROPOSED) and the experimental prototype
+  `benchmarks/proto_bud004`. Locally the hostile stage was killed with 7–19 ms CPU overshoot and
+  cancellation took at most 10 ms. Stays IN_PROGRESS.
+- **REG-039 (§13):** mechanism identified from the kernel log.
+  - The memcg OOM killer kills the worker (`oom_score_adj` 1000), then 0.6–1.6 ms later a second
+    invocation kills the service (`oom_score_adj` 0).
+  - `memory.oom.group` is 0 and Docker reports `OOMKilled=true`.
+  - Seen on `ff1220b` (ci 48200983983) and on `78a9da8` push CI 48201567782. The pull_request run
+    48201575916 on the same commit passed.
+  - Open: the fix options need owner review.
+- **Fireworks (§14–§16):**
+  - USD 0.0553 conservative debit recorded, giving settled 0.1433126 and remaining operational
+    0.6566874.
+  - Official docs show only an account-wide spend quota, which must not be changed on the shared
+    account. So there is no credible project-scoped cap: **0 paid requests**.
+- **Release (§17):** dispatch returned HTTP 403 on `ff1220b`; owner action.
+
 ## 2026-12-08 - Corrective directive §5–§11, §16: real-world evidence corrections (branch `feature/rc-corrective-evidence`)
 
 - **Merges (§2):** #32 at `3ae2fe8` → `412c8b4`; #33 synchronized by merge `b67474d`, verified
