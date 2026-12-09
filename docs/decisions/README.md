@@ -36,6 +36,8 @@ also listed in [DEVIATIONS.md](../specifications/DEVIATIONS.md).
 | [0028](ADR-0028-shared-resource-controls.md) | Optional shared resource controls on Redis/Valkey | architecture decision | accepted |
 | [0029](ADR-0029-browser-admission-gate.md) | Conditional REQ-SEC-005; fail-closed browser admission gate; `CONDITIONALLY_SATISFIED` status | security-critical change; governance extension | accepted |
 | [0030](ADR-0030-resource-control-acceptance-review.md) | Resource-control acceptance review (REQ-BUD-004 reopened), REG-035, default isolation proposal | verification policy; defect fix; proposed default | review accepted; default change proposed |
+| [0031](ADR-0031-real-world-evidence-corrections.md) | Real-world evidence corrections (REG-040–REG-044) | defect fixes (evidence quality) | proposed (PR #35) |
+| [0032](ADR-0032-bud004-enforcement-architecture.md) | Smallest enforcement architecture for REQ-BUD-004; bounded experimental prototype | architecture decision proposal (resource control) | proposed; nothing changed in the product |
 
 Assessments (no decision taken): [Apache-2.0 dependency-license compatibility](LICENSE_ASSESSMENT_APACHE-2.0.md)
 (license choice is the owner's, REQ-GOV-007).
