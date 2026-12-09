@@ -1,431 +1,2085 @@
 {
- "outcome": "NOT_ACQUIRED",
- "reason": "every page fetch was refused by Wikimedia with HTTP 403 and the message 'Please respect our robot policy https://w.wiki/4wJS when crawling us'; the policy asks for a User-Agent with contact information, which needs the owner's approval (personal or project identity in requests to an outside service)",
- "attempted_at": "2026-12-08",
- "attempts": {
-  "https://en.wikipedia.org/wiki/Eiffel_Tower#Lattice_towers_taller_than_the_Eiffel_Tower": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Gustave_Eiffel#The_Eiffel_Tower": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Tokyo_Tower#Tokyo_One_Piece_Tower": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Altezza_Travel": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Mount_Kilimanjaro": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/J%C3%B8rn_Utzon#Sydney_Opera_House": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Peter_Hall_%28architect%29#Sydney_Opera_House": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Wave_House": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Moon_landing_conspiracy_theories#Third-party_evidence_of_Moon_landings": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Third-party_evidence_for_Apollo_Moon_landings#Apollo_11": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Moon_landing#Smart_Lander_for_Investigating_Moon_%28Japan%29": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Speed_of_light#One-way_speed_of_light": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Speed#Instantaneous_speed": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/One-way_speed_of_light#Theories_in_which_the_one-way_speed_of_light_is_not_equal_to_the_two-way_speed": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/List_of_chemical_elements": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Tungsten": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Tungsten_%28disambiguation%29": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Imperative_programming#Procedural_programming": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Centrum_Wiskunde_%26_Informatica#Software_and_languages": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Modula-3#Influences_on_other_programming_languages": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Breg_%28river%29": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/List_of_tributaries_of_the_Danube": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Rhine%E2%80%93Main%E2%80%93Danube_Canal": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Gabriel_Garc%C3%ADa_M%C3%A1rquez#One_Hundred_Years_of_Solitude": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/One_Hundred_Years_of_Solitude#Solitude": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Claudio_Cata%C3%B1o": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Peace_of_Augsburg": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Holy_Trinity_Church_of_Peace_in_%C5%9Awidnica": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Treaty_of_the_Pyrenees": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/A_Princess_of_Mars": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Moons_of_Mars#Mars_moon_hoax": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/List_of_missions_to_Mars#Missions_to_the_moons_of_Mars": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/List_of_United_States_cities_by_population#Census-designated_places": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/2020_United_States_census#July_2020_memo": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_population#Summary_of_population_by_region": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Mount_Damavand": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Orders_of_magnitude_%28length%29#1_metre": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/List_of_elevation_extremes_by_country": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Battle_of_Stalingrad#End_of_the_battle": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/IL-2_Sturmovik_%28series%29#IL-2_Sturmovik%3A_Battle_of_Stalingrad": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Battle_of_Voronezh_%281942%29#Battle": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Prague": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/World%27s_fair": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Lattice_tower#Timeline_of_world%27s_tallest_lattice_tower": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Ostankino_Tower": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Fazilka_TV_Tower": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Watkin%27s_Tower": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Eiffel_Tower_%28Paris%2C_Tennessee%29": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Mount_Everest": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Scott_Fischer": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Furtw%C3%A4ngler_Glacier": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster#Descent_in_a_blizzard": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Sydney_Opera_House": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Guangzhou_Opera_House": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Admiralty_House%2C_Sydney#Government_House": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Government_House%2C_Sydney#House": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Opera_House%2C_Sydney#Sydney_Opera_House_%281879%E2%80%931900%29": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Opera_house": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Apollo_11#Moon_rocks": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Apollo_11_in_popular_culture": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Apollo_10": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Apollo_Lunar_Surface_Experiments_Package#Apollo_11_%28EASEP%29": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Apollo_13#Flight_of_Apollo_13": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Vacuum_permeability#Systems_of_units_and_historical_origin_of_value_of_%CE%BC0": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Metre_per_second": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Faster-than-light#Superfluid_theories_of_physical_vacuum": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Tungsten%28III%29_oxide": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Tungsten_diselenide": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Tungsten_disulfide": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Tungsten_trioxide": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Tungsten_ditelluride": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/History_of_programming_languages#First_programming_languages": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Futures_and_promises#List_of_concepts_related_to_futures_and_promises_by_programming_language": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Dr._Dobb%27s_Excellence_in_Programming_Award": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/This_%28computer_programming%29#Object-oriented_programming": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Danube#Danube_Delta": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Danube_Delta#Distributaries_of_the_Danube": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Nera_%28Danube%29#Border_river": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/One_Hundred_Years_of_Solitude_%28TV_series%29": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Gabriel_Garc%C3%ADa_M%C3%A1rquez_bibliography#Novels_and_novellas": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Magical_realism#Authorial_reticence": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Peace_treaty#Peace_treaty_under_the_United_Nations": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/M%C3%BCnster": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/North_Rhine-Westphalia#Westphalia": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Martin_Niem%C3%B6ller": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Treaties_of_Tilsit": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Naming_of_moons#Naming_of_moons_by_Solar_System_object": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Martian_Moons_eXploration": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Mars_rover#NASA_Mars_rover_goals": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Race_and_ethnicity_in_the_United_States_census#2020_census": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Demographics_of_the_United_States#U.S._Census_Census_Bureau_projections": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/2020_United_States_presidential_election_in_Texas": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/2020_United_States_elections": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/2020_United_States_presidential_election#Swing_states": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/List_of_mountain_peaks_by_prominence": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Teide": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Stalingrad_%282013_film%29": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Turning_Point%3A_The_Battle_of_Stalingrad": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Battle_of_Shanghai#Order_of_battle": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Stalingrad-class_battlecruiser": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/List_of_last_words_%2820th_century%29#1950%E2%80%931959": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Chrysler_Building": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Ir%C3%A8ne_Joliot-Curie": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/Paris_in_the_Belle_%C3%89poque": {
-   "error": "http",
-   "status": 403
-  },
-  "https://en.wikipedia.org/wiki/2026_French_civil_unrest#1%E2%80%933_November": {
-   "error": "http",
-   "status": 403
+ "_attempts": [
+  {
+   "outcome": "NOT_ACQUIRED",
+   "reason": "every page fetch was refused by Wikimedia with HTTP 403 and the message 'Please respect our robot policy https://w.wiki/4wJS when crawling us'; the policy asks for a User-Agent with contact information, which needs the owner's approval (personal or project identity in requests to an outside service)",
+   "attempted_at": "2026-12-08",
+   "attempts": {
+    "https://en.wikipedia.org/wiki/Eiffel_Tower#Lattice_towers_taller_than_the_Eiffel_Tower": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Gustave_Eiffel#The_Eiffel_Tower": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Tokyo_Tower#Tokyo_One_Piece_Tower": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Altezza_Travel": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Mount_Kilimanjaro": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/J%C3%B8rn_Utzon#Sydney_Opera_House": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Peter_Hall_%28architect%29#Sydney_Opera_House": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Wave_House": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Moon_landing_conspiracy_theories#Third-party_evidence_of_Moon_landings": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Third-party_evidence_for_Apollo_Moon_landings#Apollo_11": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Moon_landing#Smart_Lander_for_Investigating_Moon_%28Japan%29": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Speed_of_light#One-way_speed_of_light": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Speed#Instantaneous_speed": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/One-way_speed_of_light#Theories_in_which_the_one-way_speed_of_light_is_not_equal_to_the_two-way_speed": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/List_of_chemical_elements": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Tungsten": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Tungsten_%28disambiguation%29": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Imperative_programming#Procedural_programming": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Centrum_Wiskunde_%26_Informatica#Software_and_languages": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Modula-3#Influences_on_other_programming_languages": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Breg_%28river%29": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/List_of_tributaries_of_the_Danube": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Rhine%E2%80%93Main%E2%80%93Danube_Canal": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Gabriel_Garc%C3%ADa_M%C3%A1rquez#One_Hundred_Years_of_Solitude": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/One_Hundred_Years_of_Solitude#Solitude": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Claudio_Cata%C3%B1o": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Peace_of_Augsburg": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Holy_Trinity_Church_of_Peace_in_%C5%9Awidnica": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Treaty_of_the_Pyrenees": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/A_Princess_of_Mars": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Moons_of_Mars#Mars_moon_hoax": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/List_of_missions_to_Mars#Missions_to_the_moons_of_Mars": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/List_of_United_States_cities_by_population#Census-designated_places": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/2020_United_States_census#July_2020_memo": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_population#Summary_of_population_by_region": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Mount_Damavand": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Orders_of_magnitude_%28length%29#1_metre": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/List_of_elevation_extremes_by_country": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Battle_of_Stalingrad#End_of_the_battle": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/IL-2_Sturmovik_%28series%29#IL-2_Sturmovik%3A_Battle_of_Stalingrad": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Battle_of_Voronezh_%281942%29#Battle": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Prague": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/World%27s_fair": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Lattice_tower#Timeline_of_world%27s_tallest_lattice_tower": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Ostankino_Tower": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Fazilka_TV_Tower": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Watkin%27s_Tower": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Eiffel_Tower_%28Paris%2C_Tennessee%29": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Mount_Everest": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Scott_Fischer": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Furtw%C3%A4ngler_Glacier": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster#Descent_in_a_blizzard": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Sydney_Opera_House": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Guangzhou_Opera_House": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Admiralty_House%2C_Sydney#Government_House": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Government_House%2C_Sydney#House": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Opera_House%2C_Sydney#Sydney_Opera_House_%281879%E2%80%931900%29": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Opera_house": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Apollo_11#Moon_rocks": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Apollo_11_in_popular_culture": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Apollo_10": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Apollo_Lunar_Surface_Experiments_Package#Apollo_11_%28EASEP%29": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Apollo_13#Flight_of_Apollo_13": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Vacuum_permeability#Systems_of_units_and_historical_origin_of_value_of_%CE%BC0": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Metre_per_second": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Faster-than-light#Superfluid_theories_of_physical_vacuum": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Tungsten%28III%29_oxide": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Tungsten_diselenide": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Tungsten_disulfide": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Tungsten_trioxide": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Tungsten_ditelluride": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/History_of_programming_languages#First_programming_languages": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Futures_and_promises#List_of_concepts_related_to_futures_and_promises_by_programming_language": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Dr._Dobb%27s_Excellence_in_Programming_Award": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/This_%28computer_programming%29#Object-oriented_programming": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Danube#Danube_Delta": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Danube_Delta#Distributaries_of_the_Danube": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Nera_%28Danube%29#Border_river": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/One_Hundred_Years_of_Solitude_%28TV_series%29": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Gabriel_Garc%C3%ADa_M%C3%A1rquez_bibliography#Novels_and_novellas": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Magical_realism#Authorial_reticence": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Peace_treaty#Peace_treaty_under_the_United_Nations": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/M%C3%BCnster": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/North_Rhine-Westphalia#Westphalia": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Martin_Niem%C3%B6ller": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Treaties_of_Tilsit": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Naming_of_moons#Naming_of_moons_by_Solar_System_object": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Martian_Moons_eXploration": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Mars_rover#NASA_Mars_rover_goals": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Race_and_ethnicity_in_the_United_States_census#2020_census": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Demographics_of_the_United_States#U.S._Census_Census_Bureau_projections": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/2020_United_States_presidential_election_in_Texas": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/2020_United_States_elections": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/2020_United_States_presidential_election#Swing_states": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/List_of_mountain_peaks_by_prominence": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Teide": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Stalingrad_%282013_film%29": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Turning_Point%3A_The_Battle_of_Stalingrad": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Battle_of_Shanghai#Order_of_battle": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Stalingrad-class_battlecruiser": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/List_of_last_words_%2820th_century%29#1950%E2%80%931959": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Chrysler_Building": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Ir%C3%A8ne_Joliot-Curie": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/Paris_in_the_Belle_%C3%89poque": {
+     "error": "http",
+     "status": 403
+    },
+    "https://en.wikipedia.org/wiki/2026_French_civil_unrest#1%E2%80%933_November": {
+     "error": "http",
+     "status": 403
+    }
+   }
+  }
+ ],
+ "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster": {
+  "final_url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Wed, 02 Dec 2026 01:13:23 GMT",
+  "retrieved_at": "2026-12-09T00:54:04+00:00",
+  "bytes": 406515,
+  "sha256": "49cd3ba10fd54a78df18cbb55b3c91b8c70cb5339e2adb45e2ff1e985d657e3d",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/2020_United_States_census": {
+  "final_url": "https://en.wikipedia.org/wiki/2020_United_States_census",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 23:01:45 GMT",
+  "retrieved_at": "2026-12-09T00:54:06+00:00",
+  "bytes": 928032,
+  "sha256": "c65f1c1e1066532b1916ded886ac8d78f3c688215ea78f20927b9fd1a3707c75",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/2020_United_States_elections": {
+  "final_url": "https://en.wikipedia.org/wiki/2020_United_States_elections",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 23:05:24 GMT",
+  "retrieved_at": "2026-12-09T00:54:09+00:00",
+  "bytes": 2095717,
+  "sha256": "195915c965bf89ccfcf77e05042be05292b2b1065bf85ca41184a9672b8c243c",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/2020_United_States_presidential_election": {
+  "final_url": "https://en.wikipedia.org/wiki/2020_United_States_presidential_election",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 18:34:30 GMT",
+  "retrieved_at": "2026-12-09T00:54:11+00:00",
+  "bytes": 3315085,
+  "sha256": "4748aeac50e8903a7555a96d6770359e166f2837aceb697ff875ed8cc05baefa",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/2020_United_States_presidential_election_in_Texas": {
+  "final_url": "https://en.wikipedia.org/wiki/2020_United_States_presidential_election_in_Texas",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 01:45:42 GMT",
+  "retrieved_at": "2026-12-09T00:54:13+00:00",
+  "bytes": 3010763,
+  "sha256": "2fb80042af1b132843146da8701780a448a4a88788d86f08ee0aa0b2aab5646e",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/2026_French_civil_unrest": {
+  "final_url": "https://en.wikipedia.org/wiki/2026_French_civil_unrest",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 20:04:59 GMT",
+  "retrieved_at": "2026-12-09T00:54:15+00:00",
+  "bytes": 1812016,
+  "sha256": "8943097219cd49b206f092e73d983569350e1b37b55171d9f75eb1d1c32815c6",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/ALGOL_68": {
+  "final_url": "https://en.wikipedia.org/wiki/ALGOL_68",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:53:42 GMT",
+  "retrieved_at": "2026-12-09T00:54:17+00:00",
+  "bytes": 594098,
+  "sha256": "66865181edd5f8860bc90c8e466e42eac68dfb7395d19bf852c0d4c1cd4ceb90",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/A_Princess_of_Mars": {
+  "final_url": "https://en.wikipedia.org/wiki/A_Princess_of_Mars",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:53:58 GMT",
+  "retrieved_at": "2026-12-09T00:54:19+00:00",
+  "bytes": 326084,
+  "sha256": "40072462292f757117405185aa600f767b86314ab64f7af9c7164309b4505eac",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Admiralty_House%2C_Sydney": {
+  "final_url": "https://en.wikipedia.org/wiki/Admiralty_House%2C_Sydney",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Sun, 06 Dec 2026 07:54:05 GMT",
+  "retrieved_at": "2026-12-09T00:54:21+00:00",
+  "bytes": 193061,
+  "sha256": "fa9a515b65c733d08850c5fc2c16265019838122d6c01207948699864777b282",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Altezza_Travel": {
+  "final_url": "https://en.wikipedia.org/wiki/Altezza_Travel",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Fri, 27 Nov 2026 16:55:03 GMT",
+  "retrieved_at": "2026-12-09T00:54:24+00:00",
+  "bytes": 126197,
+  "sha256": "e21bf52e23e9f60e0335d6c72e9df99f3704fab66118729f4762e11fa41d3bae",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Apollo_10": {
+  "final_url": "https://en.wikipedia.org/wiki/Apollo_10",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:52:44 GMT",
+  "retrieved_at": "2026-12-09T00:54:26+00:00",
+  "bytes": 686961,
+  "sha256": "a33378d474864b210f51c7f40e9bc14912c7580d41a18ce99aae971515b1e27e",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Apollo_11": {
+  "final_url": "https://en.wikipedia.org/wiki/Apollo_11",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:52:44 GMT",
+  "retrieved_at": "2026-12-09T00:54:28+00:00",
+  "bytes": 1484849,
+  "sha256": "f0a482fb4103c3b001471bc496ab1080f45502b72d36a35bf9789a36ecbba37c",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Apollo_11_in_popular_culture": {
+  "final_url": "https://en.wikipedia.org/wiki/Apollo_11_in_popular_culture",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Mon, 30 Nov 2026 20:21:06 GMT",
+  "retrieved_at": "2026-12-09T00:54:30+00:00",
+  "bytes": 437985,
+  "sha256": "03b12fe8213fdbd898c99711df4529957966a63bdb59ce2bb9b4df74db7c7e39",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Apollo_13": {
+  "final_url": "https://en.wikipedia.org/wiki/Apollo_13",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:52:44 GMT",
+  "retrieved_at": "2026-12-09T00:54:32+00:00",
+  "bytes": 1057644,
+  "sha256": "e173ade7dd39d1cf6e7ef9217098bf7cb16fe076b101f9e769458becf1338446",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Apollo_14": {
+  "final_url": "https://en.wikipedia.org/wiki/Apollo_14",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 23:12:54 GMT",
+  "retrieved_at": "2026-12-09T00:54:35+00:00",
+  "bytes": 725031,
+  "sha256": "7d488cc4131f07f56ba0c6511d2e05e0a352b86774858e81595494d88d40746f",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Apollo_Lunar_Surface_Experiments_Package": {
+  "final_url": "https://en.wikipedia.org/wiki/Apollo_Lunar_Surface_Experiments_Package",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 18:32:07 GMT",
+  "retrieved_at": "2026-12-09T00:54:37+00:00",
+  "bytes": 304071,
+  "sha256": "aaf8bb69cab3dfd9fd889c435df33b9f8dee748aa3531eba4dd36ad4ba28c750",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Bastille_Day": {
+  "final_url": "https://en.wikipedia.org/wiki/Bastille_Day",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:52:44 GMT",
+  "retrieved_at": "2026-12-09T00:54:39+00:00",
+  "bytes": 513572,
+  "sha256": "4d7c0479208253095cfb638623b119ca681a7e815f8ae5f4acb3891128235b21",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Battle_of_Shanghai": {
+  "final_url": "https://en.wikipedia.org/wiki/Battle_of_Shanghai",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:53:32 GMT",
+  "retrieved_at": "2026-12-09T00:54:42+00:00",
+  "bytes": 952688,
+  "sha256": "4db4b7eea11df1ddf6a2d2ce9ffd66b6d1a2efe23cd2474009437d39ca671f90",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Battle_of_Stalingrad": {
+  "final_url": "https://en.wikipedia.org/wiki/Battle_of_Stalingrad",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:52:44 GMT",
+  "retrieved_at": "2026-12-09T00:54:44+00:00",
+  "bytes": 1637744,
+  "sha256": "e384e0f53ca5394353b61fff46ef4c7c4fca16d6c22e209f01c2f7fe922d347f",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Battle_of_Voronezh_%281942%29": {
+  "final_url": "https://en.wikipedia.org/wiki/Battle_of_Voronezh_%281942%29",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 15:43:34 GMT",
+  "retrieved_at": "2026-12-09T00:54:46+00:00",
+  "bytes": 204186,
+  "sha256": "cf9e2a89fc78e407ae6cd9e59dde0844add59a21aed3e1ebf8ef036eb8b9026f",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Breg_%28river%29": {
+  "final_url": "https://en.wikipedia.org/wiki/Breg_%28river%29",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 18:25:24 GMT",
+  "retrieved_at": "2026-12-09T00:54:48+00:00",
+  "bytes": 149690,
+  "sha256": "c4ad544d1305091ee049a3bd548191d73af5d8bbac388081befe50fb5a5f2b55",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Centrum_Wiskunde_%26_Informatica": {
+  "final_url": "https://en.wikipedia.org/wiki/Centrum_Wiskunde_%26_Informatica",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:53:32 GMT",
+  "retrieved_at": "2026-12-09T00:54:51+00:00",
+  "bytes": 200534,
+  "sha256": "e9109276015855d158845d6a023df93c5b2323c407ff6b395770a81b683f3d98",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Chrysler_Building": {
+  "final_url": "https://en.wikipedia.org/wiki/Chrysler_Building",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 23:49:29 GMT",
+  "retrieved_at": "2026-12-09T00:54:53+00:00",
+  "bytes": 1866032,
+  "sha256": "56095977b2f7a1bf6975f50a42e3f59f58885b5a0db7acd917cdc9a472c39ea9",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Claudio_Cata%C3%B1o": {
+  "final_url": "https://en.wikipedia.org/wiki/Claudio_Cata%C3%B1o",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 23:09:35 GMT",
+  "retrieved_at": "2026-12-09T00:54:55+00:00",
+  "bytes": 254972,
+  "sha256": "bb6b28738aa58c31adabd4d355ea35f43fa902e6f8a1cf83329ba6fd183c8996",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Danube": {
+  "final_url": "https://en.wikipedia.org/wiki/Danube",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 23:01:15 GMT",
+  "retrieved_at": "2026-12-09T00:54:57+00:00",
+  "bytes": 1242273,
+  "sha256": "8eb79b197bab21de51ac1e094584bbe05769dc50dc1db63227d73f55f052d218",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Danube_Delta": {
+  "final_url": "https://en.wikipedia.org/wiki/Danube_Delta",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:52:54 GMT",
+  "retrieved_at": "2026-12-09T00:54:59+00:00",
+  "bytes": 318221,
+  "sha256": "fa9514c0ff9e41b377691151012d592c03d70295a5b958648c7d9108e6ee789b",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Deimos_%28moon%29": {
+  "final_url": "https://en.wikipedia.org/wiki/Deimos_%28moon%29",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:52:50 GMT",
+  "retrieved_at": "2026-12-09T00:55:02+00:00",
+  "bytes": 454960,
+  "sha256": "7d5d60a0d82ff6b4a86801b1650b5a00cf8efa98c0a3f4af9187d3caf936c239",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Demographics_of_the_United_States": {
+  "final_url": "https://en.wikipedia.org/wiki/Demographics_of_the_United_States",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 20:41:46 GMT",
+  "retrieved_at": "2026-12-09T00:55:04+00:00",
+  "bytes": 4249024,
+  "sha256": "1c9043b5f59f485707de14ffb2762aa76cbb4f2c8fc8b5c61a0954f97c6836d4",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Eiffel_Tower": {
+  "final_url": "https://en.wikipedia.org/wiki/Eiffel_Tower",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:52:45 GMT",
+  "retrieved_at": "2026-12-09T00:55:06+00:00",
+  "bytes": 903131,
+  "sha256": "e70817cedc6320dbca547b56dd2ccbd25ece5acf4e3bd717b097fc3415fb3110",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Eiffel_Tower_%28Paris%2C_Tennessee%29": {
+  "final_url": "https://en.wikipedia.org/wiki/Eiffel_Tower_%28Paris%2C_Tennessee%29",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Sat, 28 Nov 2026 05:37:49 GMT",
+  "retrieved_at": "2026-12-09T00:55:08+00:00",
+  "bytes": 95536,
+  "sha256": "555cc8e137f9bfae672041dec540a52fae6f9ea9b1908b2f7e03409638d90509",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Extremes_on_Earth": {
+  "final_url": "https://en.wikipedia.org/wiki/Extremes_on_Earth",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Sun, 06 Dec 2026 01:33:51 GMT",
+  "retrieved_at": "2026-12-09T00:55:10+00:00",
+  "bytes": 840788,
+  "sha256": "39985fb0082825723a9187a702d18990518439ebcb2ab8bee6ff794f322a8247",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Faster-than-light": {
+  "final_url": "https://en.wikipedia.org/wiki/Faster-than-light",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:52:45 GMT",
+  "retrieved_at": "2026-12-09T00:55:12+00:00",
+  "bytes": 565798,
+  "sha256": "f21acd72d391f77d8cef940741e37da9193bd2815529e060b90791ee911d8df7",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Fazilka_TV_Tower": {
+  "final_url": "https://en.wikipedia.org/wiki/Fazilka_TV_Tower",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Wed, 02 Dec 2026 01:14:55 GMT",
+  "retrieved_at": "2026-12-09T00:55:14+00:00",
+  "bytes": 134307,
+  "sha256": "4c3cf3c1850595becf9ed699fb37da6e93ee3518373791c1c96e771737f0a404",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Furtw%C3%A4ngler_Glacier": {
+  "final_url": "https://en.wikipedia.org/wiki/Furtw%C3%A4ngler_Glacier",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 15:43:48 GMT",
+  "retrieved_at": "2026-12-09T00:55:16+00:00",
+  "bytes": 118354,
+  "sha256": "52e50b34744b23ac2730630316eded2cb77847891e341d775dbd34290c0ad934",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Futures_and_promises": {
+  "final_url": "https://en.wikipedia.org/wiki/Futures_and_promises",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 23:57:12 GMT",
+  "retrieved_at": "2026-12-09T00:55:18+00:00",
+  "bytes": 315062,
+  "sha256": "e34ab299d8ebb98eef072d23b969dfe8373527833f15fa583d55d2be8269adbd",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Gabriel_Garc%C3%ADa_M%C3%A1rquez": {
+  "final_url": "https://en.wikipedia.org/wiki/Gabriel_Garc%C3%ADa_M%C3%A1rquez",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 23:02:24 GMT",
+  "retrieved_at": "2026-12-09T00:55:21+00:00",
+  "bytes": 912333,
+  "sha256": "18180df012d71f1e7d103d7429d8f566a3eefe3ca0fa6ce9cd834470faad4c66",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Gabriel_Garc%C3%ADa_M%C3%A1rquez_bibliography": {
+  "final_url": "https://en.wikipedia.org/wiki/Gabriel_Garc%C3%ADa_M%C3%A1rquez_bibliography",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 15:45:24 GMT",
+  "retrieved_at": "2026-12-09T00:55:23+00:00",
+  "bytes": 387178,
+  "sha256": "b1e2bd8937ddcc7af0d82bc2428c9c4e94e13b0705f27f51d4d8e0aefe85d19e",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Government_House%2C_Sydney": {
+  "final_url": "https://en.wikipedia.org/wiki/Government_House%2C_Sydney",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Sun, 06 Dec 2026 12:00:50 GMT",
+  "retrieved_at": "2026-12-09T00:55:25+00:00",
+  "bytes": 343160,
+  "sha256": "6781089f59b0be4b3f48ea1d983cc26ee1d2136c076efceb35d14335eb0354f3",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Guangzhou_Opera_House": {
+  "final_url": "https://en.wikipedia.org/wiki/Guangzhou_Opera_House",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 23:02:11 GMT",
+  "retrieved_at": "2026-12-09T00:55:28+00:00",
+  "bytes": 129669,
+  "sha256": "da8029f615447087ba9d4047ff8d596cf5474f1abc83a168daf9e3baea905791",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Gustave_Eiffel": {
+  "final_url": "https://en.wikipedia.org/wiki/Gustave_Eiffel",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:52:45 GMT",
+  "retrieved_at": "2026-12-09T00:55:30+00:00",
+  "bytes": 364779,
+  "sha256": "4135f3c33ff21aab81273b1fc012dfde1f82c2985c64c8c1a13736fdfb64a576",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/History_of_programming_languages": {
+  "final_url": "https://en.wikipedia.org/wiki/History_of_programming_languages",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Sat, 28 Nov 2026 00:07:11 GMT",
+  "retrieved_at": "2026-12-09T00:55:32+00:00",
+  "bytes": 307504,
+  "sha256": "079499a3416c21e137d52b2ef9441bc2a8b16fbddbf8e7b6ce1fe9a9b866a05a",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Holy_Trinity_Church_of_Peace_in_%C5%9Awidnica": {
+  "final_url": "https://en.wikipedia.org/wiki/Holy_Trinity_Church_of_Peace_in_%C5%9Awidnica",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 01 Dec 2026 20:52:25 GMT",
+  "retrieved_at": "2026-12-09T00:55:34+00:00",
+  "bytes": 137463,
+  "sha256": "82a767d09656898781ce0eb623b635b82f7989f75a1144a2bb7d085f63d5891c",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/IL-2_Sturmovik_%28series%29": {
+  "final_url": "https://en.wikipedia.org/wiki/IL-2_Sturmovik_%28series%29",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 18:33:03 GMT",
+  "retrieved_at": "2026-12-09T00:55:36+00:00",
+  "bytes": 203794,
+  "sha256": "d39b73bd3a99f3849f5ddb287a05e1ac235d97b06ab1ea6fa461898e3e188e52",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Imperative_programming": {
+  "final_url": "https://en.wikipedia.org/wiki/Imperative_programming",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:53:11 GMT",
+  "retrieved_at": "2026-12-09T00:55:38+00:00",
+  "bytes": 308585,
+  "sha256": "b00c14d047063748a96d6fe4a70b631398fcb6ade0406d62657573c7ad65b8e5",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Ir%C3%A8ne_Joliot-Curie": {
+  "final_url": "https://en.wikipedia.org/wiki/Ir%C3%A8ne_Joliot-Curie",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:52:50 GMT",
+  "retrieved_at": "2026-12-09T00:55:41+00:00",
+  "bytes": 537228,
+  "sha256": "2b52d71ab8d12bae51e6e3c94b4e03a3d27b1b4a1aeb858be3ab6f66cc1abcb8",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/J%C3%B8rn_Utzon": {
+  "final_url": "https://en.wikipedia.org/wiki/J%C3%B8rn_Utzon",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:52:47 GMT",
+  "retrieved_at": "2026-12-09T00:55:43+00:00",
+  "bytes": 407751,
+  "sha256": "1704a34825a4570b627833424c6820a4621e5e42227d4194561f945db4c26230",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Lattice_tower": {
+  "final_url": "https://en.wikipedia.org/wiki/Lattice_tower",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:54:10 GMT",
+  "retrieved_at": "2026-12-09T00:55:45+00:00",
+  "bytes": 1820486,
+  "sha256": "a88bb035f4078801ca200fe55559d98b200ec51dacda690b8c9d769303b4e950",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_population": {
+  "final_url": "https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_population",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Sun, 06 Dec 2026 12:00:37 GMT",
+  "retrieved_at": "2026-12-09T00:55:48+00:00",
+  "bytes": 613830,
+  "sha256": "8990cba2b29b64a449d6743ecd4b94452c7b883d4ce8ebf5e2d05f322d06454e",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/List_of_United_States_cities_by_population": {
+  "final_url": "https://en.wikipedia.org/wiki/List_of_United_States_cities_by_population",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:54:26 GMT",
+  "retrieved_at": "2026-12-09T00:55:51+00:00",
+  "bytes": 1676901,
+  "sha256": "dcb672d6bc8933d1778f2b4de5300e1d66e7113ff2743eda6f7c00db95f5c2ae",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/List_of_chemical_elements": {
+  "final_url": "https://en.wikipedia.org/wiki/List_of_chemical_elements",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 18:26:35 GMT",
+  "retrieved_at": "2026-12-09T00:55:53+00:00",
+  "bytes": 503352,
+  "sha256": "5fab98a38037d670aa4a260ed27e4a81730982d034bec80b84ba85ad5a84a59a",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/List_of_elevation_extremes_by_country": {
+  "final_url": "https://en.wikipedia.org/wiki/List_of_elevation_extremes_by_country",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 18:31:13 GMT",
+  "retrieved_at": "2026-12-09T00:55:55+00:00",
+  "bytes": 978727,
+  "sha256": "74496b3cae36031bbac9e814c2ce2919c166f3591862dcb0f37ff946a236a99e",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth": {
+  "final_url": "https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 10:02:13 GMT",
+  "retrieved_at": "2026-12-09T00:55:57+00:00",
+  "bytes": 744764,
+  "sha256": "788c5c567b86a0d5896c016c8c042b0332913634f42e9a4fb7f7a8012b104331",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/List_of_last_words_%2820th_century%29": {
+  "final_url": "https://en.wikipedia.org/wiki/List_of_last_words_%2820th_century%29",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 18:36:44 GMT",
+  "retrieved_at": "2026-12-09T00:56:00+00:00",
+  "bytes": 2803136,
+  "sha256": "99027e4e3a887fb45a5a224f972c635597bd0cc7f6e65b9562a2aab8392189a1",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/List_of_missions_to_Mars": {
+  "final_url": "https://en.wikipedia.org/wiki/List_of_missions_to_Mars",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 19:55:40 GMT",
+  "retrieved_at": "2026-12-09T00:56:02+00:00",
+  "bytes": 759351,
+  "sha256": "3ff74ad8171710611217e0f0d71b92df7c95eb0e5d9da115c9f2e7477da83230",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/List_of_mountain_peaks_by_prominence": {
+  "final_url": "https://en.wikipedia.org/wiki/List_of_mountain_peaks_by_prominence",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Thu, 03 Dec 2026 08:48:53 GMT",
+  "retrieved_at": "2026-12-09T00:56:04+00:00",
+  "bytes": 655727,
+  "sha256": "c3d8ffc33fc7b0923e25a15e927efce9ee19d772f6a049ef1f383cca4b8f888d",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/List_of_tributaries_of_the_Danube": {
+  "final_url": "https://en.wikipedia.org/wiki/List_of_tributaries_of_the_Danube",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 12:20:47 GMT",
+  "retrieved_at": "2026-12-09T00:56:06+00:00",
+  "bytes": 171653,
+  "sha256": "dcd78275adf58e18d896c0607fa342fdc4cfd4aef75ed8e47f54ff552b7e53d9",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/M%C3%BCnster": {
+  "final_url": "https://en.wikipedia.org/wiki/M%C3%BCnster",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:53:06 GMT",
+  "retrieved_at": "2026-12-09T00:56:08+00:00",
+  "bytes": 613407,
+  "sha256": "1cacfcaee5ec83652f45880937dedfa41805dbd4edcbac3584e51a6a86eb2b58",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Magical_realism": {
+  "final_url": "https://en.wikipedia.org/wiki/Magical_realism",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:53:05 GMT",
+  "retrieved_at": "2026-12-09T00:56:10+00:00",
+  "bytes": 762402,
+  "sha256": "8a84ae8b9d5a7034980c9fa4429aab4e76f67bcdbac12d01cf99cca035c27549",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Mars_rover": {
+  "final_url": "https://en.wikipedia.org/wiki/Mars_rover",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 19:55:40 GMT",
+  "retrieved_at": "2026-12-09T00:56:12+00:00",
+  "bytes": 376440,
+  "sha256": "4dd8f2b35b57733cbf328e17211ee137a441945b43b7af99ce22faf2aa11f230",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Martian_Moons_eXploration": {
+  "final_url": "https://en.wikipedia.org/wiki/Martian_Moons_eXploration",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 19:55:40 GMT",
+  "retrieved_at": "2026-12-09T00:56:15+00:00",
+  "bytes": 531215,
+  "sha256": "444d42d2f9fa63cd4a9b6e7de20655b6fba9b6abd042af923bc9356330a1fd9b",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Martin_Niem%C3%B6ller": {
+  "final_url": "https://en.wikipedia.org/wiki/Martin_Niem%C3%B6ller",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:53:10 GMT",
+  "retrieved_at": "2026-12-09T00:56:17+00:00",
+  "bytes": 352988,
+  "sha256": "ffed65372a56f480459463106faba4863d4d6c21f9b9c8977f084ac51c34f40b",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Metre_per_second": {
+  "final_url": "https://en.wikipedia.org/wiki/Metre_per_second",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Sun, 06 Dec 2026 09:09:06 GMT",
+  "retrieved_at": "2026-12-09T00:56:19+00:00",
+  "bytes": 152353,
+  "sha256": "609291aceec647a5a38ffd1128c569ac7ebeaa9d2e576930a33a4fcc02473ee8",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Modula-3": {
+  "final_url": "https://en.wikipedia.org/wiki/Modula-3",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:53:15 GMT",
+  "retrieved_at": "2026-12-09T00:56:21+00:00",
+  "bytes": 239485,
+  "sha256": "7ce5e8674357d15a7dddae6c791520b959cc11f002de7fd3ae8f496124066d95",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Moon_landing": {
+  "final_url": "https://en.wikipedia.org/wiki/Moon_landing",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:54:22 GMT",
+  "retrieved_at": "2026-12-09T00:56:24+00:00",
+  "bytes": 779291,
+  "sha256": "06d8301fcf84fe5ad298de9233c2c97e545c045e6ee7fb295bca5a8b780160f6",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Moon_landing_conspiracy_theories": {
+  "final_url": "https://en.wikipedia.org/wiki/Moon_landing_conspiracy_theories",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:52:52 GMT",
+  "retrieved_at": "2026-12-09T00:56:26+00:00",
+  "bytes": 1115805,
+  "sha256": "8e4b9520693b551783135cb0b77f783cb26bf12e89e2e001a2cae22b95baeefd",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Moons_of_Mars": {
+  "final_url": "https://en.wikipedia.org/wiki/Moons_of_Mars",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:54:26 GMT",
+  "retrieved_at": "2026-12-09T00:56:28+00:00",
+  "bytes": 479602,
+  "sha256": "7065dceff86a93fae7e284f0b659a689894eef97a6f9728a833d1ae105041ac6",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Mount_Damavand": {
+  "final_url": "https://en.wikipedia.org/wiki/Mount_Damavand",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:53:41 GMT",
+  "retrieved_at": "2026-12-09T00:56:30+00:00",
+  "bytes": 398391,
+  "sha256": "14a49b4491b2234f12e2c7f683041ad2ce9f74265a67998139939aff776b78e6",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Mount_Everest": {
+  "final_url": "https://en.wikipedia.org/wiki/Mount_Everest",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:52:48 GMT",
+  "retrieved_at": "2026-12-09T00:56:32+00:00",
+  "bytes": 2023833,
+  "sha256": "4d8e0aa3649a9b4bbd725cf701c1ec7a50c347d4d99be3c623514db1e9daef08",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Mount_Kilimanjaro": {
+  "final_url": "https://en.wikipedia.org/wiki/Mount_Kilimanjaro",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:53:07 GMT",
+  "retrieved_at": "2026-12-09T00:56:35+00:00",
+  "bytes": 860843,
+  "sha256": "30b83352ad5e9458288bb4fba0789578b26cce113e7151662f94d05e407df14d",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Naming_of_moons": {
+  "final_url": "https://en.wikipedia.org/wiki/Naming_of_moons",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Sat, 28 Nov 2026 00:00:49 GMT",
+  "retrieved_at": "2026-12-09T00:56:37+00:00",
+  "bytes": 470040,
+  "sha256": "4b33026cb6747721d92ef891146e10306f9aa9995bdc8aab6797242f7772c17c",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Nera_%28Danube%29": {
+  "final_url": "https://en.wikipedia.org/wiki/Nera_%28Danube%29",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:55:11 GMT",
+  "retrieved_at": "2026-12-09T00:56:39+00:00",
+  "bytes": 149699,
+  "sha256": "aceb8046e356f0835ad290f0d17b42df15fdd9adc87c806f5da06972a9745e54",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/North_Rhine-Westphalia": {
+  "final_url": "https://en.wikipedia.org/wiki/North_Rhine-Westphalia",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:52:47 GMT",
+  "retrieved_at": "2026-12-09T00:56:45+00:00",
+  "bytes": 660973,
+  "sha256": "ff89105cd8fbb71cf9f4d0292cdb7475c8e25ca0d5b97d74c37c0b590b04e51c",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/One-way_speed_of_light": {
+  "final_url": "https://en.wikipedia.org/wiki/One-way_speed_of_light",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Sun, 06 Dec 2026 09:09:07 GMT",
+  "retrieved_at": "2026-12-09T00:56:47+00:00",
+  "bytes": 352707,
+  "sha256": "b5587183b580fdba232f4b738cc1e6fd58b7fe38d4751c1bfbdbd61bb1c9d9ba",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/One_Hundred_Years_of_Solitude": {
+  "final_url": "https://en.wikipedia.org/wiki/One_Hundred_Years_of_Solitude",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:53:40 GMT",
+  "retrieved_at": "2026-12-09T00:56:49+00:00",
+  "bytes": 455799,
+  "sha256": "1120811b5ddef975357e8dc902936889f908e321aaac3cc421ff323225eb93b5",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/One_Hundred_Years_of_Solitude_%28TV_series%29": {
+  "final_url": "https://en.wikipedia.org/wiki/One_Hundred_Years_of_Solitude_%28TV_series%29",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 18:37:55 GMT",
+  "retrieved_at": "2026-12-09T00:56:54+00:00",
+  "bytes": 460798,
+  "sha256": "1577ba4f6f25c8edcfd2cbb600e40f360704db2ee6b14ef21942a9f0413ab108",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Opera_House%2C_Sydney": {
+  "final_url": "https://en.wikipedia.org/wiki/Opera_House%2C_Sydney",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Fri, 27 Nov 2026 03:03:33 GMT",
+  "retrieved_at": "2026-12-09T00:56:56+00:00",
+  "bytes": 95858,
+  "sha256": "42d9ee141aada8a40ddbb556fffc1898e326a38d2516ff5c6d9d8f1b58e3afe1",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Opera_house": {
+  "final_url": "https://en.wikipedia.org/wiki/Opera_house",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:53:06 GMT",
+  "retrieved_at": "2026-12-09T00:56:59+00:00",
+  "bytes": 213073,
+  "sha256": "117d5e2d9d94285014a493e8bbc12bb7d9629261e3b570ca19da40b5f0983cda",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Orders_of_magnitude_%28length%29": {
+  "final_url": "https://en.wikipedia.org/wiki/Orders_of_magnitude_%28length%29",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Sun, 06 Dec 2026 09:09:06 GMT",
+  "retrieved_at": "2026-12-09T00:57:01+00:00",
+  "bytes": 1399466,
+  "sha256": "77b1e6bbf2b1b61e212a826df56de1a960513c339dfaf00fb682e415e2100552",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Ostankino_Tower": {
+  "final_url": "https://en.wikipedia.org/wiki/Ostankino_Tower",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:53:23 GMT",
+  "retrieved_at": "2026-12-09T00:57:03+00:00",
+  "bytes": 356104,
+  "sha256": "54ddd5a7b0d8da9133da7f7eefa3dc90320e5016f868fa96c812bcc0df505ccb",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Paris_in_the_Belle_%C3%89poque": {
+  "final_url": "https://en.wikipedia.org/wiki/Paris_in_the_Belle_%C3%89poque",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 18:34:18 GMT",
+  "retrieved_at": "2026-12-09T00:57:05+00:00",
+  "bytes": 622977,
+  "sha256": "951e39cc96b66194984d4f1f3117879eda596f36a6cbc2242e43e5ce34f22bf4",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Peace_of_Augsburg": {
+  "final_url": "https://en.wikipedia.org/wiki/Peace_of_Augsburg",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 23:42:32 GMT",
+  "retrieved_at": "2026-12-09T00:57:07+00:00",
+  "bytes": 167452,
+  "sha256": "817c59ff8032ac51c91f57bce778a2b5c3749e10f9b7c8172397bce0161c3da8",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Peace_treaty": {
+  "final_url": "https://en.wikipedia.org/wiki/Peace_treaty",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:53:26 GMT",
+  "retrieved_at": "2026-12-09T00:57:10+00:00",
+  "bytes": 261240,
+  "sha256": "fe159d2c0d7304c7cfe94b4dab1eebd12580b35e76e54f5c3c04066f6d5c000e",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Peter_Hall_%28architect%29": {
+  "final_url": "https://en.wikipedia.org/wiki/Peter_Hall_%28architect%29",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Sat, 05 Dec 2026 16:49:00 GMT",
+  "retrieved_at": "2026-12-09T00:57:12+00:00",
+  "bytes": 159164,
+  "sha256": "698cb936c84ff8b4166c8ab89a9184bf9c071c510ef71f85e46b3fe20a9173ce",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Prague": {
+  "final_url": "https://en.wikipedia.org/wiki/Prague",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:52:46 GMT",
+  "retrieved_at": "2026-12-09T00:57:14+00:00",
+  "bytes": 1246617,
+  "sha256": "5852112754f67960f55edaa758057451e6004c28604518633758a94bbc9bbca2",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Race_and_ethnicity_in_the_United_States_census": {
+  "final_url": "https://en.wikipedia.org/wiki/Race_and_ethnicity_in_the_United_States_census",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 18:25:34 GMT",
+  "retrieved_at": "2026-12-09T00:57:16+00:00",
+  "bytes": 714488,
+  "sha256": "52fc3bb3fb900d3015aa86ec63d7ea6896772c681adad0f799d6f41db72598c9",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Rhine%E2%80%93Main%E2%80%93Danube_Canal": {
+  "final_url": "https://en.wikipedia.org/wiki/Rhine%E2%80%93Main%E2%80%93Danube_Canal",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:53:30 GMT",
+  "retrieved_at": "2026-12-09T00:57:18+00:00",
+  "bytes": 248418,
+  "sha256": "33230605e83f9307e06168fa7c6baf48b3a0017caed4353f0d416e6352992a34",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Scott_Fischer": {
+  "final_url": "https://en.wikipedia.org/wiki/Scott_Fischer",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:53:25 GMT",
+  "retrieved_at": "2026-12-09T00:57:21+00:00",
+  "bytes": 193473,
+  "sha256": "4ab2e18eeac62ba801dea64a00ba4950aa957346983620a9992487cba2a9f8af",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Speed": {
+  "final_url": "https://en.wikipedia.org/wiki/Speed",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:52:47 GMT",
+  "retrieved_at": "2026-12-09T00:57:23+00:00",
+  "bytes": 270203,
+  "sha256": "21dc34a185aaef9d1461275321bcd54614cf9d084c72b36d1b9c1e0d7057645c",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Speed_of_light": {
+  "final_url": "https://en.wikipedia.org/wiki/Speed_of_light",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:52:47 GMT",
+  "retrieved_at": "2026-12-09T00:57:25+00:00",
+  "bytes": 1236941,
+  "sha256": "82de1ca342dc2883c518df71bff0282d14bf00df561f8eb6c169b8546fc4f126",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Stalingrad-class_battlecruiser": {
+  "final_url": "https://en.wikipedia.org/wiki/Stalingrad-class_battlecruiser",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 18:27:45 GMT",
+  "retrieved_at": "2026-12-09T00:57:27+00:00",
+  "bytes": 279875,
+  "sha256": "027d811f9920121def1de7b702486b5f78a507f479818b387456276317eb3e42",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Stalingrad_%282013_film%29": {
+  "final_url": "https://en.wikipedia.org/wiki/Stalingrad_%282013_film%29",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 18:32:53 GMT",
+  "retrieved_at": "2026-12-09T00:57:30+00:00",
+  "bytes": 180852,
+  "sha256": "be1195d087f08aeba52d271a0d0291aca2e7b754f41fb2d40c45c7884659190e",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Sydney_Opera_House": {
+  "final_url": "https://en.wikipedia.org/wiki/Sydney_Opera_House",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:52:46 GMT",
+  "retrieved_at": "2026-12-09T00:57:32+00:00",
+  "bytes": 754353,
+  "sha256": "36549404e86f3fa04ebdfc50dc25df1964af99b41337e9cd91bc16a7902a9cc9",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Teide": {
+  "final_url": "https://en.wikipedia.org/wiki/Teide",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:53:35 GMT",
+  "retrieved_at": "2026-12-09T00:57:34+00:00",
+  "bytes": 531847,
+  "sha256": "b53dff29032d628f5c73c7c460556c03efc380e85d55229c050c1d28f8e393a8",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Third-party_evidence_for_Apollo_Moon_landings": {
+  "final_url": "https://en.wikipedia.org/wiki/Third-party_evidence_for_Apollo_Moon_landings",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 18:28:30 GMT",
+  "retrieved_at": "2026-12-09T00:57:36+00:00",
+  "bytes": 444971,
+  "sha256": "7f6e0141c650cd6e0d56fc87c613e75f3b6f006ebb196041678bffb5528b7043",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/This_%28computer_programming%29": {
+  "final_url": "https://en.wikipedia.org/wiki/This_%28computer_programming%29",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 18:27:12 GMT",
+  "retrieved_at": "2026-12-09T00:57:39+00:00",
+  "bytes": 226755,
+  "sha256": "72c906675cc789f236fc9c353c042475e8f4cb77a13d00bb453d87c217cc6eeb",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Tokyo_Tower": {
+  "final_url": "https://en.wikipedia.org/wiki/Tokyo_Tower",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:53:05 GMT",
+  "retrieved_at": "2026-12-09T00:57:41+00:00",
+  "bytes": 529540,
+  "sha256": "8e6e23386cc35abbf635f6b70c3e43491435bde2f1832784d03e88460ef9dc46",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Treaties_of_Tilsit": {
+  "final_url": "https://en.wikipedia.org/wiki/Treaties_of_Tilsit",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 18:25:48 GMT",
+  "retrieved_at": "2026-12-09T00:57:43+00:00",
+  "bytes": 165645,
+  "sha256": "617a24bcf7445aa3c4ce1e8e0f6379865b0bb73089091c642002361e9c9502b5",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Treaty_of_the_Pyrenees": {
+  "final_url": "https://en.wikipedia.org/wiki/Treaty_of_the_Pyrenees",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:53:24 GMT",
+  "retrieved_at": "2026-12-09T00:57:46+00:00",
+  "bytes": 206986,
+  "sha256": "a70a98d3b71b4fe70d162fa056ba3b3f48ca04969a671949f5bf66e41df187bb",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Tungsten": {
+  "final_url": "https://en.wikipedia.org/wiki/Tungsten",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:52:47 GMT",
+  "retrieved_at": "2026-12-09T00:57:48+00:00",
+  "bytes": 976094,
+  "sha256": "c47ffba59a9b9efd547a4956ac60ceeefb62e7a7809311fe3145e0a84ea97e09",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Tungsten%28III%29_oxide": {
+  "final_url": "https://en.wikipedia.org/wiki/Tungsten%28III%29_oxide",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Sat, 28 Nov 2026 15:53:04 GMT",
+  "retrieved_at": "2026-12-09T00:57:50+00:00",
+  "bytes": 193742,
+  "sha256": "caa5377510ecc3b07e81ecf9a184e22fdbf73addd028156da90ec095f933d470",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Tungsten_%28disambiguation%29": {
+  "final_url": "https://en.wikipedia.org/wiki/Tungsten_%28disambiguation%29",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Wed, 25 Nov 2026 00:57:52 GMT",
+  "retrieved_at": "2026-12-09T00:57:52+00:00",
+  "bytes": 68387,
+  "sha256": "c19aeb5fb4057d488c3759e1fbefd491dcb22a67c265731ef8c3e284511bd764",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Tungsten_diselenide": {
+  "final_url": "https://en.wikipedia.org/wiki/Tungsten_diselenide",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Fri, 27 Nov 2026 13:34:30 GMT",
+  "retrieved_at": "2026-12-09T00:57:55+00:00",
+  "bytes": 227512,
+  "sha256": "2315bfed8a52aebb2f61cf6691f5d7ecce2c18191ebc0d974d8820dda959376a",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Tungsten_disulfide": {
+  "final_url": "https://en.wikipedia.org/wiki/Tungsten_disulfide",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Thu, 03 Dec 2026 08:50:21 GMT",
+  "retrieved_at": "2026-12-09T00:57:57+00:00",
+  "bytes": 301357,
+  "sha256": "1b816b9fa83e046a4af744ff3b25bc2eaee0ac83fef8e8ca14680f1cb949e5c8",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Tungsten_ditelluride": {
+  "final_url": "https://en.wikipedia.org/wiki/Tungsten_ditelluride",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Thu, 03 Dec 2026 08:50:28 GMT",
+  "retrieved_at": "2026-12-09T00:57:59+00:00",
+  "bytes": 217126,
+  "sha256": "bf3d23aff89c2e548173ee84fb0ebdcfe275630e6046d019b4f3f3c744dc09d2",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Tungsten_trioxide": {
+  "final_url": "https://en.wikipedia.org/wiki/Tungsten_trioxide",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Thu, 03 Dec 2026 08:48:47 GMT",
+  "retrieved_at": "2026-12-09T00:58:01+00:00",
+  "bytes": 301115,
+  "sha256": "a168958a8a1242fc7858e661fa8b32d90f26f3a6b5e2bb2c638fde6994d8bf60",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Turning_Point%3A_The_Battle_of_Stalingrad": {
+  "final_url": "https://en.wikipedia.org/wiki/Turning_Point%3A_The_Battle_of_Stalingrad",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Wed, 25 Nov 2026 00:58:03 GMT",
+  "retrieved_at": "2026-12-09T00:58:03+00:00",
+  "bytes": 89393,
+  "sha256": "84c77b6ef199de9a16498b3c7867143c7d0e73dd5d122dd728f7e9f2cd897a08",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Vacuum_permeability": {
+  "final_url": "https://en.wikipedia.org/wiki/Vacuum_permeability",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:56:02 GMT",
+  "retrieved_at": "2026-12-09T00:58:05+00:00",
+  "bytes": 184452,
+  "sha256": "5ecfa23433206125b0e3c5a3e5099a28468f980210e39c18cfbd20f7d14522a3",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Watkin%27s_Tower": {
+  "final_url": "https://en.wikipedia.org/wiki/Watkin%27s_Tower",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Sat, 28 Nov 2026 05:37:45 GMT",
+  "retrieved_at": "2026-12-09T00:58:07+00:00",
+  "bytes": 169749,
+  "sha256": "6053910a40d3fa211baccc773d447455d57713d71a2f8f12520bb5361d52127c",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/Wave_House": {
+  "final_url": "https://en.wikipedia.org/wiki/Wave_House",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 23:08:52 GMT",
+  "retrieved_at": "2026-12-09T00:58:09+00:00",
+  "bytes": 91821,
+  "sha256": "61421958cecf9e7339c162247b728a3866245148a09a2b25de50f719e7c5c80f",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
+  }
+ },
+ "https://en.wikipedia.org/wiki/World%27s_fair": {
+  "final_url": "https://en.wikipedia.org/wiki/World%27s_fair",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "binary": false,
+  "etag": null,
+  "last_modified": "Tue, 08 Dec 2026 22:52:49 GMT",
+  "retrieved_at": "2026-12-09T00:58:11+00:00",
+  "bytes": 529390,
+  "sha256": "d425330412a86c981a0295f2ac19112977a37f67c5ba73ba979bfaf950f7ad2f",
+  "acquired_with": {
+   "user_agent": "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot",
+   "method": "GET /wiki/ article URL"
   }
  }
 }

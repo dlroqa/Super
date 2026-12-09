@@ -124,6 +124,87 @@ async def record(ds: Path, searxng: str) -> dict[str, Any]:
     return {"queries": len(searches), "pages": len(pages)}
 
 
+# ------------------------------------------------------------------------------------ acquire
+# Mandatory closure §9: owner-authorized contact reference, used only by this acquisition step
+# (never by the product). Wikimedia User-Agent policy: client name/version plus contact (a URL is
+# accepted); robot policy: crawl /wiki/Article URLs without query parameters, honour robots.txt
+# (which disallows /api/ for all agents), honour 429 Retry-After, request gzip.
+ACQUISITION_UA = "DRE-MCP/0.5-RC (https://github.com/dlroqa/Super) bot"
+ACQUIRE_DELAY_S = 2.0  # serial requests, well below the 5 req/s unauthenticated guidance
+MAX_RETRY_AFTER_S = 60.0
+
+
+def acquire(ds: Path) -> dict[str, Any]:
+    """Fetch every recorded result page once (canonical /wiki/ URL), serially; stop on HTTP 403."""
+    import gzip
+
+    import httpx
+
+    snap = ds / "snapshot"
+    (snap / "pages").mkdir(parents=True, exist_ok=True)
+    searches = json.loads((snap / "searches.json").read_text())
+    old = json.loads((snap / "pages.json").read_text())
+    history = old.get("_attempts", [])
+    if "outcome" in old:  # the 2026-12-08 refused attempt, preserved
+        history.append({k: old[k] for k in ("outcome", "reason", "attempted_at", "attempts") if k in old})
+    urls = sorted({canonical_url(r["url"]) for q in searches.values() for r in q["results"]})
+    pages: dict[str, Any] = {k: v for k, v in old.items() if k.startswith("https://")}
+    stop = None
+    headers = {"User-Agent": ACQUISITION_UA, "Accept-Encoding": "gzip", "Accept": "text/html"}
+    with httpx.Client(headers=headers, timeout=30.0, follow_redirects=False) as client:
+        for url in urls:
+            if "sha256" in pages.get(url, {}):
+                continue
+            if not url.startswith("https://en.wikipedia.org/wiki/") or "?" in url:
+                pages[url] = {"error": "not_acquired", "reason": "outside /wiki/ article URLs"}
+                continue
+            for _attempt in range(3):
+                r = client.get(url)
+                if r.status_code == 429:
+                    wait = float(r.headers.get("retry-after") or 5)
+                    if wait > MAX_RETRY_AFTER_S:
+                        stop = f"429 with Retry-After {wait}s at {url}"
+                        break
+                    time.sleep(wait)
+                    continue
+                break
+            if stop:
+                break
+            now = datetime.now(UTC).isoformat(timespec="seconds")
+            if r.status_code == 403:
+                stop = f"HTTP 403 at {url}: {r.text[:160]!r}"
+                pages[url] = {"error": "blocked", "status": 403, "retrieved_at": now}
+                break
+            if r.status_code in (301, 302, 303, 307, 308):  # redirect: recorded, not followed
+                pages[url] = {
+                    "error": "redirect",
+                    "status": r.status_code,
+                    "location": r.headers.get("location"),
+                    "retrieved_at": now,
+                }
+            elif r.status_code != 200:
+                pages[url] = {"error": "http", "status": r.status_code, "retrieved_at": now}
+            else:
+                body = r.content
+                sha = hashlib.sha256(body).hexdigest()
+                (snap / "pages" / f"{sha}.gz").write_bytes(gzip.compress(body, mtime=0))
+                hd = r.headers
+                pages[url] = {
+                    "final_url": url, "status": 200, "content_type": hd.get("content-type", "text/html"),
+                    "binary": False, "etag": hd.get("etag"), "last_modified": hd.get("last-modified"),
+                    "retrieved_at": now, "bytes": len(body), "sha256": sha,
+                    "acquired_with": {"user_agent": ACQUISITION_UA, "method": "GET /wiki/ article URL"},
+                }  # fmt: skip
+            time.sleep(ACQUIRE_DELAY_S)
+    out = {"_attempts": history, **dict(sorted(pages.items()))}
+    if stop:
+        out["_attempts"].append({"outcome": "STOPPED", "reason": stop,
+                                 "attempted_at": datetime.now(UTC).date().isoformat()})  # fmt: skip
+    (snap / "pages.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
+    got = sum("sha256" in v for k, v in pages.items())
+    return {"urls": len(urls), "acquired": got, "failed": len(urls) - got, "stopped": stop}
+
+
 # ------------------------------------------------------------------------------------ replay
 class ReplayProvider:
     name = "replay"
@@ -163,13 +244,13 @@ class ReplayFetcher:
         self.misses: list[str] = []
 
     async def fetch(self, url: str, **_: Any) -> FetchResult:
-        rec = self.pages.get(url)
+        rec = self.pages.get(url) or self.pages.get(canonical_url(url))
         if rec is None:
             self.misses.append(url)
             raise FetchError("network")
         if "error" in rec:
             raise FetchError(rec["error"], status=rec.get("status"))
-        body = (self.root / rec["sha256"]).read_bytes()
+        body = _read_page(self.root, rec["sha256"])
         if hashlib.sha256(body).hexdigest() != rec["sha256"]:
             raise RuntimeError(f"snapshot page hash mismatch: {url}")
         return FetchResult(
@@ -183,13 +264,22 @@ class ReplayFetcher:
         return None
 
 
+def _read_page(root: Path, sha: str) -> bytes:
+    gz = root / f"{sha}.gz"
+    if gz.is_file():
+        import gzip
+
+        return gzip.decompress(gz.read_bytes())
+    return (root / sha).read_bytes()
+
+
 def _page_texts(ds: Path) -> dict[str, str]:
     snap = ds / "snapshot"
     pages = json.loads((snap / "pages.json").read_text())
     out = {}
     for url, rec in pages.items():
-        if "sha256" in rec and not rec["binary"]:
-            raw = (snap / "pages" / rec["sha256"]).read_text("utf-8", "replace")
+        if isinstance(rec, dict) and "sha256" in rec and not rec["binary"]:
+            raw = _read_page(snap / "pages", rec["sha256"]).decode("utf-8", "replace")
             out[url] = re.sub(r"\s+", " ", _TAG.sub(" ", raw))
     return out
 
@@ -271,13 +361,16 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["record", "labels", "replay"])
+    ap.add_argument("command", choices=["record", "acquire", "labels", "replay"])
     ap.add_argument("--dataset", type=Path, required=True)
     ap.add_argument("--searxng", default="http://127.0.0.1:8889")
     ap.add_argument("--out", type=Path)
     a = ap.parse_args()
     if a.command == "record":
         print(json.dumps(anyio.run(record, a.dataset, a.searxng)))
+        return 0
+    if a.command == "acquire":
+        print(json.dumps(acquire(a.dataset), indent=1))
         return 0
     if a.command == "labels":
         bad = labels(a.dataset)
