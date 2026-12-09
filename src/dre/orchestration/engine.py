@@ -355,7 +355,8 @@ class ResearchEngine:
         """The strict memory envelope for this configuration (REG-039, ADR-0033)."""
         iso = settings.defaults.isolation
         sec = settings.security
-        assert scope.ceiling is not None
+        if scope.ceiling is None:
+            return None, "no service memory ceiling to admit against"
         self_rss = process_rss_bytes()
         used = cgroup_unreclaimable_bytes(scope.limiting_dir) if scope.limiting_dir else 0
         if self_rss is None or used is None:
