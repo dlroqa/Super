@@ -108,7 +108,16 @@ Local single runs, `benchmarks/eval_hybrid_stages.py`, same machine:
 | Cancel to reaped; processes left after close | 11.5 ms (CI), 0 | 13.2 ms, 0 |
 | Stage worker start; warm round trip | 447 ms; 0.32 ms (CI) | 606 ms; 0.40 ms |
 
-CI figures for this change are in the PR's benchmark run; see the final consolidation report.
+**CI** (benchmarks 48269816410 on `3fa66a0`; 48272498737 on `67f1ae8`):
+
+- 0.5 / 1 / 2 s: 23 / 27 / 25 ms and 7 / 14 / 8 ms.
+- 4 s: 92 ms, then 555 ms. On the second runner the request needed 5125 ms in all, so scoring
+  completed within 4 s and the residual stages ran over.
+- 90 % / 97 % of the request's CPU: 552 / 221 ms.
+- 4 concurrent requests at 1 s: 16 ms and 23 ms.
+
+Overshoot is timing-dependent: small when the allowance ends inside a supervised stage, up to
+about 0.55 s when it ends after scoring.
 
 - **Total CPU is not saved.** The unbounded hybrid request is charged about the same total CPU as
   before; the work moved, it did not shrink. The gain is that it is now **supervised**.
