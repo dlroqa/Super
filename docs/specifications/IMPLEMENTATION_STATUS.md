@@ -30,6 +30,16 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     through the separate source-count rule (KNOWN_LIMITATIONS); it is not corrected here.
   - Local suites: 469 unit/regression and 391 integration/security tests passed. 6 of the 16
     REG-046 tests fail without the fix, including the end-to-end calibration case.
+  - The CI benchmarks of the first commit (48224845667) were affected in two ways:
+    - live-discovery was INVALID_ENVIRONMENT: the live upstream engines returned no results. It
+      got one bounded retry by label.
+    - realworld_v1, a regression corpus, showed q12 newly incorrect COMPLETE and q11 recall
+      0.5 → 0: an indented plain-text RFC table of contents had been joined into one record.
+  - Correction: records come from HTML extraction only. realworld_v1 is identical to `main`
+    again, and calibration still shows 190.
+  - The aggregate validation figures of that superseded commit were seen, but not used. The
+    correction came from the regression corpus. The single aggregate comparison is the one on
+    the final commit.
 
 ## 2026-12-09 - Defect resolution directive (PR #36 fixes first)
 

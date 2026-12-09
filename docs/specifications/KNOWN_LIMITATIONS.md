@@ -53,6 +53,10 @@ Current as of this branch. Each item links to a requirement ID.
       an outdated blog value (53.5 W) was kept and the packet was COMPLETE.
     - Correction: the continuation line keeps a marker, and the segmenter keeps term and value as
       one record. A record is kept with or without a digit. Only whitespace changes.
+    - HTML extraction only. `text/plain` keeps its old stripping: on the regression corpus, a
+      first version also joined a plain-text RFC's indented table of contents into one record.
+      That made realworld_v1 q12 an incorrect COMPLETE and lowered q11's recall. Both match
+      `main` again.
     - Calibration (195 cases, local): VALID_PASS 185 → 190; recall 0.926 → 0.967; contradiction
       retention 0.938 → 1.0.
     - Incorrect COMPLETE stays at 1, but the case changed: `e850-cont-058` was fixed, and

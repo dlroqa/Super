@@ -150,3 +150,16 @@ async def test_calibration_case_e850_cont_058_keeps_the_contradiction(tmp_path) 
     assert m["fact_recall"] == 1 and not m["incorrect_complete"]
     ok, _ = e850.grade(case, m, {})
     assert ok
+
+
+def test_plain_text_indentation_is_not_a_record() -> None:
+    """Regression corpus realworld_v1 q11/q12: in a text/plain RFC the contents list
+    ("3. The Problem Details JSON Object" followed by indented "3.1. Members ...") was joined into
+    one record and resolved a fact. Plain text is only stripped, as before REG-046."""
+    toc = (
+        '3. The Problem Details JSON Object\n   3.1. Members of a Problem Details Object\n     3.1.1. "type"'
+    )
+    plain = normalize_lines(toc, records=False)
+    assert RECORD_CONTINUATION + "3.1." not in plain
+    assert plain == "\n".join(ln.strip() for ln in toc.splitlines())
+    assert all("\n" not in p.text for p in segment(plain, min_chars=10, max_chars=900, records=True))

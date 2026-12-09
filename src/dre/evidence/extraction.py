@@ -171,7 +171,7 @@ def _extract_sync_meta(html: str, url: str, max_tree_size: int) -> tuple[str, st
 RECORD_CONTINUATION = "  "  # marks a list item's continuation line in normalized text (REG-046)
 
 
-def normalize_lines(text: str) -> str:
+def normalize_lines(text: str, *, records: bool = True) -> str:
     """Collapse whitespace inside each line and strip it: one line per extracted block.
 
     REG-046: the extractor renders a definition list ``<dt>term</dt><dd>value</dd>`` as the item
@@ -181,12 +181,24 @@ def normalize_lines(text: str) -> str:
     its label (calibration case e850-cont-058). A continuation line of a list item now keeps
     the marker :data:`RECORD_CONTINUATION`, so :func:`segment` keeps it with its item. Only
     whitespace changes; every word is kept verbatim and in order.
+
+    ``records`` is False for ``text/plain`` documents. Their indentation is the author's layout,
+    such as an RFC's table of contents, not the extractor's rendering of a definition list, so
+    they are only stripped (realworld_v1 q11 and q12: an RFC contents list was joined into one
+    record).
     """
     out: list[str] = []
     in_item = False
     for ln in text.splitlines():
         s = _WS.sub(" ", ln).strip()
-        if in_item and s and ln[:1] in (" ", "\t") and not _LIST_ITEM.match(s) and not s.startswith("|"):
+        if (
+            records
+            and in_item
+            and s
+            and ln[:1] in (" ", "\t")
+            and not _LIST_ITEM.match(s)
+            and not s.startswith("|")
+        ):
             out.append(RECORD_CONTINUATION + s)
             continue
         out.append(s)
@@ -556,7 +568,7 @@ async def extract_document(
         if cpu_ms is not None:
             cpu_ms.append(worker_ms)
         t0 = time.thread_time()  # restart: the await may have run other coroutines on this thread
-    text = normalize_lines(text)
+    text = normalize_lines(text, records=content_type != "text/plain")
     if not text.strip():
         if cpu_ms is not None:
             cpu_ms.append((time.thread_time() - t0) * 1000)
