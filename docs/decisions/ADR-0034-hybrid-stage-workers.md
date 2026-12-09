@@ -4,6 +4,8 @@
   setting: [defect resolution directive §6–§10](../specifications/V05_RC_DEFECT_RESOLUTION_DIRECTIVE.md)).
   The production default is unchanged.
 - Date: 2026-12-09
+- Extended by [ADR-0036](ADR-0036-hybrid-document-preparation.md) (final consolidation §7):
+  document bounding and injection screening also run in the stage worker.
 - Kind: resource control (security-relevant), opt-in
 - Requirements: REQ-BUD-004 (stays **IN_PROGRESS**), INV-006, INV-015. Related: ADR-0021,
   ADR-0026, ADR-0032, ADR-0033.

@@ -9,6 +9,8 @@ Real DRE stage inputs:
   facts): service-thread CPU (``time.thread_time``) default vs hybrid, the CPU charged to stage
   workers, wall time; then the same request at CPU allowances of 0.5, 1, 2 and 4 s: CPU charged
   minus allowance (overshoot) and the status.
+  The same request is also run at 90 % and 97 % of the unbounded hybrid request's CPU. There,
+  scoring finishes within the allowance and the cooperative stages after it remain (§9).
 - **concurrency:** 4 worst-case requests at once, 1 s allowance each.
 - **stage worker mechanics:** cold start, warm round trip (a 1-passage scoring stage), a 1 MB
   scoring stage (1,000 passages: scoring compute plus IPC, not IPC alone), cancellation to
@@ -180,7 +182,12 @@ async def worst_case(settings: Settings) -> dict[str, Any]:
                 finally:
                     await eng.aclose()
             rows = []
-            for allowance in (500, 1000, 2000, 4000):
+            # final consolidation §9: the four historical allowances, plus two just below the
+            # unbounded hybrid request's own CPU. There, scoring completes within the allowance and
+            # the cooperative stages after it (dedup, finalization) can still overshoot
+            full = int(out["hybrid_unbounded"]["cpu_ms_charged"] or 0)
+            near = [a for a in (int(full * 0.9), int(full * 0.97)) if a > 4000]
+            for allowance in (500, 1000, 2000, 4000, *near):
                 s = _iso(settings.model_copy(deep=True), mode="process", stage_workers="on")
                 eng = _engine(s, root)
                 try:

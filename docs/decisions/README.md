@@ -40,6 +40,7 @@ also listed in [DEVIATIONS.md](../specifications/DEVIATIONS.md).
 | [0032](ADR-0032-bud004-enforcement-architecture.md) | Smallest enforcement architecture for REQ-BUD-004; bounded experimental prototype | architecture decision proposal (resource control) | proposed; nothing changed in the product |
 | [0033](ADR-0033-strict-memory-envelope.md) | Strict-mode memory envelope and worker memory reservations (REG-039) | defect fix (resource control) | accepted (defect resolution directive §3) |
 | [0034](ADR-0034-hybrid-stage-workers.md) | Opt-in hybrid stage workers (ADR-0032 option 4): passage scoring and fingerprints in supervised workers, request CPU ledger | resource control, opt-in | accepted as opt-in, experimental (PR pending owner review) |
+| [0036](ADR-0036-hybrid-document-preparation.md) | Document bounding and injection screening in the hybrid stage worker (extends ADR-0034) | resource control, opt-in | implemented as opt-in, experimental (PR pending owner review) |
 
 Assessments (no decision taken): [Apache-2.0 dependency-license compatibility](LICENSE_ASSESSMENT_APACHE-2.0.md)
 (license choice is the owner's, REQ-GOV-007).

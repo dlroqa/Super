@@ -555,15 +555,17 @@ service_reserve_mb + other consumers + workers x 48 MiB IPC
 experimental, default `off`). With `defaults.isolation.stage_workers: on` (which needs `process`
 or `strict`):
 
-- Passage scoring and document fingerprints run in supervised stage workers. These use the same
-  functions as the default path, so packets are identical: measured 10/10 canonical and compact
-  on fixture_v1.
+- Document bounding and injection screening
+  ([ADR-0036](docs/decisions/ADR-0036-hybrid-document-preparation.md)), passage scoring and
+  document fingerprints run in supervised stage workers. These use the same functions as the
+  default path, so packets are identical: measured 10/10 canonical and compact on fixture_v1.
 - Each stage atomically reserves the request's remaining CPU and is killed when it passes it.
   Measured stage overshoot is about 10 ms.
 - Strict never falls back to in-process execution; portable mode falls back and says so.
-- **Not** a hard whole-request ceiling: document bounding, injection screening and alias
-  detection stay in the service. On the worst case that residual is 1.1–2.5 s of service CPU,
-  and the whole request overshot its allowance by 0.54–1.21 s. Provider spend is an estimate per request (`spend_usd`, default 0). A
+- **Not** a hard whole-request ceiling. With ADR-0036 (local, worst case):
+  - the whole request overshoots a 0.5–4 s allowance by 11–24 ms (before: 0.36–0.83 s in CI);
+  - pairwise dedup and finalization still run in the service, about 1.1 s of service CPU;
+  - so an allowance just above what scoring needs is still overshot, by up to 0.55 s. Provider spend is an estimate per request (`spend_usd`, default 0). A
 provider that does not declare its cost is charged a non-zero estimate, so it is refused by
 default.
 

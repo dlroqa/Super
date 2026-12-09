@@ -445,6 +445,15 @@ Current as of this branch. Each item links to a requirement ID.
     segmentation, injection and alias screening, coverage after deduplication, finalization and
     serialization. On the worst case this was 1.1–2.5 s of service CPU with stage workers, and
     7.9 s without them.
+  - **With ADR-0036** (opt-in, final consolidation §7): bounding and injection screening also run
+    in the stage worker. Local worst case:
+    - service CPU 1.40 s unbounded;
+    - whole-request overshoot 11–24 ms at 0.5–4 s allowances;
+    - the remaining residual is pairwise dedup and finalization, about 1.1 s, and still
+      cooperative;
+    - at 90 % / 97 % of the request's own CPU the overshoot is 552 / 91 ms.
+
+    The supervisor polls, so a supervised stage still overshoots by about 10–25 ms.
 
 - **Strict memory containment is an admission envelope, not kernel isolation of the service**
   (REG-039; mechanism identified 2026-12-09; containment implemented under the defect resolution
