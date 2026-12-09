@@ -44,8 +44,8 @@ Current as of this branch. Each item links to a requirement ID.
       subject-only remark under a non-question title, can still match.
     - The remaining calibration incorrect COMPLETE (`e850-cont-058`, a contradiction case) is a
       different class and was not changed.
-  - REG-046 (fixed in a candidate PR, final consolidation §11): a definition-list value stays with
-    its term.
+  - REG-046 (fixed, PR #40 merged 2026-12-09 under the final integration directive; final
+    consolidation §11): a definition-list value stays with its term.
     - The extractor writes `<dt>term</dt><dd>value</dd>` as `- term` plus an indented value line.
       Normalization stripped the indentation. The term was then dropped, and the value was
       attached to the next, unrelated paragraph.
@@ -481,6 +481,19 @@ Current as of this branch. Each item links to a requirement ID.
 
     The supervisor polls, so a supervised stage still overshoots by about 10–25 ms.
 
+- **Per-stage attribution diagnostic outputs between `16d340a` and the fix are invalid.**
+  - `benchmarks/attribute_realworld.py` called the async `_extract_evidence` without awaiting it.
+    This lasted from ADR-0034 (`16d340a`) until the final consolidation fix (`b06b173`), so
+    scoring never ran: every packet was FAILED and every value was attributed to `ranking`.
+  - Affected: the attribution step of the benchmark runs on those commits, for example
+    48220892469, 48228016125, 48269816410 and 48285342727. These are CI logs only. None was
+    recorded as a result.
+  - Not affected:
+    - the committed attribution records (`benchmarks/reports/corrective/attribution_*`,
+      2026-12-08, before `16d340a`);
+    - the separately scored `eval_realworld.py` figures.
+  - The repaired diagnostic (benchmarks 48288592482, 0 warnings) reproduces the committed
+    record's aggregate distribution exactly: 68 values, the same status and first-loss counts.
 - **Delegated worker cgroup (ADR-0035, opt-in, strict only) contains worker memory, not service
   memory.**
   - Verified on one GitHub-hosted kernel (7.0) with an operator setup done by `sudo`, in one CI
@@ -494,6 +507,18 @@ Current as of this branch. Each item links to a requirement ID.
     separate users give OS-enforced separation.
   - Only interpreter start-up runs outside the group before a worker joins it. That memory stays
     charged to the service's cgroup (cgroup v2 does not migrate charges).
+  - **REG-048 (open, found 2026-12-09, not corrected: outside the final integration directive's
+    only implementation exception):**
+    - A worker killed by the group's OOM killer *during start-up*, before its ready message, is
+      reported as `start_failed`, not `memory_limit`. This happens when a replacement worker
+      starts while another worker still fills the group.
+    - The module documentation promises `memory_limit` for group OOM kills.
+    - Seen once: 1 of 6 rounds of the REG-039 workload in the real-kernel job on `main`
+      `d4da9ac` (ci 48288196119). That failed the check `reg039_workload_memory_limit`.
+    - The same code passed the job in 3 other runs (ci 48285327021, 48285342464, and
+      48291379005 on `0392672`).
+    - Containment held: service `oom_kill` 0, no process or group left, reservations released.
+      Both outcomes fail closed.
   - Not available on macOS or Windows (refused explicitly).
 
 - **Strict memory containment is an admission envelope, not kernel isolation of the service**

@@ -5,21 +5,21 @@
 # Status: NOT_STARTED | IN_PROGRESS | IMPLEMENTED | VERIFIED | BLOCKED | DEFERRED_WITH_APPROVAL
 # VERIFIED requires a passing GitHub Actions run recorded in `ci_run`.
 ci_runs:
-  lint: https://github.com/dlroqa/Super/actions/runs/48222928358 (5375ec5, main after PRs 37 and 38)
-  unit: https://github.com/dlroqa/Super/actions/runs/48222928358 (5375ec5, main after PRs 37 and 38)
-  integration: https://github.com/dlroqa/Super/actions/runs/48222928358 (5375ec5, main after PRs 37 and 38)
-  mcp-compliance: https://github.com/dlroqa/Super/actions/runs/48222928358 (5375ec5, main after PRs 37 and 38)
-  security: https://github.com/dlroqa/Super/actions/runs/48222928358 (5375ec5, main after PRs 37 and 38)
-  build: https://github.com/dlroqa/Super/actions/runs/48222928358 (5375ec5, main after PRs 37 and 38)
-  container: https://github.com/dlroqa/Super/actions/runs/48222928358 (5375ec5, main after PRs 37 and 38)
-  markdown: https://github.com/dlroqa/Super/actions/runs/48222928354 (5375ec5, main after PRs 37 and 38)
-  consistency: https://github.com/dlroqa/Super/actions/runs/48222928354 (5375ec5, main after PRs 37 and 38)
-  mermaid: https://github.com/dlroqa/Super/actions/runs/48222928354 (5375ec5, main after PRs 37 and 38)
+  lint: https://github.com/dlroqa/Super/actions/runs/48291379005 (0392672, main after PRs 40 to 43)
+  unit: https://github.com/dlroqa/Super/actions/runs/48291379005 (0392672, main after PRs 40 to 43)
+  integration: https://github.com/dlroqa/Super/actions/runs/48291379005 (0392672, main after PRs 40 to 43)
+  mcp-compliance: https://github.com/dlroqa/Super/actions/runs/48291379005 (0392672, main after PRs 40 to 43)
+  security: https://github.com/dlroqa/Super/actions/runs/48291379005 (0392672, main after PRs 40 to 43)
+  build: https://github.com/dlroqa/Super/actions/runs/48291379005 (0392672, main after PRs 40 to 43)
+  container: https://github.com/dlroqa/Super/actions/runs/48291379005 (0392672, main after PRs 40 to 43)
+  markdown: https://github.com/dlroqa/Super/actions/runs/48291379282 (0392672, main after PRs 40 to 43)
+  consistency: https://github.com/dlroqa/Super/actions/runs/48291379282 (0392672, main after PRs 40 to 43)
+  mermaid: https://github.com/dlroqa/Super/actions/runs/48291379282 (0392672, main after PRs 40 to 43)
   live-integration: https://github.com/dlroqa/Super/actions/runs/47663559712 (f442645) (on fcf10d6 run 47667560231 was skipped, label-gated)
-  benchmarks: https://github.com/dlroqa/Super/actions/runs/48220892469 (884d902, PR 38 head merged as 5375ec5) validity gates passed in all four jobs; eval850 784 valid (744 VALID_PASS, 40 VALID_TARGET_MISS)
-  host-interop: https://github.com/dlroqa/Super/actions/runs/48222928358 (5375ec5, main after PRs 37 and 38)
-  release-mechanics: https://github.com/dlroqa/Super/actions/runs/48222928358 (5375ec5, main after PRs 37 and 38) (no upload)
-  shared-limits: https://github.com/dlroqa/Super/actions/runs/48222928358 (5375ec5, main after PRs 37 and 38) (valkey service)
+  benchmarks: https://github.com/dlroqa/Super/actions/runs/48288592482 (b1ced89, PR 43 head merged as 0392672) validity gates passed in all four jobs; eval850 784 valid (771 VALID_PASS, 13 VALID_TARGET_MISS); repaired attribution diagnostic ran without unawaited-coroutine warnings
+  host-interop: https://github.com/dlroqa/Super/actions/runs/48291379005 (0392672, main after PRs 40 to 43)
+  release-mechanics: https://github.com/dlroqa/Super/actions/runs/48291379005 (0392672, main after PRs 40 to 43) (no upload)
+  shared-limits: https://github.com/dlroqa/Super/actions/runs/48291379005 (0392672, main after PRs 40 to 43) (valkey service)
 requirements:
   # ------------------------------------------------------------------ invariants
   - {id: INV-001, src: MASTER/Invariants, text: Research execution independent of primary LLM, status: VERIFIED, impl: src/dre/orchestration/engine.py, tests: tests/integration/test_engine_fixture.py, ci: [integration]}

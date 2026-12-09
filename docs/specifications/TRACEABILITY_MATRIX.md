@@ -20,21 +20,21 @@ Status values: VERIFIED, CONDITIONALLY_SATISFIED, IMPLEMENTED, IN_PROGRESS, NOT_
 
 | CI job | Passing run |
 |---|---|
-| benchmarks | [48220892469](https://github.com/dlroqa/Super/actions/runs/48220892469) (884d902, PR 38 head merged as 5375ec5) validity gates passed in all four jobs; eval850 784 valid (744 VALID_PASS, 40 VALID_TARGET_MISS) |
-| build | [48222928358](https://github.com/dlroqa/Super/actions/runs/48222928358) (5375ec5, main after PRs 37 and 38) |
-| consistency | [48222928354](https://github.com/dlroqa/Super/actions/runs/48222928354) (5375ec5, main after PRs 37 and 38) |
-| container | [48222928358](https://github.com/dlroqa/Super/actions/runs/48222928358) (5375ec5, main after PRs 37 and 38) |
-| host-interop | [48222928358](https://github.com/dlroqa/Super/actions/runs/48222928358) (5375ec5, main after PRs 37 and 38) |
-| integration | [48222928358](https://github.com/dlroqa/Super/actions/runs/48222928358) (5375ec5, main after PRs 37 and 38) |
-| lint | [48222928358](https://github.com/dlroqa/Super/actions/runs/48222928358) (5375ec5, main after PRs 37 and 38) |
+| benchmarks | [48288592482](https://github.com/dlroqa/Super/actions/runs/48288592482) (b1ced89, PR 43 head merged as 0392672) validity gates passed in all four jobs; eval850 784 valid (771 VALID_PASS, 13 VALID_TARGET_MISS); repaired attribution diagnostic ran without unawaited-coroutine warnings |
+| build | [48291379005](https://github.com/dlroqa/Super/actions/runs/48291379005) (0392672, main after PRs 40 to 43) |
+| consistency | [48291379282](https://github.com/dlroqa/Super/actions/runs/48291379282) (0392672, main after PRs 40 to 43) |
+| container | [48291379005](https://github.com/dlroqa/Super/actions/runs/48291379005) (0392672, main after PRs 40 to 43) |
+| host-interop | [48291379005](https://github.com/dlroqa/Super/actions/runs/48291379005) (0392672, main after PRs 40 to 43) |
+| integration | [48291379005](https://github.com/dlroqa/Super/actions/runs/48291379005) (0392672, main after PRs 40 to 43) |
+| lint | [48291379005](https://github.com/dlroqa/Super/actions/runs/48291379005) (0392672, main after PRs 40 to 43) |
 | live-integration | [47663559712](https://github.com/dlroqa/Super/actions/runs/47663559712) (f442645) (on fcf10d6 run 47667560231 was skipped, label-gated) |
-| markdown | [48222928354](https://github.com/dlroqa/Super/actions/runs/48222928354) (5375ec5, main after PRs 37 and 38) |
-| mcp-compliance | [48222928358](https://github.com/dlroqa/Super/actions/runs/48222928358) (5375ec5, main after PRs 37 and 38) |
-| mermaid | [48222928354](https://github.com/dlroqa/Super/actions/runs/48222928354) (5375ec5, main after PRs 37 and 38) |
-| release-mechanics | [48222928358](https://github.com/dlroqa/Super/actions/runs/48222928358) (5375ec5, main after PRs 37 and 38) (no upload) |
-| security | [48222928358](https://github.com/dlroqa/Super/actions/runs/48222928358) (5375ec5, main after PRs 37 and 38) |
-| shared-limits | [48222928358](https://github.com/dlroqa/Super/actions/runs/48222928358) (5375ec5, main after PRs 37 and 38) (valkey service) |
-| unit | [48222928358](https://github.com/dlroqa/Super/actions/runs/48222928358) (5375ec5, main after PRs 37 and 38) |
+| markdown | [48291379282](https://github.com/dlroqa/Super/actions/runs/48291379282) (0392672, main after PRs 40 to 43) |
+| mcp-compliance | [48291379005](https://github.com/dlroqa/Super/actions/runs/48291379005) (0392672, main after PRs 40 to 43) |
+| mermaid | [48291379282](https://github.com/dlroqa/Super/actions/runs/48291379282) (0392672, main after PRs 40 to 43) |
+| release-mechanics | [48291379005](https://github.com/dlroqa/Super/actions/runs/48291379005) (0392672, main after PRs 40 to 43) (no upload) |
+| security | [48291379005](https://github.com/dlroqa/Super/actions/runs/48291379005) (0392672, main after PRs 40 to 43) |
+| shared-limits | [48291379005](https://github.com/dlroqa/Super/actions/runs/48291379005) (0392672, main after PRs 40 to 43) (valkey service) |
+| unit | [48291379005](https://github.com/dlroqa/Super/actions/runs/48291379005) (0392672, main after PRs 40 to 43) |
 
 ## Matrix
 
