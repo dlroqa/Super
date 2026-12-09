@@ -2,6 +2,22 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-09 - Final consolidation directive (PRs #37-#39, then three bounded workstreams)
+
+- **Directive** saved verbatim:
+  [V05_RC_FINAL_CONSOLIDATION_DIRECTIVE.md](V05_RC_FINAL_CONSOLIDATION_DIRECTIVE.md);
+  CLAUDE.md and AGENTS.md updated.
+- **#37** merged at its reviewed head `87f4349`, giving `main` = `7c9cb61`. Its base tree equals
+  `8362014`, so its CI (48212964456, benchmarks 48215644550: 744/40) is the integrated result.
+- **#38** was synchronized by merge `884d902`: one conflict in this file, both entries kept.
+  - ci 48220892546 and 48220885709, documentation 48220892471 and benchmarks 48220892469 all
+    passed: eval850 744 VALID_PASS / 40 VALID_TARGET_MISS, hybrid packets identical.
+  - Merged at `884d902`: **`main` = `5375ec5`**.
+- **#39** synchronized with `5375ec5`. Its report has a dated addendum for the integrated
+  baseline, and TST-006's notes carry the integrated figures.
+- **Integrated baseline** for the workstreams that follow: `main` `5375ec5`, eval850 744/40/5
+  incorrect COMPLETE, recall 0.928, 0 execution failures.
+
 ## 2026-12-09 - Defect resolution directive (PR #36 fixes first)
 
 - **Directive** saved verbatim:
@@ -26,6 +42,17 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   - Container check rewritten. Locally, three `--memory 768m` runs with 5 rounds of 2 workers
     each allocating 4× the ceiling: all `memory_limit`, `oom_kill` 0, `OOMKilled=false`, peak
     259–267 MiB. CI runs it three times per container job.
+- **Outcome** ([V05_RC_DEFECT_RESOLUTION_REPORT.md](V05_RC_DEFECT_RESOLUTION_REPORT.md)):
+  - PR #36 merged at its reviewed head `9a113b7`, giving `main` = `8362014`;
+  - #37 (REG-045) and #38 (ADR-0034 hybrid) are open for owner review.
+  - **CI container runs (REG-039):** ci 48209903457 and 48210614461, 3 runs × 5 rounds each,
+    `oom_kill` 0.
+  - **eval850:** #37 has 744 VALID_PASS, 40 target misses and 5 incorrect COMPLETE (benchmarks
+    48215644550); `main` and #38 have 740/44/9.
+  - **TST-006** promoted to VERIFIED on the owner-accepted framework; its target misses are
+    preserved.
+  - **Release dispatch** returned HTTP 403 again; the owner action is recorded.
+  - Zero paid inference.
 - **PR #36 merged** at its reviewed head `9a113b7` (`--match-head-commit`), giving
   **`main` = `8362014`**. Prerequisites:
   - ci 48210614461 (pull_request) and 48210606973 (push) passed, including Windows and three

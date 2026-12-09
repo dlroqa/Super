@@ -121,7 +121,10 @@ def test_readiness_register_matches_traceability() -> None:
     assert R.consistency(trace, reg) == []
     v = R.verdict(trace, reg)
     assert not v["administratively_ready"]  # license and release authorization stay blocked
-    assert "REQ-TST-006" in v["blocked_evaluation"] and "REQ-TST-006" not in v["technical_open"]
+    # REQ-TST-006 was a blocked evaluation until the defect resolution directive §13 (owner-accepted
+    # framework, VERIFIED on CI); it must now be closed, and REQ-BUD-004 must stay open
+    assert "REQ-TST-006" not in v["blocked_evaluation"] and "REQ-TST-006" not in v["technical_open"]
+    assert "REQ-BUD-004" in {e["id"] for e in reg["outstanding"]}
 
 
 def test_readiness_gate_rejects_omitted_or_stale_entries() -> None:
