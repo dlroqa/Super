@@ -225,6 +225,7 @@ def _metrics(c: dict[str, Any], p: Any, diag: dict[str, Any], ms: float) -> dict
         "contradiction_retained": all(v.casefold() in low for v in contra) if contra else None,
         "forbidden_absent": not any(f.casefold() in low for f in c.get("forbidden", [])),
         "citations_resolve": all(e.source_id in src for e in p.evidence),
+        "omission_disclosed": any("omitted" in lim.casefold() for lim in p.limitations),
         "evidence_items": len(p.evidence),
         "evidence_tokens": p.metrics.evidence_tokens,
         "packet_bytes": len(p.model_dump_json().encode()),
@@ -259,7 +260,11 @@ def grade(c: dict[str, Any], m: dict[str, Any], extra: dict[str, Any]) -> tuple[
     elif crit == "no_false_complete":
         ok = not m["incorrect_complete"]
     elif crit == "allowance":
-        ok = m["evidence_tokens"] <= sc["max_evidence_tokens"] and m["fact_recall"] == 1
+        # budget enforcement (criterion correction v1.1, calibration e850-budg-034): the whole
+        # result must fit; a value that cannot fit must be disclosed, never claimed COMPLETE.
+        # Recall is still recorded. At 256 tokens the metadata alone can leave no passage room.
+        disclosed = m["fact_recall"] == 1 or (m["status"] != "COMPLETE" and m.get("omission_disclosed"))
+        ok = m["evidence_tokens"] <= sc["max_evidence_tokens"] and bool(disclosed)
     elif crit == "dedup":
         ok = extra.get("dedup_ok", False) and m["fact_recall"] == 1
     elif crit == "concurrency":

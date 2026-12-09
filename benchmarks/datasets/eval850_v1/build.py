@@ -1443,7 +1443,14 @@ def una_missing_attr(ctx: Ctx, i: int) -> Case:
 
 def una_echo(ctx: Ctx, i: int) -> Case:
     lib = ctx.name()
-    q = pick(("Who maintains", "When was the first release of", "What is the default port of"), i)
+    q, fact = pick(
+        (
+            ("Who maintains", "maintainer"),
+            ("When was the first release of", "first release date"),
+            ("What is the default port of", "default port"),
+        ),
+        i,
+    )
     obj = f"{q} {lib}?"
     docs = [
         D(
@@ -1463,7 +1470,8 @@ def una_echo(ctx: Ctx, i: int) -> Case:
         "unanswerable",
         "failure",
         {"kind": "question_echo_only", "question": q},
-        {"objective": obj, "required_facts": [f"{lib} {q.split()[-1]}"]},
+        # label correction v1.1 (calibration e850-unan-012): the fact was "<name> <last word>"
+        {"objective": obj, "required_facts": [f"{lib} {fact}"]},
         [],
         docs,
         [],
