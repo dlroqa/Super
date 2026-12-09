@@ -377,6 +377,31 @@ class Ledger:
             rid, charged_nusd=int(r["reserved_nusd"]), evidence=f"written off at reservation; {evidence}"
         )
 
+    def conservative_debit(self, key: str, amount_nusd: int, evidence: str) -> bool:
+        """Record an owner-authorized conservative debit against the cumulative allowance.
+
+        Not a request and not DRE's usage: a SETTLED row with ``condition='DEBIT'`` that counts
+        toward ``settled`` (so it reduces the remaining allowance). Idempotent per ``key``;
+        returns False if that debit was already recorded. Debits are never reversed: the ledger
+        has no method that reclaims allowance (mandatory closure §14)."""
+        if amount_nusd <= 0 or not evidence.strip() or not key.strip():
+            raise LedgerError("a debit needs a positive amount, a key and evidence")
+        with self._tx() as db:
+            if db.execute(
+                "SELECT COUNT(*) FROM requests WHERE condition='DEBIT' AND session=?", (key,)
+            ).fetchone()[0]:
+                return False
+            settled, outstanding = self._totals(db)
+            if settled + outstanding + amount_nusd > TOTAL_CEILING_NUSD:
+                raise BudgetRefused("debit would exceed the absolute $1.00 ceiling")
+            now = _now()
+            db.execute(
+                "INSERT INTO requests (created, updated, session, condition, model, status, reserved_nusd, "
+                "charged_nusd, note) VALUES (?, ?, ?, 'DEBIT', 'unattributed', 'SETTLED', ?, ?, ?)",
+                (now, now, key, amount_nusd, amount_nusd, evidence),
+            )
+        return True
+
     def clear_halt(self, reason: str) -> None:
         if not reason.strip():
             raise LedgerError("clearing a halt needs a reason")

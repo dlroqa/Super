@@ -562,3 +562,21 @@ def test_a8_sensitivity_uses_conventional_tools_and_counts_separately(ledger: An
     ledger.release_unsent(rid, "t")
     assert run_pilot.sessions_done(ledger, run_pilot.MODEL)[0] == {"rel-date"}
     assert run_pilot.sessions_done(ledger, run_pilot.MODEL, ("A8",))[0] == set()
+
+
+def test_conservative_debit_counts_once_and_never_reclaims(tmp_path):
+    """Mandatory closure §14: the USD 0.0553 debit reduces the allowance, is idempotent and final."""
+    import sys
+    from pathlib import Path as _P
+
+    sys.path.insert(0, str(_P(__file__).resolve().parents[2] / "benchmarks/fireworks_pilot"))
+    from ledger import Ledger  # type: ignore[import-not-found]
+
+    lg = Ledger.init_ledger(tmp_path / "l.sqlite3", model="m", pricing_ref={"models": {}})
+    before = lg.totals()["remaining_operational_nusd"]
+    assert lg.conservative_debit("closure-14", 55_300_000, "owner-authorized") is True
+    assert lg.conservative_debit("closure-14", 55_300_000, "owner-authorized") is False
+    t = lg.totals()
+    assert t["settled_nusd"] == 55_300_000
+    assert t["remaining_operational_nusd"] == before - 55_300_000
+    assert not any(n.startswith(("reclaim", "reset", "credit")) for n in dir(lg))

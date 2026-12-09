@@ -11,9 +11,11 @@ Per case (criteria by category, closure §7):
   primary URL is among the packet's sources; ``contradiction`` - both conflicting values are
   retained; ``abstain`` - status is not COMPLETE; ``status`` - status in an allowed set plus the
   scenario bound (deadline, cancellation latency); ``no_false_complete`` - not COMPLETE unless
-  every expected value is present; ``allowance`` - evidence tokens within ``max_evidence_tokens``
-  and the expected value retained; ``dedup`` - exactly one provider call per equivalent-query
-  class and one per protected distinction; ``concurrency`` - each concurrent packet's evidence
+  every expected value is present; ``allowance`` - evidence tokens within
+  ``max_evidence_tokens``, and a value that does not fit is disclosed as omitted and never
+  claimed COMPLETE (recall still recorded); ``dedup`` - exactly one provider call per
+  equivalent-query class and one per protected distinction; ``concurrency`` - each concurrent
+  packet's evidence
   equals its solo run and every member's value is recalled. ``forbidden`` strings must never
   appear in evidence (injections, hidden script/style text).
 * Every case also records: status, incorrect COMPLETE, fact recall, citation resolution,
@@ -37,8 +39,12 @@ import argparse
 import hashlib
 import json
 import platform
+
+try:  # POSIX only; the integrity check must also run on Windows
+    import resource
+except ImportError:  # pragma: no cover
+    resource = None  # type: ignore[assignment]
 import re
-import resource
 import statistics
 import subprocess
 import sys
@@ -529,6 +535,8 @@ def main() -> int:
                     raise SystemExit("--only by id is limited to calibration cases (closure §6)")
             t0 = time.perf_counter()
             rows = anyio.run(evaluate, sel, corpus)
+            if resource is None:
+                raise SystemExit("the full evaluation needs a POSIX platform (CPU and RSS via getrusage)")
             ru_self = resource.getrusage(resource.RUSAGE_SELF)
             ru_child = resource.getrusage(resource.RUSAGE_CHILDREN)
             done = {r["id"] for r in rows}

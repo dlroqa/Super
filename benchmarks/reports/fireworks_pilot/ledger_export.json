@@ -30,12 +30,12 @@
   "created": "2026-12-08T13:54:35+00:00"
  },
  "totals": {
-  "settled_nusd": 88012600,
+  "settled_nusd": 143312600,
   "outstanding_nusd": 0,
-  "remaining_operational_nusd": 711987400,
-  "settled_usd": "0.088012600",
+  "remaining_operational_nusd": 656687400,
+  "settled_usd": "0.143312600",
   "outstanding_usd": "0.000000000",
-  "remaining_operational_usd": "0.711987400",
+  "remaining_operational_usd": "0.656687400",
   "halted": null
  },
  "requests": [
@@ -5742,6 +5742,29 @@
    "provider_request_id": "chatcmpl-8d3b2ede",
    "response_model": "accounts/fireworks/models/glm-5p3-flash",
    "note": null
+  },
+  {
+   "id": 249,
+   "created": "2026-12-09T01:01:48+00:00",
+   "updated": "2026-12-09T01:01:48+00:00",
+   "session": "closure-2026-12-09-unattributed-0.0553",
+   "objective": null,
+   "condition": "DEBIT",
+   "round": null,
+   "model": "unattributed",
+   "status": "SETTLED",
+   "reserved_nusd": 55300000,
+   "charged_nusd": 55300000,
+   "calculated_nusd": null,
+   "input_bound": null,
+   "max_completion": null,
+   "prompt_tokens": null,
+   "cached_tokens": null,
+   "completion_tokens": null,
+   "reasoning_tokens": null,
+   "provider_request_id": null,
+   "response_model": null,
+   "note": "Owner-authorized conservative debit (V05_RC_MANDATORY_CLOSURE_DIRECTIVE.md \u00a714): unattributed account usage found in the 2026-12-08 billing reconciliation; not DRE benchmark usage; never reclaimed"
   }
  ],
  "halts": [

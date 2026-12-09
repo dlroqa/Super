@@ -65,7 +65,7 @@ def sessions_done(
     sessions of any model (all count toward the 90-session scope)."""
     rows = ledger.rows()
     done = {r["objective"] for r in rows if r["model"] == (model or MODEL) and r["condition"] in conditions}
-    return done, len({r["session"] for r in rows})
+    return done, len({r["session"] for r in rows if r["condition"] != "DEBIT"})  # debits are not sessions
 
 
 def cmd_run(args: argparse.Namespace) -> int:
