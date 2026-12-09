@@ -405,24 +405,26 @@ Current as of this branch. Each item links to a requirement ID.
   budget with 150 ms documents was charged 316 ms (before the fix: 1,239 ms). There is no hard
   whole-request CPU ceiling in any profile (REQ-BUD-004 stays IN_PROGRESS).
 
-- **A strict-mode cgroup OOM can kill the service after the worker** (REG-039, open; mechanism
-  identified 2026-12-09, not fixed).
-  - **Frequency:** three recorded occurrences (two in about 58 runs to 2026-12-08). The third was `main` `ff1220b` after the PR #35 merge
-    (ci 48200983983): the check exited 137 with no report.
-  - **Kernel log (one memcg OOM event):**
-    - the kernel first killed the worker (`oom_score_adj` 1000, 748 MB anonymous RSS), as
-      designed;
-    - 0.6 ms later a second OOM invocation, from a task with `oom_score_adj` 0, killed the
-      service process (34 MB), before the first victim's memory was released.
-  - **Consequence:** `oom_score_adj` 1000 makes the worker the *first* victim, but it does not
-    guarantee that the service survives a container OOM. Strict memory containment is
-    nondeterministic whenever the workers' combined address-space limits exceed the cgroup ceiling.
-    In the CI check they are deliberately 4x the ceiling; by default the two 768 MB `RLIMIT_AS`
-    workers are also above a 768 MB ceiling.
-  - **Options for owner review (not implemented; each changes strict behaviour):**
-    - (a) strict start-up refuses unless `workers x memory_mb` plus a service reserve fits under
-      `memory.max`, so workers cannot drive the cgroup to OOM;
-    - (b) workers in a delegated child cgroup with their own `memory.max`;
-    - (c) treat the observed behaviour as a documented strict limitation.
-  - No limit was raised and no safeguard weakened. The check now also logs `memory.events`,
-    `memory.peak` and `memory.oom.group` per stage, and keeps the container for `docker inspect`.
+- **Strict memory containment is an admission envelope, not kernel isolation of the service**
+  (REG-039; mechanism identified 2026-12-09; containment implemented under the defect resolution
+  directive, [ADR-0033](../decisions/ADR-0033-strict-memory-envelope.md)).
+  - **History (kept):** the strict container check was killed with no output in three recorded
+    runs (two in about 58 to 2026-12-08, then `main` `ff1220b`, ci 48200983983, and push ci
+    48201567782). In one memcg OOM event the kernel killed the worker (`oom_score_adj` 1000,
+    748 MB) and, 0.6–1.6 ms later, the service (34 MB). Worker OOM priority does not protect the
+    service.
+  - **Now:** strict start-up refuses any configuration whose workers' `RLIMIT_AS` allowances,
+    IPC buffers, other consumers, declared service reserve and headroom do not fit the effective
+    cgroup `memory.max`. With the defaults that is 2112 MiB. Each worker's memory is reserved
+    atomically before it is spawned and released only after it has been reaped. A spawn that does
+    not fit, or that would start while the service has outgrown its reserve, fails with an
+    explicit `memory_unavailable`.
+  - **Remaining:** the service process has no kernel memory limit separate from the workers. The
+    L1 cache is bounded by entries, not bytes, and pages queued for a worker are bounded by
+    request concurrency. If the service outgrows its declared reserve, the cgroup can still reach
+    OOM and the kernel may kill the service. A delegated child cgroup for the workers would close
+    this, but it needs operator cgroup delegation. It is evaluated in ADR-0033 and not
+    implemented.
+  - **`process` mode (the default) performs no admission.** In a container whose ceiling is below
+    `workers × memory_mb`, the REG-039 hazard remains: size the container to the envelope, or use
+    `strict`.

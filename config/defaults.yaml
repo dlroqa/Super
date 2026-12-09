@@ -62,3 +62,10 @@ isolation:
   restart_window_s: 60
   max_output_chars: 2000000
   service_memory_ceiling: required   # strict only: need cgroup v2 memory.max (ADR-0026)
+  # strict memory envelope (REG-039, ADR-0033). Strict start-up refuses unless
+  #   service_reserve_mb + other consumers + workers x 48 MiB IPC buffers
+  #   + workers x (memory_mb + worker_kernel_overhead_mb) + memory_headroom_mb  <=  memory.max
+  # Defaults (2 x 768 MiB workers) need 2112 MiB; lower memory_mb or workers for less.
+  service_reserve_mb: 384            # service RSS, L1 cache, request state, queued pages
+  worker_kernel_overhead_mb: 16      # per worker: page tables, kernel stack, pipe buffers
+  memory_headroom_mb: 64

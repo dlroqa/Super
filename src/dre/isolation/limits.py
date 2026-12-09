@@ -190,27 +190,11 @@ def service_memory_ceiling(
 ) -> int | None:
     """Linux cgroup v2: the tightest ``memory.max`` (bytes) on this process's cgroup or an
     ancestor, i.e. a kernel-enforced ceiling on the whole service (container ``--memory``,
-    systemd ``MemoryMax=``). None when there is none, on cgroup v1, or off Linux (ADR-0026)."""
-    try:
-        with open(proc_cgroup, encoding="utf-8") as fh:
-            lines = fh.read().splitlines()
-    except OSError:
-        return None
-    path = next((ln[3:] for ln in lines if ln.startswith("0::")), None)
-    if path is None:
-        return None
-    best: int | None = None
-    parts = [p for p in path.strip("/").split("/") if p]
-    for i in range(len(parts), -1, -1):
-        d = os.path.join(root, *parts[:i])
-        try:
-            with open(os.path.join(d, "memory.max"), encoding="utf-8") as fh:
-                raw = fh.read().strip()
-        except OSError:
-            continue
-        if raw.isdigit():
-            best = int(raw) if best is None else min(best, int(raw))
-    return best
+    systemd ``MemoryMax=``). None when there is none, on cgroup v1, off Linux, or when a level's
+    ``memory.max`` exists but cannot be read (fail closed, REG-039; ADR-0026, ADR-0033)."""
+    from dre.isolation.envelope import read_memory_scope
+
+    return read_memory_scope(proc_cgroup, root).ceiling
 
 
 def prefer_oom_kill() -> bool:

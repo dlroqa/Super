@@ -512,10 +512,28 @@ The worst case this allows was measured with `benchmarks/eval_inprocess_cpu.py`:
 locally and 2.8 s on a CI runner ([ci run](https://github.com/dlroqa/Super/actions/runs/47948712543)),
 below the deep CPU budget of 12 s. Before REG-030 it took 355 s. This is a measured bound, not a
 kernel guarantee. The strict profile is also checked end to end in a memory-limited container
-(CI `container` job): the kernel OOM killer picks the parser worker, not the service. Memory: `RLIMIT_AS` per worker is an address-space limit,
-not a service limit. Strict additionally requires a kernel-enforced service ceiling (cgroup v2
-`memory.max`, e.g. container `--memory` or systemd `MemoryMax=`), and workers are the OOM
-killer's first choice. Provider spend is an estimate per request (`spend_usd`, default 0). A
+(CI `container` job). Memory: `RLIMIT_AS` per worker is an address-space limit, not a service
+limit. Strict additionally requires a kernel-enforced service ceiling (cgroup v2 `memory.max`,
+for example container `--memory` or systemd `MemoryMax=`, the tightest over every ancestor).
+
+**Strict memory envelope** ([ADR-0033](docs/decisions/ADR-0033-strict-memory-envelope.md),
+REG-039). Strict refuses to start (CLI exit 2) unless the following fits under that ceiling:
+
+```text
+service_reserve_mb + other consumers + workers x 48 MiB IPC
+  + workers x (memory_mb + worker_kernel_overhead_mb) + memory_headroom_mb
+```
+
+- The defaults (2 × 768 MiB workers, 384 MiB reserve, 16 MiB overhead, 64 MiB headroom) need
+  **2112 MiB**. For a smaller container, lower `workers` or `memory_mb`.
+- Each worker's memory is reserved atomically before it is spawned and released only after it
+  has been reaped. A spawn that does not fit fails explicitly (`memory_unavailable`); it never
+  falls back to in-process parsing.
+- This keeps the workers from driving the cgroup to OOM. Worker OOM priority alone did not:
+  the kernel killed the service 0.6–1.6 ms after the worker.
+- It is **not** a kernel-level isolation of the service: a service that outgrows its declared
+  reserve can still be OOM-killed.
+- `process` mode performs no such admission. Provider spend is an estimate per request (`spend_usd`, default 0). A
 provider that does not declare its cost is charged a non-zero estimate, so it is refused by
 default.
 

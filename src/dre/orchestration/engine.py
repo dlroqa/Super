@@ -62,8 +62,18 @@ from dre.evidence.extraction import (
     segment,
     segment_spans,
 )
-from dre.isolation.limits import service_memory_ceiling
+from dre.isolation.envelope import (
+    EnvelopePlan,
+    MemoryEnvelope,
+    MemoryScope,
+    WorkerClass,
+    cgroup_unreclaimable_bytes,
+    plan_envelope,
+    process_rss_bytes,
+    read_memory_scope,
+)
 from dre.isolation.pool import DOCUMENT_REJECTIONS, IsolationUnavailable, WorkerPool
+from dre.isolation.protocol import MAX_REQUEST_BYTES, MAX_RESPONSE_BYTES
 from dre.orchestration.state import State, StateMachine
 from dre.providers.base import ProviderError, SearchProvider, provider_cost_usd
 from dre.query.planner import (
@@ -286,7 +296,24 @@ class ResearchEngine:
         iso = settings.defaults.isolation
         self.pool: WorkerPool | None = None
         self.service_memory_ceiling: int | None = None
+        self.memory_envelope: MemoryEnvelope | None = None
+        self.memory_plan: dict[str, object] | None = None
         if iso.mode != "off":
+            strict = iso.mode == "strict"
+            envelope: MemoryEnvelope | None = None
+            if strict:
+                WorkerPool.require_strict()  # platform first: no hard limits, no strict
+                scope = read_memory_scope()
+                self.service_memory_ceiling = scope.ceiling
+                if scope.ceiling is None and iso.service_memory_ceiling == "required":
+                    raise IsolationUnavailable(
+                        "strict isolation needs a kernel-enforced service memory ceiling (cgroup v2 "
+                        "memory.max: container --memory or systemd MemoryMax=); none found "
+                        f"({scope.reason}). "
+                        "Set defaults.isolation.service_memory_ceiling: optional to run without one."
+                    )
+                if scope.ceiling is not None:
+                    envelope = self._admit_memory(settings, scope)  # REG-039: fail closed
             self.pool = WorkerPool(
                 size=iso.workers,
                 memory_mb=iso.memory_mb,
@@ -295,16 +322,11 @@ class ResearchEngine:
                 max_restarts=iso.max_restarts,
                 restart_window_s=iso.restart_window_s,
                 max_output_chars=iso.max_output_chars,
-                strict=iso.mode == "strict",
+                strict=strict,
+                envelope=envelope,
+                kernel_overhead_mb=iso.worker_kernel_overhead_mb,
             )
-            if iso.mode == "strict":
-                self.service_memory_ceiling = service_memory_ceiling()
-                if self.service_memory_ceiling is None and iso.service_memory_ceiling == "required":
-                    raise IsolationUnavailable(
-                        "strict isolation needs a kernel-enforced service memory ceiling (cgroup v2 "
-                        "memory.max: container --memory or systemd MemoryMax=); none found. Set "
-                        "defaults.isolation.service_memory_ceiling: optional to run without one."
-                    )
+            self.memory_envelope = envelope
         # documents extracted under different isolation modes never share cache entries (V04 §28)
         # enabled document formats change which pages are extractable, so they key the cache too
         docs_cfg = settings.security.documents
@@ -327,6 +349,48 @@ class ResearchEngine:
             + ("" if iso.mode == "off" else f"|iso={iso.mode}")
             + ("" if not self._formats else "|docs=" + ",".join(sorted(self._formats)))
         )
+
+    @staticmethod
+    def _memory_plan(settings: Settings, scope: MemoryScope) -> tuple[EnvelopePlan | None, str | None]:
+        """The strict memory envelope for this configuration (REG-039, ADR-0033)."""
+        iso = settings.defaults.isolation
+        sec = settings.security
+        assert scope.ceiling is not None
+        self_rss = process_rss_bytes()
+        used = cgroup_unreclaimable_bytes(scope.limiting_dir) if scope.limiting_dir else 0
+        if self_rss is None or used is None:
+            return None, "memory usage in the service's cgroup could not be measured"
+        # bodies held by in-flight fetches: raw bytes plus decoded text
+        max_input = max(sec.max_decompressed_bytes, sec.documents.max_document_bytes)
+        plan = plan_envelope(
+            ceiling=scope.ceiling,
+            workers=(WorkerClass("parser", iso.workers, iso.memory_mb),),
+            service_reserve_mb=iso.service_reserve_mb,
+            kernel_overhead_mb=iso.worker_kernel_overhead_mb,
+            headroom_mb=iso.memory_headroom_mb,
+            # per in-flight worker the service holds the request frame, the response frame and
+            # the decoded response
+            ipc_bytes_per_worker=MAX_REQUEST_BYTES + 2 * MAX_RESPONSE_BYTES,
+            fetch_buffer_bytes=settings.defaults.scheduling.max_concurrent_fetches * 2 * max_input,
+            service_rss=self_rss,
+            other_consumers=max(0, used - self_rss) if scope.limiting_dir else 0,
+        )
+        return plan, None
+
+    def _admit_memory(self, settings: Settings, scope: MemoryScope) -> MemoryEnvelope:
+        plan, err = self._memory_plan(settings, scope)
+        if plan is None:
+            raise IsolationUnavailable(f"strict memory admission failed closed: {err}")
+        self.memory_plan = plan.to_dict()
+        if not plan.fits:
+            raise IsolationUnavailable(
+                "strict isolation refused: the worker memory envelope does not fit the service's "
+                "memory ceiling (REG-039): "
+                + "; ".join(plan.problems())
+                + f". Envelope: {plan.to_dict()}. Lower defaults.isolation.workers or memory_mb, "
+                "or give the service more memory; no limit is raised automatically."
+            )
+        return MemoryEnvelope(plan, limiting_dir=scope.limiting_dir)
 
     async def aclose(self) -> None:
         if self.pool is not None:

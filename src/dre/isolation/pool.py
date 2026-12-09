@@ -15,6 +15,10 @@ A bounded pool of reusable worker processes:
   stops and its slot is released. ``aclose`` kills every worker and removes the working
   directory.
 - **Output** is untrusted: frame size, id, field types and text length are validated.
+- **Memory envelope** (strict, REG-039, ADR-0033): with a :class:`MemoryEnvelope`, each worker's
+  memory (``memory_mb`` plus kernel overhead) is reserved atomically *before* it is spawned and
+  released only after the process has been reaped. A spawn that does not fit fails with
+  ``memory_unavailable``; nothing is started and nothing runs in-process instead.
 """
 
 from __future__ import annotations
@@ -37,6 +41,7 @@ import anyio
 from anyio.abc import Process
 from anyio.streams.buffered import BufferedByteReceiveStream
 
+from dre.isolation.envelope import MemoryEnvelope, MemoryUnavailable
 from dre.isolation.limits import capabilities
 from dre.isolation.protocol import MAX_REQUEST_BYTES, MAX_RESPONSE_BYTES, FrameError, decode, encode
 
@@ -55,6 +60,7 @@ FAILURE_KINDS = frozenset(
         "unsupported_kind",
         "restart_limit",
         "start_failed",
+        "memory_unavailable",
         "closed",
     }
 )
@@ -117,6 +123,7 @@ class _Worker:
     proc: Process
     reader: BufferedByteReceiveStream
     pid: int
+    key: object | None = None  # memory reservation (REG-039), released after reaping
     docs: int = 0
     applied: dict[str, bool] = field(default_factory=dict)
 
@@ -144,14 +151,13 @@ class WorkerPool:
         strict: bool = False,
         test_hooks: bool = False,
         cpu_poll_s: float = 0.02,
+        envelope: MemoryEnvelope | None = None,
+        kernel_overhead_mb: int = 16,
+        name: str = "parser",
     ) -> None:
         self.caps = capabilities()
-        if strict and not self.caps.strict_available:
-            raise IsolationUnavailable(
-                "strict isolation needs hard CPU and memory limits and the system-call filter; "
-                f"{self.caps.platform} provides cpu={self.caps.cpu_mechanism!r}, "
-                f"memory={self.caps.memory_mechanism!r}, syscall_filter={self.caps.syscall_filter}"
-            )
+        if strict:
+            self.require_strict()
         self.size = size
         self.memory_mb = memory_mb
         self.cpu_hard_s = cpu_hard_s
@@ -175,8 +181,29 @@ class WorkerPool:
         self._tmp: str | None = None  # empty working directory, created on first spawn
         self.stats: Counter[str] = Counter()
         self.last_start_ms: float | None = None
+        # REG-039: memory reservations (strict). Keys are per-spawn tokens; a killed worker whose
+        # exit could not be confirmed keeps its reservation in ``_unreaped`` until it is reaped
+        self.envelope = envelope
+        self.name = name
+        self.reservation_bytes = (memory_mb + kernel_overhead_mb) * 1024 * 1024
+        self._unreaped: list[_Worker] = []
+        self._spawn_seq = 0
+        self.reap_timeout_s = 5.0
+        if envelope is not None:
+            envelope.add_pid_source(lambda: [w.pid for w in self._live] + [w.pid for w in self._unreaped])
 
     # ------------------------------------------------------------------ public
+    @staticmethod
+    def require_strict() -> None:
+        """Raise IsolationUnavailable unless this platform provides every strict protection."""
+        caps = capabilities()
+        if not caps.strict_available:
+            raise IsolationUnavailable(
+                "strict isolation needs hard CPU and memory limits and the system-call filter; "
+                f"{caps.platform} provides cpu={caps.cpu_mechanism!r}, "
+                f"memory={caps.memory_mechanism!r}, syscall_filter={caps.syscall_filter}"
+            )
+
     async def run(
         self,
         kind: str,
@@ -315,8 +342,9 @@ class WorkerPool:
                 return
 
     async def start(self, n: int | None = None) -> None:
-        """Pre-start up to ``n`` idle workers (default: pool size)."""
-        for _ in range(min(self.size, n or self.size) - len(self._idle)):
+        """Pre-start workers until ``n`` (default: pool size) are live. Counts busy workers too:
+        live workers never exceed the pool size, so neither do their memory reservations."""
+        for _ in range(min(self.size, n or self.size) - len(self._live)):
             self._idle.append(await self._new_worker(count_failure=False))
 
     async def aclose(self) -> None:
@@ -325,12 +353,18 @@ class WorkerPool:
             for w in list(self._live):
                 await self._kill(w)
         self._idle.clear()
+        with anyio.CancelScope(shield=True):
+            await self._sweep_unreaped(wait_s=5.0)
         if self._tmp is not None:
             shutil.rmtree(self._tmp, ignore_errors=True)
 
     @property
     def live_pids(self) -> list[int]:
         return sorted(w.pid for w in self._live)
+
+    @property
+    def unreaped_pids(self) -> list[int]:
+        return sorted(w.pid for w in self._unreaped)
 
     # ------------------------------------------------------------------ internals
     def _semaphore(self) -> anyio.Semaphore:
@@ -349,6 +383,16 @@ class WorkerPool:
         if count_failure and len(self._failures) >= self.max_restarts:
             self.stats["restart_limit"] += 1
             raise IsolationError("restart_limit")
+        key: object | None = None
+        if self.envelope is not None:
+            await self._sweep_unreaped(wait_s=0.0)
+            self._spawn_seq += 1
+            key = (self.name, id(self), self._spawn_seq)
+            try:  # atomic: concurrent spawns never reserve the same remaining memory
+                self.envelope.reserve(key, self.reservation_bytes)
+            except MemoryUnavailable:
+                self.stats["memory_unavailable"] += 1
+                raise IsolationError("memory_unavailable") from None
         cmd = [
             sys.executable,
             "-I",
@@ -380,11 +424,17 @@ class WorkerPool:
             )
         except OSError:
             self.stats["start_failed"] += 1
+            if key is not None:  # no process was created
+                self.envelope.release(key)  # type: ignore[union-attr]
             raise IsolationError("start_failed") from None
-        if proc.stdout is None or proc.stdin is None:
+        if proc.stdout is None or proc.stdin is None:  # cannot happen with PIPE; fail closed
             proc.kill()
+            with anyio.CancelScope(shield=True), anyio.move_on_after(5.0):
+                await proc.wait()
+            if key is not None and proc.returncode is not None:
+                self.envelope.release(key)  # type: ignore[union-attr]
             raise IsolationError("start_failed")
-        w = _Worker(proc, BufferedByteReceiveStream(proc.stdout), pid=proc.pid)
+        w = _Worker(proc, BufferedByteReceiveStream(proc.stdout), pid=proc.pid, key=key)
         self._live.add(w)
         try:
             with anyio.fail_after(self.start_timeout_s):
@@ -473,10 +523,32 @@ class WorkerPool:
             self._idle.remove(w)
         with contextlib.suppress(ProcessLookupError):
             w.proc.kill()
-        with anyio.move_on_after(5.0):
+        reaped = False
+        with anyio.move_on_after(self.reap_timeout_s):
             await w.proc.wait()
+            reaped = True
+        if reaped:
+            self._release_reservation(w)
+        else:  # exit not confirmed: its memory may still be charged; keep the reservation
+            self.stats["unreaped"] += 1
+            self._unreaped.append(w)
         with anyio.move_on_after(1.0):
             await w.proc.aclose()
+
+    def _release_reservation(self, w: _Worker) -> None:
+        if w.key is not None and self.envelope is not None:
+            self.envelope.release(w.key)
+            w.key = None
+
+    async def _sweep_unreaped(self, *, wait_s: float) -> None:
+        """Release reservations of killed workers whose exit has since been confirmed."""
+        for w in list(self._unreaped):
+            if w.proc.returncode is None and wait_s > 0:
+                with anyio.move_on_after(wait_s):
+                    await w.proc.wait()
+            if w.proc.returncode is not None:
+                self._unreaped.remove(w)
+                self._release_reservation(w)
 
 
 def _classify(rc: int | None) -> str:

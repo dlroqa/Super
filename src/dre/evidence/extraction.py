@@ -324,7 +324,9 @@ class ExtractionUnavailable(RuntimeError):
         self.kind = kind
 
 
-_UNAVAILABLE = frozenset({"queue_timeout", "restart_limit", "closed", "start_failed", "isolation_off"})
+_UNAVAILABLE = frozenset(
+    {"queue_timeout", "restart_limit", "closed", "start_failed", "isolation_off", "memory_unavailable"}
+)
 
 
 class PdfLimits:

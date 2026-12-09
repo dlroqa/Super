@@ -2,6 +2,31 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-09 - Defect resolution directive (PR #36 fixes first)
+
+- **Directive** saved verbatim:
+  [V05_RC_DEFECT_RESOLUTION_DIRECTIVE.md](V05_RC_DEFECT_RESOLUTION_DIRECTIVE.md).
+- **Windows CI failures (ci 48204108219 pull_request, 48204097123 push, `09f41b7`):** the same
+  3 tests failed in both runs, in `tests/unit/test_default_extraction_checks.py`. The failure was
+  `ModuleNotFoundError: No module named 'resource'`: `benchmarks/eval_default_extraction.py`
+  imported the POSIX-only module at top level. These failures were not REG-039, and Linux and
+  macOS passed.
+  - Fix: a guarded import, the same pattern as `eval_850.py`. The measured run refuses
+    explicitly on non-POSIX platforms.
+  - Regression test `test_module_loads_without_posix_resource` fails without the fix.
+- **REG-039 containment ([ADR-0033](../decisions/ADR-0033-strict-memory-envelope.md)):**
+  - strict start-up memory envelope (effective cgroup ceiling over all ancestors, fail closed on
+    unreadable levels);
+  - atomic worker memory reservations, released only after reaping;
+  - a per-spawn service-side check;
+  - `memory_unavailable` is an explicit unavailable outcome;
+  - `WorkerPool.start()` no longer over-spawns.
+  - Tests: `tests/regression/test_strict_memory_envelope_reg039.py` (11 tests). Local suite: 720
+    unit/security/regression tests and 83 integration tests passed.
+  - Container check rewritten. Locally, three `--memory 768m` runs with 5 rounds of 2 workers
+    each allocating 4× the ceiling: all `memory_limit`, `oom_kill` 0, `OOMKilled=false`, peak
+    259–267 MiB. CI runs it three times per container job.
+
 ## 2026-12-09 - Mandatory closure directive (branch `feature/closure-eval850`, PR #36)
 
 - **Merges (§2):**
