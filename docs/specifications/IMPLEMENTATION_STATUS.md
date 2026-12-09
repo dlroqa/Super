@@ -2,6 +2,22 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-09 - Final closure directive: completion-policy correction (REG-049, candidate PR)
+
+- **Root cause:** `ResearchEngine._status` made an objective without required facts COMPLETE
+  once it had the profile's number of full-text sources, whether or not they addressed it.
+  Calibration `e850-nonr-015` was COMPLETE on four API-limit pages sharing only "number".
+- **Correction** ([ADR-0038](../decisions/ADR-0038-source-count-completion.md), branch
+  `fix/source-count-completion-reg049`): only sources whose selected text, title and host
+  contain at least half of the objective's index terms count; otherwise PARTIAL with a
+  limitation and unchanged evidence. Fact requests, ranking, extraction and sizing unchanged.
+- **Tests:** `tests/regression/test_source_count_completion_reg049.py` (17). Before the engine
+  change: 3 failed (the calibration case, irrelevant sources, canonical/compact status), 14 passed.
+- **Calibration** (195 cases, local, same machine before/after): only `e850-nonr-015` changed;
+  VALID_PASS 190 → 191, incorrect COMPLETE 1 → 0; recall 0.9675, contradiction retention 16/16
+  and evidence unchanged.
+- Not merged: awaits explicit owner authorization (final closure §10).
+
 ## 2026-12-09 - Final integration directive (PRs #40-#43, one bounded CPU correction)
 
 - **Directive** saved verbatim:
