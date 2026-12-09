@@ -480,6 +480,21 @@ Current as of this branch. Each item links to a requirement ID.
       on a faster runner.
 
     The supervisor polls, so a supervised stage still overshoots by about 10–25 ms.
+  - **REG-047 (fixed in the CPU-correction PR, final integration §6):** `cpu_ms_charged` left
+    finalization CPU out and coverage assessment was never charged, so every overshoot figure
+    above understated the whole request. Counted from the whole-request ledger, the local
+    baseline overshoot reaches 996 ms when the allowance ends just after scoring (649 ms by the
+    old definition).
+  - **With ADR-0037** (candidate PR, opt-in, final integration §7): dedup and sizing also run in
+    the stage worker, plus a checkpoint and a 150 ms ledger headroom. Locally, the whole-request
+    ledger stays within the allowance at every tested allowance. Remaining gaps:
+    - 42–52 ms of service CPU outside the charged windows (search, fetching, ranking,
+      orchestration) is not charged;
+    - supervisor polling and IPC CPU while a stage runs (about 4 % of worker CPU; 270–290 ms on
+      the worst case) is charged to no request;
+    - the headroom is an estimate from the measured residual, not a guarantee. A workload with
+      more cooperative work after a stopped stage can still exceed it;
+    - with stage workers on, a request ends up to 150 ms before its allowance.
 
 - **Delegated worker cgroup (ADR-0035, opt-in, strict only) contains worker memory, not service
   memory.**

@@ -613,7 +613,15 @@ or `strict`):
     0.36–0.83 s);
   - when it ends after scoring, pairwise dedup and finalization still run in the service (about
     1.1 s of service CPU on the worst case) and overshoot it by up to 0.55 s (CI 48272498737:
-    555 ms at 4 s on a runner where the request needed 5.1 s). Provider spend is an estimate per request (`spend_usd`, default 0). A
+    555 ms at 4 s on a runner where the request needed 5.1 s). That figure left finalization
+    out (REG-047); counted from the whole-request ledger, the local baseline reaches 996 ms.
+- **Candidate, not on `main`** ([ADR-0037](docs/decisions/ADR-0037-whole-request-cpu-correction.md),
+  separate PR awaiting owner review): passage dedup and evidence sizing also run in the stage
+  worker, a checkpoint stops further rounds once no stage can be granted CPU, and
+  `stage_cpu_headroom_ms` (150) stays unclaimed for the bounded work that follows. Local, worst
+  of 3 runs: whole-request ledger overshoot ≤ 0 at every tested allowance (baseline: up to
+  996 ms); +5 ms when uncharged service CPU is counted; about +290 ms if the supervisor's polling
+  and IPC CPU are counted as request CPU. Still not a hard ceiling. Provider spend is an estimate per request (`spend_usd`, default 0). A
 provider that does not declare its cost is charged a non-zero estimate, so it is refused by
 default.
 

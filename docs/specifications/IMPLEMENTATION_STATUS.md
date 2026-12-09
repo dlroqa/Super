@@ -18,6 +18,18 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   - #43: synchronized with this entry.
 - The rest of this phase (attribution diagnostic, CPU baseline and correction) is recorded in
   the final integration report.
+- **§6–§10, CPU correction** (branch `feature/cpu-enforcement-final`,
+  [ADR-0037](../decisions/ADR-0037-whole-request-cpu-correction.md), separate PR): opt-in.
+  - Baseline (`7863296`, local, worst of 3): whole-request ledger overshoot 14–28 ms inside
+    supervised stages, up to 996 ms after scoring. REG-047: the historical `cpu_ms_charged`
+    left finalization out.
+  - Moved: pairwise passage dedup and adaptive sizing (`dedup_passages`, `size_evidence`).
+    Added: cooperative CPU window, checkpoint, 150 ms ledger headroom, integrity reference
+    normalized once per source.
+  - Candidate (local, worst of 3): ledger overshoot ≤ 0 at every allowance; +5 ms with uncharged
+    service CPU; about +290 ms if supervision and IPC CPU are counted. fixture_v1 packets
+    identical; no process left.
+  - Tests: `tests/security/test_hybrid_final_stages.py` (32). REQ-BUD-004 stays IN_PROGRESS.
 
 ## 2026-12-09 - Final consolidation directive (PRs #37-#39, then three bounded workstreams)
 
