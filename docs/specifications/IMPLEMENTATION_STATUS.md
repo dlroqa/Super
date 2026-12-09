@@ -4,6 +4,22 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 
 ## 2026-12-09 - Final consolidation directive (PRs #37-#39, then three bounded workstreams)
 
+- **§4–§6, delegated worker cgroup** (branch `feature/delegated-worker-cgroup`, PR #41,
+  [ADR-0035](../decisions/ADR-0035-delegated-worker-cgroup.md)): opt-in, strict only, default
+  `off`.
+  - Real-kernel CI job `delegated-cgroup` (ci 48226266381): 22/22 checks pass. Worker
+    exhaustion, concurrent exhaustion and the REG-039 workload all end as `memory_limit` inside
+    the group, the service cgroup records `oom_kill` 0, escape attempts are denied, and no
+    process is left.
+  - Defects found and fixed along the way:
+    - the kill fallback could signal a process group;
+    - unvalidated settings silently ignored `delegated`;
+    - OOM attribution with two kills in one episode;
+    - Windows path semantics in the simulated-tree tests, which are now POSIX-only; Windows
+      tests the explicit refusal instead.
+  - Not verified: systemd `Delegate=yes` and container deployments. Delegation was not enabled on
+    the owner's infrastructure.
+
 - **§7–§9, document preparation in the stage worker** (branch `feature/hybrid-document-stages`,
   [ADR-0036](../decisions/ADR-0036-hybrid-document-preparation.md)): opt-in.
   - Reprofile of the integrated baseline: bounding ≈44 % and injection screening ≈48 % of
@@ -30,6 +46,29 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   baseline, and TST-006's notes carry the integrated figures.
 - **Integrated baseline** for the workstreams that follow: `main` `5375ec5`, eval850 744/40/5
   incorrect COMPLETE, recall 0.928, 0 execution failures.
+- **#39 merged** at `f932b3c`, giving **`main` = `601f651`**. Post-merge ci 48223798788 and
+  documentation 48223798754 passed.
+- **§11, calibration `e850-cont-058` (branch `fix/definition-list-value-reg046`, REG-046):**
+  - Root cause: a definition-list value was separated from its term by line normalization and
+    segmentation (mechanism in `tests/regression/test_definition_list_value_reg046.py`).
+  - The expected label was not ambiguous, and neither ranking nor contradiction handling caused
+    it.
+  - Correction: whitespace only; the term and the value become one record.
+  - Calibration only: VALID_PASS 185 → 190, recall 0.926 → 0.967, contradiction retention
+    0.938 → 1.0. Incorrect COMPLETE stays at 1 because `e850-nonr-015` becomes COMPLETE
+    through the separate source-count rule (KNOWN_LIMITATIONS); it is not corrected here.
+  - Local suites: 469 unit/regression and 391 integration/security tests passed. 6 of the 16
+    REG-046 tests fail without the fix, including the end-to-end calibration case.
+  - The CI benchmarks of the first commit (48224845667) were affected in two ways:
+    - live-discovery was INVALID_ENVIRONMENT: the live upstream engines returned no results. It
+      got one bounded retry by label.
+    - realworld_v1, a regression corpus, showed q12 newly incorrect COMPLETE and q11 recall
+      0.5 → 0: an indented plain-text RFC table of contents had been joined into one record.
+  - Correction: records come from HTML extraction only. realworld_v1 is identical to `main`
+    again, and calibration still shows 190.
+  - The aggregate validation figures of that superseded commit were seen, but not used. The
+    correction came from the regression corpus. The single aggregate comparison is the one on
+    the final commit.
 
 ## 2026-12-09 - Defect resolution directive (PR #36 fixes first)
 

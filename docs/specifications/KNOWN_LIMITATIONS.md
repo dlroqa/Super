@@ -44,6 +44,29 @@ Current as of this branch. Each item links to a requirement ID.
       subject-only remark under a non-question title, can still match.
     - The remaining calibration incorrect COMPLETE (`e850-cont-058`, a contradiction case) is a
       different class and was not changed.
+  - REG-046 (fixed in a candidate PR, final consolidation §11): a definition-list value stays with
+    its term.
+    - The extractor writes `<dt>term</dt><dd>value</dd>` as `- term` plus an indented value line.
+      Normalization stripped the indentation. The term was then dropped, and the value was
+      attached to the next, unrelated paragraph.
+    - Found on calibration `e850-cont-058`: the product page's own 30.2 W lost its label, so only
+      an outdated blog value (53.5 W) was kept and the packet was COMPLETE.
+    - Correction: the continuation line keeps a marker, and the segmenter keeps term and value as
+      one record. A record is kept with or without a digit. Only whitespace changes.
+    - HTML extraction only. `text/plain` keeps its old stripping: on the regression corpus, a
+      first version also joined a plain-text RFC's indented table of contents into one record.
+      That made realworld_v1 q12 an incorrect COMPLETE and lowered q11's recall. Both match
+      `main` again.
+    - Calibration (195 cases, local): VALID_PASS 185 → 190; recall 0.926 → 0.967; contradiction
+      retention 0.938 → 1.0.
+    - Incorrect COMPLETE stays at 1, but the case changed: `e850-cont-058` was fixed, and
+      `e850-nonr-015` ("Pick a random number between one and ten") is newly COMPLETE.
+    - **Not caused by REG-046:** an objective without required facts is COMPLETE once it has the
+      profile's target number of full-text sources (4 in standard). `nonr-015` reached 4 because
+      a fourth irrelevant page's record now carries its value. This source-count rule, which a
+      non-research request can satisfy, is a separate pre-existing limitation. Correcting it is
+      outside the authorized scope (final consolidation §11–§12), so it is recorded for the
+      owner.
   - REG-031 (fixed, V05 §12): coverage now needs evidence of the value itself. A quantity fact
     needs a numeric value (not a date, a bare year or a number taken from the fact). `date`/`day`
     facts need a calendar day. The page title and host may supply the subject but never the
@@ -457,6 +480,21 @@ Current as of this branch. Each item links to a requirement ID.
       on a faster runner.
 
     The supervisor polls, so a supervised stage still overshoots by about 10–25 ms.
+
+- **Delegated worker cgroup (ADR-0035, opt-in, strict only) contains worker memory, not service
+  memory.**
+  - Verified on one GitHub-hosted kernel (7.0) with an operator setup done by `sudo`, in one CI
+    run (22/22 checks).
+  - systemd `Delegate=yes`, container deployments with a writable cgroup mount, and other
+    kernels are documented but not verified.
+  - It needs operator delegation. A default `docker run` mounts `/sys/fs/cgroup` read-only.
+  - The service process keeps no kernel memory limit of its own. It is still bounded by the
+    ADR-0033 admission and per-spawn check.
+  - Same-user service instances can technically write each other's groups. DRE never does, and
+    separate users give OS-enforced separation.
+  - Only interpreter start-up runs outside the group before a worker joins it. That memory stays
+    charged to the service's cgroup (cgroup v2 does not migrate charges).
+  - Not available on macOS or Windows (refused explicitly).
 
 - **Strict memory containment is an admission envelope, not kernel isolation of the service**
   (REG-039; mechanism identified 2026-12-09; containment implemented under the defect resolution

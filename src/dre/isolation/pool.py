@@ -19,6 +19,11 @@ A bounded pool of reusable worker processes:
   memory (``memory_mb`` plus kernel overhead) is reserved atomically *before* it is spawned and
   released only after the process has been reaped. A spawn that does not fit fails with
   ``memory_unavailable``; nothing is started and nothing runs in-process instead.
+- **Delegated worker cgroup** (strict, opt-in, ADR-0035): with a :class:`WorkerCgroup`, each
+  worker joins the engine's worker group before it reads any input, and the supervisor confirms
+  the membership from ``/proc/<pid>/cgroup`` before the worker is used; otherwise the worker is
+  discarded (``start_failed``), never used outside the group. A worker killed by the group's OOM
+  killer is reported as ``memory_limit``.
 """
 
 from __future__ import annotations
@@ -41,6 +46,7 @@ import anyio
 from anyio.abc import Process
 from anyio.streams.buffered import BufferedByteReceiveStream
 
+from dre.isolation.cgroup import WorkerCgroup
 from dre.isolation.envelope import MemoryEnvelope, MemoryUnavailable
 from dre.isolation.limits import capabilities
 from dre.isolation.protocol import MAX_REQUEST_BYTES, MAX_RESPONSE_BYTES, FrameError, decode, encode
@@ -156,6 +162,7 @@ class WorkerPool:
         kernel_overhead_mb: int = 16,
         name: str = "parser",
         worker_args: tuple[str, ...] = (),
+        cgroup: WorkerCgroup | None = None,
     ) -> None:
         self.caps = capabilities()
         if strict:
@@ -192,6 +199,9 @@ class WorkerPool:
         self._unreaped: list[_Worker] = []
         self._spawn_seq = 0
         self.reap_timeout_s = 5.0
+        self.cgroup = cgroup  # ADR-0035; requires strict (enforced by the configuration)
+        if cgroup is not None and not strict:
+            raise IsolationUnavailable("a delegated worker cgroup needs strict isolation")
         if envelope is not None:
             envelope.add_pid_source(lambda: [w.pid for w in self._live] + [w.pid for w in self._unreaped])
 
@@ -413,6 +423,8 @@ class WorkerPool:
         if self._test_hooks:
             cmd.append("--test-hooks")
         cmd.extend(self.worker_args)
+        if self.cgroup is not None:
+            cmd.extend(("--cgroup-procs", self.cgroup.procs_path))
         # REG-037: no writable temp directory (read-only container without a tmpfs) or a spawn
         # failure is a start failure, reported per page, never an unhandled request error
         try:
@@ -458,6 +470,12 @@ class WorkerPool:
             raise IsolationError("start_failed")
         w.applied = {str(k): bool(v) for k, v in applied.items()}
         if self.strict and not all(w.applied.get(k) for k in STRICT_REQUIRED):
+            await self._discard(w, "start_failed")
+            raise IsolationError("start_failed")
+        if self.cgroup is not None and not (
+            w.applied.get("cgroup") and hello.get("cgroup") == self.cgroup.rel and self.cgroup.contains(w.pid)
+        ):  # confirmed by the supervisor, not only claimed by the worker
+            self.stats["cgroup_unconfirmed"] += 1
             await self._discard(w, "start_failed")
             raise IsolationError("start_failed")
         self.last_start_ms = (time.perf_counter() - t0) * 1000
@@ -529,6 +547,8 @@ class WorkerPool:
             rc = await w.proc.wait()
         await self._kill(w)
         kind = _classify(rc)
+        if kind == "killed" and self.cgroup is not None and self.cgroup.claim_oom_kill():
+            kind = "memory_limit"  # SIGKILL from the worker group's OOM killer (ADR-0035)
         self._failures.append(time.monotonic())
         self.stats[kind] += 1
         return kind

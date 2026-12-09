@@ -168,23 +168,68 @@ def _extract_sync_meta(html: str, url: str, max_tree_size: int) -> tuple[str, st
     return text or "", title, date, canonical
 
 
+RECORD_CONTINUATION = "  "  # marks a list item's continuation line in normalized text (REG-046)
+
+
+def normalize_lines(text: str, *, records: bool = True) -> str:
+    """Collapse whitespace inside each line and strip it: one line per extracted block.
+
+    REG-046: the extractor renders a definition list ``<dt>term</dt><dd>value</dd>`` as the item
+    ``- term`` followed by the value on an indented continuation line. Stripping made the value
+    a line of its own. The segmenter then dropped the term as a short item without a digit and
+    took the value for a heading of the next, unrelated paragraph, so a page's own value lost
+    its label (calibration case e850-cont-058). A continuation line of a list item now keeps
+    the marker :data:`RECORD_CONTINUATION`, so :func:`segment` keeps it with its item. Only
+    whitespace changes; every word is kept verbatim and in order.
+
+    ``records`` is False for ``text/plain`` documents. Their indentation is the author's layout,
+    such as an RFC's table of contents, not the extractor's rendering of a definition list, so
+    they are only stripped (realworld_v1 q11 and q12: an RFC contents list was joined into one
+    record).
+    """
+    out: list[str] = []
+    in_item = False
+    for ln in text.splitlines():
+        s = _WS.sub(" ", ln).strip()
+        if (
+            records
+            and in_item
+            and s
+            and ln[:1] in (" ", "\t")
+            and not _LIST_ITEM.match(s)
+            and not s.startswith("|")
+        ):
+            out.append(RECORD_CONTINUATION + s)
+            continue
+        out.append(s)
+        in_item = bool(_LIST_ITEM.match(s))
+    return "\n".join(out)
+
+
 def split_sentences(text: str) -> list[str]:
     return [s for s in _SENTENCE.split(text) if s.strip()]
 
 
-def segment(text: str, *, min_chars: int, max_chars: int) -> list[Passage]:
+def segment(text: str, *, min_chars: int, max_chars: int, records: bool = False) -> list[Passage]:
     """Split extracted text into verbatim passages.
 
     Table rows are grouped with their header; short heading lines are attached to the
     following paragraph; list items are passages of their own, kept when shorter than
     ``min_chars`` if they carry a digit (REG-040); over-long paragraphs are split at sentence
     boundaries. Every passage is composed of verbatim lines/sentences of ``text``.
+
+    ``records`` (text from :func:`normalize_lines` only, REG-046): a list item followed by its
+    marked continuation lines is one record, such as a definition term and its value. A record
+    is kept from ``MIN_VALUE_ITEM_CHARS`` on, with or without a digit, because a term with its
+    value is not a navigation entry.
     """
-    lines = [ln.strip() for ln in text.splitlines()]
+    raw = text.splitlines()
+    lines = [ln.strip() for ln in raw]
     blocks: list[str] = []
     table: list[str] = []
     pending_heading: str | None = None
     items: set[int] = set()  # indexes of list-item blocks
+    recs: set[int] = set()  # indexes of record blocks (an item with its continuation lines)
 
     def flush_table() -> None:
         nonlocal table
@@ -192,7 +237,11 @@ def segment(text: str, *, min_chars: int, max_chars: int) -> list[Passage]:
             blocks.append("\n".join(table))
             table = []
 
-    for ln in lines:
+    skip = 0
+    for i, ln in enumerate(lines):
+        if skip:
+            skip -= 1
+            continue
         if not ln:
             flush_table()
             continue
@@ -210,8 +259,19 @@ def segment(text: str, *, min_chars: int, max_chars: int) -> list[Passage]:
             if pending_heading is not None:
                 blocks.append(pending_heading)
                 pending_heading = None
-            blocks.append(ln)
+            item = [ln]
+            while (
+                records
+                and i + len(item) < len(raw)
+                and raw[i + len(item)].startswith(RECORD_CONTINUATION)
+                and lines[i + len(item)]
+            ):
+                item.append(lines[i + len(item)])
+            skip = len(item) - 1
+            blocks.append("\n".join(item))
             items.add(len(blocks) - 1)
+            if len(item) > 1:
+                recs.add(len(blocks) - 1)
             continue
         is_heading = (
             len(ln) < 80 and not ln.endswith((".", "!", "?", ":", ";", ",")) and len(ln.split()) <= 10
@@ -234,7 +294,7 @@ def segment(text: str, *, min_chars: int, max_chars: int) -> list[Passage]:
     for bi, block in enumerate(blocks):
         if len(block) <= max_chars:
             if len(block) >= min_chars or (
-                bi in items and len(block) >= MIN_VALUE_ITEM_CHARS and _DIGIT.search(block)
+                bi in items and len(block) >= MIN_VALUE_ITEM_CHARS and (bi in recs or _DIGIT.search(block))
             ):
                 passages.append(Passage(block, len(passages)))
             continue
@@ -508,7 +568,7 @@ async def extract_document(
         if cpu_ms is not None:
             cpu_ms.append(worker_ms)
         t0 = time.thread_time()  # restart: the await may have run other coroutines on this thread
-    text = "\n".join(_WS.sub(" ", ln).strip() for ln in text.splitlines())
+    text = normalize_lines(text, records=content_type != "text/plain")
     if not text.strip():
         if cpu_ms is not None:
             cpu_ms.append((time.thread_time() - t0) * 1000)
@@ -517,7 +577,7 @@ async def extract_document(
     doc = ExtractedDocument(url, title.strip()[:512], text, _parse_meta_date(date), content_hash)
     if canonical is not None and canonical_url(canonical) != canonical_url(url):
         doc.declared_canonical = canonical_url(canonical)
-    doc.passages = segment(text, min_chars=min_passage_chars, max_chars=max_passage_chars)
+    doc.passages = segment(text, min_chars=min_passage_chars, max_chars=max_passage_chars, records=True)
     if cpu_ms is not None:  # loop-thread work: normalization, hashing, segmentation
         cpu_ms.append((time.thread_time() - t0) * 1000)
     return doc
