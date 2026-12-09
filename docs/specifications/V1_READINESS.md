@@ -12,13 +12,13 @@ the cited specification section.
 |---|---|---|
 | Technical readiness | NOT READY | REQ-GOV-001 |
 | Critical (alone blocks technical readiness) | 0 open | - |
-| Owner decisions needed | 4 | REQ-GOV-007; REQ-GOV-008; REQ-BUD-004; REQ-TST-006 |
+| Owner decisions needed | 3 | REQ-GOV-007; REQ-GOV-008; REQ-BUD-004 |
 | Release authorization needed | 1 | REQ-GOV-008 |
-| Blocked evaluation (inference authorization, environment) | 1 | REQ-TST-006 |
+| Blocked evaluation (inference authorization, environment) | 0 | - |
 | Administrative readiness | BLOCKED | license; release_authorization; publication_authorization; deployment_authorization |
 | Conditionally satisfied (condition absent; fail-closed gate verified; not VERIFIED) | 1 | REQ-SEC-005 |
 
-Mandatory requirements: 131 (BLOCKED 1, CONDITIONALLY_SATISFIED 1, IMPLEMENTED 1, IN_PROGRESS 3, VERIFIED 125).
+Mandatory requirements: 131 (BLOCKED 1, CONDITIONALLY_SATISFIED 1, IMPLEMENTED 1, IN_PROGRESS 2, VERIFIED 126).
 
 ## Outstanding mandatory requirements
 
@@ -29,7 +29,6 @@ Mandatory requirements: 131 (BLOCKED 1, CONDITIONALLY_SATISFIED 1, IMPLEMENTED 1
 | REQ-GOV-008 | IN_PROGRESS | Release workflow with authorized publishing only (MASTER/GitHub Actions first) | release_authorization; owner_decision | no | authorized publishing step and build provenance/attestation (both need owner authorization and a license) | release-mechanics verified (ci 47944325172 on 4ac663f); a release-workflow run needs owner dispatch | release-mechanics job (reproducible wheel/sdist, checksums, SBOM, metadata, clean install) with no upload; publishing only after license + owner authorization | two independent builds are byte-identical; SBOM covers the lock; install smoke passes; no artifact uploaded | linux | ci.yml release-mechanics job (PR-triggered, no upload) | - | - |
 | REQ-SEC-005 | CONDITIONALLY_SATISFIED | Revalidate browser subrequests; sandbox browsers (MASTER/Security) | activation | no | none while no browser exists. If a browser is ever implemented: a browser sandbox and subrequest revalidation, verified against the original text | none for the gate | satisfied conditionally; leaves this status only if browser rendering is introduced | met: gate tests pass in CI; README and KNOWN_LIMITATIONS state no browser exists | linux; macos; windows | security job; unit job (all platforms) | - | - |
 | REQ-BUD-004 | IN_PROGRESS | Estimated spend and CPU/memory limits; unknown cost not zero (MASTER/Budgets) | owner_decision | no | default off mode limits neither running CPU (4.7 s measured after the request stopped waiting) nor memory (about 1.2 GB peak for one 2M-char page); no profile has a hard whole-request CPU ceiling | - | owner decision (ADR-0030): accept profile-scoped satisfaction (strict on Linux for untrusted content), apply the prepared default change to process, or keep open as a known limitation | the chosen reading recorded in DEVIATIONS (if profile-scoped) with CI evidence for that profile | linux; macos; windows | unit, integration, security, container jobs; benchmarks default_extraction diagnostic | REQ-BUD-004 reading: profile-scoped (strict) acceptance, default isolation change to process, or remain IN_PROGRESS | - |
-| REQ-TST-006 | IN_PROGRESS | Baselines A and C; host inference rounds/tokens; CPU/memory; 850-case suite (MASTER/Benchmarks) | verification; owner_decision; environment | no | Baseline C (auxiliary models: deferred by feature freeze); 850-case suite | actual model-driven inference runs | after owner confirms billing: run the prepared pilot; Baseline C only if auxiliary models are admitted | recorded host-reported tokens/rounds for the planned conditions | - | not CI: needs paid inference | confirm billing settings and authorize inference | model-driven inference suspended (V05 §8) |
 
 ## Administrative items
 

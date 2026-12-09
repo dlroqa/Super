@@ -9,6 +9,8 @@
 # (activation: only for CONDITIONALLY_SATISFIED rows, ADR-0029)
 # Closed in v0.5 (removed from this register): REQ-GOV-003, REQ-GOV-011 (VERIFIED on PR #21 CI),
 # REQ-IF-010 (PR #24 CI), REQ-SEC-009 (PR #25 CI), REQ-SEC-012 (PR #27 CI), REQ-BUD-004 (PR #23 CI; reopened IN_PROGRESS by the V05-RC review, ADR-0030).
+# Closed by the defect resolution directive §13 (removed): REQ-TST-006 (VERIFIED on the owner-accepted
+# evaluation framework; benchmarks 48210614446 on 9a113b7, main 8362014; target misses kept in its notes).
 # critical: true when an open item alone prevents TECHNICAL readiness (V05 §41).
 baseline: "main 18a6389 (v0.5 merged through integrated PR #31, 2026-12-08)"
 outstanding:
@@ -94,22 +96,6 @@ outstanding:
     ci_method: "unit, integration, security, container jobs; benchmarks default_extraction diagnostic"
     owner_decisions: ["REQ-BUD-004 reading: profile-scoped (strict) acceptance, default isolation change to process, or remain IN_PROGRESS"]
     blockers: []
-  - id: REQ-TST-006
-    status: IN_PROGRESS
-    category: inference
-    critical: false
-    remaining: [verification, owner_decision, environment]
-    existing: "Baseline B measured; Baseline A simulated (labelled) and a 9-objective real-model pilot (v0.3); v0.4 pilot prepared (HOST_PILOT_V04.md)"
-    missing_implementation: "Baseline C (auxiliary models: deferred by feature freeze); 850-case suite"
-    missing_verification: "actual model-driven inference runs"
-    security: "-"
-    dependencies: []
-    closure: "after owner confirms billing: run the prepared pilot; Baseline C only if auxiliary models are admitted"
-    acceptance: "recorded host-reported tokens/rounds for the planned conditions"
-    platforms: []
-    ci_method: "not CI: needs paid inference"
-    owner_decisions: ["confirm billing settings and authorize inference"]
-    blockers: ["model-driven inference suspended (V05 §8)"]
 administrative:
   - {item: license, status: BLOCKED, note: "REQ-GOV-007"}
   - {item: release_authorization, status: BLOCKED, note: "no public release authorized"}
