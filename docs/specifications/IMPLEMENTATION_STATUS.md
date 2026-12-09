@@ -2,7 +2,36 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-09 - Final integration directive (PRs #40-#43, one bounded CPU correction)
+
+- **Directive** saved verbatim:
+  [V05_RC_FINAL_INTEGRATION_DIRECTIVE.md](V05_RC_FINAL_INTEGRATION_DIRECTIVE.md); CLAUDE.md and
+  AGENTS.md updated. It mentions a "previous FINAL INTEGRATION-ONLY DIRECTIVE" that was never
+  saved to the repository.
+- **Merges** (exact heads, `--match-head-commit`, no force-push):
+  - #40 at `cf593e8`: its base was `main` `601f651`, and its checks had passed;
+  - #41 synchronized at `7671abd`: ci 48284581481 and 48284596964 passed, including the real-kernel
+    delegated job;
+  - #42 synchronized at `7863296`: ci 48285327021 and 48285342464 passed, including the delegated
+    job against the combined #41 and #42 code; benchmarks 48285342727 passed all four jobs
+    (eval850 771 / 13, 2 incorrect COMPLETE, recall 0.973; hybrid packets 10/10 identical);
+  - #43: synchronized with this entry.
+- The rest of this phase (attribution diagnostic, CPU baseline and correction) is recorded in
+  the final integration report.
+
 ## 2026-12-09 - Final consolidation directive (PRs #37-#39, then three bounded workstreams)
+
+- **Outcome** ([V05_RC_FINAL_CONSOLIDATION_REPORT.md](V05_RC_FINAL_CONSOLIDATION_REPORT.md)):
+  - `main` = `601f651` is the accepted internal milestone baseline.
+  - Candidate PRs open for owner review at the time: #40 REG-046, #41 ADR-0035, #42 ADR-0036,
+    and the report PR (#43). All four were merged afterwards under the final integration
+    directive (see the 2026-12-09 final integration entry).
+  - Requirement counts unchanged: 126 VERIFIED of 131 mandatory.
+  - Release dispatch returned HTTP 403 again; owner action recorded.
+  - Zero paid inference.
+- **Verification tooling:** `benchmarks/attribute_realworld.py` had not run evidence extraction
+  since ADR-0034 made it async. Fixed with a regression test
+  (`tests/regression/test_attribution_probe_async.py`).
 
 - **§4–§6, delegated worker cgroup** (branch `feature/delegated-worker-cgroup`, PR #41,
   [ADR-0035](../decisions/ADR-0035-delegated-worker-cgroup.md)): opt-in, strict only, default

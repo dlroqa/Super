@@ -1,7 +1,7 @@
 # ADR-0035: Optional delegated worker cgroup
 
 - Status: **implemented as opt-in and experimental** ([final consolidation directive §4–§6](../specifications/V05_RC_FINAL_CONSOLIDATION_DIRECTIVE.md));
-  PR #41, pending owner review. Default `off`.
+  PR #41, merged 2026-12-09 under the final integration directive. Default `off`.
 - Date: 2026-12-09
 - Kind: resource control (security-relevant), opt-in
 - Requirements: REQ-BUD-004 (stays **IN_PROGRESS**), INV-006, INV-015. Related: ADR-0025,
