@@ -1,5 +1,15 @@
 # Real-world corpus evaluation, `realworld_v1` (V05-RC §17–§22)
 
+> **Corrective addendum (2026-12-08, ADR-0031).** The figures and findings below are the
+> historical baseline and are kept unchanged. Per-stage attribution
+> ([before](../../benchmarks/reports/corrective/attribution_before/attribution.md),
+> [after](../../benchmarks/reports/corrective/attribution_after/attribution.md)) led to
+> REG-040–REG-044. Re-measured on one machine, true `main` against the corrective branch:
+> recall 0.379 → 0.621 (quick), 0.431 → 0.672 (standard); held-out 0.444 → 0.556 and
+> 0.528 → 0.639; incorrect COMPLETE 4 → 0 per mode; abstention 3/3 unchanged. Findings 2, 3 and 4
+> below are corrected; finding 1's remaining loss is evidence selection (11 of 31 values in
+> quick). The held-out labels were seen during attribution (see ADR-0031).
+
 **What this is:**
 
 - Deterministic replay of 14 real third-party documents, with clear reuse terms, acquired on

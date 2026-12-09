@@ -78,7 +78,13 @@ def check_environment(env: Mapping[str, str] | None = None) -> None:
 
 
 def input_token_bound(body: bytes, n_messages: int) -> int:
-    """Guaranteed upper bound on billable input tokens for this request.
+    """Conservative bound on billable input tokens for this request: **checked, not guaranteed**.
+
+    Corrective directive §14: the argument below holds for a byte-level BPE tokenizer such as
+    GPT-OSS's. The pilot ran GLM 5.3 Flash, whose tokenizer is not documented, and the allowance
+    for provider-added context (system header, tool-schema rendering) is an assumption. The bound
+    held on every response so far (prompt tokens at most 0.26 x the bound), and a response that
+    exceeds it halts paid execution, but it is not a universal guarantee.
 
     GPT-OSS uses a byte-level BPE (``o200k_harmony``): every token encodes at least one byte, so
     the rendered prompt has at most as many tokens as it has UTF-8 bytes. Every message text, tool

@@ -1,0 +1,23 @@
+# SearXNG for realworld_v2 acquisition (corrective §10): English Wikipedia's search API only, so
+# every result and page is CC BY-SA 4.0 text. Local and private; never exposed.
+use_default_settings:
+  engines:
+    keep_only: []
+server:
+  limiter: false
+  image_proxy: false
+  public_instance: false
+search:
+  safe_search: 1
+  formats:
+    - html
+    - json
+engines:
+  - name: wikipedia articles
+    engine: mediawiki
+    shortcut: wpa
+    base_url: "https://en.wikipedia.org/"
+    search_type: text
+    number_of_results: 10
+    categories: [general]
+    timeout: 6.0

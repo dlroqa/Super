@@ -1,0 +1,431 @@
+{
+ "outcome": "NOT_ACQUIRED",
+ "reason": "every page fetch was refused by Wikimedia with HTTP 403 and the message 'Please respect our robot policy https://w.wiki/4wJS when crawling us'; the policy asks for a User-Agent with contact information, which needs the owner's approval (personal or project identity in requests to an outside service)",
+ "attempted_at": "2026-12-08",
+ "attempts": {
+  "https://en.wikipedia.org/wiki/Eiffel_Tower#Lattice_towers_taller_than_the_Eiffel_Tower": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Gustave_Eiffel#The_Eiffel_Tower": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Tokyo_Tower#Tokyo_One_Piece_Tower": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Altezza_Travel": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Mount_Kilimanjaro": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/J%C3%B8rn_Utzon#Sydney_Opera_House": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Peter_Hall_%28architect%29#Sydney_Opera_House": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Wave_House": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Moon_landing_conspiracy_theories#Third-party_evidence_of_Moon_landings": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Third-party_evidence_for_Apollo_Moon_landings#Apollo_11": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Moon_landing#Smart_Lander_for_Investigating_Moon_%28Japan%29": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Speed_of_light#One-way_speed_of_light": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Speed#Instantaneous_speed": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/One-way_speed_of_light#Theories_in_which_the_one-way_speed_of_light_is_not_equal_to_the_two-way_speed": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/List_of_chemical_elements": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Tungsten": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Tungsten_%28disambiguation%29": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Imperative_programming#Procedural_programming": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Centrum_Wiskunde_%26_Informatica#Software_and_languages": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Modula-3#Influences_on_other_programming_languages": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Breg_%28river%29": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/List_of_tributaries_of_the_Danube": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Rhine%E2%80%93Main%E2%80%93Danube_Canal": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Gabriel_Garc%C3%ADa_M%C3%A1rquez#One_Hundred_Years_of_Solitude": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/One_Hundred_Years_of_Solitude#Solitude": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Claudio_Cata%C3%B1o": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Peace_of_Augsburg": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Holy_Trinity_Church_of_Peace_in_%C5%9Awidnica": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Treaty_of_the_Pyrenees": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/A_Princess_of_Mars": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Moons_of_Mars#Mars_moon_hoax": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/List_of_missions_to_Mars#Missions_to_the_moons_of_Mars": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/List_of_United_States_cities_by_population#Census-designated_places": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/2020_United_States_census#July_2020_memo": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_population#Summary_of_population_by_region": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Mount_Damavand": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Orders_of_magnitude_%28length%29#1_metre": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/List_of_elevation_extremes_by_country": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Battle_of_Stalingrad#End_of_the_battle": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/IL-2_Sturmovik_%28series%29#IL-2_Sturmovik%3A_Battle_of_Stalingrad": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Battle_of_Voronezh_%281942%29#Battle": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Prague": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/World%27s_fair": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Lattice_tower#Timeline_of_world%27s_tallest_lattice_tower": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Ostankino_Tower": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Fazilka_TV_Tower": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Watkin%27s_Tower": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Eiffel_Tower_%28Paris%2C_Tennessee%29": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Mount_Everest": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Scott_Fischer": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Furtw%C3%A4ngler_Glacier": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster#Descent_in_a_blizzard": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Sydney_Opera_House": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Guangzhou_Opera_House": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Admiralty_House%2C_Sydney#Government_House": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Government_House%2C_Sydney#House": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Opera_House%2C_Sydney#Sydney_Opera_House_%281879%E2%80%931900%29": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Opera_house": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Apollo_11#Moon_rocks": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Apollo_11_in_popular_culture": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Apollo_10": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Apollo_Lunar_Surface_Experiments_Package#Apollo_11_%28EASEP%29": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Apollo_13#Flight_of_Apollo_13": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Vacuum_permeability#Systems_of_units_and_historical_origin_of_value_of_%CE%BC0": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Metre_per_second": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Faster-than-light#Superfluid_theories_of_physical_vacuum": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Tungsten%28III%29_oxide": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Tungsten_diselenide": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Tungsten_disulfide": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Tungsten_trioxide": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Tungsten_ditelluride": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/History_of_programming_languages#First_programming_languages": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Futures_and_promises#List_of_concepts_related_to_futures_and_promises_by_programming_language": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Dr._Dobb%27s_Excellence_in_Programming_Award": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/This_%28computer_programming%29#Object-oriented_programming": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Danube#Danube_Delta": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Danube_Delta#Distributaries_of_the_Danube": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Nera_%28Danube%29#Border_river": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/One_Hundred_Years_of_Solitude_%28TV_series%29": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Gabriel_Garc%C3%ADa_M%C3%A1rquez_bibliography#Novels_and_novellas": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Magical_realism#Authorial_reticence": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Peace_treaty#Peace_treaty_under_the_United_Nations": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/M%C3%BCnster": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/North_Rhine-Westphalia#Westphalia": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Martin_Niem%C3%B6ller": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Treaties_of_Tilsit": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Naming_of_moons#Naming_of_moons_by_Solar_System_object": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Martian_Moons_eXploration": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Mars_rover#NASA_Mars_rover_goals": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Race_and_ethnicity_in_the_United_States_census#2020_census": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Demographics_of_the_United_States#U.S._Census_Census_Bureau_projections": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/2020_United_States_presidential_election_in_Texas": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/2020_United_States_elections": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/2020_United_States_presidential_election#Swing_states": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/List_of_mountain_peaks_by_prominence": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Teide": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Stalingrad_%282013_film%29": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Turning_Point%3A_The_Battle_of_Stalingrad": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Battle_of_Shanghai#Order_of_battle": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Stalingrad-class_battlecruiser": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/List_of_last_words_%2820th_century%29#1950%E2%80%931959": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Chrysler_Building": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Ir%C3%A8ne_Joliot-Curie": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/Paris_in_the_Belle_%C3%89poque": {
+   "error": "http",
+   "status": 403
+  },
+  "https://en.wikipedia.org/wiki/2026_French_civil_unrest#1%E2%80%933_November": {
+   "error": "http",
+   "status": 403
+  }
+ }
+}

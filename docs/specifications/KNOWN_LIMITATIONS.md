@@ -360,20 +360,33 @@ Current as of this branch. Each item links to a requirement ID.
 
 - **Real-world documents expose limits that synthetic corpora hid** (V05-RC §19–§21,
   [REAL_WORLD_EVAL.md](../benchmarks/REAL_WORLD_EVAL.md)).
-  - **Analysis cap against recall:** only the first 200,000 characters of a document are
-    analysed (REG-030). Facts deeper in long specifications are lost; RFC 9110 is 503k
-    characters. This is disclosed as partial extraction.
-  - **Incorrect COMPLETE from value association:** on pages with many dates or numbers, a slot
-    can be satisfied by the wrong value (q24, q25), or by a number from another document when the
-    right one was not extracted (q27). 4 of 32 per mode, in the calibration partition. Open; a
-    fix needs entity–value association beyond lexical coverage.
-  - **Real PDFs exceed the CPU allowance:** a 58-page EIA report needs 5.7 s of extraction CPU
-    against the default 2 s. Under `process` or `strict` it is killed and skipped (disclosed).
-    Operators should raise `cpu_s_per_document` for report-heavy workloads.
+  - **Analysis cap against recall** (REG-030; narrowed by REG-042, ADR-0031): at most 200,000
+    characters of a document are analysed. Half is the document's start; half goes to passages
+    containing the request's rarest terms. Facts that share no term with the request and lie
+    beyond the first 100,000 characters are still lost. This is disclosed as partial
+    extraction.
+  - **Value association is lexical and narrow** (REG-041, REG-044; ADR-0031). Pre-release
+    versions, cell references, comparatives and competing flow quantities no longer resolve a
+    fact, and realworld_v1 has 0 incorrect COMPLETEs per mode (was 4). Other wrong-entity values
+    in the same passage can still resolve a fact. The rules are English-only.
+  - **Real PDFs exceed the CPU allowance** (REG-043): a 58-page EIA report needs about 5.5 s of
+    extraction CPU against the default 2 s. The worker now returns the pages read by 75 % of
+    the allowance, marked truncated and disclosed (about 31 of 58 pages locally), instead of
+    being killed with none. Later pages are lost, and the page reached depends on CPU speed.
+    Raise `cpu_s_per_document` (bounded by the request CPU budget) for report-heavy workloads.
+  - **Evidence selection is the largest remaining loss:** 11 of 31 expected values (quick) and
+    10 (standard) are in the scored pool but not in the packet. Ranks are 4–103 in pools of up
+    to 1,800 passages. Not changed: it is ranking and budget work, not a demonstrated defect.
   - **Table headers are lost:** spreadsheet and PDF table rows keep their values but not their
     column headers.
-  - Real search-result snapshots and real DOCX/PPTX documents are not in the corpus (DEV-007,
-    DEV-008 partially open).
+  - Real DOCX/PPTX documents are not in the corpus (DEV-008 partially open).
+  - **Real search snapshots are partial** (DEV-007): `realworld_v2` holds 33 recorded live
+    Wikipedia result lists (150 results), but every page fetch was refused by Wikimedia's robot
+    policy (HTTP 403; it asks for a User-Agent with contact information, which needs the owner's
+    approval). No page-level replay is scored yet.
+  - **The held-out partition is no longer untouched:** the per-stage attribution printed
+    held-out expected values. No correction was chosen from them (ADR-0031), and q28 is a
+    declared regression case.
 
 - **Worker start-up overhead** (V05-RC §16). A cold worker costs about 0.32 s on a CI runner
   (one job: median 319.5 ms, stdev 1.3 ms) and about 0.55 s locally. Most of it is imports

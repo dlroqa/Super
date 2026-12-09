@@ -38,7 +38,11 @@ _MONTH = re.compile(
 _YEAR = re.compile(r"\b(1[5-9]\d\d|2[01]\d\d)\b")
 _ISO_DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 _NUMBER = re.compile(r"\d")
-_CURRENCY = re.compile(r"[$€£¥]\s?\d|\b\d[\d,.]*\s?(usd|eur|gbp|jpy|dollars?|euros?)\b", re.IGNORECASE)
+# a currency sign not preceded by a letter or another sign: spreadsheet cell references such as
+# "=Dates!$G$2" are not amounts (REG-041, realworld_v1 q27)
+_CURRENCY = re.compile(
+    r"(?<![A-Za-z$])[$€£¥]\s?\d|\b\d[\d,.]*\s?(usd|eur|gbp|jpy|dollars?|euros?)\b", re.IGNORECASE
+)
 
 
 # statements that a value is not (yet) available; deliberately excludes "released"/"supported"
@@ -122,7 +126,15 @@ SLOT_WORDS: dict[str, Callable[[str], bool]] = {
 QUANTITY_WORDS = frozenset(
     """maximum minimum max min length size limit capacity throughput output consumption range
     distance rate timeout memory temperature power population budget quota yield expectancy
-    connections speed weight height width depth duration frequency voltage life latency""".split()
+    connections speed weight height width depth duration frequency voltage life latency
+    production inventories inventory demand supply exports imports sales revenue""".split()
+)
+# Flow quantities that share units and sentences in reports (REG-044, realworld_v1 q28): a number in
+# a sentence naming one of them, but not the fact's own, is that other quantity's value
+# ("crude oil inventories will increase in 2027, from 416 million barrels" for "U.S. crude oil
+# production 2027 forecast"). Modifiers such as "maximum" or "rate" never disqualify a number.
+COMPETING_QUANTITIES = frozenset(
+    "production inventories inventory demand supply exports imports sales revenue consumption output".split()
 )
 # Facts asking for a person or organization are answered by a name, never by the words alone
 # (V05-RC §14, discovery_v1 c04): "We report the first measurement of the orbit decay" matched the
@@ -147,15 +159,27 @@ _YEAR_TOKEN = re.compile(r"^(1[5-9]\d\d|2[01]\d\d)$")
 _ISO_TOKEN = re.compile(r"^\d{4}-\d{2}-\d{2}")
 
 
+# "<comparative> than N" compares with N; it does not state the quantity (REG-041, realworld_v1
+# q17: "a trace-id that is shorter than 16 bytes" resolved "trace-id size in bytes"). "more" and
+# "less" are left out: "more than 400 users" is commonly the answer itself.
+_COMPARATIVES = frozenset(
+    """shorter longer smaller larger bigger greater higher lower wider narrower older newer earlier
+    later faster slower heavier lighter""".split()
+)
+
+
 def _numbers(toks: list[str]) -> tuple[tuple[str, str], ...]:
     """Candidate quantity values in order, as (number, next token).
 
     Dates are excluded: ISO dates, a day or year next to a month name ("October 3", "3 October",
     "mid-December 2026"). Bare years are kept here and judged per fact (see ``resolves``).
+    Numbers after "<comparative> than" are excluded (REG-041).
     """
     out: list[tuple[str, str]] = []
     for i, t in enumerate(toks):
         if not _DIGIT_START.match(t) or _ISO_TOKEN.match(t):
+            continue
+        if i >= 2 and toks[i - 1] == "than" and toks[i - 2] in _COMPARATIVES:
             continue
         prev = toks[i - 1] if i > 0 else ""
         nxt = toks[i + 1] if i + 1 < len(toks) else ""
@@ -176,6 +200,7 @@ class FactView:
     quantity: bool = False  # names a measurable quantity: a numeric value is required
     own_tokens: frozenset[str] = frozenset()  # numbers in the fact itself never answer it
     agent: bool = False  # asks who: a personal or organization name is required
+    quantity_stems: frozenset[str] = frozenset()  # stems of the fact's own quantity words
 
 
 @lru_cache(maxsize=256)  # facts are few (<= 20 per request) and short
@@ -191,6 +216,7 @@ def fact_view(fact: str) -> FactView:
         quantity=any(t in QUANTITY_WORDS for t in terms),
         own_tokens=frozenset(t.replace(",", "") for t in tokens(fact)),
         agent=any(t in AGENT_WORDS for t in tokens(fact)),
+        quantity_stems=frozenset(stem(t) for t in terms if t in QUANTITY_WORDS),
     )
 
 
@@ -275,8 +301,36 @@ def passage_view(text: str, context: str = "") -> PassageView:
     )
 
 
+_COMPETING_STEMS = frozenset(stem(w) for w in COMPETING_QUANTITIES)
+
+
+@lru_cache(maxsize=4096)
+def _sentence_numbers(rest: str) -> tuple[tuple[frozenset[str], tuple[tuple[str, str], ...]], ...]:
+    """Per sentence of ``rest``: its competing-quantity stems and its candidate numbers."""
+    out = []
+    for sent in _SENT.split(rest):
+        toks = tokens(sent)
+        nums = _numbers(toks)
+        if nums:
+            out.append((frozenset(stem(t) for t in toks) & _COMPETING_STEMS, nums))
+    return tuple(out)
+
+
 def _has_quantity(fv: FactView, pv: PassageView) -> bool:
-    for n, nxt in pv.numbers:
+    if fv.quantity_stems:
+        # REG-044: a number counts only in a sentence that does not name a different flow
+        # quantity instead of the fact's own
+        for competing, nums in _sentence_numbers(pv.rest):
+            if competing - fv.quantity_stems and not (competing & fv.quantity_stems):
+                continue
+            if _any_quantity(fv, nums):
+                return True
+        return False
+    return _any_quantity(fv, pv.numbers)
+
+
+def _any_quantity(fv: FactView, numbers: tuple[tuple[str, str], ...]) -> bool:
+    for n, nxt in numbers:
         if n in fv.own_tokens:
             continue
         # a bare year is a quantity only when a unit or the fact's own term follows ("2000 MW",
@@ -284,6 +338,26 @@ def _has_quantity(fv: FactView, pv: PassageView) -> bool:
         if _YEAR_TOKEN.match(n) and not (nxt in UNITS or stem(nxt) in fv.lexical):
             continue
         return True
+    return False
+
+
+# words that turn a version into a different release (REG-041, realworld_v1 q24, q25): "3.13.0
+# candidate 1: 2024-08-01" is the date of 3.13.0rc1, not of 3.13.0
+PRE_RELEASE = frozenset("alpha beta candidate rc preview dev nightly snapshot pre-release prerelease".split())
+_VERSION = re.compile(r"^v?\d+(?:\.\d+)+$")
+
+
+@lru_cache(maxsize=4096)
+def _versions_only_prerelease(text: str, versions: tuple[str, ...], allowed: frozenset[str]) -> bool:
+    """True when some requested version occurs in ``text`` only as a pre-release ("3.13.0 beta 2",
+    "3.13.0 (candidate 1)"), with a qualifier the fact does not use."""
+    for v in versions:
+        follows = [
+            (m.group(1) or "").casefold()  # a version at the end of the text has no next word
+            for m in re.finditer(rf"(?<![\w.]){re.escape(v)}(?![\w.])[\s(:,-]*([A-Za-z][\w-]*)?", text)
+        ]
+        if follows and all(w in PRE_RELEASE and w not in allowed for w in follows):
+            return True
     return False
 
 
@@ -314,7 +388,10 @@ def resolves(fv: FactView, pv: PassageView) -> bool:
             return False
     elif not fv.slot_checks:
         return False
-    return all(v in pv.value_tokens for v in fv.protected)
+    if not all(v in pv.value_tokens for v in fv.protected):
+        return False
+    versions = tuple(v for v in fv.protected if _VERSION.match(v))
+    return not (versions and _versions_only_prerelease(pv.rest, versions, fv.own_tokens))
 
 
 def fact_resolved_by(fact: str, passage: str, context: str = "") -> bool:
