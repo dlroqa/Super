@@ -42,8 +42,9 @@ import contextlib
 import os
 import secrets
 import sys
+import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 MIB = 1024 * 1024
 CGROUP_ROOT = "/sys/fs/cgroup"
@@ -113,6 +114,8 @@ class WorkerCgroup:
     ancestor_ceiling: int | None
     delegated: str
     closed: bool = False
+    _ooms_claimed: int = 0
+    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     @property
     def procs_path(self) -> str:
@@ -251,6 +254,16 @@ class WorkerCgroup:
 
     def events(self) -> dict[str, int]:
         return read_events(self.path)
+
+    def claim_oom_kill(self) -> bool:
+        """True once per OOM kill the group's ``memory.events`` recorded and nobody has claimed
+        yet. Shared by the parser and stage pools, so two workers killed in one OOM episode are
+        both attributed, and none twice."""
+        with self._lock:
+            if self.events().get("oom_kill", 0) > self._ooms_claimed:
+                self._ooms_claimed += 1
+                return True
+            return False
 
     def usage(self) -> dict[str, int | None]:
         def num(name: str) -> int | None:

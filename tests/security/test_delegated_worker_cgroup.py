@@ -353,51 +353,98 @@ async def test_worker_that_cannot_join_is_a_start_failure(tmp_path: Path, kernel
 
 
 class _FakeGroup:
-    """Duck-typed group whose OOM counter moves, for the death classification."""
+    """Duck-typed group whose OOM counter moves, using the real claim logic."""
 
     procs_path = "/nonexistent"
     rel = "/x"
 
     def __init__(self) -> None:
         self.oom_kill = 0
+        self._ooms_claimed = 0
+        self._lock = __import__("threading").Lock()
 
     def events(self) -> dict[str, int]:
         return {"oom_kill": self.oom_kill}
 
+    claim_oom_kill = WorkerCgroup.claim_oom_kill
+
+
+def _bare_pool(grp: object) -> WorkerPool:
+    from collections import Counter, deque
+
+    pool = WorkerPool.__new__(WorkerPool)  # only the classification state is needed
+    pool.cgroup = grp  # type: ignore[assignment]
+    pool._live, pool._idle, pool._unreaped = set(), [], []
+    pool._failures = deque()
+    pool.stats = Counter()
+    pool.envelope = None
+    pool.reap_timeout_s = 1.0
+    return pool
+
+
+class _Proc:
+    returncode = -9
+
+    async def wait(self) -> int:
+        return -9
+
+    def kill(self) -> None:
+        pass
+
+    async def aclose(self) -> None:
+        pass
+
+
+def _killed_worker():  # type: ignore[no-untyped-def]
+    from dre.isolation.pool import _Worker
+
+    return _Worker(_Proc(), None, pid=1)  # type: ignore[arg-type]
+
 
 @pytest.mark.anyio
 async def test_group_oom_kill_is_reported_as_memory_limit() -> None:
-    class _Proc:
-        returncode = -9
-
-        async def wait(self) -> int:
-            return -9
-
-        def kill(self) -> None:
-            pass
-
-        async def aclose(self) -> None:
-            pass
-
     grp = _FakeGroup()
-    pool = WorkerPool.__new__(WorkerPool)  # only the classification state is needed
-    pool.cgroup = grp  # type: ignore[assignment]
-    pool._group_ooms_seen = 0
-    pool._live, pool._idle, pool._unreaped = set(), [], []
-    pool._failures = __import__("collections").deque()
-    pool.stats = __import__("collections").Counter()
-    pool.envelope = None
-    pool.reap_timeout_s = 1.0
-
-    def worker():  # type: ignore[no-untyped-def]
-        from dre.isolation.pool import _Worker
-
-        return _Worker(_Proc(), None, pid=1)  # type: ignore[arg-type]
-
-    assert await pool._death(worker()) == "killed"  # SIGKILL without a group OOM
+    pool = _bare_pool(grp)
+    assert await pool._death(_killed_worker()) == "killed"  # SIGKILL without a group OOM
     grp.oom_kill = 1
-    assert await pool._death(worker()) == "memory_limit"  # the group's OOM killer
-    assert await pool._death(worker()) == "killed"  # counted once
+    assert await pool._death(_killed_worker()) == "memory_limit"  # the group's OOM killer
+    assert await pool._death(_killed_worker()) == "killed"  # each kill is claimed once
+
+
+@pytest.mark.anyio
+async def test_two_kills_in_one_episode_across_pools_are_both_memory_limit() -> None:
+    """Regression (ci 48225627771): the first death consumed the whole counter delta, so the
+    second worker killed in the same OOM episode was reported as ``killed``."""
+    grp = _FakeGroup()
+    parser, stage = _bare_pool(grp), _bare_pool(grp)  # both pools share the group's counter
+    grp.oom_kill = 2
+    assert await parser._death(_killed_worker()) == "memory_limit"
+    assert await stage._death(_killed_worker()) == "memory_limit"
+    assert await parser._death(_killed_worker()) == "killed"
+
+
+def test_engine_refuses_delegated_without_strict_even_unvalidated() -> None:
+    """Settings built without validation (model_copy) must not silently drop the requested
+    containment: the engine re-checks (no silent fallback, directive §4)."""
+    from dre.config.settings import load_settings
+    from dre.orchestration.factory import create_engine
+
+    s = load_settings(cache__enabled=False)
+    d = s.defaults
+    for mode in ("process", "off"):
+        iso = d.isolation.model_copy(
+            update={
+                "mode": mode,
+                "worker_cgroup": "delegated",
+                "worker_cgroup_path": "/sys/fs/cgroup/x",
+                "worker_cgroup_memory_mb": 256,
+            }
+        )
+        bad = s.model_copy(update={"defaults": d.model_copy(update={"isolation": iso})})
+        with pytest.raises(IsolationUnavailable, match="needs mode strict"):
+            create_engine(
+                bad, backend="fixture", fixture_dir=Path(__file__).parents[1] / "fixtures" / "corpus"
+            )
 
 
 def test_kill_fallback_never_signals_a_process_group_or_the_service(

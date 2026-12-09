@@ -198,7 +198,6 @@ class WorkerPool:
         self.reservation_bytes = (memory_mb + kernel_overhead_mb) * 1024 * 1024
         self._unreaped: list[_Worker] = []
         self._spawn_seq = 0
-        self._group_ooms_seen = cgroup.events().get("oom_kill", 0) if cgroup is not None else 0
         self.reap_timeout_s = 5.0
         self.cgroup = cgroup  # ADR-0035; requires strict (enforced by the configuration)
         if cgroup is not None and not strict:
@@ -548,14 +547,8 @@ class WorkerPool:
             rc = await w.proc.wait()
         await self._kill(w)
         kind = _classify(rc)
-        if (
-            kind == "killed"
-            and self.cgroup is not None
-            and self.cgroup.events().get("oom_kill", 0) > self._group_ooms_seen
-        ):  # SIGKILL from the worker group's OOM killer (ADR-0035): a memory outcome
-            kind = "memory_limit"
-        if self.cgroup is not None:
-            self._group_ooms_seen = self.cgroup.events().get("oom_kill", 0)
+        if kind == "killed" and self.cgroup is not None and self.cgroup.claim_oom_kill():
+            kind = "memory_limit"  # SIGKILL from the worker group's OOM killer (ADR-0035)
         self._failures.append(time.monotonic())
         self.stats[kind] += 1
         return kind

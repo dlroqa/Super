@@ -354,6 +354,13 @@ class ResearchEngine:
         self.memory_plan: dict[str, object] | None = None
         self.stage_pool: WorkerPool | None = None  # ADR-0034 hybrid (opt-in)
         self.worker_cgroup: WorkerCgroup | None = None  # ADR-0035 delegated containment (opt-in)
+        if iso.worker_cgroup == "delegated" and iso.mode != "strict":
+            # re-checked here: settings built without validation (model_copy, model_construct)
+            # must not silently run without the containment that was explicitly requested
+            raise IsolationUnavailable(
+                "defaults.isolation.worker_cgroup: delegated needs mode strict; refusing to start "
+                "without the requested containment"
+            )
         if iso.mode != "off":
             strict = iso.mode == "strict"
             envelope: MemoryEnvelope | None = None

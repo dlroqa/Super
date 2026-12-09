@@ -29,7 +29,9 @@ Checks (each a key of ``checks``; the script exits non-zero if any fails):
 7. Replacement: the pool serves afterwards; reservations are released after close.
 8. Start-up failure: a worker that cannot join is a start failure; nothing is left running.
 9. The original REG-039 workload (two workers allocating 4x the ceiling) under the delegated
-   configuration: ``memory_limit`` from ``RLIMIT_AS``, no OOM kill of the service.
+   configuration: every allocation ends as ``memory_limit``. The zero-filled pages are resident,
+   so the group's ``memory.max`` (512 MiB) binds before ``RLIMIT_AS`` (1536 MiB): the kernel
+   kills the worker inside the group. There is no OOM kill of the service.
 10. Shutdown: ``engine.aclose`` removes the group; a group closed with a worker still inside
     kills it (``cgroup.kill``) and is removed.
 
@@ -48,7 +50,7 @@ from typing import Any
 
 import anyio
 
-from dre.config.settings import load_settings
+from dre.config.settings import IsolationConfig, load_settings
 from dre.isolation.cgroup import WorkerCgroup, proc_cgroup_path, read_events
 from dre.isolation.envelope import MIB, process_rss_bytes, read_memory_scope
 from dre.isolation.pool import IsolationError, IsolationUnavailable, WorkerPool
@@ -153,13 +155,15 @@ async def main(corpus: Path) -> dict[str, Any]:
             _delegated(worker_cgroup_memory_mb=(scope.ceiling or 0) // MIB + 1024), corpus
         ),
     }
+    # configuration validation, and the engine's own re-check for unvalidated settings
     try:
-        _settings(
+        IsolationConfig(
             mode="process", worker_cgroup="delegated", worker_cgroup_path=D, worker_cgroup_memory_mb=GROUP_MB
         )
-        refusals["process_mode"] = "admitted"
+        refusals["process_mode_config"] = "admitted"
     except ValidationError as exc:
-        refusals["process_mode"] = str(exc).splitlines()[0][:200]
+        refusals["process_mode_config"] = str(exc).splitlines()[0][:200]
+    refusals["process_mode_engine"] = await _refused(_delegated(mode="process"), corpus)
     rep["refusals"] = refusals
     ok["refusals_explicit"] = all(v != "admitted" for v in refusals.values())
     ok["no_group_left_by_refusals"] = not _groups_left()
@@ -292,6 +296,8 @@ async def main(corpus: Path) -> dict[str, Any]:
                 tg.start_soon(hog, big)
                 tg.start_soon(hog, big)
         rep["reg039_kinds"] = list(kinds)
+        # memory_limit from RLIMIT_AS or, as the zero-filled allocation is resident and the group
+        # (512 MiB) is below RLIMIT_AS (1536 MiB), from the group's OOM killer; never the service
         ok["reg039_workload_memory_limit"] = kinds == ["memory_limit"] * (2 * ROUNDS)
         rep["pool_stats"] = dict(pool.stats)
         rep["group_usage"] = g.usage()
