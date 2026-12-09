@@ -251,7 +251,13 @@ def checks(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def _within_allowance(r: dict[str, Any]) -> bool:
-    return r["outcome"] == "result" and r["returned_s"] <= CPU_ALLOWANCE_S
+    """An isolated parse that returned a result finished inside its *CPU* allowance.
+
+    The worker's CPU-time limit is enforced (supervisor plus ``RLIMIT_CPU``), so a result proves
+    CPU <= allowance. The wall clock includes worker IPC and can be slightly above the CPU
+    allowance. Benchmarks 48201575930: 2.032 s wall, result; it was misread as a failed kill.
+    The wall bound stays (allowance + 1 s), and a real kill is still required in each mode."""
+    return r["outcome"] == "result" and r["returned_s"] <= CPU_ALLOWANCE_S + 1.0
 
 
 def markdown(report: dict[str, Any]) -> str:
