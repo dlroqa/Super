@@ -44,6 +44,25 @@ Current as of this branch. Each item links to a requirement ID.
       subject-only remark under a non-question title, can still match.
     - The remaining calibration incorrect COMPLETE (`e850-cont-058`, a contradiction case) is a
       different class and was not changed.
+  - REG-046 (fixed in a candidate PR, final consolidation §11): a definition-list value stays with
+    its term.
+    - The extractor writes `<dt>term</dt><dd>value</dd>` as `- term` plus an indented value line.
+      Normalization stripped the indentation. The term was then dropped, and the value was
+      attached to the next, unrelated paragraph.
+    - Found on calibration `e850-cont-058`: the product page's own 30.2 W lost its label, so only
+      an outdated blog value (53.5 W) was kept and the packet was COMPLETE.
+    - Correction: the continuation line keeps a marker, and the segmenter keeps term and value as
+      one record. A record is kept with or without a digit. Only whitespace changes.
+    - Calibration (195 cases, local): VALID_PASS 185 → 190; recall 0.926 → 0.967; contradiction
+      retention 0.938 → 1.0.
+    - Incorrect COMPLETE stays at 1, but the case changed: `e850-cont-058` was fixed, and
+      `e850-nonr-015` ("Pick a random number between one and ten") is newly COMPLETE.
+    - **Not caused by REG-046:** an objective without required facts is COMPLETE once it has the
+      profile's target number of full-text sources (4 in standard). `nonr-015` reached 4 because
+      a fourth irrelevant page's record now carries its value. This source-count rule, which a
+      non-research request can satisfy, is a separate pre-existing limitation. Correcting it is
+      outside the authorized scope (final consolidation §11–§12), so it is recorded for the
+      owner.
   - REG-031 (fixed, V05 §12): coverage now needs evidence of the value itself. A quantity fact
     needs a numeric value (not a date, a bare year or a number taken from the fact). `date`/`day`
     facts need a calendar day. The page title and host may supply the subject but never the
