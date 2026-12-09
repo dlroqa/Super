@@ -16,7 +16,15 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 - **Calibration** (195 cases, local, same machine before/after): only `e850-nonr-015` changed;
   VALID_PASS 190 → 191, incorrect COMPLETE 1 → 0; recall 0.9675, contradiction retention 16/16
   and evidence unchanged.
+- **CI on the frozen head `2892502`** (code identical in later docs-only commits): ci 48305011128
+  passed every job; [benchmarks 48305008831](https://github.com/dlroqa/Super/actions/runs/48305008831)
+  passed all four jobs. eval850: 772 VALID_PASS / 12 VALID_TARGET_MISS (was 771 / 13), incorrect
+  COMPLETE 2 → 1, recall 0.973, 0 execution failures. Single aggregate validation comparison:
+  581 / 8, 1 incorrect COMPLETE, recall 0.975 and status counts identical to PR #44's run
+  (48292261852); not tuned. realworld_v1, realworld_v2 (aggregate), discovery and fixture_v1
+  statuses unchanged.
 - Not merged: awaits explicit owner authorization (final closure §10).
+
 ## 2026-12-09 - Final closure directive (PRs #44-#45, one completion-policy correction)
 
 - **Directive** saved verbatim with its GitHub Actions First amendment to §9:

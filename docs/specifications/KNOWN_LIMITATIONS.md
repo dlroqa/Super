@@ -75,6 +75,9 @@ Current as of this branch. Each item links to a requirement ID.
     objective's index terms; otherwise the packet is PARTIAL, with its evidence and a limitation.
     - Calibration (local, same machine): only `e850-nonr-015` changed (COMPLETE → PARTIAL).
       Incorrect COMPLETE 1 → 0; no other case lost COMPLETE.
+    - CI (benchmarks 48305008831, frozen head `2892502`): eval850 772 / 12, incorrect COMPLETE
+      2 → 1 (the remaining one is in validation, not inspected). Validation aggregate and
+      real-world results unchanged.
     - Still lexical: pages on a neighbouring subject that share most of the objective's words
       still count, and a non-research objective whose words appear on relevant-looking pages can
       still be COMPLETE. No intent classification exists.

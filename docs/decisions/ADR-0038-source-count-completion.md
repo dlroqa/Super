@@ -60,4 +60,10 @@ limitation states how many sources addressed it. The evidence is not changed.
 - Only 12 calibration cases have no required facts, and 6 of them are duplicate-query cases. The
   calibration set says little about exploratory research. The CI evaluation figures are recorded
   in the final closure report.
-- The cost is one term-set intersection per selected source.
+- CI ([benchmarks 48305008831](https://github.com/dlroqa/Super/actions/runs/48305008831), frozen
+  head `2892502`): eval850 772 VALID_PASS / 12 VALID_TARGET_MISS (was 771 / 13), incorrect
+  COMPLETE 2 → 1, recall 0.973. The single aggregate validation comparison is unchanged: 581 / 8,
+  1 incorrect COMPLETE, identical status counts. realworld_v1, realworld_v2, discovery and
+  fixture_v1 are unchanged.
+- The cost is one term-set intersection per selected source; CPU and latency medians did not
+  change measurably.
