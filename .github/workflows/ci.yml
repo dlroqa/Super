@@ -288,15 +288,21 @@ jobs:
           # with a cgroup v2 ceiling: strict starts, researches, and the OOM killer picks the worker
           # REG-039 (intermittent, 2 of ~58 runs): the check process itself was killed with no output;
           # record the container exit code and kernel OOM events so the next occurrence is diagnosable
+          # closure §13: the container is kept (no --rm) so docker inspect can report OOMKilled and
+          # the exit code; the check logs cgroup memory.events per stage on stderr (survives a kill)
           set +e
-          docker run --rm --memory 768m --memory-swap 768m -e DRE_ISOLATION=strict -e DRE_CACHE_ENABLED=0 \
+          free -m; nproc
+          docker run --name strict-check --memory 768m --memory-swap 768m -e DRE_ISOLATION=strict -e DRE_CACHE_ENABLED=0 \
             -v "$PWD/scripts:/check:ro" -v "$PWD/tests/fixtures/corpus:/corpus:ro" \
-            --entrypoint python dre-mcp:ci /check/container_strict_check.py /corpus > strict.json
+            --entrypoint python dre-mcp:ci /check/container_strict_check.py /corpus > strict.json 2> strict.stderr
           rc=$?
           set -e
+          cat strict.stderr
           cat strict.json
           echo "strict check container exit code: $rc"
-          sudo dmesg 2>/dev/null | grep -i -E "oom|killed process" | tail -20 || true
+          docker inspect strict-check --format 'State: OOMKilled={{.State.OOMKilled}} ExitCode={{.State.ExitCode}} Error={{.State.Error}}' || true
+          docker rm strict-check > /dev/null || true
+          sudo dmesg 2>/dev/null | grep -i -E "oom|killed process|memory cgroup" | tail -30 || true
           python3 -c "import json;r=json.load(open('strict.json'));assert r['ok'],r;print(r['checks'])"
           # without a ceiling: strict fails closed with exit 2 and one error line
           set +e

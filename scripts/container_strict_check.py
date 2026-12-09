@@ -36,10 +36,49 @@ from dre.isolation.limits import capabilities, service_memory_ceiling
 from dre.isolation.pool import IsolationError, WorkerPool
 from dre.orchestration.factory import create_engine
 
+_CG = Path("/sys/fs/cgroup")
+
+
+def cgroup_state() -> dict[str, Any]:
+    """REG-039 diagnostics: the container cgroup's memory counters at this moment."""
+    out: dict[str, Any] = {}
+    for f in ("memory.current", "memory.peak", "memory.max", "memory.oom.group", "memory.swap.max"):
+        try:
+            out[f] = (_CG / f).read_text().strip()
+        except OSError:
+            out[f] = None
+    for f in ("memory.events", "memory.events.local"):
+        try:
+            out[f] = dict(line.split() for line in (_CG / f).read_text().splitlines())
+        except (OSError, ValueError):
+            out[f] = None
+    try:
+        out["self_oom_score_adj"] = Path("/proc/self/oom_score_adj").read_text().strip()
+        out["self_rss_kb"] = next(
+            int(x.split()[1])
+            for x in Path("/proc/self/status").read_text().splitlines()
+            if x.startswith("VmRSS")
+        )
+    except (OSError, StopIteration, ValueError):
+        pass
+    return out
+
+
+TRACE: list[dict[str, Any]] = []
+
 
 def stage(name: str) -> None:
-    """Progress on stderr, flushed: if this process is killed (REG-039) the log shows where."""
-    print(f"[strict-check pid={os.getpid()}] {name}", file=sys.stderr, flush=True)
+    """Progress on stderr, flushed: if this process is killed (REG-039) the log shows where.
+
+    Each line carries the cgroup's memory counters (oom, oom_kill, oom_group_kill, peak), so a
+    kill of this process can be told apart from a worker kill or a whole-group kill."""
+    st = cgroup_state()
+    TRACE.append({"stage": name, **st})
+    print(
+        f"[strict-check pid={os.getpid()}] {name} cgroup={json.dumps(st, sort_keys=True)}",
+        file=sys.stderr,
+        flush=True,
+    )
 
 
 async def main(corpus: Path) -> dict[str, Any]:
@@ -103,6 +142,7 @@ async def main(corpus: Path) -> dict[str, Any]:
     rep["service_pid_alive"] = os.getpid()
     rep["ok"] = all(ok.values())
     stage("done")
+    rep["reg039_trace"] = TRACE
     return rep
 
 
