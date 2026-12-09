@@ -346,7 +346,11 @@ REG-011, the remaining incorrect COMPLETE outcomes and the historical governance
 ## 15. CPU-correction PR
 
 **[PR #44](https://github.com/dlroqa/Super/pull/44)** (`feature/cpu-enforcement-final`): opt-in,
-open for owner review, **not merged**. Nothing in it is on `main`.
+open for owner review, **not merged** when this report was written.
+
+> **Post-report update (final closure directive, 2026-12-09):** the owner authorized the merge.
+> PR #44 was merged at its reviewed head `10fda1b` as `main` `08c6d36`, with no further change.
+> ADR-0037 remains opt-in (`stage_workers: off` by default) and REQ-BUD-004 stays IN_PROGRESS.
 
 **Reviewed head: `10fda1b`.**
 
@@ -392,7 +396,8 @@ previous script (benchmarks 48285342727). Its worst figure there was 413 ms, by
 `cpu_ms_charged`, which leaves finalization out (REG-047). The same-runner, whole-request
 comparison is the local one in §6 and §8.
 
-**Merge:** not merged. This needs a separate owner decision (§16).
+**Merge:** not merged at the time of this report; merged afterwards as `08c6d36` under the
+[final closure directive](V05_RC_FINAL_CLOSURE_DIRECTIVE.md).
 
 ## 16. Confirmations
 

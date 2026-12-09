@@ -111,6 +111,11 @@ class IsolationConfig(_Strict):
     stage_workers: Literal["off", "on"] = "off"
     stage_pool_size: int = Field(2, ge=1, le=16)
     stage_memory_mb: int = Field(512, ge=128, le=16384)
+    # ADR-0037 (final integration §7): CPU every stage grant leaves unclaimed, so the bounded
+    # cooperative work after a stopped stage (exact-only dedup, finalization) and the supervisor's
+    # kill latency fit inside the request allowance. An estimate, not a kernel guarantee. Used
+    # only with stage_workers: on.
+    stage_cpu_headroom_ms: int = Field(150, ge=0, le=5000)
     # ADR-0035 (opt-in, experimental): parser and stage workers run in a child cgroup with its
     # own memory.max, created inside an operator-delegated cgroup v2 directory. Strict only, so
     # the system-call filter keeps workers from changing or leaving it. Default off.

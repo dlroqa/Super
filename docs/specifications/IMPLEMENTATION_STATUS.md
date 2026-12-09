@@ -2,6 +2,19 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-09 - Final closure directive (PRs #44-#45, one completion-policy correction)
+
+- **Directive** saved verbatim with its GitHub Actions First amendment to §9:
+  [V05_RC_FINAL_CLOSURE_DIRECTIVE.md](V05_RC_FINAL_CLOSURE_DIRECTIVE.md); CLAUDE.md and AGENTS.md
+  updated. It supersedes a "previous FINAL MERGE AND ENGINEERING CLOSURE DIRECTIVE" that was never
+  saved to the repository.
+- **Merges** (exact heads, `--match-head-commit`, no force-push):
+  - #44 at its reviewed head `10fda1b` (all applicable ci, documentation and benchmarks jobs
+    passed on that head): `main` = `08c6d36`;
+  - #45: synchronized with `main` `08c6d36` by merge commit, with this entry.
+- The completion-policy correction and closure are recorded in
+  the final closure report (to be added).
+
 ## 2026-12-09 - Final integration directive (PRs #40-#43, one bounded CPU correction)
 
 - **Directive** saved verbatim:
@@ -18,6 +31,18 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   - #43: synchronized with this entry.
 - The rest of this phase (attribution diagnostic, CPU baseline and correction) is recorded in
   the final integration report.
+- **§6–§10, CPU correction** (branch `feature/cpu-enforcement-final`,
+  [ADR-0037](../decisions/ADR-0037-whole-request-cpu-correction.md), separate PR): opt-in.
+  - Baseline (`7863296`, local, worst of 3): whole-request ledger overshoot 14–28 ms inside
+    supervised stages, up to 996 ms after scoring. REG-047: the historical `cpu_ms_charged`
+    left finalization out.
+  - Moved: pairwise passage dedup and adaptive sizing (`dedup_passages`, `size_evidence`).
+    Added: cooperative CPU window, checkpoint, 150 ms ledger headroom, integrity reference
+    normalized once per source.
+  - Candidate (local, worst of 3): ledger overshoot ≤ 0 at every allowance; +5 ms with uncharged
+    service CPU; about +290 ms if supervision and IPC CPU are counted. fixture_v1 packets
+    identical; no process left.
+  - Tests: `tests/security/test_hybrid_final_stages.py` (32). REQ-BUD-004 stays IN_PROGRESS.
 - **Outcome** ([V05_RC_FINAL_INTEGRATION_REPORT.md](V05_RC_FINAL_INTEGRATION_REPORT.md)):
   - `main` = `0392672` is the accepted internal milestone. Post-merge ci 48291379005 and
     documentation 48291379282 passed.
@@ -26,7 +51,8 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
     KNOWN_LIMITATIONS.
   - CPU baseline re-established. REG-047: the historical overshoot left finalization out. The
     local whole-request worst is 996 ms.
-  - CPU correction PR #44 (ADR-0037, head `10fda1b`, open):
+  - CPU correction PR #44 (ADR-0037, head `10fda1b`; merged as `08c6d36` under the final
+    closure directive):
     - ledger overshoot ≤ 0 at every tested allowance (local worst −39 ms, CI −91 ms);
     - counting supervision and IPC CPU: about +290 ms locally, +99 ms in CI.
   - REG-048 (open): ADR-0035 start-up OOM attribution, seen once in 4 real-kernel runs
