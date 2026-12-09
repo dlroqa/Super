@@ -94,6 +94,19 @@ and a CLI. No generative model runs inside the pipeline.
     recall 0.928, 0 execution failures.
   - REQ-TST-006 is VERIFIED: the evaluation is complete, but not every target is met.
     REQ-BUD-004 stays IN_PROGRESS.
+- **v0.5-RC final consolidation** ([directive](docs/specifications/V05_RC_FINAL_CONSOLIDATION_DIRECTIVE.md),
+  [report](docs/specifications/V05_RC_FINAL_CONSOLIDATION_REPORT.md)): PRs #37–#39 are merged,
+  giving `main` = `601f651`. This is the **accepted internal v0.5-RC engineering milestone**. It
+  is scoped to trusted deployments under the documented limitations, and is not v1.0 or
+  production readiness.
+  - Candidates that are separately verified and **not on `main`** until the owner merges them:
+    - #40 (REG-046): calibration `e850-cont-058`;
+    - #41 ([ADR-0035](docs/decisions/ADR-0035-delegated-worker-cgroup.md)): delegated worker
+      cgroup, opt-in;
+    - #42 ([ADR-0036](docs/decisions/ADR-0036-hybrid-document-preparation.md)): document
+      preparation in the stage worker, opt-in.
+  - REQ-BUD-004 stays IN_PROGRESS.
+  - The release workflow still needs an owner-started run (HTTP 403 for the agent).
 - **Model-driven inference:**
   - Claude Code benchmarking stays suspended (V05 §8). The latest Claude comparison is still the
     v0.3 pilot.

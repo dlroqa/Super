@@ -4,6 +4,17 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
 
 ## 2026-12-09 - Final consolidation directive (PRs #37-#39, then three bounded workstreams)
 
+- **Outcome** ([V05_RC_FINAL_CONSOLIDATION_REPORT.md](V05_RC_FINAL_CONSOLIDATION_REPORT.md)):
+  - `main` = `601f651` is the accepted internal milestone baseline.
+  - Candidate PRs open for owner review: #40 REG-046, #41 ADR-0035, #42 ADR-0036, and the
+    report PR.
+  - Requirement counts unchanged: 126 VERIFIED of 131 mandatory.
+  - Release dispatch returned HTTP 403 again; owner action recorded.
+  - Zero paid inference.
+- **Verification tooling:** `benchmarks/attribute_realworld.py` had not run evidence extraction
+  since ADR-0034 made it async. Fixed with a regression test
+  (`tests/regression/test_attribution_probe_async.py`).
+
 - **Directive** saved verbatim:
   [V05_RC_FINAL_CONSOLIDATION_DIRECTIVE.md](V05_RC_FINAL_CONSOLIDATION_DIRECTIVE.md);
   CLAUDE.md and AGENTS.md updated.
