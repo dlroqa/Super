@@ -26,6 +26,20 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   - Container check rewritten. Locally, three `--memory 768m` runs with 5 rounds of 2 workers
     each allocating 4× the ceiling: all `memory_limit`, `oom_kill` 0, `OOMKilled=false`, peak
     259–267 MiB. CI runs it three times per container job.
+- **PR #36 merged** at its reviewed head `9a113b7` (`--match-head-commit`), giving
+  **`main` = `8362014`**. Prerequisites:
+  - ci 48210614461 (pull_request) and 48210606973 (push) passed, including Windows and three
+    strict container runs;
+  - documentation 48210614578 passed;
+  - benchmarks 48210614446 passed: validity gates, eval850 784 valid.
+- **ADR-0034 opt-in hybrid stage workers (§6–§10; branch `feature/hybrid-stages`):**
+  - passage scoring and document fingerprints run in supervised stage workers, on the request
+    CPU ledger;
+  - strict fails closed; portable falls back with disclosure.
+  - Found and fixed: cancellation during worker start left a live worker until pool close.
+  - Measured locally: packets identical (10/10 canonical and compact); stage overshoot about
+    10 ms; whole-request overshoot 0.54–1.21 s from residual in-service work. BUD-004 stays
+    IN_PROGRESS.
 - **REG-045 question-echo false COMPLETE (§11; branch `feature/question-echo-reg045`):**
   - fact terms count only from asserted sentences;
   - a question title supplies no subject terms.

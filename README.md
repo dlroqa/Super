@@ -533,7 +533,21 @@ service_reserve_mb + other consumers + workers x 48 MiB IPC
   the kernel killed the service 0.6–1.6 ms after the worker.
 - It is **not** a kernel-level isolation of the service: a service that outgrows its declared
   reserve can still be OOM-killed.
-- `process` mode performs no such admission. Provider spend is an estimate per request (`spend_usd`, default 0). A
+- `process` mode performs no such admission.
+
+**Opt-in hybrid stage workers** ([ADR-0034](docs/decisions/ADR-0034-hybrid-stage-workers.md),
+experimental, default `off`). With `defaults.isolation.stage_workers: on` (which needs `process`
+or `strict`):
+
+- Passage scoring and document fingerprints run in supervised stage workers. These use the same
+  functions as the default path, so packets are identical: measured 10/10 canonical and compact
+  on fixture_v1.
+- Each stage atomically reserves the request's remaining CPU and is killed when it passes it.
+  Measured stage overshoot is about 10 ms.
+- Strict never falls back to in-process execution; portable mode falls back and says so.
+- **Not** a hard whole-request ceiling: document bounding, injection screening and alias
+  detection stay in the service. On the worst case that residual is 1.1–2.5 s of service CPU,
+  and the whole request overshot its allowance by 0.54–1.21 s. Provider spend is an estimate per request (`spend_usd`, default 0). A
 provider that does not declare its cost is charged a non-zero estimate, so it is refused by
 default.
 
