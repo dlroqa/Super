@@ -77,7 +77,8 @@ def _settings(**iso: Any) -> Any:
 
 
 def _delegated(**iso: Any) -> Any:
-    return _settings(worker_cgroup="delegated", worker_cgroup_path=D, worker_cgroup_memory_mb=GROUP_MB, **iso)
+    base = {"worker_cgroup": "delegated", "worker_cgroup_path": D, "worker_cgroup_memory_mb": GROUP_MB}
+    return _settings(**{**base, **iso})
 
 
 def _own_dir() -> str:
@@ -272,8 +273,8 @@ async def main(corpus: Path) -> dict[str, Any]:
         kinds.clear()
         with anyio.move_on_after(3.0):
             async with anyio.create_task_group() as tg:
-                tg.start_soon(hog, int(GROUP_MB * 0.4), 60.0)
-                tg.start_soon(hog, int(GROUP_MB * 0.4), 60.0)
+                tg.start_soon(hog, int(GROUP_MB * 0.3), 60.0)  # held below the group limit
+                tg.start_soon(hog, int(GROUP_MB * 0.3), 60.0)
         t_c = time.monotonic()
         while g.pids() and time.monotonic() - t_c < 5:  # noqa: ASYNC110 - polling a kernel file
             await anyio.sleep(0.02)
