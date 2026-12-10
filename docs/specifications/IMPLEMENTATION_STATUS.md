@@ -2,6 +2,27 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-10 - Controlled macOS retry; PR #47 merged; final closure
+
+- **Directive** saved verbatim: [V05_RC_MACOS_RETRY_DIRECTIVE.md](V05_RC_MACOS_RETRY_DIRECTIVE.md).
+  It allows one owner-initiated retry of the failed macOS job.
+- **Failure:** on PR #47 head `1af7d99`, ci 48541489716 attempt 1 failed `unit (macos-15, py3.13)`.
+  Only `stage_pool.stats["cancelled"] == 1` failed (got 0), in
+  `test_cancellation_kills_reaps_and_releases_the_reservation[starting]`. The reservation-release
+  and no-live-worker assertions passed.
+- **Retry:** attempt 2, started by the owner on the unchanged head, passed (853 passed). Nothing
+  was changed. The failure is recorded as deferred technical debt (KNOWN_LIMITATIONS).
+- **Merge:** #47 was merged with `--match-head-commit` as `main` **`748683d`**. On it, ci
+  48545549777 (15/15 jobs) and documentation 48545549806 passed.
+- **Requirements:** GOV-001 evidence (release 48540038921) is preserved. Mandatory classifications
+  are unchanged: 127 VERIFIED, SEC-005 CONDITIONALLY_SATISFIED, BUD-004 and GOV-008 IN_PROGRESS,
+  GOV-007 BLOCKED.
+- **Readiness:** the READY technical-readiness line is not v1.0, production readiness or a release
+  authorization.
+- **Technical debt:** completion-policy reliability and the remaining incorrect COMPLETE cases are
+  high-priority debt for the next separately authorized phase.
+- **v0.5-RC engineering development is formally closed.**
+
 ## 2026-12-10 - Final acceptance and closure authorization (PRs #46-#47, release run, closure)
 
 - **Directive** saved verbatim: [V05_RC_FINAL_ACCEPTANCE_DIRECTIVE.md](V05_RC_FINAL_ACCEPTANCE_DIRECTIVE.md).

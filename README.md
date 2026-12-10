@@ -105,6 +105,10 @@ and a CLI. No generative model runs inside the pipeline.
   merged. The final consolidated `main` (the PR #47 merge) is the accepted internal v0.5-RC
   engineering milestone, for controlled, trusted deployments with the documented limitations.
   It is not public production readiness or v1.0. Engineering development is closed.
+  - The final `main` is `748683d`. ci 48545549777 and documentation 48545549806 passed on it.
+    PR #47 was merged at its exact head `1af7d99` after one owner-authorized retry of an
+    intermittent macOS cancellation-counter failure. That failure is deferred technical debt
+    ([report §13](docs/specifications/V05_RC_FINAL_CLOSURE_REPORT.md)).
   - The REG-049 completion-policy correction
     ([PR #46](https://github.com/dlroqa/Super/pull/46), ADR-0038) is on `main` (`3b68b1b`): source
     quantity alone no longer makes a request COMPLETE. Its matching is lexical (see
