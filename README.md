@@ -939,6 +939,14 @@ answerability, primary inclusion, contradiction retention and citation correctne
 unchanged. 16 h02 cases are now BUDGET_EXHAUSTED: the quota page never says "API", and those
 cases had matched only a question echo. See [KNOWN_LIMITATIONS](docs/specifications/KNOWN_LIMITATIONS.md).
 
+**Source count is not sufficiency (REG-049, final closure §3–§6, [ADR-0038](docs/decisions/ADR-0038-source-count-completion.md); candidate PR, not on `main` until the owner merges it).** An objective without
+required facts used to be COMPLETE as soon as it had the profile's number of full-text sources,
+so four API-limit pages sharing the word "number" made "Pick a random number between one and
+ten" COMPLETE. Now a source counts only if its selected passages, title and host contain at
+least half of the objective's index terms. Otherwise the packet is PARTIAL with a limitation,
+and its evidence is unchanged. Requests with required facts are not affected. Lexical only: see
+[KNOWN_LIMITATIONS](docs/specifications/KNOWN_LIMITATIONS.md).
+
 **Quick-mode authority (REG-033, V05 §10; [benchmarks run 47984230727](https://github.com/dlroqa/Super/actions/runs/47984230727) on `0dc6707`, all 21 reports VALID_PASS, discovery identical to the local run).**
 
 - With authoritative discovery on, a document cue (such as a `/docs/` path) now counts only on a

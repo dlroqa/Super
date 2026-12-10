@@ -2,6 +2,29 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-09 - Final closure directive: completion-policy correction (REG-049, candidate PR)
+
+- **Root cause:** `ResearchEngine._status` made an objective without required facts COMPLETE
+  once it had the profile's number of full-text sources, whether or not they addressed it.
+  Calibration `e850-nonr-015` was COMPLETE on four API-limit pages sharing only "number".
+- **Correction** ([ADR-0038](../decisions/ADR-0038-source-count-completion.md), branch
+  `fix/source-count-completion-reg049`): only sources whose selected text, title and host
+  contain at least half of the objective's index terms count; otherwise PARTIAL with a
+  limitation and unchanged evidence. Fact requests, ranking, extraction and sizing unchanged.
+- **Tests:** `tests/regression/test_source_count_completion_reg049.py` (17). Before the engine
+  change: 3 failed (the calibration case, irrelevant sources, canonical/compact status), 14 passed.
+- **Calibration** (195 cases, local, same machine before/after): only `e850-nonr-015` changed;
+  VALID_PASS 190 → 191, incorrect COMPLETE 1 → 0; recall 0.9675, contradiction retention 16/16
+  and evidence unchanged.
+- **CI on the frozen head `2892502`** (code identical in later docs-only commits): ci 48305011128
+  passed every job; [benchmarks 48305008831](https://github.com/dlroqa/Super/actions/runs/48305008831)
+  passed all four jobs. eval850: 772 VALID_PASS / 12 VALID_TARGET_MISS (was 771 / 13), incorrect
+  COMPLETE 2 → 1, recall 0.973, 0 execution failures. Single aggregate validation comparison:
+  581 / 8, 1 incorrect COMPLETE, recall 0.975 and status counts identical to PR #44's run
+  (48292261852); not tuned. realworld_v1, realworld_v2 (aggregate), discovery and fixture_v1
+  statuses unchanged.
+- Not merged: awaits explicit owner authorization (final closure §10).
+
 ## 2026-12-09 - Final closure directive (PRs #44-#45, one completion-policy correction)
 
 - **Directive** saved verbatim with its GitHub Actions First amendment to §9:
