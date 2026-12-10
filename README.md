@@ -25,9 +25,11 @@ and a CLI. No generative model runs inside the pipeline.
 - v0.5 ([directive](docs/specifications/V05_DIRECTIVE.md)): engineering convergence toward v1.0
   technical readiness, with a feature freeze on nonessential functionality. In development on
   focused `feature/v05-*` branches. The outstanding mandatory requirements and the readiness verdict
-  are in the [v1.0 readiness register](docs/specifications/V1_READINESS.md): technically **not
-  ready** (critical requirements open) and administratively **blocked** (no license, no release
-  authorization).
+  are in the [v1.0 readiness register](docs/specifications/V1_READINESS.md): administratively
+  **blocked** (no license, no release, publication or deployment authorization). Since REQ-GOV-001
+  was verified (2026-12-10), the gate's mechanical technical-readiness line shows no open
+  *critical* or verification item. REQ-BUD-004 and REQ-GOV-008 stay IN_PROGRESS as owner-decision
+  items. This is **not** a v1.0 or production-readiness designation.
 - v0.5 merged on 2026-12-08 through the integrated PR #31 (`18a6389`; PRs #21–#30 were
   incorporated through it). The `main` tree is identical to the validated head `c181d97`.
   Post-merge [ci 48064210182](https://github.com/dlroqa/Super/actions/runs/48064210182) and
@@ -97,6 +99,25 @@ and a CLI. No generative model runs inside the pipeline.
 - **v0.5-RC final consolidation** ([directive](docs/specifications/V05_RC_FINAL_CONSOLIDATION_DIRECTIVE.md),
   [report](docs/specifications/V05_RC_FINAL_CONSOLIDATION_REPORT.md)): PRs #37–#39 were merged,
   giving `main` = `601f651`, the accepted internal v0.5-RC engineering milestone at the time.
+- **v0.5-RC final closure** ([directive](docs/specifications/V05_RC_FINAL_CLOSURE_DIRECTIVE.md),
+  [acceptance](docs/specifications/V05_RC_FINAL_ACCEPTANCE_DIRECTIVE.md),
+  [report](docs/specifications/V05_RC_FINAL_CLOSURE_REPORT.md)): PRs #44, #45, #46 and #47 were
+  merged. The final consolidated `main` (the PR #47 merge) is the accepted internal v0.5-RC
+  engineering milestone, for controlled, trusted deployments with the documented limitations.
+  It is not public production readiness or v1.0. Engineering development is closed.
+  - The REG-049 completion-policy correction
+    ([PR #46](https://github.com/dlroqa/Super/pull/46), ADR-0038) is on `main` (`3b68b1b`): source
+    quantity alone no longer makes a request COMPLETE. Its matching is lexical (see
+    KNOWN_LIMITATIONS).
+  - Final accepted eval850 baseline (frozen head `2892502`,
+    [benchmarks 48305008831](https://github.com/dlroqa/Super/actions/runs/48305008831), 784
+    scored): 772 VALID_PASS, 12 VALID_TARGET_MISS, 1 incorrect COMPLETE (in validation, not
+    inspected), fact recall 0.973, 0 execution failures. The REG-046 baseline (771 / 13, 2
+    incorrect COMPLETE) stays recorded as history.
+  - Release validation: the owner dispatched the validation-only release workflow on `main`
+    `3b68b1b` ([release 48540038921](https://github.com/dlroqa/Super/actions/runs/48540038921),
+    passed; nothing uploaded, tagged or published). REQ-GOV-001 is VERIFIED, so 127 of 131
+    mandatory requirements are VERIFIED.
 - **v0.5-RC final integration** ([directive](docs/specifications/V05_RC_FINAL_INTEGRATION_DIRECTIVE.md),
   [report](docs/specifications/V05_RC_FINAL_INTEGRATION_REPORT.md)): `main` = `0392672` is the
   accepted internal v0.5-RC engineering milestone. Engineering development has stopped.
@@ -939,7 +960,7 @@ answerability, primary inclusion, contradiction retention and citation correctne
 unchanged. 16 h02 cases are now BUDGET_EXHAUSTED: the quota page never says "API", and those
 cases had matched only a question echo. See [KNOWN_LIMITATIONS](docs/specifications/KNOWN_LIMITATIONS.md).
 
-**Source count is not sufficiency (REG-049, final closure §3–§6, [ADR-0038](docs/decisions/ADR-0038-source-count-completion.md); candidate PR, not on `main` until the owner merges it).** An objective without
+**Source count is not sufficiency (REG-049, final closure §3–§6, [ADR-0038](docs/decisions/ADR-0038-source-count-completion.md); on `main` since PR #46, `3b68b1b`).** An objective without
 required facts used to be COMPLETE as soon as it had the profile's number of full-text sources,
 so four API-limit pages sharing the word "number" made "Pick a random number between one and
 ten" COMPLETE. Now a source counts only if its selected passages, title and host contain at
@@ -1220,7 +1241,7 @@ CI ([benchmarks run 47664979600](https://github.com/dlroqa/Super/actions/runs/47
 | `documentation` | push, PR, weekly | markdown lint, offline links, Mermaid render, contract/status consistency, README examples; external links weekly |
 | `benchmarks` | manual; PR label `run-benchmarks` (same-repo PRs only) | fixture benchmark, live SearXNG benchmark and REST load test (fixture backend) report artifacts; SearXNG probe and validity gate (ADR-0014): the job fails unless every report is VALID_PASS or VALID_TARGET_MISS |
 | `live-integration` | manual; PR label `run-live` (same-repo PRs only) | private SearXNG container: search, grounded evidence, deadlines, cache freshness, serialized size, MCP over HTTP incl. cancellation, provider outage/recovery; `docker compose` stack with bearer auth |
-| `release` | tag / manual | the release-mechanics checks plus a hash-locked clean install; read-only token, no upload, no publishing (enforced by `scripts/check_docs.py`). **It has never run:** the agent token cannot dispatch it (HTTP 403). The owner starts it from Actions > release > Run workflow on `main` (REQ-GOV-001) |
+| `release` | tag / manual | the release-mechanics checks plus a hash-locked clean install; read-only token, no upload, no publishing (enforced by `scripts/check_docs.py`). Owner-dispatched once on `main` `3b68b1b`: [run 48540038921](https://github.com/dlroqa/Super/actions/runs/48540038921) passed (REQ-GOV-001 VERIFIED). The agent token cannot dispatch it (HTTP 403) |
 
 ## Repository structure
 

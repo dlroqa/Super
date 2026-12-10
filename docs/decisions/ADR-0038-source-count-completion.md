@@ -1,8 +1,9 @@
 # ADR-0038: Source quantity alone does not establish research sufficiency
 
-- Status: **implemented in a candidate PR, pending owner review**
-  ([final closure directive §3–§6](../specifications/V05_RC_FINAL_CLOSURE_DIRECTIVE.md)). Not on
-  `main` until the owner authorizes the merge.
+- Status: **accepted and merged** ([final closure directive §3–§6](../specifications/V05_RC_FINAL_CLOSURE_DIRECTIVE.md);
+  merge authorized by the [final acceptance directive](../specifications/V05_RC_FINAL_ACCEPTANCE_DIRECTIVE.md)).
+  PR #46, reviewed head `55d0d30`, merged as `main` `3b68b1b` on 2026-12-10. The owner accepts
+  the disclosed lexical relevance limitations.
 - Date: 2026-12-09
 - Kind: completion policy; one defect correction (REG-049)
 - Requirements: REQ-BUD-007 (coverage heuristic; status assignment), REQ-PIPE-002,

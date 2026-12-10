@@ -67,8 +67,9 @@ Current as of this branch. Each item links to a requirement ID.
       non-research request can satisfy, is a separate pre-existing limitation. Correcting it is
       outside the authorized scope (final consolidation §11–§12), so it is recorded for the
       owner.
-      Addressed by REG-049 (below) in a candidate PR under the final closure directive.
-  - REG-049 (fixed in a candidate PR, final closure §3–§6,
+      Addressed by REG-049 (below), merged to `main` by PR #46 (`3b68b1b`) under the final
+      acceptance and closure authorization.
+  - REG-049 (fixed, PR #46 merged as `3b68b1b`, final closure §3–§6, owner-accepted,
     [ADR-0038](../decisions/ADR-0038-source-count-completion.md)): source quantity alone no
     longer establishes COMPLETE. Without required facts, a full-text source counts toward the
     profile target only if its selected passages, title and host contain at least half of the

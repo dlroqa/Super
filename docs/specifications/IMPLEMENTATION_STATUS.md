@@ -2,6 +2,34 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-10 - Final acceptance and closure authorization (PRs #46-#47, release run, closure)
+
+- **Directive** saved verbatim: [V05_RC_FINAL_ACCEPTANCE_DIRECTIVE.md](V05_RC_FINAL_ACCEPTANCE_DIRECTIVE.md).
+  The owner accepts REG-049 with its lexical limitations and authorizes merging #46 and #47.
+- **#46** was merged at its reviewed head `55d0d30` (ci 48308273532 and documentation 48308273073
+  passed there; benchmarks 48305008831 passed all four jobs on the frozen head `2892502`; the later
+  commits are docs only) with `--match-head-commit`, as `main` `3b68b1b`. ci 48539900414 and
+  documentation 48539900476 passed on `3b68b1b`.
+- **Release:** the agent's dispatch got HTTP 403 again. The owner dispatched it:
+  [release 48540038921](https://github.com/dlroqa/Super/actions/runs/48540038921) on `3b68b1b`
+  passed (validation-only, nothing uploaded). Recorded under `ci_runs.release`, and `--promote`
+  made REQ-GOV-001 VERIFIED, the only change. Mandatory: 127 VERIFIED, SEC-005
+  CONDITIONALLY_SATISFIED, BUD-004 and GOV-008 IN_PROGRESS, GOV-007 BLOCKED (131). The eight
+  optional requirements are unchanged.
+- **Readiness register:** REQ-GOV-001 was removed from `v1_readiness.yaml` and V1_READINESS.md
+  regenerated. The first #47 CI run (ci 48540844278, documentation 48540844181) failed only
+  because the register still listed it. The gate's mechanical technical line shows no open critical
+  item; BUD-004 and GOV-008 stay IN_PROGRESS (owner decisions) and administrative readiness is
+  BLOCKED. This is not a v1.0 designation.
+- **`ci_runs`** now point at `3b68b1b` (ci, documentation) and benchmarks 48305008831.
+- **#47** was synchronized with `3b68b1b` by a merge commit. Its KNOWN_LIMITATIONS conflict was
+  resolved by keeping `main`'s REG-049 entry, marked as merged. The final report (§12), README,
+  ADR-0038 and traceability were reconciled. Docs only: the release evidence stays valid.
+- **Final accepted eval850:** 772 / 12, 1 incorrect COMPLETE, recall 0.973, 0 execution failures.
+  The REG-046 baseline is kept as history. No validation was re-run and nothing was tuned.
+- Zero paid inference and no spending. No licence, tag, publication or deployment. **v0.5-RC
+  engineering development is closed.**
+
 ## 2026-12-09 - Final closure directive: completion-policy correction (REG-049, candidate PR)
 
 - **Root cause:** `ResearchEngine._status` made an objective without required facts COMPLETE
@@ -35,8 +63,16 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   - #44 at its reviewed head `10fda1b` (all applicable ci, documentation and benchmarks jobs
     passed on that head): `main` = `08c6d36`;
   - #45: synchronized with `main` `08c6d36` by merge commit, with this entry.
-- The completion-policy correction and closure are recorded in
-  the final closure report (to be added).
+- **Outcome** ([V05_RC_FINAL_CLOSURE_REPORT.md](V05_RC_FINAL_CLOSURE_REPORT.md)):
+  - #45 merged at `c325a96` (ci 48303153127, documentation 48303153038) as `main` `72621d8`.
+    Post-merge ci 48304927905 and documentation 48304927925 passed.
+  - REG-049 correction: [PR #46](https://github.com/dlroqa/Super/pull/46) (ADR-0038), frozen head
+    `2892502`. eval850 772 / 12, incorrect COMPLETE 2 → 1; the aggregate validation is
+    unchanged. Open, awaiting owner authorization.
+  - Requirement counts unchanged: 126 VERIFIED of 131. BUD-004 and GOV-008 IN_PROGRESS.
+  - Release dispatch: HTTP 403; owner action recorded.
+  - Zero paid inference. Implementation stopped; v0.5-RC engineering closed pending owner
+    decisions.
 
 ## 2026-12-09 - Final integration directive (PRs #40-#43, one bounded CPU correction)
 
