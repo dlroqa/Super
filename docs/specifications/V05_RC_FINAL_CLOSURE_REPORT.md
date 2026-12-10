@@ -284,3 +284,65 @@ GOV-008), 1 BLOCKED (GOV-007): 131 mandatory.
   documented limitations.
 - It is not public production readiness and not v1.0 certification.
 - Development is closed. Any further development needs a new owner directive.
+
+## 13. Controlled macOS retry and final merge (2026-12-10)
+
+Under the [controlled macOS retry authorization](V05_RC_MACOS_RETRY_DIRECTIVE.md), saved
+verbatim, the owner granted a one-time exception to the retry restrictions.
+
+**Original failure, kept as evidence:**
+
+- On PR #47 head `1af7d9951d7444e7ac79412b8f874c206a217214`, ci 48541489716 attempt 1 failed in
+  `unit (macos-15, py3.13)`, [job 149134478102](https://github.com/dlroqa/Super/actions/runs/48541489716/job/149134478102).
+- The job reported 1 failed and 852 passed.
+- The failing test was
+  `tests/security/test_hybrid_stages.py::test_cancellation_kills_reaps_and_releases_the_reservation[starting]`.
+  Its assertion at line 176, `stage_pool.stats["cancelled"] == 1`, got 0.
+- The earlier assertions in the same test passed: the CPU reservation was released
+  (`cpu_reserved_ms == 0`) and no worker was left alive (`live_pids == []`).
+- Every other job and documentation 48541489739 passed.
+
+**Retry:**
+
+- The owner started attempt 2 manually on the unchanged head.
+- [Job 149146921657](https://github.com/dlroqa/Super/actions/runs/48541489716/job/149146921657)
+  passed: 853 passed, 0 failed. All 15 ci jobs passed.
+- There was no empty commit, no test change and no implementation change. The evidence is also
+  posted on the PR #47 conversation.
+
+**Disposition:** this is an intermittent failure of the cancellation statistics counter only. A
+timing-sensitive cause is plausible but not conclusively established. It is recorded as deferred
+technical debt in KNOWN_LIMITATIONS and was not investigated or changed.
+
+**Merge and verification:**
+
+- PR #47 was merged with `--match-head-commit 1af7d99` as **`748683d`**, the final `main`.
+- On `748683d`, ci 48545549777 (all 15 jobs) and documentation 48545549806 passed.
+- PR #47 changed documentation only, so release run 48540038921 on `3b68b1b` remains valid
+  evidence for REQ-GOV-001.
+
+**Final mandatory classifications (131), unchanged:**
+
+| Classification | Count | Requirements |
+| --- | --- | --- |
+| VERIFIED | 127 | includes REQ-GOV-001 (release run 48540038921) |
+| CONDITIONALLY_SATISFIED | 1 | REQ-SEC-005 |
+| IN_PROGRESS | 2 | REQ-BUD-004, REQ-GOV-008 |
+| BLOCKED | 1 | REQ-GOV-007 |
+
+The eight optional classifications are unchanged.
+
+**Readiness interpretation:** the generated technical-readiness READY result in V1_READINESS.md
+is a mechanical register check. It is not v1.0 certification, not public production readiness
+and not a release authorization.
+
+**High-priority technical debt for the next separately authorized phase:**
+
+- Completion-policy reliability, including the remaining incorrect COMPLETE outcomes:
+  - 1 in eval850 validation;
+  - 2 in realworld_v2.
+- These cases are kept as they are; they were not inspected or tuned.
+- The intermittent macOS cancellation-counter failure described above.
+
+**Closure:** v0.5-RC engineering development is formally closed at `main` `748683d`. Any further
+development needs a new owner directive.

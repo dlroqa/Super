@@ -13,6 +13,17 @@ Current as of this branch. Each item links to a requirement ID.
   closure of `uv.lock` only, not the container image's OS packages. There is no build provenance
   or attestation, and reproducibility is shown for one runner image and toolchain only. An Apache-2.0 compatibility
   assessment exists ([docs/decisions/LICENSE_ASSESSMENT_APACHE-2.0.md](../decisions/LICENSE_ASSESSMENT_APACHE-2.0.md)).
+- **Intermittent macOS cancellation-counter failure (deferred technical debt).**
+  - In ci 48541489716 attempt 1 (macOS 15, Python 3.13, head `1af7d99`), the `[starting]` case of
+    `tests/security/test_hybrid_stages.py::test_cancellation_kills_reaps_and_releases_the_reservation`
+    saw `stage_pool.stats["cancelled"]` as 0 instead of 1.
+  - The CPU reservation was released and no worker was left alive.
+  - The owner-authorized retry passed on the unchanged head.
+  - A timing-sensitive cause in the counter is plausible but not established. It was not
+    investigated or changed. Opt-in hybrid stage workers only (`stage_workers: off` by default).
+- **Completion-policy reliability (high-priority technical debt).**
+  - Incorrect COMPLETE outcomes remain: 1 in eval850 validation and 2 in realworld_v2.
+  - They are kept without inspection or tuning for the next separately authorized phase.
 - **Numeric recall v1 counts irrelevant numbers** - the historical fixture metric `numeric_recall`
   requires every labelled number in a fetched page to appear in the evidence. For `rel-date` ("When
   was Quillon 4.2 released?") the labelled numbers are 18% and 2 GB, which have nothing to do with
