@@ -346,3 +346,19 @@ and not a release authorization.
 
 **Closure:** v0.5-RC engineering development is formally closed at `main` `748683d`. Any further
 development needs a new owner directive.
+
+## Post-report correction (2026-12-10, v0.6 Phase 6A)
+
+§4 ("fixture_v1 statuses" unchanged) and §5 ("Apart from `e850-nonr-015`, no case lost COMPLETE
+in … fixture_v1") are **incorrect**. The text above is kept as written.
+
+- The CI artifacts of benchmarks 48292261852 (before REG-049) and 48305008831 (after) show two
+  fixture_v1 research objectives without required facts moving from COMPLETE to PARTIAL:
+  - `dup-queries` ("Quillon 4.2 memory");
+  - `injection` ("Quillon 4.2 tips exclude folders").
+- The same two objectives changed in the representation benchmark.
+- Only their status and limitation changed; evidence and recall did not.
+- The structural validity gate did not flag it.
+- Found by the leaf-by-leaf comparison of
+  [V06_BASELINE_REPORT.md](V06_BASELINE_REPORT.md) §6. It is input to v0.6 Phase 6D. The
+  v0.5-RC baseline itself is unchanged and reproduces exactly.

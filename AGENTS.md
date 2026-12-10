@@ -8,7 +8,27 @@ Before implementation read all three files completely:
 
 They form one unified specification: master governs architecture; day-one governs sequencing; README governs ongoing documentation. Follow existing repository and higher-priority safety/authorization instructions. Preserve INV-001–020 and DOC-001–010; trace every mandatory requirement. GitHub Actions first for substantial rendering/building/testing/benchmarking/validation. Update README with every relevant implementation change; no verified status without applicable CI evidence. No generative LLM in baseline research, one public MCP research tool, transport-independent core, hard budgets and foundational security before network access. No silent deviations or fabricated results. Record actual progress, decisions, limitations and blockers. Begin Phase 0 and proceed into real implementation. On resume, read implementation status, traceability and recent CI before choosing next task. Do not overwrite existing user changes or publish without permission.
 
-## Current phase: v0.5-RC closed (2026-12-10)
+## Current phase: v0.6 Operational Evaluation and Research Reliability (from 2026-12-10)
+
+The authoritative instruction for this phase is the owner's master directive, saved verbatim:
+
+- docs/specifications/V06_RESEARCH_RELIABILITY_MASTER_DIRECTIVE.md (current). Read it completely before continuing, and reread it after any context compaction, interruption or restart. It supersedes the v0.5-RC engineering freeze only for its own authorized activities, and none of the earlier prohibitions on paid inference, spending, account changes, licensing, publication, deployment or unauthorized merging.
+
+Key boundaries (the directive governs; the stricter rule wins):
+
+- Frozen baseline: `b820fc0d8a5c40f107bd62f2ec4136d7e032d3f2` (tree `4ed68e0`). Never tag it publicly; never overwrite its historical results.
+- Phases run in order, each behind its exit gate: 6A baseline preservation, 6B benchmark design, 6C operational evaluation, 6D completion reliability, 6E targeted improvements, 6F acceptance. **Only 6A and 6B are authorized so far.** No research-engine implementation change in 6A-6C; evaluation tooling may be added only if it cannot alter baseline research behaviour.
+- Owner approval is separately required for: the frozen benchmark design and thresholds (before 6C); any actual primary-model inference; starting 6E; every merge; final v0.6 acceptance.
+- Paid inference stays **prohibited** until the owner authorizes a specific inference protocol (§35): zero Fireworks, Claude model-driven, other-provider, paid-judge or auxiliary inference requests. Fireworks ledger preserved, never reset: cumulative debit USD 0.143312600, remaining operational 0.656687400 (not permission), safety reserve 0.20, ceiling 1.00. Shared account: never change spend limits, billing, reload, payment methods, quotas or credentials. Never in GitHub Actions. Never print, log or commit `FIREWORKS_API_KEY`.
+- Validation independence (§13): the historical eval850 validation and realworld_v2 incorrect COMPLETE cases may be inspected only in 6D, after the new independent validation corpus and its labels, rubric, manifests and partitions are frozen; any inspected case becomes a regression case. Report held-out partitions in aggregate only. Never expose new held-out reference answers to inference arms or tune on held-out failures.
+- Defaults stay `process` parser isolation, `stage_workers: off`, delegated cgroups off. BUD-004 stays IN_PROGRESS, GOV-007 BLOCKED, GOV-008 IN_PROGRESS. No licence, tags, publishing, deployment, v1.0 designation, new paid services or accounts. At most one retry per demonstrated external-provider environmental failure on an unchanged head; no force-push, no protection bypass, no merge over failed checks.
+- Deliverables so far: V06_BASELINE_REPORT.md (6A) and V06_BENCHMARK_PROTOCOL.md (6B), both awaiting owner review.
+
+GitHub Actions First (directive §36, mandatory): comprehensive testing, security, integration, benchmark, cross-platform, dataset-integrity and acceptance checks run in GitHub Actions. Codespaces/local execution only for inspection, editing, targeted tests, narrow reproduction, lightweight preflight, diagnostics that genuinely need it and separately authorized inference. GitHub Actions results on the exact reviewed commit are the authoritative evidence; local success never overrides a failed applicable check.
+
+## Previous phase: v0.5-RC (closed 2026-12-10)
+
+Kept as the record of the closed phase. Its prohibitions stay in force wherever they are stricter than the v0.6 directive.
 
 The authoritative instructions for this phase are ten owner directives, saved verbatim:
 

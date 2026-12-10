@@ -1,0 +1,105 @@
+{
+ "cache_state": {
+  "DRE_CACHE_PATH_set": false,
+  "default_sqlite_path_exists": false,
+  "note": "eval850/realworld/fixture harnesses construct engines with the cache disabled or empty"
+ },
+ "documentation_only": {
+  "paths": [
+   "docs",
+   "README.md",
+   "CHANGELOG.md",
+   "CLAUDE.md",
+   "AGENTS.md",
+   "START_HERE.md"
+  ]
+ },
+ "environment": {
+  "PYTHONHASHSEED": "unset (randomized)",
+  "cpu_model": "AMD EPYC 7763 64-Core Processor",
+  "implementation": "CPython",
+  "logical_cpus": 4,
+  "machine": "x86_64",
+  "mem_total_mb": 15984,
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "usable_cpus": 4
+ },
+ "execution_affecting": {
+  "config": {
+   "budgets.yaml": "21a91ed23127b855a92a80fb7b27f5f9517873d25eccb3e1a26fcb37242481c4",
+   "cache.yaml": "ae65f616fd0148c6bd93114722172326cfc74a2912a9c52adc7c241053058f57",
+   "defaults.yaml": "eb6887beb3b4236e4748fab769761bdbc0a270a577478223d219f8107f0de153",
+   "providers.yaml": "87b7d9782f13902af867d32b13da3745a6ed8af711098b45b81b9b5d07edbeff",
+   "ranking.yaml": "8c202332f3041d3d0ed1f1105df8d669c4f03942cac0bd9a47aeb83f43543bcb",
+   "security.yaml": "0a067a5340b2d22b1f4c2beddfb798b5177bfcc2600fa63b06daba7b7992bf03"
+  },
+  "datasets": {
+   "discovery_v1": {
+    "files": 62,
+    "sha256": "df26868803a7b0180712c7f519db2aba5cd18cb9dab781bfd99a8c5396843369"
+   },
+   "eval850_v1": {
+    "files": 4,
+    "sha256": "ec5e4923cf648ccc9c93903051a1bbd09212ff7c30994c81f7e0ec7bc50c805d"
+   },
+   "fixture_v1.jsonl": {
+    "files": 1,
+    "sha256": "9c226a62e4217817131bec3d281bfe475db3688e13008f7a363a3ac0f0cbb503"
+   },
+   "ranking_v1": {
+    "files": 2,
+    "sha256": "82ff40bb4c83d5a1ffe9f5b739a814a4a45857e245102da86b4cb5f1ea7052a8"
+   },
+   "realworld_v1": {
+    "files": 19,
+    "sha256": "18c0678062911f92e4671ebaf02d09d97b385a484aa0b70d748498422a1b9bd1"
+   },
+   "realworld_v2": {
+    "files": 115,
+    "sha256": "a63aa841ca1d262a33634d3bf50c39a689d80c2dcabef584803f9f9bf594c5fe"
+   }
+  },
+  "eval850_manifest_sha256": "9b8ac4f2e40c11ea580d8cbee07cf133401b702392c8462093346c3295a12706",
+  "harness": {
+   "files": 32,
+   "sha256": "9c3b7dcbe13435c31dadc372f6e3a8b6bd50b99681973647ffa081024c061112"
+  },
+  "paths": [
+   "src",
+   "config",
+   "benchmarks",
+   "pyproject.toml",
+   "uv.lock",
+   "Dockerfile",
+   "compose.yaml"
+  ],
+  "pyproject_sha256": "175721efde803402095e83ae2b27cd1772b74105c6707242249c0bd40d9b4158",
+  "unit_test_fixtures": {
+   "files": 24,
+   "sha256": "b3ed90ad13fd2ed9e766826b622fa6895f9d7c2f74d3c0059f2a81da0f0c9979"
+  },
+  "uv_lock_sha256": "0d1c5ef3d0ac62e207556a48a3d6f38afc5ee933db9be29433a04856653daeab",
+  "versions": {
+   "compact_format": "dre-compact/1",
+   "default_mode": "auto",
+   "evidence_schema_version": "1.0",
+   "isolation_mode": "process",
+   "pipeline_version": "0.1.0",
+   "stage_workers": "off"
+  }
+ },
+ "git": {
+  "benchmarks_tree": "780fd9b2a7153201d0c3078f7edb1dcb7e5403fe",
+  "commit": "6f30d7f0fc54595afbe7b85a5fdd691e5c16ca15",
+  "config_tree": "eaab50f659a46bc2fcf41016145b16fe18fe110c",
+  "src_tree": "0f683023b09b35f3a646dca55f7866dc0dd40b04",
+  "tree": "b7e2100a189e79e2149a7b31f0185c19ac7daeea"
+ },
+ "manifest": "v06-baseline/1",
+ "seeds_and_ordering": {
+  "case_order": "eval850: shards sorted by name, cases in manifest order; realworld: objectives file order",
+  "determinism_check": "eval_determinism.py orders --hash-seeds 0..7 --orders 10 (benchmarks.yml)",
+  "eval850_generator_seed": "random.Random(_seed(\"eval850_v1\")); partition = _seed(case_id) % 4 == 0"
+ }
+}

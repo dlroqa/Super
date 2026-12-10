@@ -10,6 +10,7 @@ ignores:
   - docs/specifications/V05_RC_MANDATORY_CLOSURE_DIRECTIVE.md
   - docs/specifications/V05_RC_DEFECT_RESOLUTION_DIRECTIVE.md
   - docs/specifications/V05_RC_FINAL_CLOSURE_DIRECTIVE.md
+  - docs/specifications/V06_RESEARCH_RELIABILITY_MASTER_DIRECTIVE.md
   - START_HERE.md
   - .venv/**
 config:

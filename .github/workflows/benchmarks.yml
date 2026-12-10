@@ -46,6 +46,10 @@ jobs:
       - run: uv sync --group bench
       - name: Record runner
         run: uv run python -c "import platform,sys;print(platform.platform(), sys.version)"; nproc; free -m
+      # V06 §6: commit/tree, lockfile, config, schema, dataset, harness and runner fingerprints.
+      # Reads files only; runs no research, so it cannot change any result below.
+      - name: v0.6 baseline manifest
+        run: uv run python benchmarks/v06/baseline_manifest.py --out benchmarks/reports/ci/v06_manifest
       - name: Run
         env:
           REPS: ${{ inputs.repetitions || '5' }}

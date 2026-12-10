@@ -159,6 +159,21 @@ and a CLI. No generative model runs inside the pipeline.
     spend was USD 0.088. DRE matched conventional research on correctness, with fewer tool calls
     and less input, but showed **no cost saving**, because its sessions produced more output
     ([FIREWORKS_PILOT.md](docs/benchmarks/FIREWORKS_PILOT.md)).
+- **v0.6 operational evaluation and research reliability** ([directive](docs/specifications/V06_RESEARCH_RELIABILITY_MASTER_DIRECTIVE.md);
+  phases 6A–6F, each behind an owner gate). Only 6A and 6B are authorized so far, and no engine
+  change is made in them.
+  - **6A, baseline preservation (done):** [V06_BASELINE_REPORT.md](docs/specifications/V06_BASELINE_REPORT.md).
+    - Frozen baseline `b820fc0`.
+    - Its benchmarks were re-run in GitHub Actions
+      ([benchmarks 48553733858](https://github.com/dlroqa/Super/actions/runs/48553733858)) and
+      reproduce the v0.5-RC results with no semantic difference.
+    - One historical-record error was found and corrected with a note: REG-049 also turned two
+      fixture_v1 research objectives PARTIAL.
+  - **6B, benchmark protocol (proposed, awaiting owner approval):**
+    [V06_BENCHMARK_PROTOCOL.md](docs/specifications/V06_BENCHMARK_PROTOCOL.md). It proposes a
+    new 300-objective corpus, comparison arms A / A-opt / B / Bc (C not run), thresholds, a power
+    analysis and an inference request.
+  - No inference has run, and none is authorized.
 
 Fixture behaviour and, through the label-gated `live-integration` workflow, live SearXNG/web operation
 and the Compose deployment are CI-verified. Nothing in this README is production-ready, and remote
