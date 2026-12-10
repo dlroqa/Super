@@ -16,6 +16,11 @@ Persistent engineering record. Newest first. "Verified" always cites a GitHub Ac
   made REQ-GOV-001 VERIFIED, the only change. Mandatory: 127 VERIFIED, SEC-005
   CONDITIONALLY_SATISFIED, BUD-004 and GOV-008 IN_PROGRESS, GOV-007 BLOCKED (131). The eight
   optional requirements are unchanged.
+- **Readiness register:** REQ-GOV-001 was removed from `v1_readiness.yaml` and V1_READINESS.md
+  regenerated. The first #47 CI run (ci 48540844278, documentation 48540844181) failed only
+  because the register still listed it. The gate's mechanical technical line shows no open critical
+  item; BUD-004 and GOV-008 stay IN_PROGRESS (owner decisions) and administrative readiness is
+  BLOCKED. This is not a v1.0 designation.
 - **`ci_runs`** now point at `3b68b1b` (ci, documentation) and benchmarks 48305008831.
 - **#47** was synchronized with `3b68b1b` by a merge commit. Its KNOWN_LIMITATIONS conflict was
   resolved by keeping `main`'s REG-049 entry, marked as merged. The final report (§12), README,

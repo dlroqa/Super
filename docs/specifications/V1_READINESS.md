@@ -10,7 +10,7 @@ the cited specification section.
 
 | Gate | Result | Open items |
 |---|---|---|
-| Technical readiness | NOT READY | REQ-GOV-001 |
+| Technical readiness | READY | - |
 | Critical (alone blocks technical readiness) | 0 open | - |
 | Owner decisions needed | 3 | REQ-GOV-007; REQ-GOV-008; REQ-BUD-004 |
 | Release authorization needed | 1 | REQ-GOV-008 |
@@ -18,13 +18,12 @@ the cited specification section.
 | Administrative readiness | BLOCKED | license; release_authorization; publication_authorization; deployment_authorization |
 | Conditionally satisfied (condition absent; fail-closed gate verified; not VERIFIED) | 1 | REQ-SEC-005 |
 
-Mandatory requirements: 131 (BLOCKED 1, CONDITIONALLY_SATISFIED 1, IMPLEMENTED 1, IN_PROGRESS 2, VERIFIED 126).
+Mandatory requirements: 131 (BLOCKED 1, CONDITIONALLY_SATISFIED 1, IN_PROGRESS 2, VERIFIED 127).
 
 ## Outstanding mandatory requirements
 
 | ID | Status | Requirement (src) | Remaining | Critical | Missing implementation | Missing verification | Closure | Acceptance | Platforms | CI method | Owner decisions | Blockers |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| REQ-GOV-001 | IMPLEMENTED | Workflows: ci, integration, mcp-compliance, security, build, container, benchmarks, documentation, release (MASTER/GitHub Actions first) | verification | no | none | one actual release.yml run; the non-publishing run is owner-authorized (V05-RC §23) but the agent token gets HTTP 403 on workflow_dispatch (re-attempted 2026-12-08) | owner starts the run: Actions > release > Run workflow, branch main, no inputs (or: gh workflow run release.yml --ref main); then record the run in ci_runs as 'release' and promote | release workflow run passes on main; no artifact uploaded | linux | release.yml workflow_dispatch (owner) | start the authorized non-publishing release.yml run (workflow_dispatch is not available to the agent token) | agent token cannot workflow_dispatch (HTTP 403); not bypassed (V05-RC §25) |
 | REQ-GOV-007 | BLOCKED | LICENSE (owner-approved) (MASTER/Repository) | owner_decision | no | LICENSE file | - | owner selects a license; agent adds it and re-runs the dependency license review | LICENSE present, pyproject license metadata matches, dependency licenses compatible | - | build job metadata check | select a project license | no owner license decision |
 | REQ-GOV-008 | IN_PROGRESS | Release workflow with authorized publishing only (MASTER/GitHub Actions first) | release_authorization; owner_decision | no | authorized publishing step and build provenance/attestation (both need owner authorization and a license) | release-mechanics verified (ci 47944325172 on 4ac663f); a release-workflow run needs owner dispatch | release-mechanics job (reproducible wheel/sdist, checksums, SBOM, metadata, clean install) with no upload; publishing only after license + owner authorization | two independent builds are byte-identical; SBOM covers the lock; install smoke passes; no artifact uploaded | linux | ci.yml release-mechanics job (PR-triggered, no upload) | - | - |
 | REQ-SEC-005 | CONDITIONALLY_SATISFIED | Revalidate browser subrequests; sandbox browsers (MASTER/Security) | activation | no | none while no browser exists. If a browser is ever implemented: a browser sandbox and subrequest revalidation, verified against the original text | none for the gate | satisfied conditionally; leaves this status only if browser rendering is introduced | met: gate tests pass in CI; README and KNOWN_LIMITATIONS state no browser exists | linux; macos; windows | security job; unit job (all platforms) | - | - |

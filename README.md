@@ -25,9 +25,11 @@ and a CLI. No generative model runs inside the pipeline.
 - v0.5 ([directive](docs/specifications/V05_DIRECTIVE.md)): engineering convergence toward v1.0
   technical readiness, with a feature freeze on nonessential functionality. In development on
   focused `feature/v05-*` branches. The outstanding mandatory requirements and the readiness verdict
-  are in the [v1.0 readiness register](docs/specifications/V1_READINESS.md): technically **not
-  ready** (critical requirements open) and administratively **blocked** (no license, no release
-  authorization).
+  are in the [v1.0 readiness register](docs/specifications/V1_READINESS.md): administratively
+  **blocked** (no license, no release, publication or deployment authorization). Since REQ-GOV-001
+  was verified (2026-12-10), the gate's mechanical technical-readiness line shows no open
+  *critical* or verification item. REQ-BUD-004 and REQ-GOV-008 stay IN_PROGRESS as owner-decision
+  items. This is **not** a v1.0 or production-readiness designation.
 - v0.5 merged on 2026-12-08 through the integrated PR #31 (`18a6389`; PRs #21–#30 were
   incorporated through it). The `main` tree is identical to the validated head `c181d97`.
   Post-merge [ci 48064210182](https://github.com/dlroqa/Super/actions/runs/48064210182) and

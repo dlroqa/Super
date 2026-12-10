@@ -266,6 +266,15 @@ REQ-GOV-001.
   - all opt-in configurations and defaults;
   - the eight optional classifications.
 
+**Readiness register:** REQ-GOV-001 was removed from the outstanding register
+(`v1_readiness.yaml`), and `V1_READINESS.md` was regenerated.
+
+- The gate's mechanical "technical readiness" line now shows no open critical or verification
+  item.
+- REQ-BUD-004 and REQ-GOV-008 stay IN_PROGRESS as owner-decision items, and administrative
+  readiness is BLOCKED.
+- This is not a readiness, v1.0 or production designation.
+
 **Requirements:** 127 VERIFIED, 1 CONDITIONALLY_SATISFIED (SEC-005), 2 IN_PROGRESS (BUD-004,
 GOV-008), 1 BLOCKED (GOV-007): 131 mandatory.
 
