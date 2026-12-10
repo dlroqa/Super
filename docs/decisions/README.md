@@ -43,6 +43,7 @@ also listed in [DEVIATIONS.md](../specifications/DEVIATIONS.md).
 | [0035](ADR-0035-delegated-worker-cgroup.md) | Optional delegated worker cgroup (strict, cgroup v2, operator delegation): workers in a child group with its own `memory.max` | resource control (security-relevant), opt-in | implemented as opt-in, experimental (PR #41 merged 2026-12-09) |
 | [0036](ADR-0036-hybrid-document-preparation.md) | Document bounding and injection screening in the hybrid stage worker (extends ADR-0034) | resource control, opt-in | implemented as opt-in, experimental (PR #42 merged 2026-12-09) |
 | [0037](ADR-0037-whole-request-cpu-correction.md) | Whole-request CPU correction: passage dedup and evidence sizing in the hybrid stage worker, cooperative CPU window, post-scoring checkpoint, ledger headroom; REG-047 accounting fix | resource control, opt-in | implemented as opt-in, experimental (CPU-correction PR pending owner review) |
+| [0038](ADR-0038-source-count-completion.md) | Source quantity alone does not establish sufficiency: without required facts, only full-text sources whose selected text addresses at least half of the objective's terms count toward the profile target (REG-049) | completion policy | accepted; merged (PR #46, `3b68b1b`) |
 
 Assessments (no decision taken): [Apache-2.0 dependency-license compatibility](LICENSE_ASSESSMENT_APACHE-2.0.md)
 (license choice is the owner's, REQ-GOV-007).

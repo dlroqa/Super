@@ -1,7 +1,8 @@
 # v0.5-RC final closure report
 
 Directive: [V05_RC_FINAL_CLOSURE_DIRECTIVE.md](V05_RC_FINAL_CLOSURE_DIRECTIVE.md), including its
-GitHub Actions First amendment to §9. Date: 2026-12-09.
+GitHub Actions First amendment to §9. Date: 2026-12-09; updated 2026-12-10 under the
+[final acceptance and closure authorization](V05_RC_FINAL_ACCEPTANCE_DIRECTIVE.md) (§12).
 
 ## 1. PR #44 and #45 integration
 
@@ -33,10 +34,10 @@ Post-merge `main`:
 Calibration case `e850-nonr-015`, "Pick a random number between one and ten", was COMPLETE on
 four API-limit pages that share only the word "number" with it.
 
-## 3. Correction (candidate, not merged)
+## 3. Correction (merged as `3b68b1b`)
 
 [PR #46](https://github.com/dlroqa/Super/pull/46), REG-049,
-[ADR-0038](https://github.com/dlroqa/Super/blob/fix/source-count-completion-reg049/docs/decisions/ADR-0038-source-count-completion.md):
+[ADR-0038](../decisions/ADR-0038-source-count-completion.md):
 
 - **Rule:** without required facts, a full-text source counts toward the target only if its
   selected passages, title and host contain at least half of the objective's distinct index
@@ -47,8 +48,9 @@ four API-limit pages that share only the word "number" with it.
 
 **Frozen implementation head:** `2892502`. The later commit `55d0d30` changes docs only.
 
-**Status: open, awaiting explicit owner authorization to merge** (§10). It is not part of
-`main`.
+**Status: merged.** The owner authorized the merge and accepted REG-049 with its lexical
+relevance limitations (final acceptance directive). It was merged at its reviewed head `55d0d30`
+as `main` `3b68b1b` (§12).
 
 ## 4. Regression and aggregate validation results
 
@@ -114,27 +116,28 @@ COMPLETE, 0 execution failures.
 
 ## 6. Final integrated revision and CI
 
-- **Integrated `main`:** `72621d8` (PRs #21–#45). ci 48304927905 and documentation
-  48304927925 passed.
-- **Candidates, not integrated:**
-  - PR #46, the REG-049 correction;
-  - this report's PR.
+- At the time of the first version of this report, `main` was `72621d8` (PRs #21–#45); ci
+  48304927905 and documentation 48304927925 passed.
+- **Final integrated `main`:** see §12. It contains PR #46 (`3b68b1b`) and this report's PR
+  (#47).
 
 ## 7. Requirement classifications (on `main`)
 
-**Mandatory: 131.**
+**Mandatory: 131.** Final, after the release run of §12:
 
 | Classification | Requirements |
 |---|---|
-| VERIFIED | 126 |
+| VERIFIED | 127 (126, plus REQ-GOV-001 from the release run of §12) |
 | CONDITIONALLY_SATISFIED | REQ-SEC-005 |
-| IMPLEMENTED | REQ-GOV-001, pending release validation |
 | IN_PROGRESS | REQ-BUD-004, REQ-GOV-008 |
 | BLOCKED | REQ-GOV-007 (licence) |
 
+REQ-TST-006 stays VERIFIED: the integrated evidence is benchmarks 48305008831 on the frozen
+head that `main` contains.
+
 **Optional: 8, unchanged.** REQ-EVD-007 is IN_PROGRESS; the other seven are NOT_STARTED.
 
-REQ-BUD-007 stays VERIFIED; PR #46 adds its REG-049 evidence. Requirement wording is
+REQ-BUD-007 stays VERIFIED; PR #46, now merged, adds its REG-049 evidence. Requirement wording is
 unchanged.
 
 ## 8. Remaining limitations
@@ -169,16 +172,16 @@ unchanged.
 
 - `.github/workflows/release.yml` is still validation-only: `contents: read`, and no upload,
   tag, publish, login or secret.
-- The dispatch attempt returned **HTTP 403** ("Resource not accessible by integration").
-
-**Owner action:**
-
-- commit: `main` `72621d8` (or the `main` commit current when it is run);
-- workflow: <https://github.com/dlroqa/Super/actions/workflows/release.yml>;
-- steps: Actions, **release**, **Run workflow**, branch `main`, no inputs.
-
-REQ-GOV-001 stays IMPLEMENTED until that run passes and is recorded. This pending action does
-not authorize further development.
+- The agent's dispatch attempts, on 2026-12-09 and again on 2026-12-10, returned **HTTP 403**
+  ("Resource not accessible by integration").
+- **The owner then ran it:**
+  [release 48540038921](https://github.com/dlroqa/Super/actions/runs/48540038921)
+  - event `workflow_dispatch`, branch `main`, commit `3b68b1b97daf68baa1dcd4334561a426015b23e8`;
+  - the `build-artifacts` job and every step passed: two independent builds, reproducibility,
+    metadata, checksums, and a hash-locked clean install with smoke test;
+  - nothing was uploaded, tagged or published.
+- REQ-GOV-001 needs every listed workflow to have a recorded passing run. `release` was the
+  only one missing, so it is now **VERIFIED**.
 
 ## 10. Confirmations
 
@@ -192,7 +195,7 @@ not authorize further development.
 - **Accounts:** no account, billing, quota, credential or paid-service change.
 - **Not done:** no licence, tag, publication, image push or deployment.
 - **Cgroups:** no delegation was enabled on the owner's infrastructure.
-- **Merges:** only #44 and #45 were merged. PR #46 and this report's PR are open.
+- **Merges:** #44, #45, #46 and this report's PR (#47), each authorized by the owner.
 - **Validation discipline:**
   - no validation or realworld_v2 case was inspected individually;
   - no label was changed;
@@ -208,17 +211,67 @@ not authorize further development.
 Implementation has **stopped** (closure §14, step 7). v0.5-RC is accepted as an **internal
 engineering milestone**:
 
-- at `main` `72621d8`;
+- at the final `main` that merges this report's PR (§12);
 - for controlled, trusted deployments;
 - with appropriate configuration and the documented limitations.
 
 It is not public production readiness, not v1.0, and not a universal hard resource guarantee.
 
-**Remaining owner decisions only:**
-
-1. Merge authorization for PR #46. If given, it is merged at its reviewed head, `main` is
-   verified, and the records are reconciled administratively.
-2. The manual release-workflow run.
+Both remaining owner decisions are resolved: PR #46 was merged and the release workflow ran
+(§12). **v0.5-RC engineering development is formally closed.**
 
 No further corrective phase, CPU or memory work, validation investigation, inference or v0.6
 work will be started. Any future development needs a new explicit owner directive.
+
+## 12. Final acceptance and integration (2026-12-10)
+
+Under the [final acceptance and closure authorization](V05_RC_FINAL_ACCEPTANCE_DIRECTIVE.md),
+saved verbatim. The owner's follow-up message recorded the release run and asked to reconcile
+REQ-GOV-001.
+
+**PR #46 (REG-049):**
+
+- Reviewed head `55d0d30a14d11e7123c3b7c943bf0712a3180ecc` confirmed before the merge.
+- On that head, ci 48308273532 and documentation 48308273073 passed. Benchmarks are label-gated
+  and did not run on that head.
+- On the frozen implementation head `2892502`, all four jobs of benchmarks 48305008831 passed.
+- `2892502..55d0d30` changes documentation and traceability only.
+- Merged with `--match-head-commit` as **`3b68b1b`**.
+- On `3b68b1b`, ci 48539900414 (every job) and documentation 48539900476 passed.
+
+**PR #47 (this report):**
+
+- Reviewed head `ab76c2c` was synchronized with `3b68b1b` by a merge commit.
+- The only conflict was in KNOWN_LIMITATIONS. It was resolved by keeping `main`'s REG-049 entry,
+  marked as merged.
+- It was then updated with this section. The PR #47 conversation records its head checks and the
+  post-merge `main` checks.
+
+**Release-evidence validity:**
+
+- The release run validated `3b68b1b`.
+- PR #47 changes only Markdown, `traceability.yaml`, the generated requirement tables, CLAUDE.md
+  and AGENTS.md. It changes nothing under `src/`, `tests/`, `benchmarks/`, `scripts/`,
+  `.github/`, `pyproject.toml`, `uv.lock` or the Dockerfile.
+- No later executable change invalidates the release-validation evidence.
+
+**Final accepted baseline:**
+
+- **eval850 (784 scored):** 772 VALID_PASS, 12 VALID_TARGET_MISS, 1 incorrect COMPLETE (in
+  validation, not inspected), fact recall 0.973, 0 execution failures.
+- **Single frozen validation comparison:** preserved as recorded in §4; it was not repeated.
+- **Unchanged:**
+  - REG-048 and REG-011 stay deferred and unresolved;
+  - the remaining incorrect COMPLETE outcomes were not investigated or tuned;
+  - all opt-in configurations and defaults;
+  - the eight optional classifications.
+
+**Requirements:** 127 VERIFIED, 1 CONDITIONALLY_SATISFIED (SEC-005), 2 IN_PROGRESS (BUD-004,
+GOV-008), 1 BLOCKED (GOV-007): 131 mandatory.
+
+**Engineering closure:**
+
+- v0.5-RC is an internal engineering milestone for controlled, trusted deployments with the
+  documented limitations.
+- It is not public production readiness and not v1.0 certification.
+- Development is closed. Any further development needs a new owner directive.

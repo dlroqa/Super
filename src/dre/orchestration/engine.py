@@ -40,7 +40,7 @@ from dre.contracts.models import (
     Source,
 )
 from dre.evidence import sizing
-from dre.evidence.coverage import PassageView, assess, passage_view, source_context
+from dre.evidence.coverage import PassageView, addresses_objective, assess, passage_view, source_context
 from dre.evidence.dedup import DocSignals, near_duplicate, origin_order
 from dre.evidence.documents import DocumentRejected, route
 from dre.evidence.extraction import (
@@ -2257,12 +2257,29 @@ class ResearchEngine:
             return ResearchStatus.PARTIAL
         if not full_sources:
             return ResearchStatus.PARTIAL
-        if not run.request.required_facts and len(full_sources) < min(
-            run.budget.limits.target_sources_min, max(1, len(run.ranked))
-        ):
+        target = min(run.budget.limits.target_sources_min, max(1, len(run.ranked)))
+        if not run.request.required_facts and len(full_sources) < target:
             run.note(
                 f"Fewer independent full-text sources ({len(full_sources)}) than the profile target "
                 f"({run.budget.limits.target_sources_min})."
             )
             return ResearchStatus.PARTIAL
+        if not run.request.required_facts:
+            # REG-049: with no required fact to resolve, source quantity alone must not establish
+            # sufficiency; only full-text sources whose selected text addresses the objective count
+            text: dict[str, list[str]] = {}
+            for e, t, _ in items:
+                if e.key in full_sources:
+                    text.setdefault(e.key, []).append(t)
+            addressing = sum(
+                addresses_objective(objective, "\n".join(ts), self._context(run, key))
+                for key, ts in text.items()
+            )
+            if addressing < target:
+                run.note(
+                    f"Only {addressing} of {len(full_sources)} full-text sources address the objective's "
+                    f"terms (profile target {target}); the number of sources alone does not establish "
+                    "that the evidence answers it."
+                )
+                return ResearchStatus.PARTIAL
         return ResearchStatus.COMPLETE

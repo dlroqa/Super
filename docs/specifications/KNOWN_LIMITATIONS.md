@@ -67,8 +67,24 @@ Current as of this branch. Each item links to a requirement ID.
       non-research request can satisfy, is a separate pre-existing limitation. Correcting it is
       outside the authorized scope (final consolidation §11–§12), so it is recorded for the
       owner.
-      A correction (REG-049, ADR-0038) is in [PR #46](https://github.com/dlroqa/Super/pull/46),
-      not on `main` until the owner authorizes its merge (final closure directive).
+      Addressed by REG-049 (below), merged to `main` by PR #46 (`3b68b1b`) under the final
+      acceptance and closure authorization.
+  - REG-049 (fixed, PR #46 merged as `3b68b1b`, final closure §3–§6, owner-accepted,
+    [ADR-0038](../decisions/ADR-0038-source-count-completion.md)): source quantity alone no
+    longer establishes COMPLETE. Without required facts, a full-text source counts toward the
+    profile target only if its selected passages, title and host contain at least half of the
+    objective's index terms; otherwise the packet is PARTIAL, with its evidence and a limitation.
+    - Calibration (local, same machine): only `e850-nonr-015` changed (COMPLETE → PARTIAL).
+      Incorrect COMPLETE 1 → 0; no other case lost COMPLETE.
+    - CI (benchmarks 48305008831, frozen head `2892502`): eval850 772 / 12, incorrect COMPLETE
+      2 → 1 (the remaining one is in validation, not inspected). Validation aggregate and
+      real-world results unchanged.
+    - Still lexical: pages on a neighbouring subject that share most of the objective's words
+      still count, and a non-research objective whose words appear on relevant-looking pages can
+      still be COMPLETE. No intent classification exists.
+    - An objective with no index term is never COMPLETE on source count.
+    - Only 12 calibration cases lack required facts (6 of them duplicate-query cases), so the
+      effect on exploratory research is weakly measured.
   - REG-031 (fixed, V05 §12): coverage now needs evidence of the value itself. A quantity fact
     needs a numeric value (not a date, a bare year or a number taken from the fact). `date`/`day`
     facts need a calendar day. The page title and host may supply the subject but never the

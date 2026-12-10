@@ -18,6 +18,16 @@ Non-answer sentences never resolve a fact, because they name it without giving i
 
 Erring this way costs at most a deeper search; the opposite error reports COMPLETE for an
 unanswerable question.
+
+Objectives without required facts (REG-049) have nothing to resolve, so the engine can only
+count sources. Source quantity alone must not establish sufficiency: a full-text source counts
+toward the profile's source target only when its selected passages, page title and host
+together contain at least half of the objective's distinct index terms
+(:func:`addresses_objective`). This is the fact test above applied to the objective, with the
+term bar lowered from all (or 80 %) to half, because an objective also carries instruction words
+("overview", "compare", "pick") that a relevant page need not repeat. It is a lexical heuristic:
+it rejects pages that share one generic word with the objective, not pages on a neighbouring
+subject that share most of its words.
 """
 
 from __future__ import annotations
@@ -28,7 +38,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from urllib.parse import urlsplit
 
-from dre.query.planner import STOPWORDS, UNITS, content_terms, protected_entities, stem, tokens
+from dre.query.planner import STOPWORDS, UNITS, content_terms, index_terms, protected_entities, stem, tokens
 
 _MONTH = re.compile(
     r"\b(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|"
@@ -441,3 +451,16 @@ def assess(
         hit = any(resolves(fv, view(i)) for i in range(len(passages)))
         (resolved if hit else unresolved).append(fact)
     return resolved, unresolved
+
+
+def addresses_objective(objective: str, text: str, context: str = "") -> bool:
+    """Whether a source's selected text plausibly addresses an objective (REG-049).
+
+    True when ``text`` plus ``context`` (title and host) contain at least half of the
+    objective's distinct index terms. An objective with no index term is never addressed: then
+    only the number of sources would remain, which must not establish sufficiency.
+    """
+    terms = set(index_terms(objective))
+    if not terms:
+        return False
+    return 2 * len(terms & set(index_terms(f"{text} {context}"))) >= len(terms)
