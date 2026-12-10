@@ -2,6 +2,41 @@
 
 Persistent engineering record. Newest first. "Verified" always cites a GitHub Actions run.
 
+## 2026-12-10 - v0.6 Phases 6A and 6B (baseline preservation, benchmark protocol)
+
+- **Directive** saved verbatim: [V06_RESEARCH_RELIABILITY_MASTER_DIRECTIVE.md](V06_RESEARCH_RELIABILITY_MASTER_DIRECTIVE.md).
+  It authorizes only Phases 6A and 6B. CLAUDE.md and AGENTS.md were updated and are identical.
+- **Branch and PR:** `docs/v06-phase-6a-6b`, draft
+  [PR #49](https://github.com/dlroqa/Super/pull/49). Not to be merged without owner
+  authorization.
+- **Tooling added (benchmark-only):**
+  - `benchmarks/v06/baseline_manifest.py`;
+  - `benchmarks/v06/compare_reports.py`;
+  - their tests;
+  - one manifest step in `benchmarks.yml`.
+
+  `src/` and `config/` are unchanged.
+- **6A:** [V06_BASELINE_REPORT.md](V06_BASELINE_REPORT.md).
+  - Baseline `b820fc0`, fingerprinted.
+  - Reproduction on head `ef3d725`: benchmarks 48553733858 (4/4 jobs), ci 48553729240 and
+    documentation 48553729237 all passed.
+  - Comparison against 48305008831: eval850 772/12, recall 0.973, 1 incorrect COMPLETE and
+    validation 581/8 are identical; realworld v1 and v2 are identical; determinism hashes are
+    identical. There is no semantic difference.
+  - CPU-speed-dependent PDF depth and CPU-allowance experiments are recorded.
+  - Historical-record correction: REG-049 also made fixture_v1 `dup-queries` and `injection`
+    PARTIAL. A dated note was added to the closure report, and KNOWN_LIMITATIONS was updated.
+- **6B:** [V06_BENCHMARK_PROTOCOL.md](V06_BENCHMARK_PROTOCOL.md), proposed. It covers:
+  - the arms;
+  - the budget grid;
+  - a 120/120/60 corpus design with lawful sources and family splits;
+  - the rubric, metrics, statistics and a power analysis (correctness non-inferiority expected
+    to be INCONCLUSIVE);
+  - the §17 thresholds, unchanged;
+  - an inference request with Options I and II.
+- **Not done (gate):** no corpus built, no inference, no engine change, no merge. Owner
+  decisions D1–D8 are pending.
+
 ## 2026-12-10 - Controlled macOS retry; PR #47 merged; final closure
 
 - **Directive** saved verbatim: [V05_RC_MACOS_RETRY_DIRECTIVE.md](V05_RC_MACOS_RETRY_DIRECTIVE.md).

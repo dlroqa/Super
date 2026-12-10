@@ -96,6 +96,14 @@ Current as of this branch. Each item links to a requirement ID.
     - An objective with no index term is never COMPLETE on source count.
     - Only 12 calibration cases lack required facts (6 of them duplicate-query cases), so the
       effect on exploratory research is weakly measured.
+    - **Correction (2026-12-10, v0.6 Phase 6A):** REG-049 also turned two fixture_v1 research
+      objectives without required facts from COMPLETE to PARTIAL: `dup-queries` ("Quillon 4.2
+      memory") and `injection` ("Quillon 4.2 tips exclude folders"). The same two changed in
+      the representation benchmark. Their evidence and recall are unchanged.
+      - The final closure report had stated that fixture_v1 statuses were unchanged.
+      - This is an incorrect-incomplete effect on legitimate research.
+      - Evidence: benchmarks 48292261852 against 48305008831,
+        [V06_BASELINE_REPORT](V06_BASELINE_REPORT.md) §6.
   - REG-031 (fixed, V05 §12): coverage now needs evidence of the value itself. A quantity fact
     needs a numeric value (not a date, a bare year or a number taken from the fact). `date`/`day`
     facts need a calendar day. The page title and host may supply the subject but never the
@@ -397,6 +405,12 @@ Current as of this branch. Each item links to a requirement ID.
     differing fields with each run's elapsed time, status and limitations, so a recurrence can
     be classified. **The defect is not claimed resolved.** Deterministic replay requires a fixed
     clock.
+  - v0.6 Phase 6A reproduction (benchmarks 48553733858 against 48305008831, same executable
+    tree): no semantic difference in any status, recall or COMPLETE field, and identical
+    determinism packet hashes.
+    - Two results do depend on runner CPU speed: the PDF extraction depth (REG-043), which
+      changes evidence-item counts and limitation text, and the CPU-allowance experiments.
+    - REG-011 stays open ([V06_BASELINE_REPORT](V06_BASELINE_REPORT.md) §5).
 - **Coverage remains lexical: three known cases on the discovery corpus** (V05-RC §14,
   REG-031/REG-036).
   - **c04 (calibration), 3 incorrect COMPLETEs, kept unchanged.** Its required fact, "first
