@@ -35,7 +35,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # opt-in PDF extraction (ADR-0022): parsed only in isolated workers (ADR-0021)
-pdf = ["pypdf>=6.21,<7"]
+pdf = ["pypdf>=6.21,<8"]
 
 [project.scripts]
 dre = "dre.cli.main:main"
@@ -52,7 +52,7 @@ dev = [
   # needs only opentelemetry-api, which the MCP SDK already depends on
   "opentelemetry-sdk>=1.30",
   # tests only: the opt-in PDF extractor (ADR-0022) and its generated fixtures
-  "pypdf>=6.21,<7",
+  "pypdf>=6.21,<8",
 ]
 security = [
   "pip-audit>=2.9",
